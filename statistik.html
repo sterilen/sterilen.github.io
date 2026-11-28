@@ -425,7 +425,8 @@ async function hamtaDrift() {
       kort(dagar >= 7 ? 'rod' : dagar >= 6 ? 'varn' : 'gron', dagar <= 0 ? 'Idag' : dagar === 1 ? '1 dag sedan' : dagar + ' dagar sedan', 'Databasen kontrollerades ' + m[1] + '-' + m[2] + '-' + m[3] + (dagar >= 7 ? ' – adminprogrammet har inte körts på över en vecka' : ''), true);
     } else { kort('varn', 'Okänt', 'Databasen saknar uppdateringsstämpel', true); }
     const utanPlats = db.rader.filter(a => !a.plats && !a.bulk).length;
-    kort(utanPlats ? 'varn' : 'gron', String(db.rader.length), 'artiklar i databasen' + (utanPlats ? ' · ' + utanPlats + ' utan plats' : ' · alla har plats'));
+    const nGaller = db.rader.filter(a => !a.artnr || a.artnr === '-').length;
+    kort(utanPlats ? 'varn' : 'gron', String(db.rader.length), 'rader i databasen: ' + (db.rader.length - nGaller) + ' fabrikssterilt, ' + nGaller + ' instrumentgaller' + (utanPlats ? ' · ' + utanPlats + ' utan plats' : ' · alla har plats'));
   }
   const tj = el('div', 'kort'); tj.appendChild(el('div', 'under', 'Tjänster')); const tm = el('div'); tm.id = 'tjanster'; tj.appendChild(tm);
   // bilder
@@ -438,8 +439,10 @@ async function hamtaDrift() {
     (j.tree || []).forEach(f => { const mm = /^bilder\/([^\/]+)\.webp$/i.exec(f.path); if (mm && !/_thumb$/i.test(mm[1])) bilder.add(mm[1]); });
   } catch (e) { t.textContent = 'Kunde inte kontrollera bilderna (' + e.message + ').'; }
   if (db && bilder) {
-    const har = db.rader.filter(a => bilder.has(a.artnr)).length, tot = db.rader.length, p = pct(har, tot);
-    kort(p >= 90 ? 'gron' : p >= 60 ? 'varn' : 'rod', p + ' %', har + ' av ' + tot + ' artiklar har bild');
+    // bara fabrikssterila artiklar ska ha bild: instrumentgaller (utan artikelnummer) räknas inte
+    const fab = new Set(db.rader.filter(a => a.artnr && a.artnr !== '-').map(a => a.artnr));
+    const har = [...fab].filter(n => bilder.has(n)).length, tot = fab.size, p = pct(har, tot);
+    kort(p >= 90 ? 'gron' : p >= 60 ? 'varn' : 'rod', p + ' %', har + ' av ' + tot + ' fabrikssterila artiklar har bild (instrumentgaller räknas inte)');
     const g = el('div', 'sl'); g.appendChild(el('div', 'n', 'Artiklar med bild'));
     const sp = el('div', 'spar'), f = el('div', 'fyll'); f.style.width = Math.max(1, p) + '%'; sp.appendChild(f); g.appendChild(sp);
     const tx = el('div', 't', har + ' / ' + tot); g.appendChild(tx); b.appendChild(g);
