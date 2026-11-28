@@ -131,6 +131,9 @@
         
         .result-table tbody tr { box-shadow: 0 2px 4px rgba(0,0,0,0.01); }
         
+        .samma-namn { display: inline-block; margin: 2px 0 6px; padding: 3px 9px; font-size: 14px; font-weight: 700; line-height: 1.35; border-radius: 8px;
+                      color: var(--warn-text, #654b13); background: var(--warn-bg, #fff6ce); border: 1px solid var(--warn-border, #e8d988); }
+        .art-no-wrap.lev-viktig { font-weight: 800; color: var(--warn-text, #654b13); background: var(--warn-bg, #fff6ce); border-radius: 4px; padding: 0 5px; }
         .prod-namn { font-size: 18px; font-weight: 700; color: #0f172a; margin-bottom: 6px; line-height: 1.3; overflow-wrap: anywhere; word-break: break-word; hyphens: auto; }
         
         .art-info-block { display: flex; flex-direction: column; gap: 4px; font-size: 15px; color: #334155; font-weight: 600; line-height: 1.4; }
@@ -817,6 +820,19 @@
 
     <script>
         let lagerData = [];
+        // Artiklar med exakt samma namn (t.ex. samma kateter i två längder): räknas en gång när databasen lästs in
+        let namnRakning = null, namnRakningFor = null;
+        function sammaNamnAntal(a) {
+            if (namnRakningFor !== lagerData) {
+                namnRakning = new Map(); namnRakningFor = lagerData;
+                lagerData.forEach(x => {
+                    if (/^\d+:\d+$/.test(x.plats) || !x.namn) return;
+                    const k = sokNorm(x.namn).replace(/\s+/g, ' ').trim();
+                    namnRakning.set(k, (namnRakning.get(k) || 0) + 1);
+                });
+            }
+            return Math.max(0, (namnRakning.get(sokNorm(a.namn || '').replace(/\s+/g, ' ').trim()) || 1) - 1);
+        }
         let aktivSort = 'plats';
         const aktivaTyper = { forbruk: true, galler: true };
         let fallande = false;
@@ -1384,14 +1400,16 @@
                 let tabellHtml = `<div class="table-responsive"><table class="result-table"><thead><tr><th>Produktinformation</th><th style="text-align: center; padding: 0 12px 4px 4px;">Plats</th></tr></thead><tbody>`;
                 hittade.forEach(artikel => {
                     const gallerPlats = /^\d+:\d+$/.test(artikel.plats);
-                    const artInfo = gallerPlats ? '' : `<div class="art-info-block"><span class="art-no-wrap">Art. Nr: ${esc(artikel.artnr)}</span><span class="art-no-wrap">Lev. Art Nr: ${esc(artikel.lev_artnr)}</span>${artikel.alt ? `<span class="art-no-wrap">Även: ${esc(artikel.alt.split('|').join(' · '))}</span>` : ''}</div>`;
+                    const tvilling = gallerPlats ? 0 : sammaNamnAntal(artikel);          // andra artiklar med exakt samma namn
+                    const artInfo = gallerPlats ? '' : `<div class="art-info-block"><span class="art-no-wrap">Art. Nr: ${esc(artikel.artnr)}</span><span class="art-no-wrap${tvilling ? ' lev-viktig' : ''}">Lev. Art Nr: ${esc(artikel.lev_artnr)}</span>${artikel.alt ? `<span class="art-no-wrap">Även: ${esc(artikel.alt.split('|').join(' · '))}</span>` : ''}</div>`;
+                    const tvillingVarning = tvilling ? `<div class="samma-namn">⚠ ${tvilling === 1 ? 'En annan artikel' : tvilling + ' andra artiklar'} har exakt samma namn – kontrollera Lev. Art Nr</div>` : '';
                     const typ = gallerPlats ? 'galler' : 'forbruk';
                     const typText = gallerPlats ? 'Instrumentgaller' : 'Fabrikssterilt';
                     const artId = (artikel.artnr || '').toString().replace(/[^A-Za-z0-9]/g, '');
                     const thumbSrc = artikel.bild ? esc(artikel.bild) : `bilder/${esc(artId)}_thumb.webp`;
                     const fullSrc = artikel.bild ? esc(artikel.bild) : `bilder/${esc(artId)}.webp`;
                     const namnAttr = esc(artikel.namn).replace(/"/g, '&quot;');
-                    tabellHtml += `<tr class="${typ}"><td><div class="prod-rad"><div class="prod-info"><span class="typ-etikett ${typ}">${typText}</span><div class="prod-namn">${esc(artikel.namn)}</div></div>${artInfo}</div></td><td class="plats-td med-bild"><span class="lagerplats-skylt ${typ}">${gallerPlats ? '<small>RAD:REOL</small>' : '<small>FÖRRÅD</small>'}${esc(artikel.plats)}</span>${artikel.bulk ? `<span class="lagerplats-skylt bulk"><small>BULK</small>${esc(artikel.bulk)}</span>` : ''}<img src="${thumbSrc}" data-full="${fullSrc}" data-namn="${namnAttr}" data-artnr="${esc(artId)}" alt="" class="prod-thumb" loading="lazy" width="56" height="56"></td></tr>`;
+                    tabellHtml += `<tr class="${typ}"><td><div class="prod-rad"><div class="prod-info"><span class="typ-etikett ${typ}">${typText}</span><div class="prod-namn">${esc(artikel.namn)}</div>${tvillingVarning}</div>${artInfo}</div></td><td class="plats-td med-bild"><span class="lagerplats-skylt ${typ}">${gallerPlats ? '<small>RAD:REOL</small>' : '<small>FÖRRÅD</small>'}${esc(artikel.plats)}</span>${artikel.bulk ? `<span class="lagerplats-skylt bulk"><small>BULK</small>${esc(artikel.bulk)}</span>` : ''}<img src="${thumbSrc}" data-full="${fullSrc}" data-namn="${namnAttr}" data-artnr="${esc(artId)}" alt="" class="prod-thumb" loading="lazy" width="56" height="56"></td></tr>`;
                 });
                 tabellHtml += `</tbody></table></div>`;
                 resultatOmråde.innerHTML = (platsLista ? `<div class="plats-info">Visar allt som står på hylla ${esc(sokPlatsVisa(platsFraga))}: ${hittade.length} ${hittade.length === 1 ? 'artikel' : 'artiklar'}.</div>` : '') + (liknande ? `<div class="likn-info">Inga exakta träffar för "${esc(document.getElementById('searchInput').value.trim())}". ${liknande === 'delvis' ? 'Visar artiklar som matchar de flesta av orden.' : 'Visar artiklar som liknar sökningen.'} Kontrollera att det är rätt produkt.</div>` : '') + tabellHtml;

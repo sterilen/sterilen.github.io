@@ -229,12 +229,61 @@ function raknaTopp(map, n) {
 function normEnhet(s) { s = String(s || '').toLowerCase(); return s.startsWith('mob') ? 'Mobil' : s.startsWith('dat') ? 'Dator' : s.startsWith('yta') || s.startsWith('sur') || s.startsWith('tab') ? 'Surfplatta' : (s ? s[0].toUpperCase() + s.slice(1) : 'Okänd'); }
 function normOs(s) { s = String(s || '').toLowerCase(); if (s.includes('win')) return 'Windows'; if (s.includes('android')) return 'Android'; if (s.includes('ios') || s.includes('iphone') || s.includes('ipad')) return 'iOS'; if (s.includes('mac')) return 'macOS'; if (s.includes('linux')) return 'Linux'; return s ? s[0].toUpperCase() + s.slice(1) : 'Okänd'; }
 
+// Samma sökning räknas en gång (som i adminprogrammet):
+// 1. När samma enhet skriver eller suddar sig fram (is4, is4-90, is4-90-30) inom 30 s räknas det som en sökning, den längsta.
+// 2. Samma sökning från samma enhet inom 10 minuter (någon som trycker Sök många gånger) räknas en gång.
+function kompakt(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]/g, ''); }
+function rensaSok(ev) {
+  const enh = e => [e[4], e[5], e[7]].join('|');
+  const steg1 = [], senast = new Map();
+  [...ev].sort((a, b) => a[0] - b[0]).forEach(e => {
+    const q = kompakt(e[1]); if (!q) return;
+    const n = enh(e), i = senast.get(n);
+    if (i !== undefined) {
+      const f = steg1[i], fq = kompakt(f[1]);
+      if (e[0] - f[0] <= 30000 && (q.startsWith(fq) || fq.startsWith(q)) && Math.min(q.length, fq.length) >= 2) {
+        const behall = (q.length > fq.length || (e[2] && !f[2])) ? e : f;
+        const ny = behall.slice(); ny[0] = e[0]; ny[2] = !!(f[2] || e[2]); steg1[i] = ny; return;
+      }
+    }
+    senast.set(n, steg1.length); steg1.push(e.slice());
+  });
+  const ut = [], sedd = new Map();
+  steg1.forEach(e => {
+    const n = enh(e) + '#' + kompakt(e[1]), t = sedd.get(n); sedd.set(n, e[0]);
+    if (t !== undefined && e[0] - t <= 600000) {
+      if (e[2]) { for (let j = ut.length - 1; j >= 0; j--) if (enh(ut[j]) + '#' + kompakt(ut[j][1]) === n) { ut[j][2] = true; break; } }
+      return;
+    }
+    ut.push(e);
+  });
+  return ut;
+}
+// Finns artikeln nu i databasen, så att appen hittar den? Samma regler som appen: nummer utan bindestreck, alternativa nummer, ord i namnet.
+let dbNu = null;
+async function hamtaDbNu() {
+  try { const r = await fetch(DATA_URL + '?t=' + Date.now(), { cache: 'no-store' }); if (r.ok) dbNu = lasDatabas(await r.text()); } catch (e) {}
+}
+function hittasNu(ordet) {
+  if (!dbNu) return null;
+  const q = kompakt(ordet); if (q.length < 2) return null;
+  const rader = dbNu.rader.filter(a => a.artnr && a.artnr !== '-');
+  let it = rader.find(a => kompakt(a.artnr) === q || kompakt(a.lev) === q || a.alt.some(x => kompakt(x) === q));
+  if (!it && q.length >= 3) it = rader.find(a => kompakt(a.artnr).includes(q) || kompakt(a.lev).includes(q));
+  if (!it) {
+    const ord = String(ordet).split(/\s+/).map(kompakt).filter(Boolean);
+    if (ord.length) it = rader.find(a => { const t = kompakt([a.artnr, a.lev, a.namn].concat(a.alt).join(' ')); return ord.every(o => t.includes(o)); });
+  }
+  return it || null;
+}
+
 function rita(data, dagar) {
   const nu = Date.now();
   const gr = nu - dagar * 86400000;
   const alla = data.events || [];
   const oppn = alla.filter(e => e[8] === 2 && e[0] >= gr).length;
-  const evAlla = alla.filter(e => e[8] !== 2);
+  const evRa = alla.filter(e => e[8] !== 2);
+  const evAlla = rensaSok(evRa);          // upprepade och halvskrivna sökningar räknas en gång
   const ev = evAlla.filter(e => e[0] >= gr);
   const fore = evAlla.length - ev.length;
   const total = ev.length;
@@ -250,7 +299,8 @@ function rita(data, dagar) {
   // toppkort
   const tk = $('toppkort'); tom(tk);
   const kort = (stor, under, rod) => { const k = el('div', 'kort' + (rod ? ' rod' : '')); k.appendChild(el('div', 'stor', stor)); k.appendChild(el('div', 'under', under)); tk.appendChild(k); };
-  kort(String(total), 'Totalt sökningar');
+  const rensadeNu = evRa.filter(e => e[0] >= gr).length - total;
+  kort(String(total), 'Totalt sökningar' + (rensadeNu > 0 ? ' (' + rensadeNu + ' upprepade eller halvskrivna räknas inte)' : ''));
   kort((total / Math.max(1, Math.min(dagar, aktiva))).toFixed(1).replace('.', ','), 'Snitt / dag');
   kort((total ? 100 - pct(utan.length, total) : 0) + ' %', 'Träffsäkerhet');
   kort(total ? utan.length + ' (' + pct(utan.length, total) + ' %)' : '–', 'Utan träff', true);
@@ -312,7 +362,14 @@ function rita(data, dagar) {
   stapelLista($('sokt'), [['Artikelnummer', nNr], ['Ord', nOrd]].filter(r => r[1] > 0));
   stapelLista($('langd'), [['1 ord', l1], ['2 ord', l2], ['3+ ord', l3]].filter(r => r[1] > 0));
 
-  stapelLista($('utan'), raknaTopp(utanM, 10).map(([q, n]) => [q, n, pct(n, utan.length)]));
+  const utanAtgard = new Map(), utanLosta = [];
+  utanM.forEach((n, q) => { const it = hittasNu(q); if (it) utanLosta.push([q, n, it]); else utanAtgard.set(q, n); });
+  stapelLista($('utan'), raknaTopp(utanAtgard, 10).map(([q, n]) => [q, n, pct(n, utan.length)]));
+  if (utanLosta.length) {
+    utanLosta.sort((a, b) => b[1] - a[1]);
+    const t = el('div', 'dim', '✓ Hittas nu i databasen och behöver inte åtgärdas: ' + utanLosta.slice(0, 8).map(([q, n, it]) => q + ' (' + it.artnr + ')').join(', ') + (utanLosta.length > 8 ? ' och ' + (utanLosta.length - 8) + ' till' : ''));
+    t.style.marginTop = '8px'; $('utan').appendChild(t);
+  }
   stapelLista($('mest'), raknaTopp(mest, 10).map(([q, n]) => [q, n, pct(n, total)]));
 }
 
@@ -402,7 +459,8 @@ function lasDatabas(txt) {
     const d = rad.split(';');
     if (i === 0 && ['artikelnummer', 'artnr'].includes(d[0].trim().toLowerCase())) return;
     if (!d.some(x => x.trim())) return;
-    rader.push({ artnr: d[0].trim(), plats: (d[3] || '').trim(), bulk: (d[4] || '').trim() });
+    rader.push({ artnr: d[0].trim(), lev: (d[1] || '').trim(), namn: (d[2] || '').trim(), plats: (d[3] || '').trim(), bulk: (d[4] || '').trim(),
+                 alt: (d[6] || '').split('|').map(x => x.trim()).filter(Boolean) });
   });
   const st = /LAGER_UPPDATERAD\s*=\s*['"]([^'"]*)/.exec(txt);
   return { rader, stamp: st ? st[1] : '' };
@@ -465,6 +523,7 @@ async function hamta() {
     if (!r.ok) throw new Error('Svar ' + r.status);
     const data = await r.json();
     tjanster.stat = true; ritaTjanster();
+    await hamtaDbNu();
     rita(data, dagar);
     hamtaEtiketter(dagar);
     hamtaDrift();
