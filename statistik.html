@@ -47,6 +47,7 @@ button.sek { background: var(--kort); color: var(--text); border-color: var(--ka
 .stor.liten { font-size: 22px; }
 .under { color: var(--dim); font-size: 14px; margin-top: 4px; }
 .dim { color: var(--dim); }
+.not { font-size: 13px; line-height: 1.45; margin-top: 6px; }
 .tom { color: var(--dim); font-size: 14px; padding: 8px 0; }
 /* kolumndiagram */
 .kol { display: flex; align-items: flex-end; gap: 2px; height: 150px; padding-top: 18px; }
@@ -367,7 +368,7 @@ function rita(data, dagar) {
   stapelLista($('utan'), raknaTopp(utanAtgard, 10).map(([q, n]) => [q, n, pct(n, utan.length)]));
   if (utanLosta.length) {
     utanLosta.sort((a, b) => b[1] - a[1]);
-    const t = el('div', 'dim', '✓ Hittas nu i databasen och behöver inte åtgärdas: ' + utanLosta.slice(0, 8).map(([q, n, it]) => q + ' (' + it.artnr + ')').join(', ') + (utanLosta.length > 8 ? ' och ' + (utanLosta.length - 8) + ' till' : ''));
+    const t = el('div', 'dim not', '✓ Hittas nu i databasen och behöver inte åtgärdas: ' + utanLosta.slice(0, 8).map(([q, n, it]) => q + ' (' + it.artnr + ')').join(', ') + (utanLosta.length > 8 ? ' och ' + (utanLosta.length - 8) + ' till' : ''));
     t.style.marginTop = '8px'; $('utan').appendChild(t);
   }
   stapelLista($('mest'), raknaTopp(mest, 10).map(([q, n]) => [q, n, pct(n, total)]));
@@ -413,7 +414,7 @@ function ritaEtiketter(rader, dagar) {
     lev.set(n, (lev.get(n) || 0) + r.n);
   });
   stapelLista($('etLev'), raknaTopp(lev, 8).map(([n, v]) => [n, v, pct(v, tot)]));
-  if (utan) $('etLev').appendChild(el('div', 'dim', 'Utan leverantör: ' + utan + ' (' + [...utanK.entries()].sort((a, b) => b[1] - a[1]).map(e => e[0]).join(' och ') + ')'));
+  if (utan) $('etLev').appendChild(el('div', 'dim not', 'Utan leverantör: ' + utan + ' (' + [...utanK.entries()].sort((a, b) => b[1] - a[1]).map(e => e[0]).join(' och ') + ')'));
   const kal = new Map(); rader.forEach(r => kal.set(r.kalla, (kal.get(r.kalla) || 0) + r.n));
   const kr = raknaTopp(kal, 5).map(([n, v]) => [n, v, pct(v, tot)]);
   if (bulk) kr.push(['Varav bulkplats', bulk, pct(bulk, tot)]);
