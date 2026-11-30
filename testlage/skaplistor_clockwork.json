@@ -1,0 +1,6325 @@
+{
+"hamtad": "2026-11-20T12:36:44",
+"art": {
+"68930": {
+"lev": "832059",
+"namn": "Sårspruta kateterkona KD-Ject 50/60ml graderad 1ml rak spets"
+},
+"85267": {
+"lev": "1977-02",
+"namn": "Tvättset för anestesi"
+},
+"62255": {
+"lev": "1825",
+"namn": "Slangstrumpa för kablar transparent 17x240cm"
+},
+"62218": {
+"lev": "708131",
+"namn": "Slanghållare kardborrband häftande 2,5x30cm"
+},
+"A493846": {
+"lev": "B1095137",
+"namn": "Loop kirurgisk silikon GUL 2.5MM 2X45CM 2-pack"
+},
+"26110613542636": {
+"lev": "1001-78A.",
+"namn": "SURG-I-LOOP Vessel loop, blå super maxi,5 x 1,27mm, 40cm lång"
+},
+"A493842": {
+"lev": "B1095048",
+"namn": "Loop kirurgisk silikon VIT 1.5MM 2X45CM 2-pack"
+},
+"59942": {
+"lev": "284129",
+"namn": "Tappningskateter i vätska Nelaton 40 cm Ch 12 vit SpeediCath Standard"
+},
+"68065": {
+"lev": "10001619",
+"namn": "Urinkateter Nelaton 2v 40cm Ch12 10ml ffspruta silikon"
+},
+"68066": {
+"lev": "10001677",
+"namn": "Urinkateter Nelaton 2v 40cm Ch14 10ml ffspruta silikon"
+},
+"59943": {
+"lev": "284149",
+"namn": "Tappningskateter i vätska Nelaton 40 cm Ch 14 grön SpeediCath Standard"
+},
+"59644": {
+"lev": "10012677",
+"namn": "Urinkateter Nelaton 2v 30cm Ch10 kuff 5ml ff spruta silikon"
+},
+"105787": {
+"lev": "PS2910",
+"namn": "Nålräknare magnetask med nåldyna 10 nålars"
+},
+"104502": {
+"lev": "1250004",
+"namn": "Gasvävskompress 100% bomull 5-pack 8-lag125st 7,5x7,5cm"
+},
+"104503": {
+"lev": "1250006",
+"namn": "Gasvävskompress 100% bomull 5-pack 8-lag125st 10x10cm"
+},
+"67072": {
+"lev": "1250007",
+"namn": "Gasvävskompress 100% bomull 2-pack 12-lag 40st 10x20cm"
+},
+"97193": {
+"lev": "F60015/10",
+"namn": "Superabsorberande förband ej fästkant 10x20cm DryMax Soft"
+},
+"97198": {
+"lev": "F60017/10",
+"namn": "Superabsorberande förband ej fästkant 20x30cm DryMax Soft"
+},
+"97269": {
+"lev": "2450005",
+"namn": "Rundtork nonwoven, steril 5-pack 50 mm"
+},
+"61978": {
+"lev": "707035",
+"namn": "Sug- och diatermipåse 40X35cm"
+},
+"61973": {
+"lev": "159460",
+"namn": "Operationsduk gasväv 10x60cm 4-lager m röntgentråd lila 5pk"
+},
+"62204": {
+"lev": "187922",
+"namn": "Operationsduk nonwoven xtra kraftig grönrtg-tråd 40x60cm 2-pk svart"
+},
+"61964": {
+"lev": "175260",
+"namn": "Operationsduk gasväv 3-lager 5-pack m röntgentråd 30x45cm brun"
+},
+"99696": {
+"lev": "623501",
+"namn": "Ärmskydd med mudd 48cm"
+},
+"61971": {
+"lev": "159160",
+"namn": "Operationsduk gasväv 10x10cm 12-lager m röntgentråd orange 5pk"
+},
+"64239": {
+"lev": "150060",
+"namn": "Operationstork gasväv m rtgtråd med kontrollkvitto nr 0 orange 5st"
+},
+"54831": {
+"lev": "60503",
+"namn": "Slitslakan 200x260cm slits 7x102cm"
+},
+"88087": {
+"lev": "706500",
+"namn": "Operationshandduk häftande 75x75cm 3-lagers"
+},
+"67051": {
+"lev": "9534HP",
+"namn": "Filmförband transparent för svettig/fuktig hud 6x7cm Tegaderm HP"
+},
+"67052": {
+"lev": "9536HP",
+"namn": "Filmförband transparent för svettig/fuktig hud 10x12cm Tegaderm HP"
+},
+"85422": {
+"lev": "7403",
+"namn": "Salvkompress, ej vidhäftande 5x5cm Jelonet"
+},
+"85423": {
+"lev": "7404",
+"namn": "Salvkompress, ej vidhäftande 10x10cm, 10st/avfp, Jelonet"
+},
+"85535": {
+"lev": "496600",
+"namn": "Förband postoperativt m superabsorb. 10x30cm, Mepilex Border Post-op"
+},
+"104838": {
+"lev": "60701914",
+"namn": "Suturtejp förstärkt 10st/kuvert förstärkt 6x100 mm vit"
+},
+"104840": {
+"lev": "60701915",
+"namn": "Suturtejp förstärkt 6st/kuvert förstärkt13x100 mm vit"
+},
+"105469": {
+"lev": "62375-6S",
+"namn": "Skalpellblad nr 10 steril rostfritt blad"
+},
+"105470": {
+"lev": "62376-6S",
+"namn": "Skalpellblad nr 11 steril rostfritt blad"
+},
+"105472": {
+"lev": "62378-6S",
+"namn": "Skalpellblad nr 15 steril rostfritt blad"
+},
+"105474": {
+"lev": "62382-6S",
+"namn": "Skalpellblad nr 20 steril rostfritt blad"
+},
+"98546": {
+"lev": "IDE1000",
+"namn": "Kantduk häftande 30x45cm m tejp transparent PE"
+},
+"103373": {
+"lev": "PS3150A",
+"namn": "Hudmarkeringspenna standardspets 1mm"
+},
+"580": {
+"lev": "1902SK",
+"namn": "Hemostatika passiv oxiderad cellulosa Surgicel 10x20cm"
+},
+"106142": {
+"lev": "B-40160",
+"namn": "Rensdyna tiprengörare 5x5cm med röntgentråd"
+},
+"62310": {
+"lev": "293400",
+"namn": "Ärrbehandlingsprodukt av silikon för beh. av hypertopiska ärr 10x18cm"
+},
+"105652": {
+"lev": "ICE4400R",
+"namn": "C-bågsskydd armskydd 104 x 188cm 2 gummiband"
+},
+"96832": {
+"lev": "66000709",
+"namn": "UTGÅENDE Sårdyna m transpa film duschb 8,5x9,5 cm Opsite Post-op"
+},
+"66727": {
+"lev": "381035",
+"namn": "Operationstejp 9x49cm"
+},
+"95360": {
+"lev": "15-130/10",
+"namn": "Blodtomhetsmanschett arm/ben med strumparak enkelport PLC 46X10cm"
+},
+"15111012201073": {
+"lev": "12771",
+"namn": "Polstervadd Cellona steril 10cmx3m"
+},
+"62228": {
+"lev": "1463-02",
+"namn": "Operationshandduk absorberande 70x60cm häftkant 5cm 3-lagers"
+},
+"1089": {
+"lev": "6066500208",
+"namn": "Öronsugkanyl metall engångs 14G, 2,0x70mm grön"
+},
+"103971": {
+"lev": "21311",
+"namn": "Fingerförband vadderat storlek M FingerDerm"
+},
+"105655": {
+"lev": "ICE4420",
+"namn": "C-bågsskydd mini 137x216cm för Fluoroscan"
+},
+"99678": {
+"lev": "705815",
+"namn": "Instrumentskydd 90x70cm med häftkant förpek/touchscreen skärmar"
+},
+"91828": {
+"lev": "63010",
+"namn": "Skydd för röntgenrör transparent rund 75cm"
+},
+"96493": {
+"lev": "E1104350083DB",
+"namn": "UTGÅENDE Sugset enkelbockat rund spets22cm, slang 3.5 meter, steril"
+},
+"105671": {
+"lev": "10012151",
+"namn": "Sugset dubbelbock 3x4 mm 17 cm spets 3,5 M slang"
+},
+"67779": {
+"lev": "0703146000",
+"namn": "Diatermihandtag , rökutsug, tryckknapp, SafeAir"
+},
+"105820": {
+"lev": "489-524",
+"namn": "Skål 500ml graderad i plast blå styckförpackad"
+},
+"86251": {
+"lev": "60171040T",
+"namn": "Koppset enkelt med rondskål 3 skålar 10 tork nonwoven diam 50mm"
+},
+"99689": {
+"lev": "815427",
+"namn": "Instrumentbordslakan transparent 150X200CM"
+},
+"96497": {
+"lev": "777400",
+"namn": "Operationslakan häftande 150x175cm 3-lagers"
+},
+"98607": {
+"lev": "610900",
+"namn": "Assistansbordspåse förstärkt 3-lagers 79x145cm"
+},
+"107024": {
+"lev": "PS4611A",
+"namn": "Lamphandtagsskydd för operationslampa Polaris Dräger 1-pack"
+},
+"69991": {
+"lev": "340058060",
+"namn": "Op-handske, latexfri, underhandske standard tunn 6,0"
+},
+"84698": {
+"lev": "48360",
+"namn": "Op-handske, latexfri, dubbel, tunn, blå+ofärg, hydrogel 6,0"
+},
+"68684": {
+"lev": "340058070",
+"namn": "Op-handske, latexfri, underhandske standard tunn 7,0"
+},
+"68690": {
+"lev": "340058075",
+"namn": "Op-handske, latexfri, underhandske standard tunn 7,5"
+},
+"68691": {
+"lev": "340058080",
+"namn": "Op-handske, latexfri, underhandske standard tunn 8,0"
+},
+"85601": {
+"lev": "340058085",
+"namn": "Op-handske, latexfri, underhandske standard tunn 8,5"
+},
+"68696": {
+"lev": "340056060",
+"namn": "Op-handske, latexfri, standard vit 6,0"
+},
+"85605": {
+"lev": "340056065",
+"namn": "Op-handske, latexfri, standard vit 6,5"
+},
+"68697": {
+"lev": "340056070",
+"namn": "Op-handske, latexfri, standard vit 7,0"
+},
+"85604": {
+"lev": "340056075",
+"namn": "Op-handske, latexfri, standard vit 7,5"
+},
+"85610": {
+"lev": "340056080",
+"namn": "Op-handske, latexfri, standard vit 8,0"
+},
+"62549": {
+"lev": "40960",
+"namn": "Op-handske, latexfri, överhandske, ofärg, hydrogel 6,0"
+},
+"62550": {
+"lev": "40965",
+"namn": "Op-handske, latexfri, överhandske, ofärg, hydrogel 6,5"
+},
+"62551": {
+"lev": "40970",
+"namn": "Op-handske, latexfri, överhandske, ofärg, hydrogel 7,0"
+},
+"62552": {
+"lev": "40975",
+"namn": "Op-handske, latexfri, överhandske, ofärg, hydrogel 7,5"
+},
+"62553": {
+"lev": "40980",
+"namn": "Op-handske, latexfri, överhandske, ofärg, hydrogel 8,0"
+},
+"62554": {
+"lev": "40985",
+"namn": "Op-handske, latexfri, överhandske, ofärg, hydrogel 8,5"
+},
+"62518": {
+"lev": "41460",
+"namn": "Op-handske, latexfri, dubbel, blå+ofärg,hydrogel 6,0"
+},
+"62519": {
+"lev": "41465",
+"namn": "Op-handske, latexfri, dubbel, blå+ofärg,hydrogel 6,5"
+},
+"62520": {
+"lev": "41470",
+"namn": "Op-handske, latexfri, dubbel, blå+ofärg,hydrogel 7,0"
+},
+"62522": {
+"lev": "41480",
+"namn": "Op-handske, latexfri, dubbel, blå+ofärg,hydrogel 8,0"
+},
+"62523": {
+"lev": "41485",
+"namn": "Op-handske, latexfri, dubbel, blå+ofärg,hydrogel 8,5"
+},
+"51714": {
+"lev": "60760",
+"namn": "Op-handske, latex, dubbel, grön+ofärg, hydrogel 6,0"
+},
+"66729": {
+"lev": "850103",
+"namn": "Operationsrock standard classic L-L längd 131cm bröstvidd 54cm"
+},
+"66744": {
+"lev": "850107",
+"namn": "Operationsrock standard classic XL-L längd 145cm bröstvidd 60cm"
+},
+"66730": {
+"lev": "850111",
+"namn": "Operationsrock standard classic 2 handd XXL-XL längd 161cm bröstv 66cm"
+},
+"97510": {
+"lev": "12771",
+"namn": "Polstervadd, rulle, steril 10cmx3m"
+},
+"96424": {
+"lev": "705860",
+"namn": "Instrumentpåse 3 fickor häftande transparant 30X50cm"
+},
+"62257": {
+"lev": "1873",
+"namn": "Spolpåse 62x50cm med nät och tappning"
+},
+"107057": {
+"lev": "63850",
+"namn": "Benpåse 2-lagers 75x120cm 2-pack BARRIER"
+},
+"106005": {
+"lev": "60Y-280T",
+"namn": "Spolaggregat för urologi envägs 280cm"
+},
+"105694": {
+"lev": "6088805",
+"namn": "Sugslang kona/kona, 3,5m Ø5,6x8,2mm PVC-fri steril"
+},
+"107059": {
+"lev": "63858",
+"namn": "Instrumentbordslakan 150x190cm 2-lagers"
+},
+"A116585701": {
+"lev": "DF-3120",
+"namn": "Imskydd Dr Fog Dyna, alkoholfri"
+},
+"86269": {
+"lev": "705820",
+"namn": "Slangstrumpa/kameraskydd perforerad topp13x244cm"
+},
+"A2130945": {
+"lev": "MCP292H",
+"namn": "Sutur resorberbar monofil Monocryl plus triklosan 4-0 fs-2 45cm un"
+},
+"A116637400": {
+"lev": "PDP602H",
+"namn": "Sutur resorberbar monofil PDS plus 2-0 UR-6 70CM VIOLET"
+},
+"A3313561": {
+"lev": "SXPP1B433",
+"namn": "Sutur resorberbar Stratafix PDS plus monofil triklosan 2-0 sh 23cm vio"
+},
+"A249411": {
+"lev": "VCP602H",
+"namn": "Sutur resorberbar multifil Vicryl plus triklosan 2-0 70cm lila UR-6 26mm"
+},
+"A249429": {
+"lev": "VCP334H",
+"namn": "Sutur resorberbar multifil Vicryl plus triklosan 0 70cm lila CT-2 26mm"
+},
+"A249367": {
+"lev": "VCP316H",
+"namn": "Sutur resorberbar multifil Vicryl plus triklosan 3-0 70cm lila SH 26mm"
+},
+"85532": {
+"lev": "496300",
+"namn": "Förband postoperativt m superabsorb. 10x15cm, Mepilex Border Post-op"
+},
+"A1196161": {
+"lev": "1503353",
+"namn": "Hemostatika flytande med trombin 5ml resorptionstid 6-8 veckor 2500IE"
+},
+"A2775221": {
+"lev": "0600125",
+"namn": "Applikator till flytande hemostatika laparaskopisk kirurgi 5x410mm"
+},
+"105475": {
+"lev": "62383-6S",
+"namn": "Skalpellblad nr 21 steril rostfritt blad"
+},
+"85530": {
+"lev": "496100",
+"namn": "Förband postoperativt m superabsorb. 6x8cm Mepilex Border Post-op"
+},
+"84467": {
+"lev": "453-940703-20",
+"namn": "Hudstans engångs 4 mm 20/fp"
+},
+"101883": {
+"lev": "4665465",
+"namn": "Injektionskanyl 21Gx80 mm grön Sterican"
+},
+"17020808432586": {
+"lev": "8482CEA.",
+"namn": "LAKAN UNDERLÄGGS, 96X92CM, MED PÅSE, PE"
+},
+"105996": {
+"lev": "60101126",
+"namn": "Kateteriseringsgel i spruta 11ml vattenlöslig steril"
+},
+"104967": {
+"lev": "15910121",
+"namn": "Urimeter vuxen/barn med krok Q 500 150cmslang 2000ml"
+},
+"103598": {
+"lev": "42221410",
+"namn": "Tempkateter Urinkateter strl 14 Fr/Ch längd 40 cm"
+},
+"84211": {
+"lev": "12-01",
+"namn": "Diatermihandtag integrerat rökutsugsrör,No-Zmoke four teleskopisk"
+},
+"97191": {
+"lev": "F60013/10",
+"namn": "Superabsorberande förband ej fästkant 10x10cm DryMax Soft"
+},
+"86249": {
+"lev": "ICE1003",
+"namn": "Tarmpåse Isolation med knytband 51x51cm"
+},
+"61970": {
+"lev": "185860",
+"namn": "Operationsduk nonwoven 5-pack med röntgentråd 40x65cm svart"
+},
+"66638": {
+"lev": "185060",
+"namn": "Operationsduk nonwoven 5-pack med röntgentråd 10x40cm orange"
+},
+"61968": {
+"lev": "185460",
+"namn": "Operationsduk nonwoven 5-pack med röntgentråd 30x40cm brun"
+},
+"61969": {
+"lev": "185830",
+"namn": "Operationsduk nonwoven 1-pack med röntgentråd 40x65cm grå"
+},
+"64240": {
+"lev": "150160",
+"namn": "Operationstork gasväv m rtgtråd med kontrollkvitto nr 1 gul 5st"
+},
+"104064": {
+"lev": "496200",
+"namn": "Förband postoperativt m superabsorb. 9x10cm, Mepilex Border Post-op"
+},
+"104068": {
+"lev": "496400",
+"namn": "Förband postoperativt m superabsorb. 10x20cm, Mepilex Border Post-op"
+},
+"104069": {
+"lev": "496450",
+"namn": "Förband postoperativt m superabsorb. 10x25cm, Mepilex Border Post-op"
+},
+"88513": {
+"lev": "150462",
+"namn": "Stapleborttagare, engångs, till Appose hudstapler"
+},
+"88509": {
+"lev": "8886803712",
+"namn": "Hudstapler med 35 st Wide staplers 3,25mm Appose"
+},
+"A2130913": {
+"lev": "VCP1214E",
+"namn": "Ligatur Vicryl plus triklosan 4-0 5x70cmlila"
+},
+"A381191": {
+"lev": "VCP1215E",
+"namn": "Ligatur Vicryl plus triklosan 3-0 5x70cm"
+},
+"A381192": {
+"lev": "VCP1216E",
+"namn": "Ligatur Vicryl plus triklosan 2-0 5x70cm"
+},
+"A381193": {
+"lev": "VCP1217E",
+"namn": "Ligatur Vicryl plus triklosan 0 5x70cm"
+},
+"A249305": {
+"lev": "VCP311H",
+"namn": "Sutur resorberbar multifil Vicryl plus triklosan 3-0 70cm lila SH-1 22mm"
+},
+"A249430": {
+"lev": "VCP340H",
+"namn": "Sutur resorberbar multifil Vicryl plus triklosan 0 70cm lila CT-1 36mm"
+},
+"A249523": {
+"lev": "VCP363H",
+"namn": "Sutur resorberbar multifil Vicryl plus triklosan 2-0 70cm lila ctx 48mm"
+},
+"A249307": {
+"lev": "VCP317H",
+"namn": "Sutur resorberbar multifil Vicryl plus triklosan 2-0 70cm lila SH 26mm"
+},
+"A249404": {
+"lev": "VCP339H",
+"namn": "Sutur resorberbar multifil Vicryl plus triklosan 2-0 70cm lila CT-1 36mm"
+},
+"A249349": {
+"lev": "VCP422H",
+"namn": "Sutur resorberbar multifil Vicryl plus triklosan 4-0 70cm ofärgad fs-2 19mm"
+},
+"A248174": {
+"lev": "8833H",
+"namn": "Sutur ej resorberbar monofil Prolene 2-075cm blå SH 26mm"
+},
+"A2130929": {
+"lev": "MCP4423H",
+"namn": "Sutur resorberbar monofil Monocryl plus triklosan 3-0 fs-2 70cm un"
+},
+"A2130928": {
+"lev": "MCP4422H",
+"namn": "Sutur resorberbar monofil Monocryl plus triklosan 4-0 fs-2 70cm un"
+},
+"A2130984": {
+"lev": "MCP496H",
+"namn": "Sutur resorberbar monofil Monocryl plus triklosan 4-0 ps-2 45cm un"
+},
+"A2769377": {
+"lev": "FJ5272BH",
+"namn": "Sutur ej resorberbar monofil Ethilon 4-075cm svart fs-1 24mm"
+},
+"28257": {
+"lev": "1671H",
+"namn": "Sutur ej resorberbar monofil Ethilon 3-0fsl 75cm black"
+},
+"A3179506": {
+"lev": "1674BH",
+"namn": "Sutur ej resorberbar monofil Ethilon 2-075cm svart fslx 36mm"
+},
+"A2130961": {
+"lev": "PDP1312H",
+"namn": "Sutur resorberbar monofil PDS plus 4-0 70cm lila 2xSH-1 vb 22mm"
+},
+"A463131": {
+"lev": "",
+"namn": "Sutur resorberbar monofil PDS 2-0 150cm lila OTHER CT-1 36mm"
+},
+"A2130854": {
+"lev": "PDP333H",
+"namn": "Sutur resorberbar monofil PDS plus triklosan 2-0 70cm lila CT-2 26mm"
+},
+"A2130851": {
+"lev": "PDP9261T",
+"namn": "Sutur resorberbar monofil PDS plus triklosan 0 ctx 150cm loop"
+},
+"86274": {
+"lev": "10021969",
+"namn": "Sugset Extrudan 4,0/6,5mm 30cm risslersug rak 3,5m"
+},
+"65834": {
+"lev": "340058065",
+"namn": "Op-handske, latexfri, underhandske standard tunn 6,5"
+},
+"65839": {
+"lev": "340058090",
+"namn": "Op-handske, latexfri, underhandske standard tunn 9,0"
+},
+"62517": {
+"lev": "41455",
+"namn": "Op-handske, latexfri, dubbel, blå+ofärg,hydrogel 5,5"
+},
+"85635": {
+"lev": "340056085",
+"namn": "Op-handske, latexfri, standard vit 8,5"
+},
+"84699": {
+"lev": "48365",
+"namn": "Op-handske, latexfri, dubbel, tunn, blå+ofärg, hydrogel 6,5"
+},
+"66738": {
+"lev": "860107",
+"namn": "Operationsrock förstärkt classic XL-L längd 145cm bröstvidd 60cm"
+},
+"21102914180384": {
+"lev": "470015",
+"namn": "Arm drape (box of 20)"
+},
+"66260": {
+"lev": "420673",
+"namn": "Gelbildande förband för riklig sårvätska15x15cm Aquacel Extra"
+},
+"97200": {
+"lev": "289100",
+"namn": "Sårbäddsskydd, silikonbaserat, 5x7,5 cm Mepitel One"
+},
+"97201": {
+"lev": "289300",
+"namn": "Sårbäddsskydd, silikonbaserat, 7,5x10 cmMepitel One"
+},
+"86578": {
+"lev": "3258151",
+"namn": "Elastisk linda 90%bomull elast 100% 6cmx4m (2,2m osträckt)"
+},
+"104416": {
+"lev": "3258135",
+"namn": "Elastisk linda för stabilisering, bomull/syntet 15cmx2,1m steril"
+},
+"67824": {
+"lev": "E1450X",
+"namn": "Elektrodblad Standard 2,8 mm . Längd 6,35"
+},
+"A249428": {
+"lev": "VCP333H",
+"namn": "Sutur resorberbar multifil Vicryl plus triklosan 2-0 70cm lila CT-2 26mm"
+},
+"A249530": {
+"lev": "VCP370H",
+"namn": "Sutur resorberbar multifil Vicryl plus triklosan 0 90cm lila ctx 48mm"
+},
+"A249412": {
+"lev": "VCP603H",
+"namn": "Sutur resorberbar multifil Vicryl plus triklosan 0 70cm lila UR-6 27mm"
+},
+"A249108": {
+"lev": "V618H",
+"namn": "Sutur resorberbar multifil Vicryl 2 140cm lila utan nål"
+},
+"A2130930": {
+"lev": "MCP442H",
+"namn": "Sutur resorberbar monofil Monocryl plus triklosan 3-0 fs-1 70cm un"
+},
+"A2130918": {
+"lev": "MCP3650G",
+"namn": "Sutur resorberbar monofil Monocryl plus triklosan 3-0 ks 70cm ofärg"
+},
+"28256": {
+"lev": "1629H",
+"namn": "Sutur ej resorberbar monofil Ethilon 4-0fs-1 45cm black"
+},
+"A3306051": {
+"lev": "Z630T",
+"namn": "Sutur resorberbar monofil PDS 0 2xstaw 70cm"
+},
+"RS433116335118": {
+"lev": "J626T",
+"namn": "Ligatur resorberbar Vicryl 0 2x70cm lila"
+},
+"A3312096": {
+"lev": "JB9990G",
+"namn": "Sutur resorberbar multifil Vicryl 0 ctxd90cm lila"
+},
+"A249544": {
+"lev": "VCP372H",
+"namn": "Sutur resorberbar multifil Vicryl plus triklosan 2 90cm lila ctx 48mm"
+},
+"A381211": {
+"lev": "VCP635H",
+"namn": "Ligatur Vicryl plus triklosan 2-0 3x45cm"
+},
+"A116485460": {
+"lev": "223116",
+"namn": "Sutur oc blue/viol.W/ os-6 nd"
+},
+"A116485452": {
+"lev": "223102",
+"namn": "Sutur oc violet W/ mo-6 nd"
+},
+"A2812219": {
+"lev": "1673BH",
+"namn": "Sutur ej resorberbar monofil Ethilon 3-075cm blå fslx 36mm"
+},
+"A248741": {
+"lev": "869G",
+"namn": "Sutur ej resorberbar multifil Ethibond 275cm grön V-37 40mm"
+},
+"A248739": {
+"lev": "B409TG",
+"namn": "Sutur ej resorberbar multifil Ethibond 550cm grön LR 75mm"
+},
+"A2735465": {
+"lev": "W31C",
+"namn": "Benvax hemostatika 2.5gr ej resorberbar försvinner med tiden"
+},
+"100201": {
+"lev": "68113",
+"namn": "Sugset Medena dubbelbockad 22cm Ch18,5 slang 3,5m Ø 5,5x8mm"
+},
+"66607": {
+"lev": "68409",
+"namn": "Dränageset med troakar med sugboll uppspåse nr 10 effekt 75mm Hg"
+},
+"66608": {
+"lev": "68410",
+"namn": "Dränageset med troakar med sugboll uppspåse nr 14 effekt 75mm Hg"
+},
+"62521": {
+"lev": "41475",
+"namn": "Op-handske, latexfri, dubbel, blå+ofärg,hydrogel 7,5"
+},
+"56667": {
+"lev": "75160",
+"namn": "Op-handske, latex, överhandske, ofärg, hydrogel 6,0"
+},
+"56668": {
+"lev": "75165",
+"namn": "Op-handske, latex, överhandske, ofärg, hydrogel 6,5"
+},
+"56669": {
+"lev": "75170",
+"namn": "Op-handske, latex, överhandske, ofärg, hydrogel 7,0"
+},
+"56670": {
+"lev": "75175",
+"namn": "Op-handske, latex, överhandske, ofärg, hydrogel 7,5"
+},
+"56671": {
+"lev": "75180",
+"namn": "Op-handske, latex, överhandske, ofärg, hydrogel 8,0"
+},
+"62308": {
+"lev": "75185",
+"namn": "Op-handske, latex, överhandske, ofärg, hydrogel 8,5"
+},
+"51715": {
+"lev": "60765",
+"namn": "Op-handske, latex, dubbel, grön+ofärg, hydrogel 6,5"
+},
+"51716": {
+"lev": "60770",
+"namn": "Op-handske, latex, dubbel, grön+ofärg, hydrogel 7,0"
+},
+"51717": {
+"lev": "60775",
+"namn": "Op-handske, latex, dubbel, grön+ofärg, hydrogel 7,5"
+},
+"51718": {
+"lev": "60780",
+"namn": "Op-handske, latex, dubbel, grön+ofärg, hydrogel 8,0"
+},
+"62304": {
+"lev": "60785",
+"namn": "Op-handske, latex, dubbel, grön+ofärg, hydrogel 8,5"
+},
+"66737": {
+"lev": "860102",
+"namn": "Operationsrock förstärkt classic L-L längd 131cm bröstvidd 54cm"
+},
+"60325": {
+"lev": "860111",
+"namn": "Operationsrock förstärkt classic 2 handdXXL-XL 161cm bröstvidd 66cm"
+},
+"A116485299": {
+"lev": "222983",
+"namn": "Suturankare gii qaplus orthocord"
+},
+"A116442516": {
+"lev": "KWHS0010A-S",
+"namn": "K-WIRE 1.0 x 150mm t/t Steril"
+},
+"A116442522": {
+"lev": "KWHS0010B-S",
+"namn": "K-Wire 1.2 x 150mm t/t steril"
+},
+"A116442541": {
+"lev": "KWHS0017-S",
+"namn": "K-WIRE 1.6 x 150mm t/r steril"
+},
+"91183": {
+"lev": "340006075",
+"namn": "Op-handske, latexfri, underhandske, extra kemikalietålig, grön 7,5"
+},
+"92057": {
+"lev": "4616200V",
+"namn": "Spruta injektions Luer 20ml graderad 1mlexcentrisk"
+},
+"85852": {
+"lev": "10700",
+"namn": "Infusionsaggregat m luftning 180cm Filterstop hydrofilt/luftstopp"
+},
+"A347397": {
+"lev": "M00556001",
+"namn": "Ledare med rak spets dubbeländad 0.035 260cm Hydra-Jag"
+},
+"16021907345132": {
+"lev": "1601-26",
+"namn": "Embolectomikateter 2 Fr 60 cm"
+},
+"16021907345060": {
+"lev": "1601-34",
+"namn": "Embolectomikateter 3 Fr 40 cm"
+},
+"16021907345113": {
+"lev": "1601-38",
+"namn": "Embolectomikateter 3 Fr 80 cm"
+},
+"16021907345077": {
+"lev": "1601-44",
+"namn": "Embolectomikateter 4 Fr 40 cm"
+},
+"16021907345046": {
+"lev": "1601-48",
+"namn": "Embolectomikateter 4 Fr 80 cm"
+},
+"16021907345093": {
+"lev": "1601-58",
+"namn": "Embolectomikateter 5 Fr 80 cm"
+},
+"13112711030171": {
+"lev": "2102-09",
+"namn": "Pruitt Irrigation Occlusion kateter 9 Fr"
+},
+"A2162495": {
+"lev": "EGIAUSHORT",
+"namn": "Handtag till stapler endo gia ultra kort12mm, 6 cm"
+},
+"A247788": {
+"lev": "MCS20",
+"namn": "Clips, ej resorberbar Ligaclip förladdad20 titanium small 23,8cm"
+},
+"A2707745": {
+"lev": "UPA3030",
+"namn": "Lättviktsnät Ultrapro advanced mesh 30x30cm"
+},
+"A1163028": {
+"lev": "PL579T",
+"namn": "Clips Ti-P, medium-large, 8,1x7,9mm 8clips/magasin"
+},
+"A2159381": {
+"lev": "TEM1515G",
+"namn": "Självfixerande bråcknät, polyester Progrip TEM/PLA 15x15cm"
+},
+"13081310301305": {
+"lev": "IGK1407S.",
+"namn": "InterGard K Graft Silver 14x7mm"
+},
+"13081310301432": {
+"lev": "IGK1608S.",
+"namn": "InterGard K Graft Silver 16x8mm"
+},
+"13081310301455": {
+"lev": "IGK1809S.",
+"namn": "InterGard K Graft Silver 18x9mm"
+},
+"13081310301513": {
+"lev": "IGK2010S.",
+"namn": "InterGard K Graft Silver 20x10mm"
+},
+"13081310301544": {
+"lev": "IGK2211S.",
+"namn": "InterGard K Graft Silver 22x11mm"
+},
+"13081310301713": {
+"lev": "IGK2412S.",
+"namn": "InterGard K Graft Silver 24x12mm"
+},
+"A470786": {
+"lev": "7M10A",
+"namn": "Sutur kärlgraft ej resorberbar 6-0 CV-7 taper Point 1/2c 76 cm"
+},
+"A470769": {
+"lev": "6M12A",
+"namn": "Sutur kärlgraft ej resorberbar 5-0 CV-6 taper Point 1/2c 76 cm"
+},
+"12091313580927": {
+"lev": "H060010",
+"namn": "Propaten graft 6mm 10cm"
+},
+"12091313580964": {
+"lev": "HT060040",
+"namn": "Propaten graft 6mm 40cm"
+},
+"12091313580982": {
+"lev": "HT060080",
+"namn": "Propaten graft 6mm 80cm"
+},
+"12091313580999": {
+"lev": "HT080040",
+"namn": "Propaten graft 8mm 40cm"
+},
+"12091313581016": {
+"lev": "HT080080",
+"namn": "Propaten graft 8mm 80cm"
+},
+"11061510290974": {
+"lev": "IGK0008/40S",
+"namn": "InterGard K Graft silver 8mm 40cm"
+},
+"12091313581035": {
+"lev": "H470045",
+"namn": "Propaten graft 4-7mm 45cm"
+},
+"12091313581055": {
+"lev": "HT066080",
+"namn": "Propaten graft med ringar 6mm 80cm"
+},
+"12091313581072": {
+"lev": "HT087080",
+"namn": "Propaten graft med ringar 8mm 80cm"
+},
+"A247852": {
+"lev": "TX30G",
+"namn": "Linjära skärande stapler, Proximate stapler 30mm linjär grön"
+},
+"A247855": {
+"lev": "TX60G",
+"namn": "Linjära skärande stapler,Proximate stapler 30mm linjär grön"
+},
+"60483": {
+"lev": "",
+"namn": "UTGÅENDE Subcutan venport set CelsiteST305L SM set silikon 8,5F IV"
+},
+"60478": {
+"lev": "",
+"namn": "Subcutan venport set Celsite ST301 ST set sil 8,5Fr IV"
+},
+"97253": {
+"lev": "1298132",
+"namn": "Tamponad 32-trådig med rtg-tråd 10cmx300cm"
+},
+"A2804156": {
+"lev": "05-2-003",
+"namn": "Suturbootis standard gul, 1,57x11,13mm 2par/dyna, 5 dynor/box: 20st/fp"
+},
+"A2804155": {
+"lev": "05-1-015",
+"namn": "Suturbootis blandade färger, 1,57x11,13mm 5 par/dyna, 5 dynor/box: 50st/fp"
+},
+"16022207314083": {
+"lev": "SOFT33.",
+"namn": "Softjaw insert 33mm"
+},
+"16022207314109": {
+"lev": "SOFT61.",
+"namn": "Softjaw insert 61mm"
+},
+"11080413034606": {
+"lev": "HEK06/75CPUT.",
+"namn": "Hemacarotid Patch 6x75mm"
+},
+"A2159347": {
+"lev": "SYM2015F",
+"namn": "Compositnät Symbotex stex thr 20x15cm polyester"
+},
+"A2159357": {
+"lev": "SYM2520F",
+"namn": "Compositnät Symbotex stex thr 25x20cm polyester"
+},
+"A2162328": {
+"lev": "TA4548S",
+"namn": "Stapler linjär öppet bruk, 45 mm, mediumtjock vävnad. Färg grön."
+},
+"A2162316": {
+"lev": "TA6048S",
+"namn": "Stapler linjär öppet bruk, 60 mm, mediumtjock vävnad. Färg grön."
+},
+"A247623": {
+"lev": "MIC4036",
+"namn": "Clips suturlåsning resorberbar lapra-ty fissa fili (6)"
+},
+"A323824": {
+"lev": "V1214E",
+"namn": "Ligatur resorberbar multifil Vicryl 4-0 5x70cm lila utan nål"
+},
+"A249180": {
+"lev": "V334H",
+"namn": "Sutur resorberbar multifil vicryl 0 70cmlila CT-2 26mm"
+},
+"A249235": {
+"lev": "V370H",
+"namn": "Sutur resorberbar multifil vicryl 0 90cmlila ctx 48mm"
+},
+"A3179518": {
+"lev": "J246H",
+"namn": "Sutur resorberbar multifil Vicryl 2-0 70cm lila MH-1 31mm"
+},
+"A2995346": {
+"lev": "J602H",
+"namn": "Sutur resorberbar multifil Vicryl 2-0 70cm lila UR-6 26mm"
+},
+"A249167": {
+"lev": "V311H",
+"namn": "Sutur resorberbar multifil vicryl 3-0 70cm lila SH-1 22mm"
+},
+"A3179512": {
+"lev": "J316H",
+"namn": "Sutur resorberbar multifil Vicryl 3-0 70cm lila SH 26mm"
+},
+"A249163": {
+"lev": "V304H",
+"namn": "Sutur resorberbar multifil vicryl 4-0 70cm lila RB-1 17mm"
+},
+"A249338": {
+"lev": "FH1642H",
+"namn": "Sutur resorberbar multifil Vicryl rapide4-0 45cm ofärgad fs-2 19mm"
+},
+"A248451": {
+"lev": "W8400",
+"namn": "Sutur ej resorberbar monofil Prolene 2-075cm blå 2xST-70 70mm"
+},
+"A248298": {
+"lev": "8558H",
+"namn": "Sutur ej resorberbar monofil Prolene 3-090cm blå 2xRB-1 17mm"
+},
+"A248357": {
+"lev": "8975H",
+"namn": "Sutur ej resorberbar monofil Prolene 4-090cm blå 2xV-7 26mm"
+},
+"A248355": {
+"lev": "8934H",
+"namn": "Sutur ej resorberbar monofil Prolene 5-090cm blå 2xV-5 17mm"
+},
+"A248395": {
+"lev": "EH7778H",
+"namn": "Sutur ej resorberbar monofil Prolene 3-0120cm blå 2xV-7 26mm"
+},
+"A248382": {
+"lev": "EH7251H",
+"namn": "Sutur ej resorberbar monofil Prolene 5-075cm blå 2xCC-1 13mm"
+},
+"A248378": {
+"lev": "8707H",
+"namn": "Sutur ej resorberbar monofil Prolene 6-075cm blå 2xCC-1 13mm"
+},
+"A1452830": {
+"lev": "EP8747H",
+"namn": "Sutur ej resorberbar monofil Prolene 7-060cm blå 2xBV175-8 ep 9.3mm"
+},
+"A248544": {
+"lev": "EH7470E",
+"namn": "Sutur ej resorberbar monofil Prolene 8-045cm blå 2xBV130-5 6.5mm"
+},
+"A248409": {
+"lev": "EH7234H",
+"namn": "Sutur ej resorberbar monofil Prolene 6-075cm blå 2xCC vb 9.3mm"
+},
+"A462893": {
+"lev": "W3649",
+"namn": "Sutur resorberbar monofil monocryl 4-0 70cm ofärgad KS 60mm"
+},
+"A2769398": {
+"lev": "X424H",
+"namn": "Sutur ej resorberbar multifil Ethibond 075cm grön CT-1 13mm"
+},
+"A248781": {
+"lev": "6523H",
+"namn": "Sutur ej resorberbar multifil Ethibond 2-0 90cm grön 2xSH 26mm"
+},
+"A2769396": {
+"lev": "X411H",
+"namn": "Sutur ej resorberbar multifil Ethibond 2-0 75cm grön CT-2"
+},
+"A2152455": {
+"lev": "EH6714H",
+"namn": "Ligatur silk 2-0 6x45cm black"
+},
+"85438": {
+"lev": "296470",
+"namn": "Filmförband transparent känslig hud 10x25cm Mepitel Film"
+},
+"54907": {
+"lev": "MS0002",
+"namn": "Hemostatika passiv gelatin standard Spongostan 7x5x1cm"
+},
+"16082612324175": {
+"lev": "66800560.",
+"namn": "Gelbildande förband m fiberstr hög"
+},
+"16082612324201": {
+"lev": "66800561.",
+"namn": "Gelbildande förband m fiberstr hög"
+},
+"91136": {
+"lev": "MS0004",
+"namn": "Hemostatika passiv gelatin anal Spongostan 8x3cm"
+},
+"97251": {
+"lev": "1298114",
+"namn": "Tamponad 32-trådig med rtg-tråd 2cmx500cm"
+},
+"63680": {
+"lev": "0201",
+"namn": "Skalpellblad nr 10 passar handtag 3, 3L,5B, 7, 9, B3"
+},
+"63682": {
+"lev": "0205",
+"namn": "Skalpellblad nr 15 passar handtag 3, 3L,5B, 7, 9, B5"
+},
+"98574": {
+"lev": "0206",
+"namn": "Skalpellblad nr 20 passar handtag 4, 4L,6B"
+},
+"86778": {
+"lev": "R1547",
+"namn": "Suturtejp elastisk vit 6st/kuv förstärkt12x100 mm"
+},
+"66633": {
+"lev": "804555",
+"namn": "Incisionsfilm 45x55cm incisionsyta 45x49cm 25my"
+},
+"67339": {
+"lev": "4610",
+"namn": "Sårdyna med fästkant i non-woven låg abs.förmåga 10x10cm, evercare"
+},
+"67340": {
+"lev": "4615",
+"namn": "Sårdyna med fästkant i non-woven låg abs.förmåga 10x15cm, evercare"
+},
+"67341": {
+"lev": "4620",
+"namn": "Sårdyna med fästkant i non-woven låg abs.förmåga 10x20cm, evercare"
+},
+"67342": {
+"lev": "4625",
+"namn": "Sårdyna med fästkant i non-woven låg abs.förmåga 10x25cm, evercare"
+},
+"A461633": {
+"lev": "X1295H",
+"namn": "Sutur ej resorberbar monofil Prolene 3-0120cm blå 2xMH-1 31mm"
+},
+"85428": {
+"lev": "72680-01",
+"namn": "Hudskydd i silikon, 7,5x10 cm"
+},
+"86587": {
+"lev": "32594",
+"namn": "Elastisk linda blandmaterial steril 130%15cmx5m (2,2m osträckt)"
+},
+"98577": {
+"lev": "GSNCF10MBRCE",
+"namn": "UTGÅENDE Magnetask för 10 nålar med knivbladsavtagare skum nåldyna"
+},
+"106189": {
+"lev": "PS6102E",
+"namn": "Sugslang till sugkurett universalkoppling hane och hona 2mx16mm"
+},
+"13110707454921": {
+"lev": "420290",
+"namn": "Disposable Assessory Kit 3-Arm"
+},
+"13110707454957": {
+"lev": "400180",
+"namn": "Tip cover accessory 10 (box of 10)"
+},
+"13112711030126": {
+"lev": "400077",
+"namn": "8 mm cannula seal (10/12 mm cannula seal)"
+},
+"85634": {
+"lev": "LF4418",
+"namn": "Kärlförslutningsinstrument LigaSure Impact 18 cm anti-stickbehandlad"
+},
+"105826": {
+"lev": "PS6210",
+"namn": "Sugkyrett för exaeres flexibel 10mm"
+},
+"86276": {
+"lev": "6099905WB",
+"namn": "Sugslang kona/kona 3,5m diam 5,6x8,2mm"
+},
+"107006": {
+"lev": "8886803712",
+"namn": "Hudstapler med 35 st Wide staplers 3,25mm Appose"
+},
+"4216": {
+"lev": "68408",
+"namn": "Dränageset utan troakar med sugboll uppspåse nr 18 effekt 75mm Hg"
+},
+"86735": {
+"lev": "2222745",
+"namn": "Gasvävskompress 100% bomull 8-lag 5-pack10x10cm"
+},
+"10041209235239": {
+"lev": "022200",
+"namn": "Dränagepåse steril maxi 500ml"
+},
+"61967": {
+"lev": "185260",
+"namn": "Operationsduk nonwoven 5-pack med röntgentråd 20x40cm grön"
+},
+"86282": {
+"lev": "2450027",
+"namn": "Op-tork nonwoven röntgentråd kontrollkvitto diam 25mm nr 1 gul 5-pack"
+},
+"98618": {
+"lev": "258330",
+"namn": "UTGÅENDE Ärmskydd plast nonvowen med mudd 2-lager grön"
+},
+"98589": {
+"lev": "80190",
+"namn": "Instrumentbordslakan 150x190cm 2-lagers"
+},
+"86164": {
+"lev": "6659",
+"namn": "Incisionsduk med uppsamlingspåse Ioban 74x87cm incisionsyta 42x52cm"
+},
+"98608": {
+"lev": "938851",
+"namn": "Assistansbordspåse förstärkt Foliodrape 3-lager 80x145cm grön"
+},
+"61942": {
+"lev": "699054",
+"namn": "Operationsset Universalset"
+},
+"61946": {
+"lev": "63821",
+"namn": "Ögon/tracheotomilakan 150x195cm"
+},
+"85687": {
+"lev": "PS4611A",
+"namn": "Lamphandtagsskydd för operationslampa Polaris Dräger 1-pack"
+},
+"67883": {
+"lev": "97052713-07",
+"namn": "Operationsset ERCP SÖS"
+},
+"86425": {
+"lev": "489-531",
+"namn": "Skål 2500ml graderad i plast blå styckförpackad"
+},
+"66869": {
+"lev": "97029880-28",
+"namn": "Operationsset Kärlset M4 SÖS"
+},
+"68638": {
+"lev": "97012299-20",
+"namn": "Operationsset Laparatomi-set SÖS"
+},
+"91123": {
+"lev": "97029876-17",
+"namn": "Operationsset Bröstset SÖS"
+},
+"66907": {
+"lev": "97042517-12",
+"namn": "Operationsset Universalset SÖS"
+},
+"68622": {
+"lev": "97005829-27",
+"namn": "Operationsset Aortaset SÖS"
+},
+"86476": {
+"lev": "97061844-17",
+"namn": "Operationsset Robotset Universal SÖS"
+},
+"86475": {
+"lev": "97061834-16",
+"namn": "Operationsset Robotset Benstöd SÖS"
+},
+"A2866516": {
+"lev": "97096174-02",
+"namn": "Operationsset Incisionsset SÖS"
+},
+"GD1": {
+"lev": "",
+"namn": "Kir op 1"
+},
+"GD2": {
+"lev": "",
+"namn": "Kir op 1B"
+},
+"GD3": {
+"lev": "",
+"namn": "Kir op 2"
+},
+"GD4": {
+"lev": "",
+"namn": "Kir op 2B"
+},
+"GD5": {
+"lev": "",
+"namn": "Kir op 3"
+},
+"GD6": {
+"lev": "",
+"namn": "Kir op 3B"
+},
+"GD8": {
+"lev": "",
+"namn": "Kir op 4B"
+},
+"GD9": {
+"lev": "",
+"namn": "Kir op 5"
+},
+"GD10": {
+"lev": "",
+"namn": "Kir op 5B"
+},
+"GD12": {
+"lev": "",
+"namn": "Kir op 6B"
+},
+"GD13": {
+"lev": "",
+"namn": "Kir op 7"
+},
+"GD14": {
+"lev": "",
+"namn": "Kir op 7B"
+},
+"GD15": {
+"lev": "",
+"namn": "Kir op 8"
+},
+"GD16": {
+"lev": "",
+"namn": "Kir op 8B"
+},
+"GD17": {
+"lev": "",
+"namn": "Kir op 9"
+},
+"GD18": {
+"lev": "",
+"namn": "Kir op 9B"
+},
+"GD19": {
+"lev": "",
+"namn": "Kir op 10"
+},
+"GD20": {
+"lev": "",
+"namn": "Kir 10B"
+},
+"GD27": {
+"lev": "",
+"namn": "Kir op 44 Robot GBP"
+},
+"GD25": {
+"lev": "",
+"namn": "Kir op 13"
+},
+"GD31": {
+"lev": "",
+"namn": "Kir op 16"
+},
+"GD33": {
+"lev": "",
+"namn": "Kir op 17"
+},
+"GD37": {
+"lev": "",
+"namn": "Kir op 19"
+},
+"GD294": {
+"lev": "",
+"namn": "Kir op 28"
+},
+"GD39": {
+"lev": "",
+"namn": "Kir op 20"
+},
+"GD281": {
+"lev": "",
+"namn": "Kir Op 21"
+},
+"GD282": {
+"lev": "",
+"namn": "Kir op 35"
+},
+"GD283": {
+"lev": "",
+"namn": "Kir Op 22"
+},
+"GD284": {
+"lev": "",
+"namn": "Kir op 34"
+},
+"GD285": {
+"lev": "",
+"namn": "Kir Op 23"
+},
+"GD286": {
+"lev": "",
+"namn": "Kir op 33"
+},
+"GD287": {
+"lev": "",
+"namn": "Kir op 24"
+},
+"GD290": {
+"lev": "",
+"namn": "Kir op 31"
+},
+"GD291": {
+"lev": "",
+"namn": "Kir op 26"
+},
+"GD293": {
+"lev": "",
+"namn": "Kir op 27"
+},
+"105711": {
+"lev": "ND-2500-SG",
+"namn": "Ultraljudsprobeskyddskit 18x120cm ink Safergel steril 15g"
+},
+"102322": {
+"lev": "EGIAUSTND",
+"namn": "Handtag till stapler endo gia ultra standard 12mm, 16 cm"
+},
+"A3985204": {
+"lev": "CD004",
+"namn": "Preparatpåse 1600ml Inzii 12/15 Retrieval System, engångs 5/fp"
+},
+"A3292472": {
+"lev": "TRIEEA28XT",
+"namn": "Cirkulärstapler 28mm, skaft längd 22 cm.Extra tjock vävnad. Tristaple"
+},
+"A2162519": {
+"lev": "EGIA60AMT",
+"namn": "Magasin endo gia tri-staple, vinklad 60,medium/tjock 60 mm lila"
+},
+"A2162511": {
+"lev": "EGIA45AMT",
+"namn": "Magasin endo gia tri-staple, vinklad 45 mm lila medium/tjock lila"
+},
+"A2162572": {
+"lev": "ONB5STF",
+"namn": "Troakar optisk 5mmx100mm med arbetshylsamed fixation VersaOne std"
+},
+"A448236": {
+"lev": "B12LT",
+"namn": "Troakar med arbetshylsa endopath/x/nbo/wstb/100/12"
+},
+"A2162583": {
+"lev": "ONB5SHF",
+"namn": "Troakar optisk 5mmx70mm med arbetshylsa med fixation VersaOne kort"
+},
+"105689": {
+"lev": "TB003",
+"namn": "Insufflationsslang 3m med hepafilter transparent luer kona engångs"
+},
+"102310": {
+"lev": "PL740SU",
+"namn": "Instrument till avancerad bipolär Caimantrubbig ej böjbar D5/360mm"
+},
+"104060": {
+"lev": "188105",
+"namn": "Operationsduk nonwoven kirurgisk röntgent 3x40cm 5 tork/kuvert"
+},
+"21102914180405": {
+"lev": "470341",
+"namn": "Column drape"
+},
+"A2162482": {
+"lev": "173050G",
+"namn": "Preparatpåse endo catch gold, 190 ml, 12mm"
+},
+"25101414435208": {
+"lev": "PN 470500",
+"namn": "Universaltätning (5-12 mm)"
+},
+"25021310081694": {
+"lev": "1153344",
+"namn": "Kateterpropp"
+},
+"64242": {
+"lev": "150560",
+"namn": "Operationstork gasväv m rtgtråd med kontrollkvitto nr 5 svart 5st"
+},
+"A249123": {
+"lev": "V644H",
+"namn": "Ligatur resorberbar multifil vicryl 3-0 3x45cm ofärgad utan nål"
+},
+"104841": {
+"lev": "60701916",
+"namn": "Suturtejp förstärkt 4st/kuvert förstärkt25x125 mm vit"
+},
+"A249329": {
+"lev": "V4150H",
+"namn": "Sutur resorberbar multifil Vicryl rapide4-0 70cm ofärgad SH 26mm"
+},
+"A2130870": {
+"lev": "PDP339H",
+"namn": "Sutur resorberbar monofil PDS plus triklosan 2-0 70cm lila CT-1 36mm"
+},
+"A249314": {
+"lev": "VCP304H",
+"namn": "Sutur resorberbar multifil Vicryl plus triklosan 4-0 70cm lila RB-1 17mm"
+},
+"A248128": {
+"lev": "8623H",
+"namn": "Sutur ej resorberbar monofil Prolene 2-075cm blå KS 60mm"
+},
+"A2162545": {
+"lev": "VLOCM2145",
+"namn": "Sutur resorberbar med hulling V-loc 2-0 23cm taper point 27mm1/2c lila"
+},
+"62936": {
+"lev": "",
+"namn": "Tappningskateter hydrofil Nelaton utan vätska 20cm Ch 12 vit Lofric"
+},
+"13110707455159": {
+"lev": "410322",
+"namn": "Vessel sealer1"
+},
+"2409": {
+"lev": "68133",
+"namn": "Sugset Medena Midi 3 slitsar 26cm Ch18,5Ø 5,5x8mm slang 3,5m"
+},
+"A3063532": {
+"lev": "WA47787A",
+"namn": "Resektionselektrod Versapoint - Olympus4mm Loop"
+},
+"A3066040": {
+"lev": "ECS33B",
+"namn": "Cirkulärstapler manuell Ethicon 33mm lång"
+},
+"A3985185": {
+"lev": "C0R47",
+"namn": "Troakar blunt ballongr 12x100mm Kii Balloon Blunt tip, engångs 6/fp"
+},
+"A3289113": {
+"lev": "IAS8-DV",
+"namn": "Port till insufflationsslang AIRSEAL Access Port, Optisk"
+},
+"A116433732": {
+"lev": "GTB17",
+"namn": "Preparatpåse Alexis 17cm 6400 ml"
+},
+"A2162571": {
+"lev": "ONB12STF",
+"namn": "Troakar optisk 12mmx100mm arbetshylsa med fixation VersaOne"
+},
+"A3289099": {
+"lev": "ASM-EVAC1-BI",
+"namn": "Insufflationsslang AIRSEAL ASM Robotic Solution slangset med rökfilter"
+},
+"100234": {
+"lev": "C8501",
+"namn": "Sårretraktor/hake Alexis självhållande laparoskopiskt system 2,5-6cm"
+},
+"A548254": {
+"lev": "M0061921320",
+"namn": "Uretärstent Polaris Ultra 6Fx24cm"
+},
+"A548268": {
+"lev": "M0061921330",
+"namn": "Uretärstent Polaris Ultra 6Fx26cm"
+},
+"A2699352": {
+"lev": "PL738SU",
+"namn": "Instrument till avancerad bipolär Caimantrubbig ej böjbar D5/240mm"
+},
+"A3985159": {
+"lev": "CFF03",
+"namn": "Troakar ballong 5x100mm Kii Fios Advanced Fixation, engångs 6/fp"
+},
+"A116474744": {
+"lev": "RF*PS35183M",
+"namn": "Ledare , 0.035\", 180cm, styv, 3cm rak mjuk tip,Radifocus Guide Wire M"
+},
+"105825": {
+"lev": "PS6208",
+"namn": "Sugkyrett för exaeres flexibel 8mm"
+},
+"A448221": {
+"lev": "PN120",
+"namn": "Insufflationskanyl endopath 120mm pneumoneedle"
+},
+"A116463107": {
+"lev": "J-SOSR-100500",
+"namn": "Postpartumballong Bakri 24F 54cm 500ml med instillationskomponenter"
+},
+"A2811586": {
+"lev": "899108",
+"namn": "Lap sug&spol set 5mm/45cm Dubbelspike"
+},
+"66251": {
+"lev": "814775",
+"namn": "Kopparspiral Nova T 380 IUS"
+},
+"85628": {
+"lev": "LF3225",
+"namn": "Kärlförslutning 25mm elektrod 25cm längd34 grader kurvering på käften"
+},
+"96494": {
+"lev": "10012135",
+"namn": "Sugset Extrudan 4,6/6,5mm 40cm rektoskopisug 2,1m"
+},
+"62099": {
+"lev": "0703125001",
+"namn": "Knivelektrod till diatermihandtag 125mm,SafeAir"
+},
+"A3289110": {
+"lev": "IAS12-100LPI",
+"namn": "Port till insufflationsslang AIRSEAL Access Port, Optisk, 12 x 100mm"
+},
+"A3289098": {
+"lev": "ASM-EVAC1",
+"namn": "Insufflationsslang AIRSEAL, ASM Tri-lumen slangset, med rökfilter"
+},
+"64241": {
+"lev": "150360",
+"namn": "Operationstork gasväv m rtgtråd med kontrollkvitto nr 3 blå 5st"
+},
+"A2700164": {
+"lev": "899107",
+"namn": "Lap sug&spol set 5mm/33cm Dubbelspike"
+},
+"67939": {
+"lev": "925982",
+"namn": "Operationsset gynekologiset"
+},
+"96432": {
+"lev": "97058691-07",
+"namn": "Operationsset Hysteroskopi SÖS"
+},
+"91153": {
+"lev": "97107376-03",
+"namn": "Operationsset Sectiobubblan SÖS"
+},
+"96434": {
+"lev": "97011405-21",
+"namn": "Operationsset Tur-set SÖS"
+},
+"66851": {
+"lev": "97011222-16",
+"namn": "Operationsset Gyn Laparascopi SÖS"
+},
+"85694": {
+"lev": "97013225-09",
+"namn": "Operationsset Vaginalset SÖS"
+},
+"91150": {
+"lev": "97100600-01",
+"namn": "Operationsset Kir Rekto/ Vaginalset SÖS"
+},
+"A116343158": {
+"lev": "97133096-00",
+"namn": "Operationsset Placentalösning SÖS"
+},
+"GD81": {
+"lev": "",
+"namn": "KK op 1"
+},
+"GD82": {
+"lev": "",
+"namn": "KK op 1B"
+},
+"GD83": {
+"lev": "",
+"namn": "KK op 2"
+},
+"GD84": {
+"lev": "",
+"namn": "KK op 2B"
+},
+"GD85": {
+"lev": "",
+"namn": "KK op 3"
+},
+"GD86": {
+"lev": "",
+"namn": "KK op 3B"
+},
+"GD87": {
+"lev": "",
+"namn": "KK op 4"
+},
+"GD88": {
+"lev": "",
+"namn": "KK op 4B"
+},
+"GD89": {
+"lev": "",
+"namn": "KK op 5"
+},
+"GD91": {
+"lev": "",
+"namn": "KK op 6"
+},
+"GD92": {
+"lev": "",
+"namn": "KK op 6B"
+},
+"GD93": {
+"lev": "",
+"namn": "KK op 7"
+},
+"97818": {
+"lev": "303172",
+"namn": "Spruta injektions Luer slip 1 ml graderad 0,01 ml"
+},
+"92054": {
+"lev": "4616022V",
+"namn": "Spruta injektions Luer 2ml graderad 0,1ml centrerad"
+},
+"92055": {
+"lev": "4616057V",
+"namn": "Spruta injektions Luer 5ml graderad 0,2ml, excentrisk"
+},
+"92056": {
+"lev": "4616103V",
+"namn": "Spruta injektions Luer 10ml graderad 0,5ml excentrisk"
+},
+"102032": {
+"lev": "393227",
+"namn": "Infusionskanyl säkerhetsprodukt 18Gx45mmgrön BD Venflon Pro Safety"
+},
+"92049": {
+"lev": "TP-MF-B",
+"namn": "Kombinationspropp hane/hona för infusionskanyl/spruta vit"
+},
+"67683": {
+"lev": "85.1016",
+"namn": "Nållancett medium flöde 1,8 mm stickdjup21G grön Safety Lancet"
+},
+"103818": {
+"lev": "10026792",
+"namn": "Spinalkanyl NRFit Sprotte 25G 90mm med 30mm införare"
+},
+"103819": {
+"lev": "10026779",
+"namn": "Spinalkanyl NRFit Sprotte 25G 120mm med 40mm införare"
+},
+"103837": {
+"lev": "4892610NR-01",
+"namn": "Kanyl NRFit för perifer nervblockad injslang atr spets 20G 100mm"
+},
+"101876": {
+"lev": "144668",
+"namn": "Injektionskanyl 22Gx50mm svart Prosum"
+},
+"101877": {
+"lev": "144669",
+"namn": "Injektionskanyl 23Gx25mm blå Prosum"
+},
+"101887": {
+"lev": "144656",
+"namn": "Uppdragningskanyl trubbig/tvärslipad 18Gx50mm rosa singelpack Prosum"
+},
+"1389": {
+"lev": "682245",
+"namn": "Artärkanyl med FloSwitch 20Gx45mm"
+},
+"96740": {
+"lev": "4251620-01",
+"namn": "Infusionskanyl säkerh produkt 18Gx 64 mmu inj port grön 300 PSI"
+},
+"92062": {
+"lev": "200002SG",
+"namn": "Insulinspruta säkerhetsprodukt SOL-Guard0,5ml 29G 12,5mm"
+},
+"92039": {
+"lev": "415122-01",
+"namn": "Injektionsmembran positiv asvslut split septum transparent 400PSI"
+},
+"103873": {
+"lev": "15021030",
+"namn": "Spruta Injektions NRFit Slip 3ml 3-komp gradering 0,1ml"
+},
+"103871": {
+"lev": "10027123",
+"namn": "Spruta Injektions NRFit Slip 1ml 3-komp"
+},
+"103874": {
+"lev": "15021050",
+"namn": "Spruta Injektions NRFit Slip 5ml 3-komp gradering 0,2ml"
+},
+"103875": {
+"lev": "15021100",
+"namn": "Spruta Injektions NRFit Slip 10ml 3-kompgradering 0,2ml"
+},
+"103870": {
+"lev": "4616021",
+"namn": "Spruta Injektions NRFit Slip 20ml 3-kompgradering 1ml"
+},
+"60554": {
+"lev": "393224",
+"namn": "Infusionskanyl säkerh prod 20Gx32mm rosaBD Venflon Pro Safety"
+},
+"103831": {
+"lev": "10027051",
+"namn": "Propp NRFit lock hankoppling"
+},
+"103807": {
+"lev": "8722865",
+"namn": "Förlängningsslang NRFit tryckstabil tillsprutpump 200cm dia 1,3x2,4mm"
+},
+"104708": {
+"lev": "4517501N",
+"namn": "Propp NRFit Hona/Female gul"
+},
+"103799": {
+"lev": "10026975",
+"namn": "Blood patch set NRFit Tuohykanyl 18G 90mm med ledare"
+},
+"60558": {
+"lev": "393230",
+"namn": "Infusionskanyl säkerh prod 14Gx45mm orange BD Venflon Pro Safety"
+},
+"103869": {
+"lev": "4617508F-01",
+"namn": "Spruta injektions NRFit Lock 50ml gradering 1ml 3-komp"
+},
+"60557": {
+"lev": "393229",
+"namn": "Infusionskanyl säkerh prod 16Gx45mm grå BD Venflon Pro Safety"
+},
+"103828": {
+"lev": "15491050",
+"namn": "Uppdragningskanyl NRFit trubbig tvärslipad 18Gx50mm"
+},
+"58507": {
+"lev": "1633",
+"namn": "Venkanylförband fixering av PVK 8,5 x 7cm"
+},
+"85069": {
+"lev": "100/189/060",
+"namn": "Endotrakealtub SACETT, m sug ovan cuff, 6 mm"
+},
+"60555": {
+"lev": "393226",
+"namn": "Infusionskanyl säkerh prod 18Gx32mm grönBD Venflon Pro Safety"
+},
+"60553": {
+"lev": "393222",
+"namn": "Infusionskanyl säkerhetsprodukt 22Gx25mmblå BD Venflon Pro Safety"
+},
+"60556": {
+"lev": "393228",
+"namn": "Infusionskanyl säkerh prod 17Gx45mm vit BD Venflon Pro Safety"
+},
+"91687": {
+"lev": "10583-02",
+"namn": "Blandningsaggregat läkemedel 180cm Spinning Spiros"
+},
+"92048": {
+"lev": "TP-MF",
+"namn": "Kombinationspropp hane/hona för infusionskanyl/spruta röd"
+},
+"96743": {
+"lev": "4251623-01",
+"namn": "Infusionskanyl säkerh produkt 24Gx 32 mmu inj port gul 300 PSI"
+},
+"101822": {
+"lev": "SPE200",
+"namn": "Förlängningsslang tryckstabil till sprutpump innedia 1,0mm längd 200cm"
+},
+"91695": {
+"lev": "10672",
+"namn": "Transfusionsaggregat 180cm slang PVC-fri"
+},
+"102355": {
+"lev": "8701148SP",
+"namn": "Aggregat till infusionspump Spaceline SafeSet PVC-DEHP fri 250 cm"
+},
+"106101": {
+"lev": "688457",
+"namn": "Tryckmätningsset slutet 1-linje röd 130+90cm"
+},
+"61220": {
+"lev": "10010896",
+"namn": "Nästub Wirupren stl 28 längd 170mm"
+},
+"61221": {
+"lev": "10010897",
+"namn": "Nästub Wirupren stl 30 längd 170mm"
+},
+"61222": {
+"lev": "10010898",
+"namn": "Nästub Wirupren stl 32 längd 170mm"
+},
+"83087": {
+"lev": "980202EU",
+"namn": "Blodvärmare Kassett enFlow med 7 cm slang 24h användning"
+},
+"95378": {
+"lev": "688410",
+"namn": "Tryckmätningsset slutet 1-linje röd 185+30cm"
+},
+"85894": {
+"lev": "394600",
+"namn": "Infusionskran 3-vägs för ECMO utan slang"
+},
+"101895": {
+"lev": "10575-02",
+"namn": "Infusionskran 3-vägs evercare 10cm slang3x4,1mm 2injmemb"
+},
+"106174": {
+"lev": "2290ES",
+"namn": "TIVA-set 3-vägs y-koppling 2 SmartSite, 210cm roterande luer-lås"
+},
+"102034": {
+"lev": "714841",
+"namn": "Infusionskran 3-vägs två SWAN-LOCK 100cmslang SELF LOCK green line"
+},
+"68883": {
+"lev": "4550590",
+"namn": "Uppdragningskanyl universal spike m injektionsmembran f flaska grön"
+},
+"23031711015735": {
+"lev": "165250",
+"namn": "R-LOCK backventil"
+},
+"96343": {
+"lev": "8080014-S",
+"namn": "Ledare för intubation engångs stl 14Fr längd 340mm formbar stylet"
+},
+"68136": {
+"lev": "852.01",
+"namn": "Antirefluxventil till magsond dubbellumen"
+},
+"89230": {
+"lev": "87460",
+"namn": "Endotrakealtub SHILEY HI-LO ID 6.0mm"
+},
+"66238": {
+"lev": "4090550",
+"namn": "Överföringsadapter Ecoflac Connect 20mm (M)"
+},
+"100132": {
+"lev": "87470",
+"namn": "Endotrakealtub SHILEY HI-LO ID 7.0mm"
+},
+"105412": {
+"lev": "450228V1",
+"namn": "Venprovtagningskanyl med hållare lång 22G 0,7x38mm svart"
+},
+"84917": {
+"lev": "350-005-000",
+"namn": "Videolaryngoskopblad McGrath MAC blad st3"
+},
+"84919": {
+"lev": "X3-003-000",
+"namn": "Videolaryngoskopblad McGrath MAC X blad st X3"
+},
+"102927": {
+"lev": "16700C",
+"namn": "Infusionskran 3-vägs swivel 10cm slang 96h anv tid"
+},
+"102929": {
+"lev": "4617509F",
+"namn": "Spruta injektions Luer Lock 3-komp 50/60ml graderad 1ml"
+},
+"63382": {
+"lev": "1340.10",
+"namn": "Magsond dubbellumen 10Fr 90cm PUR"
+},
+"88495": {
+"lev": "10035439",
+"namn": "CVK-set för högt tryck trippellumen Altius 7Fr 15cm"
+},
+"85070": {
+"lev": "100/189/070",
+"namn": "Endotrakealtub, SACETT, m sug ovan cuff,7 mm"
+},
+"63384": {
+"lev": "1340.12",
+"namn": "Magsond dubbellumen 12Fr 120cm PUR"
+},
+"63390": {
+"lev": "1340.16",
+"namn": "Magsond dubbellumen 16Fr 120cm PUR"
+},
+"63393": {
+"lev": "1340.18",
+"namn": "Magsond dubbellumen 18Fr 120cm PUR"
+},
+"61368": {
+"lev": "671500",
+"namn": "Slangset Traumaset Fluido komplett, 2 spikes, 1 500 mm infusionsslang"
+},
+"105761": {
+"lev": "957-204",
+"namn": "Blodgasspruta 0,7- 1,0 ml aspirator med blandningskula Radiometer"
+},
+"105410": {
+"lev": "LA21920",
+"namn": "Lueradapter med backventil engångs Sol-M"
+},
+"104945": {
+"lev": "C-CAE-14.0-70-FIC-SP",
+"namn": "Ledare för intubation 14Fr 70cm med bougiespets"
+},
+"103789": {
+"lev": "4450045N",
+"namn": "Epiduralset NRFit kundanpassat 18G"
+},
+"103826": {
+"lev": "4470046N",
+"namn": "Spinalset NRFit kundanpassat 25G 88mm"
+},
+"96303": {
+"lev": "8203000-S",
+"namn": "Larynxmask i-gel stl 3 engångs med sugkanal utan uppblåsbar kuff"
+},
+"96304": {
+"lev": "8204000-S",
+"namn": "Larynxmask i-gel stl 4 engångs med sugkanal utan uppblåsbar kuff"
+},
+"96305": {
+"lev": "8205000-S",
+"namn": "Larynxmask i-gel stl 5 engångs med sugkanal utan uppblåsbar kuff"
+},
+"65260": {
+"lev": "60881640",
+"namn": "Sugkateter rak 40cm nr 16 orange"
+},
+"65258": {
+"lev": "60881440",
+"namn": "Sugkateter rak 40cm nr 14 grön"
+},
+"107737": {
+"lev": "97124863-02",
+"namn": "Dukningsset för CVK vuxen"
+},
+"102033": {
+"lev": "900406",
+"namn": "Injektionskanyl 14Gx80mm ljusgrön KD-FINE"
+},
+"101880": {
+"lev": "144673",
+"namn": "Injektionskanyl 27Gx19mm grå Prosum"
+},
+"100143": {
+"lev": "87480",
+"namn": "Endotrakealtub SHILEY HI-LO ID 8.0mm"
+},
+"103840": {
+"lev": "4892608NR-01",
+"namn": "Kanyl NRFit för perifer nervblockad inj slang atr spets 22G 80mm"
+},
+"103839": {
+"lev": "4892605NR-01",
+"namn": "Kanyl NRFit för perifer nervblockad inj slang atr spets 22G 50mm"
+},
+"103775": {
+"lev": "4890047N",
+"namn": "Perifer nervblockad kundanpassat set NRFit vuxen"
+},
+"63784": {
+"lev": "4617207V",
+"namn": "Spruta injektions Luer Lock 3-komp 20ml graderad 1ml"
+},
+"95532": {
+"lev": "BC324SU",
+"namn": "Sax rak 14,5cm"
+},
+"101182": {
+"lev": "63012",
+"namn": "Skydd för röntgenrör rund 140cm"
+},
+"106226": {
+"lev": "97135440-04",
+"namn": "Dukningsset Angioset SÖS/Karolinska"
+},
+"99389": {
+"lev": "97060533-10",
+"namn": "Nefrostomi - CDK-PTC-KS,ProcedurePak®"
+},
+"100082": {
+"lev": "97122501-03",
+"namn": "Röntgen Nefrostomi SÖS,ProcedurePak®"
+},
+"19110810235002": {
+"lev": "828300",
+"namn": "ANGIOGRAFILAKAN 240X370CM S"
+},
+"22020314340560": {
+"lev": "M001442011.",
+"namn": "FLOWSWITCH (BOX 24)"
+},
+"A2793202": {
+"lev": "MSS031-Y",
+"namn": "Spruta 3ml Male luer Gul,Medallion®"
+},
+"A2785602": {
+"lev": "SC-035-090",
+"namn": "Supportkateter, Rak, OTW, 0.035, TrailBlazer"
+},
+"A2785604": {
+"lev": "SC-035-150",
+"namn": "Supportkateter, Rak, OTW, 0.035, TrailBlazer"
+},
+"A527134": {
+"lev": "MC-PP27131",
+"namn": "Microkateter hydrofil med ledare 0.021\", 2.7Fr, 130cm,Progreat"
+},
+"A3330444": {
+"lev": "MC-PP27151",
+"namn": "Microkateter hydrofil med ledare 0.021\",2.7Fr, 150cm,Progreat"
+},
+"19111910363261": {
+"lev": "MAK-NV-016",
+"namn": "Micropunktionsset,6F kateter,nål 21Gx15cm, ledare 60cmx0,018 rak tipp"
+},
+"A2148117": {
+"lev": "M001491321",
+"namn": "Ledare, 0,035, 150cm, J-Curved, 3 mm J, Moveable Core, Starter"
+},
+"A2793082": {
+"lev": "TF14180S",
+"namn": "Mikroledare 0.014\", 180 cm, rak tipp, formbar,True Form"
+},
+"A116609650": {
+"lev": "G47421",
+"namn": "Embolisering coil med fibrer, 018\", D:8/4mm"
+},
+"A116609646": {
+"lev": "G47417",
+"namn": "Embolisering coil med fibrer, 018\", D:4/2mm"
+},
+"A3332769": {
+"lev": "EC25100",
+"namn": "Embolisation Gelatin, 100 mg, 2.5 mm kuber,EmboCube"
+},
+"A3332767": {
+"lev": "EC50100",
+"namn": "Embolisation Gelatin, 100 mg, 5 mm kuber,EmboCube"
+},
+"A2782766": {
+"lev": "",
+"namn": "Coil .018\" 14cmx8mm Platina Nester 18"
+},
+"A116609633": {
+"lev": "G47330",
+"namn": "Embolisering coil med fibrer, 018\", L:14cm, D:8mm"
+},
+"A116609671": {
+"lev": "G47519",
+"namn": "Embolisering coil med fibrer, 035\", D: 4/3mm"
+},
+"A116609672": {
+"lev": "G47520",
+"namn": "Embolisering coil med fibrer, 035\", D: 5/3mm"
+},
+"A116609673": {
+"lev": "G47521",
+"namn": "Embolisering coil med fibrer, 035\", D: 6/3mm"
+},
+"A116609680": {
+"lev": "G47522",
+"namn": "Embolisering coil med fibrer, 035\", D: 7/3mm"
+},
+"A116609661": {
+"lev": "G47355",
+"namn": "Embolisering coil med fibrer, 035\", L:14cm, D: 8mm"
+},
+"A116609669": {
+"lev": "G47363",
+"namn": "Embolisering coil med fibrer, 035\", L:20cm, D: 6mm"
+},
+"A116609666": {
+"lev": "G47360",
+"namn": "Embolisering coil med fibrer, 035\", L:20cm, D: 18mm"
+},
+"A116609663": {
+"lev": "G47357",
+"namn": "Embolisering coil med fibrer, 035\", L:20cm, D: 12mm"
+},
+"A116609630": {
+"lev": "G47327",
+"namn": "Embolisering coil med fibrer, 018\", L:14cm, D:4mm"
+},
+"A116609632": {
+"lev": "G47329",
+"namn": "Embolisering coil med fibrer, 018\", L:14cm, D:6mm"
+},
+"A344066": {
+"lev": "MWCE-18S-3/2-TORNADO",
+"namn": "Embolisering coil med fibrer, 018\", D:3/2mm,Tornado® 18"
+},
+"A116609647": {
+"lev": "G47418",
+"namn": "Embolisering coil med fibrer, 018\", D:5/2mm"
+},
+"A116609645": {
+"lev": "G47415",
+"namn": "Embolisering coil med fibrer, 018\", D:10/4mm"
+},
+"A116609634": {
+"lev": "G47331",
+"namn": "Embolisering coil med fibrer, 018\", L:3cm, D:2mm"
+},
+"A334092": {
+"lev": "M0017600251",
+"namn": "PVA partiklar (\"flakes\") 150-250µm, Contour"
+},
+"A334095": {
+"lev": "M0017600651",
+"namn": "PVA partiklar (\"flakes\") 500-710µm, Contour"
+},
+"104085": {
+"lev": "60701145",
+"namn": "Filmförband transparent duschbart 20x30cm Mediplast"
+},
+"105705": {
+"lev": "610-1120",
+"namn": "Ultraljudsprobeskydd 14 x 244 cm"
+},
+"101909": {
+"lev": "B956017",
+"namn": "Spruta injektions Luer Lock 3-komp 1ml grad 0,01ml centrisk"
+},
+"A299009": {
+"lev": "XX*RF06",
+"namn": "Arteriell förslutningsdevice, radialis TR Band Standard (up to 24 cm)"
+},
+"A321450": {
+"lev": "H74916599422",
+"namn": "Diagnostisk kateter Impulse 6F PIG 155 110CM 5-pack"
+},
+"A116505043": {
+"lev": "LABS-200-J",
+"namn": "Punktionsset TransJug leveraccess,Liver Access and Biopsy Set"
+},
+"A3327551": {
+"lev": "TSET1016",
+"namn": "Punktionsnål TIPS Sheath + TIPS Needle 10 Fr,,GORE TIPS Set"
+},
+"A3064746": {
+"lev": "",
+"namn": "Soft-Vu Braided Renal (5F/65cm/.038\")"
+},
+"A2785981": {
+"lev": "PV-5-15-3D",
+"namn": "Coil, avlösbar, 5mmx15cm 3D Concerto"
+},
+"A2785992": {
+"lev": "PV-6-20-3D",
+"namn": "Coil, avlösbar, 6mmx20cm 3D Concerto"
+},
+"A2785993": {
+"lev": "PV-7-30-3D",
+"namn": "Coil, avlösbar, 7mmx30cm 3D Concerto"
+},
+"A2785996": {
+"lev": "PV-10-30-3D",
+"namn": "Coil, avlösbar, 10mmx30cm 3D Concerto"
+},
+"A2144546": {
+"lev": "RM*RS5C10PQ",
+"namn": "Introducer radialis SLENDER Mcoat 5Frx10cm S 0.018'GW 22Gx35mm MNd"
+},
+"A3332641": {
+"lev": "29HC2015045",
+"namn": "Mikrokateter 2.0F 150 cm 45° vinklad tipp,Merit Pursue"
+},
+"A3332644": {
+"lev": "29HC20150SN",
+"namn": "Mikrokateter 2.0F 150 cm swan-neck tipp,Merit Pursue"
+},
+"A1442567": {
+"lev": "S420GH",
+"namn": "Emboliseringspartiklar , 300-500 µm, 2 ml i spruta,Embosphere®"
+},
+"19111910363249": {
+"lev": "682225",
+"namn": "Pressure Accessory.COMP Adapter Male/Male"
+},
+"A2785990": {
+"lev": "PV-4-8-3D",
+"namn": "Coil, avlösbar, 4mmx8cm 3D Concerto"
+},
+"A2785985": {
+"lev": "PV-3-4-3D",
+"namn": "Coil, avlösbar, 3mmx4cm 3D Concerto"
+},
+"A2785994": {
+"lev": "PV-8-30-3D",
+"namn": "Coil, avlösbar, 8mmx30cm 3D Concerto"
+},
+"A2785995": {
+"lev": "PV-9-30-3D",
+"namn": "Coil, avlösbar, 9mmx30cm 3D Concerto"
+},
+"A2785973": {
+"lev": "PV-14-40-3D",
+"namn": "Coil, avlösbar, 14mmx40cm 3D Concerto"
+},
+"A2785989": {
+"lev": "PV-18-40-3D",
+"namn": "Coil, avlösbar, 18mmx40cm 3D Concerto"
+},
+"A2157832": {
+"lev": "PV-20-50-HELIX",
+"namn": "Coil, avlösbar, 20mmx50cm Helix/Concerto"
+},
+"A2785998": {
+"lev": "PV-16-40-3D",
+"namn": "Coil, avlösbar, 16mmx40cm 3D Concerto"
+},
+"A2785997": {
+"lev": "PV-12-40-3D",
+"namn": "Coil, avlösbar, 12mmx40cm 3D Concerto"
+},
+"A2785999": {
+"lev": "PV-4-12-3D",
+"namn": "Coil, avlösbar, 4mmx12cm 3D Concerto"
+},
+"A116609628": {
+"lev": "G47325",
+"namn": "Embolisering coil med fibrer, 018\", L:14cm, D:10mm"
+},
+"88484": {
+"lev": "10035437",
+"namn": "CVK-set för högt tryck enkellumen Altius7Fr 15cm"
+},
+"91902": {
+"lev": "SAC-02318-PBX",
+"namn": "Artärkateterset Seldinger 18Gx23cm"
+},
+"68846": {
+"lev": "4269071",
+"namn": "Infusionskanyl 24GX19mm med injektionsport gul Vasofix Certo"
+},
+"91903": {
+"lev": "SAC-00820-PBX",
+"namn": "Artärkateterset Seldinger 20Gx8cm"
+},
+"103791": {
+"lev": "4513800N-01",
+"namn": "Konnector NRFit för epiduralkateter 20/24G Krokodilklämma"
+},
+"103790": {
+"lev": "4515501N-01",
+"namn": "Bakteriefilter NRFit till epiduralkateter 0,2µm"
+},
+"101886": {
+"lev": "4550591",
+"namn": "Uppdragningskanyl universal Spike med injektionsmembran f flaska blå"
+},
+"58506": {
+"lev": "1610",
+"namn": "Venkanylförband fixering av PVK för barn, 5 x 5,7 cm"
+},
+"68617": {
+"lev": "956-623",
+"namn": "Blodgasspruta 0,7-1,5 ml 25G x 16 mm medblandningskula Radiometer"
+},
+"102925": {
+"lev": "8250719SP",
+"namn": "Aggregat till infusionspump Infusomat Space Line Flush-set"
+},
+"103253": {
+"lev": "61411060",
+"namn": "Endotrakealtub HVLP-kuff mikrolaryngoskopi MLT Murphy-hål strl 6,0mm"
+},
+"103252": {
+"lev": "61411050",
+"namn": "Endotrakealtub HVLP-kuff mikrolaryngoskopi MLT Murphy-hål strl 5,0mm"
+},
+"97761": {
+"lev": "4092961",
+"namn": "Förlängningsslang spiral mikro 700cm"
+},
+"84681": {
+"lev": "689147",
+"namn": "Tryckmätningsset öppet 1-linje för CVP, blå 150+25cm"
+},
+"89228": {
+"lev": "87450",
+"namn": "Endotrakealtub SHILEY HI-LO ID 5.0mm"
+},
+"89229": {
+"lev": "87455",
+"namn": "Endotrakealtub SHILEY HI-LO ID 5.5mm"
+},
+"89226": {
+"lev": "87440",
+"namn": "Endotrakealtub SHILEY HI-LO ID 4.0mm"
+},
+"89227": {
+"lev": "87445",
+"namn": "Endotrakealtub SHILEY HI-LO ID 4.5mm"
+},
+"89224": {
+"lev": "87430",
+"namn": "Endotrakealtub SHILEY HI-LO ID 3.0mm"
+},
+"89225": {
+"lev": "87435",
+"namn": "Endotrakealtub SHILEY HI-LO ID 3.5mm"
+},
+"96041": {
+"lev": "86233",
+"namn": "Endotrakealtub standard utan kuff Murphy-hål engångs stl 2.5mm"
+},
+"95701": {
+"lev": "VMP400",
+"namn": "Adaptor nållös till MHD6AZR5 tryckmätningsset artär"
+},
+"63387": {
+"lev": "1340.14",
+"namn": "Magsond dubbellumen 14Fr 120cm PUR"
+},
+"91936": {
+"lev": "9001P-NO-005",
+"namn": "Intraosseös nål 25 mm EZ-10 vuxen blå inkl förband"
+},
+"91937": {
+"lev": "9079P-NO-005",
+"namn": "Intraosseös nål 45 mm EZ-10 lång vuxen gul inkl förband"
+},
+"84918": {
+"lev": "350-013-000",
+"namn": "Videolaryngoskopblad McGrath MAC blad st4"
+},
+"88504": {
+"lev": "10035441",
+"namn": "CVK-set för högt tryck femlumen 9Fr 15cm"
+},
+"99766": {
+"lev": "110201030031",
+"namn": "Venprovtagningsset SOL-CARE 21G sticksäker nål 19mm slang 305mm"
+},
+"99767": {
+"lev": "110201030032",
+"namn": "Venprovtagningsset SOL-CARE 23G sticksäker nål 19mm slang 178mm"
+},
+"62665": {
+"lev": "60881225",
+"namn": "Sugkateter rak 25cm nr 12 vit"
+},
+"62664": {
+"lev": "60881025",
+"namn": "Sugkateter rak 25cm nr 10 svart"
+},
+"107217": {
+"lev": "10035442",
+"namn": "CVK-set för högt tryck enkellumen Altius7Fr 20cm"
+},
+"92990": {
+"lev": "8888211216",
+"namn": "CDK-set raka skänklar Mahurkar Elite 13,5Frx16cm"
+},
+"88505": {
+"lev": "10035446",
+"namn": "CVK-set för högt tryck femlumen 9Fr 20cm"
+},
+"92991": {
+"lev": "8888211220",
+"namn": "CDK-set raka skänklar Mahurkar Elite 13,5Frx20cm"
+},
+"86739": {
+"lev": "810222",
+"namn": "Trakealkompress, måttlig absorption, 7,5x10cm"
+},
+"91789": {
+"lev": "C-PPD-850-IMH",
+"namn": "Pleuradränage 8,5FR 15cm 6sidohål böjd ledare nål 18G 7cm"
+},
+"85071": {
+"lev": "100/189/080",
+"namn": "Endotrakealtub, SACETT, m sug ovan cuff,8 mm"
+},
+"103801": {
+"lev": "8700132SP",
+"namn": "Aggregat NRFit t infusionspump InfusomatSpace och space plus 300cm"
+},
+"92992": {
+"lev": "8888211224",
+"namn": "CDK-set raka skänklar Mahurkar Elite 13,5Frx24cm"
+},
+"62666": {
+"lev": "60881425",
+"namn": "Sugkateter rak 25cm nr 14 grön"
+},
+"104968": {
+"lev": "42221210",
+"namn": "Tempkateter Urinkateter strl 12 Fr/Ch längd 40 cm"
+},
+"84872": {
+"lev": "CSC112",
+"namn": "Sugkateter för tub 12Fr 72h Vuxen/Pediatrisk"
+},
+"84875": {
+"lev": "CSC112T",
+"namn": "Sugkateter för trach 12Fr 72h Vuxen/Pediatrisk"
+},
+"65434": {
+"lev": "079.0017",
+"namn": "Behållare 0,8 liter m förtjockningsmedeltill pleuradränagepump Thopaz"
+},
+"65430": {
+"lev": "079.0021",
+"namn": "Enkelslang steri, 1,5 meter till pleuradränagepump Thopaz"
+},
+"102877": {
+"lev": "9158121",
+"namn": "Suturset engångs med metallinstrument"
+},
+"102358": {
+"lev": "8250146",
+"namn": "Förlängningsslang till sprutpump 300cm"
+},
+"59056": {
+"lev": "60881653",
+"namn": "Sugkateter rak 53cm nr 16 orange"
+},
+"65259": {
+"lev": "60881453",
+"namn": "Sugkateter rak 53cm nr 14 grön"
+},
+"104509": {
+"lev": "2250003",
+"namn": "Non-wovenkompress 2-pack 4-lag 7,5x7,5cm"
+},
+"106160": {
+"lev": "450040",
+"namn": "Venprovtagningskanyl utan hållare 21G 0,8x38mm Vacuette grön"
+},
+"59031": {
+"lev": "368610",
+"namn": "UTGÅENDE Venprovtagningskanyl 22G0,7x32mm sticks Eclipse svart"
+},
+"05010509332347": {
+"lev": "100/120/300",
+"namn": "Ledare engångs No 3 till tub 8,5 - 11,0"
+},
+"05010509332275": {
+"lev": "100/120/200",
+"namn": "Ledare engångs No 2 till tub 5,0 - 8.0 m"
+},
+"67103": {
+"lev": "PIC0220CE",
+"namn": "Dränage/kateterfixering för 2-lum CVK"
+},
+"103792": {
+"lev": "4637110",
+"namn": "LOR-spruta NRFit Slip 8ml parabolisk gradering"
+},
+"107213": {
+"lev": "63619",
+"namn": "Operationshandduk 75x90cm 2-lagers"
+},
+"85840": {
+"lev": "8250833SP",
+"namn": "Aggregat till infusionspump Infusomat Spaceline Enteral ENFit 320cm"
+},
+"61358": {
+"lev": "444821",
+"namn": "Infusionskranblock 3-ingångar Multiflow SWAN-LOCK 150cm slang"
+},
+"68470": {
+"lev": "444822",
+"namn": "Infusionskranblock 5-ingångar Multiflow SWAN-LOCK 150cm slang"
+},
+"65257": {
+"lev": "60881253",
+"namn": "Sugkateter rak 53cm nr 12 vit"
+},
+"65255": {
+"lev": "60881053",
+"namn": "Sugkateter rak 53cm nr 10 svart"
+},
+"106390": {
+"lev": "EN0120",
+"namn": "Enteralspruta Caina Medical 20ml ENFit engångs"
+},
+"93003": {
+"lev": "AW-16402",
+"namn": "J-ledare till barn-CVK 0,46mmx68cm"
+},
+"99059": {
+"lev": "875728",
+"namn": "Enteralspruta KD-JECT E 60ml ENFit engångs"
+},
+"61454": {
+"lev": "HM002",
+"namn": "Buktryckmätningsset FoleyManometer för mätning via urinblåsan"
+},
+"88496": {
+"lev": "10035444",
+"namn": "CVK-set för högt tryck trippellumen Altius 7Fr 20cm"
+},
+"107055": {
+"lev": "63628",
+"namn": "Hålduk häftande flexibel 2-delad 2-lagers 75x100cm"
+},
+"67101": {
+"lev": "9150022",
+"namn": "Omläggningsset med tråg, 5 torkar 25-30mm pincett, omslagsduk"
+},
+"56962": {
+"lev": "3600-100",
+"namn": "Thoraxdränage Oasis vux/barn torr sugregulator inkl vatten 2100 ml"
+},
+"18101108141727": {
+"lev": "27779",
+"namn": "EDMS 46129 Euro Becker II Blue PT LN"
+},
+"95909": {
+"lev": "477001000",
+"namn": "Flexibelt videoskop till Ambu aScope 4 Broncho Regular"
+},
+"95910": {
+"lev": "478001000",
+"namn": "Flexibelt videoskop till Ambu aScope 4 Broncho Large"
+},
+"A3031894": {
+"lev": "510001000",
+"namn": "Nasopharyngoskop Ambu aScope 4 RhinoLaryngo dia 3.0 mm"
+},
+"99906": {
+"lev": "128.14122",
+"namn": "Perifer venkateter Midline nitinolledarekomplett set 4Fr längd 12cm"
+},
+"44906": {
+"lev": "60MR223115T",
+"namn": "Förbindelseslang nefrostomi konnektor"
+},
+"96252": {
+"lev": "606224D",
+"namn": "Tvättset för dialys"
+},
+"96489": {
+"lev": "220212V14-40",
+"namn": "Ledare Bougie böjd spets ET tub 6.0 och större O2-genomföring"
+},
+"104944": {
+"lev": "C-CAE-8.0-35-FII",
+"namn": "Ledare för intubation 8Fr längd 35cm medstylet förböjd"
+},
+"96342": {
+"lev": "8080010-S",
+"namn": "Ledare för intubation engångs stl 10Fr längd 340mm formbar stylet"
+},
+"96341": {
+"lev": "8080006-S",
+"namn": "Ledare för intubation formbar 6Fr längd 275mm"
+},
+"55857": {
+"lev": "90604",
+"namn": "Polyuretanskumförband trachealförband, 8,9 x 8,9 cm"
+},
+"86633": {
+"lev": "1685",
+"namn": "Venkanylförband CVK och PICC-line, svettig/fuktig hud, 8,5x11,5cm"
+},
+"104445": {
+"lev": "6150001",
+"namn": "Sårdyna med fästkant i non-woven 5x7cm AST"
+},
+"104447": {
+"lev": "6150004",
+"namn": "Sårdyna med fästkant i non-woven 10x15cmAST"
+},
+"105448": {
+"lev": "824040",
+"namn": "Skalpell Kiato engångs steril Nr10 eggskydd finns"
+},
+"105450": {
+"lev": "824042",
+"namn": "Skalpell Kiato engångs steril Nr12 eggskydd finns"
+},
+"105451": {
+"lev": "824043",
+"namn": "Skalpell Kiato engångs steril Nr15 eggskydd finns"
+},
+"97250": {
+"lev": "1298104",
+"namn": "Tamponad 32-trådig med rtg-tråd 1cmx500cm"
+},
+"67100": {
+"lev": "7150032",
+"namn": "Pincett grön engångs 128 mm"
+},
+"87396": {
+"lev": "595200",
+"namn": "Polyuretanskumförband m. fästkant 7,5x7,5cm Mepilex Border Flex"
+},
+"87397": {
+"lev": "595300",
+"namn": "Polyuretanskumförband m. fästkant 10x10cm Mepilex Border Flex"
+},
+"106576": {
+"lev": "595400",
+"namn": "Polyuretanskumförband m. fästkant 15x15cm Mepilex Border Flex"
+},
+"85349": {
+"lev": "581500",
+"namn": "Polyuretanskumförband fästkant 15x15cm Mepilex Border Flex Lite"
+},
+"97129": {
+"lev": "583300",
+"namn": "Polyuretanskumförband m. fästkant oval, 13x16cm Mepilex Border Flex"
+},
+"85347": {
+"lev": "581200",
+"namn": "Polyuretanskumförband fästkant 7,5x7,5cmMepilex Border Flex Lite"
+},
+"62694": {
+"lev": "294600",
+"namn": "Polyuretanskumförband vätsketransporterande 7,5x8,5cm Mepilex Transfer"
+},
+"62695": {
+"lev": "294700",
+"namn": "Polyuretanskumförband vätsketransporterande 10x12cm Mepilex Transfer"
+},
+"59047": {
+"lev": "60880840",
+"namn": "Sugkateter rak 40cm nr 08 ljusblå"
+},
+"65254": {
+"lev": "60881040",
+"namn": "Sugkateter rak 40cm nr 10 svart"
+},
+"101835": {
+"lev": "MG-245277",
+"namn": "Blandningssystem för cytostatika SyringeAdaptor Lock Chemfort"
+},
+"101837": {
+"lev": "MG-245248",
+"namn": "Blandningssystem för cytostatika Vial Adaptor 13/20mm Chemfort"
+},
+"101833": {
+"lev": "MG-245250",
+"namn": "Blandningssystem för cytostatika Luer Lock Adaptor Chemfort"
+},
+"101839": {
+"lev": "MG-245269",
+"namn": "Blandningssystem för cytostatika Vial Adaptor 32mm Chemfort"
+},
+"84931": {
+"lev": "408200000",
+"namn": "Larynxmask förböjd stl 2 sugkanal 10 Fr intuberingsbar max ETT 5,0"
+},
+"84932": {
+"lev": "408250000",
+"namn": "Larynxmask förböjd stl 2,5 sugkanal 10 Fr intuberingsbar max ETT 5,5"
+},
+"28466": {
+"lev": "663H",
+"namn": "Sutur ej resorberbar monofil Ethilon 3-0fs-1 45cm black"
+},
+"100737": {
+"lev": "C-CAE-14.0-70-FII",
+"namn": "Ledare för intubation 14Fr längd 70cm med stylet"
+},
+"104946": {
+"lev": "C-CAE-19.0-56-AIC",
+"namn": "Tubbytesledare 19Fr 56cm Aintree"
+},
+"58632": {
+"lev": "3345N",
+"namn": "Hudskydd barriärfilm applikator 3ml"
+},
+"107074": {
+"lev": "060022725",
+"namn": "Spruta injektions förfylld m NaCl Luer-Lock 3-komp 20ml 0.9% NaCl"
+},
+"86974": {
+"lev": "270724",
+"namn": "Blandningsystem för antibiotika Hanluerkopppling sluten"
+},
+"86975": {
+"lev": "4550592",
+"namn": "Blandningssystem för antibiotika Uppdragningskanyl"
+},
+"84871": {
+"lev": "CSC110",
+"namn": "Sugkateter för tub 10Fr 72h Vuxen/Pediatrisk"
+},
+"99765": {
+"lev": "110201030030",
+"namn": "Venprovtagningsset SOL-CARE 21G sticksäker nål 19mm slang 178mm"
+},
+"59934": {
+"lev": "285129",
+"namn": "Tappningskateter i vätska Nelaton 20 cm Ch 12 vit SpeediCath Standard"
+},
+"104449": {
+"lev": "6150006",
+"namn": "Sårdyna med fästkant i non-woven 10x25cmAST"
+},
+"105458": {
+"lev": "3733",
+"namn": "Skalpell med skaft stl 15 med knivbladsskydd"
+},
+"61223": {
+"lev": "10010899",
+"namn": "Nästub Wirupren stl 34 längd 170mm"
+},
+"68143": {
+"lev": "1340.21",
+"namn": "Magsond dubbellumen 21Fr 120cm PUR"
+},
+"65256": {
+"lev": "60881240",
+"namn": "Sugkateter rak 40cm nr 12 vit"
+},
+"84927": {
+"lev": "0270-1078",
+"namn": "Laryngoskopblad engångs Spectrum LoProS3stl 3"
+},
+"84928": {
+"lev": "0270-1079",
+"namn": "Laryngoskopblad engångs Spectrum LoPro S4 stl4"
+},
+"A527498": {
+"lev": "RF*GA35183M",
+"namn": "Ledare , 0.035\", 180cm, , 3cm böjd mjuktip,Radifocus Guide Wire M"
+},
+"A116507107": {
+"lev": "H787107235025",
+"namn": "Angiogr kateterBER, 4Fx65cm 035 Bernstein B 0SH 5/PK,AngioDynamics"
+},
+"A116507050": {
+"lev": "H787107140165",
+"namn": "Angiografisk katBER, 4Fx100cm 038 Bernstein NB 0SH 5/PK,AngioDynamics"
+},
+"A116447905": {
+"lev": "451543V0",
+"namn": "Kateter till 038\"-ledare Tempo 5F .038 65 C-2,Tempo"
+},
+"A329164": {
+"lev": "RSR03",
+"namn": "Introducer, Destination Guiding Sheath,Destination Guiding Sheath"
+},
+"A116447986": {
+"lev": "451504F5",
+"namn": "Diagnostisk kateter TEMPO-5, 5F, ID.048\".035\", 90cm, 5 sideholes, UNI FLUSH"
+},
+"A550594": {
+"lev": "PRO-6F-11MT",
+"namn": "Introducer med marker tip 6F 11cm,Prelude PRO"
+},
+"A550599": {
+"lev": "PSI-6F-23MT",
+"namn": "Introducer 6F 23cm Marker Tip,Prelude®"
+},
+"A1436648": {
+"lev": "MSS111-R",
+"namn": "Spruta 10ml Male luer Röd,Medallion®"
+},
+"A547513": {
+"lev": "M001491201",
+"namn": "Ledare, 180cm, J-Curved, Fixed Core, PTFE Coated, Starter"
+},
+"A547514": {
+"lev": "M001491211",
+"namn": "Ledare, , 260cm, J-Curved, Fixed Core, PTFE-coated, Starter"
+},
+"A527500": {
+"lev": "RF*GA35263M",
+"namn": "Ledare , 0.035\", 260cm, , 3cm böjd mjuktip,Radifocus Guide Wire M"
+},
+"A527536": {
+"lev": "RA*CA35185CM",
+"namn": "Ledare,0.035\",180cm,5cm vinklad tip,25cm,Radifocus Glidewire Advantage"
+},
+"A527537": {
+"lev": "RA*CA35265CM",
+"namn": "Ledare Advantage, 0.035\", 260cm,Radifocus Glidewire Advantage"
+},
+"A1443148": {
+"lev": "TD500",
+"namn": "Rotationshandtag SeaDragon för ledare 0.018\"-0.035\""
+},
+"A320954": {
+"lev": "",
+"namn": "Torque Device 0.010\" - 0.020\""
+},
+"A2818932": {
+"lev": "14679-02",
+"namn": "Arteriell förslutningsdevice, StarClose SE, Vascular Closure System"
+},
+"A116504894": {
+"lev": "M00115961B1",
+"namn": "Introducer, SuperSheath, 5Fr 11cm,Supersheath"
+},
+"A2767657": {
+"lev": "5028901",
+"namn": "Manometerspruta A125"
+},
+"63783": {
+"lev": "4617100V",
+"namn": "Spruta injektions Luer Lock 3-komp 10ml graderad 0,5ml"
+},
+"A2706420": {
+"lev": "610132",
+"namn": "Kärlförslutning 6F , 0.035\" manuell VIP,AngioSeal VIP"
+},
+"A550592": {
+"lev": "PRO-4F-11MT",
+"namn": "Introducer med marker tip 4F 11cm,Prelude PRO"
+},
+"A550595": {
+"lev": "PRO-7F-11MT",
+"namn": "Introducer med marker tip 7F 11cm,Prelude PRO"
+},
+"A550600": {
+"lev": "PSI-7F-23MT",
+"namn": "Introducer 7F 23cm Marker Tip,Prelude®"
+},
+"A1442640": {
+"lev": "PSS-5F-4MT",
+"namn": "Dialysintroducer,röntgentät spets 5F 4cm,Prelude® Short Sheath"
+},
+"A1442651": {
+"lev": "PSS-6F-4MT",
+"namn": "Dialysintroducer,röntgentät spets 6F 4cm,Prelude® Short Sheath"
+},
+"A1442658": {
+"lev": "PSS-7F-4MT",
+"namn": "Dialysintroducer,röntgentät spets 7F 4cm,Prelude® Short Sheath"
+},
+"24101513522607": {
+"lev": "ART-700-SYR",
+"namn": "Arterion Regular syringe 150 ml"
+},
+"A116447988": {
+"lev": "451504V5",
+"namn": "Diagnostisk kateter TEMPO-5, 5F, ID.048\".035\", 65cm, 5 sideholes, UNI FLUSH"
+},
+"A550753": {
+"lev": "S-MAK401N",
+"namn": "Mikropunktionsset för kärlaccess styvt 4F 10cm ,,Merit S-MAK"
+},
+"A329165": {
+"lev": "RSR13",
+"namn": "Introducer/Guidingsheat, 6 fr, 45cm, RDC, CCV, Destination"
+},
+"A329169": {
+"lev": "RSR06",
+"namn": "Introducer, Destination Guiding Sheath,Destination Guiding Sheath"
+},
+"A116447861": {
+"lev": "451443V0",
+"namn": "Kateter till 038\"-ledare Tempo 4F .038 65 COB-2,Tempo"
+},
+"A1432249": {
+"lev": "G56231",
+"namn": "Introducer, 6FR, armerad, röntg, 035\", 55cm, rak.,High-Flex Ansel"
+},
+"A576722": {
+"lev": "G29989",
+"namn": "Introducer, 6FR, armerad, röntg, 018/38\", 90cm, böjd.,Flexor® Ansel"
+},
+"A576718": {
+"lev": "G47701",
+"namn": "Introducer, 12FR, armerad, röntg, 035\", 45cm, böjd.,High-Flex Ansel"
+},
+"A116448029": {
+"lev": "401111M",
+"namn": "Introducer Brite Tip CSI F11 11cm,Brite Tip"
+},
+"A3321268": {
+"lev": "12773-02",
+"namn": "Art förslutningsdev,ProStyle, Suture-Mediated Closure&Rep System"
+},
+"A2706421": {
+"lev": "610133",
+"namn": "Kärlförslutning 8F , 0.035\" manuell VIP,AngioSeal VIP"
+},
+"A547027": {
+"lev": "M00115964B1",
+"namn": "Introducer med markör 8FR 11cm Blå Supersheath"
+},
+"A116504517": {
+"lev": "M00115967B1",
+"namn": "Introducer, Röntgentät markering 038, 8Fr 25cm,SuperSheath"
+},
+"A2709841": {
+"lev": "DSF1233",
+"namn": "Introducer sheath med hydrofil coating 12Fr, längd 33cm"
+},
+"A520388": {
+"lev": "RCFW-12.0-38-30-RB",
+"namn": "Introducer, 12FR, 038\", 30cm, röntg.,Performer"
+},
+"A520389": {
+"lev": "RCFW-14.0-38-30-RB",
+"namn": "Introducer, 14FR, 038\", 30cm, röntg.,Performer"
+},
+"A1446552": {
+"lev": "G56235",
+"namn": "Introducer/Guiding sheath, 5FR, 035\", 55cm, bÃ¶jd.,High-Flex Ansel"
+},
+"A343952": {
+"lev": "",
+"namn": "Introducer Flexor Raabe 6Fr 70cm Rak Ej hydrofil"
+},
+"A576705": {
+"lev": "G49043",
+"namn": "Introducer, 7FR, armerad, röntg, 035\", 55cm, böjd.,High-Flex Ansel"
+},
+"A576706": {
+"lev": "G49045",
+"namn": "Introducer, 8FR, armerad, röntg, 035\", 55cm, böjd.,High-Flex Ansel"
+},
+"A576654": {
+"lev": "",
+"namn": "Introducer Flexor Raabe 8Fr 70cm Rak Ej hydrofil"
+},
+"A1446555": {
+"lev": "G56225",
+"namn": "Introducer, 5FR, armerad, röntg, 035\", 70cm, böjd.,High-Flex Ansel"
+},
+"A2785616": {
+"lev": "SC-018-090",
+"namn": "Supportkateter, Rak, OTW, 0.018, TrailBlazer"
+},
+"A2785608": {
+"lev": "SC-014-150",
+"namn": "Supportkateter, Rak, OTW, 0.014, TrailBlazer"
+},
+"A2785599": {
+"lev": "SC-018-150",
+"namn": "Supportkateter, Rak, OTW, 0.018, TrailBlazer"
+},
+"A381459": {
+"lev": "M001465011",
+"namn": "Ledare, 0,035, 180cm, 3 mm J, Amplatz Super Stiff,Amplatz"
+},
+"A381464": {
+"lev": "M001465251",
+"namn": "Ledare, 0,035, 180cm, Straight, Amplatz Super Stiff,Amplatz"
+},
+"A547477": {
+"lev": "M001465021",
+"namn": "Ledare, 0,035, 260cm, Short tip, 3 mm J,Amplatz Super Stiff,Amplatz"
+},
+"A381460": {
+"lev": "M001465091",
+"namn": "Ledare, 0,035, 260cm, Short tip, Straight, Amplatz Super Stiff,Amplatz"
+},
+"A1437331": {
+"lev": "RF*PS35263M",
+"namn": "Ledare hydrofil, 0.035\", , 3cm rak mjuktip,Radifocus Guide Wire M"
+},
+"A1438008": {
+"lev": "RF*GS35263M",
+"namn": "Ledare hydrofil, 0.035\", , 3cm rak mjuktip,Radifocus Guide Wire M"
+},
+"A2713098": {
+"lev": "RF*PA35183M",
+"namn": "Ledare , 0.035\", 180cm, styv, 3cm böjd mjuk tip,Radifocus Guide Wire M"
+},
+"A1437995": {
+"lev": "RF*GS35183M",
+"namn": "Ledare , 0.035\", 180cm, , 3cm rak mjuk tip,Radifocus Guide Wire M"
+},
+"A1437328": {
+"lev": "RF*PA35263M",
+"namn": "Ledare hydrofil, 0.035\", , 3cm böjd mjuk tip,Radifocus Guide Wire M"
+},
+"A520786": {
+"lev": "TSMG-35-180-7-LES",
+"namn": "Ledare, 035\", 180cm, 7cm floppy,Lunderquist® Extra-Stiff Wire Guide"
+},
+"A116505850": {
+"lev": "TSMG-35-260-LES",
+"namn": "Ledare, 035\", 260cm, 3cm floppy,Lunderquist® Extra-Stiff Wire Guide"
+},
+"A116507099": {
+"lev": "H787107204085",
+"namn": "Angiogr kateterSO0, 5Fx80cm 038 SOS Omni0 NB 0SH 5/PK,AngioDynamics"
+},
+"A363354": {
+"lev": "M001314341",
+"namn": "Angiografikateter 5F Catheter SIM2 100cm0.038\". Imager,Imager II"
+},
+"A116510561": {
+"lev": "RF*ZM74110M",
+"namn": "Periferkateter/Hydrofil kateter 4F Straight, 100cm,Glidecath"
+},
+"A1449803": {
+"lev": "RF*ZB5410GM",
+"namn": "Periferkateter/Hydrofil kateter 4F Cobra Middle, 65cm,Glidecath"
+},
+"A527029": {
+"lev": "",
+"namn": "Glidekateter Hydrofil Glidecath 5F CobraMiddle 80cm"
+},
+"A116510579": {
+"lev": "RF*ZV94110M",
+"namn": "Periferkateter/Hydrofil kateter 4F Non tapered angled, 100cm,Glidecath"
+},
+"A2788754": {
+"lev": "RF*ZM74111M",
+"namn": "Periferkateter/Hydrofil kateter 4F Straight, 110cm,Glidecath"
+},
+"A1446570": {
+"lev": "G56222",
+"namn": "Introducer, 7FR, armerad, röntg, 035\", 70cm, rak.,High-Flex Ansel"
+},
+"A1446571": {
+"lev": "G56227",
+"namn": "Introducer, 7FR, armerad, röntg, 035\", 70cm, böjd.,High-Flex Ansel"
+},
+"A2818963": {
+"lev": "1012588",
+"namn": "Ledare, .018 Guide Wire 195 CM, HT Connect,"
+},
+"A2818934": {
+"lev": "2078175",
+"namn": "Ledare, .014 Guide Wire, 300cm, HT Command ES,HT Command 14"
+},
+"A2818969": {
+"lev": "1012589",
+"namn": "Ledare, .018 Guide Wire 300 CM, HT Connect,"
+},
+"A116474751": {
+"lev": "RF*GA18263M",
+"namn": "Ledare, 0.018\", 260cm, 3cm böjd mjuk tip,Radifocus Guide Wire M"
+},
+"22051614103081": {
+"lev": "M001467400.",
+"namn": "Ledare PLATINUM PLUS GUIDEWIRE/ST/.014/180cm"
+},
+"A547440": {
+"lev": "M001468540",
+"namn": "Ledare, 0,018, 300cm, 8cm POLY TIP, V-18"
+},
+"A547438": {
+"lev": "M001468520",
+"namn": "Ledare, 0,018, 200cm, 8cm POLY TIP, V-18"
+},
+"A1478851": {
+"lev": "RA*FA18301CM",
+"namn": "Ledare ,300cm,1cm mjuk vinklad tip,Radifocus Glidewire Advantage"
+},
+"A116507982": {
+"lev": "IS5-90-10-V",
+"namn": "Trombolyskateter Valved tip, 90cm, 5F, 10cm,Fountain®"
+},
+"A116507983": {
+"lev": "IS5-90-20-V",
+"namn": "Trombolyskateter Valved tip, 90cm, 5F, 20cm,Fountain®"
+},
+"A3378910": {
+"lev": "IS4-90-5-V",
+"namn": "Trombolyskateter Valved tip, 90cm, 4F, 5cm,Fountain®"
+},
+"A3378906": {
+"lev": "IS4-90-10-V",
+"namn": "Trombolyskateter Valved tip, 90cm, 4F, 10cm,Fountain®"
+},
+"A3378907": {
+"lev": "IS4-90-20-V",
+"namn": "Trombolyskateter Valvved tip, 90cm, 4F, 20cm,Fountain®"
+},
+"A3378905": {
+"lev": "IS4-135-5-V",
+"namn": "TrombolyskateterValeved tip, 135cm, 4F, 5cm,Fountain®"
+},
+"A3378902": {
+"lev": "IS4-135-10-V",
+"namn": "Trombolyskateter Valved tip, 135cm, 4F, 10cm,Fountain®"
+},
+"A3378903": {
+"lev": "IS4-135-20-V",
+"namn": "Trombolyskateter Valved tip, 135cm, 4F, 20cm,Fountain®"
+},
+"A3378908": {
+"lev": "IS4-90-30-V",
+"namn": "Trombolyskateter Valved tip, 90cm, 4F, 30cm,Fountain®"
+},
+"A3378911": {
+"lev": "IS4-90-50-V",
+"namn": "Trombolyskateter Valved tip, 90cm, 4F, 50cm,Fountain®"
+},
+"A3378904": {
+"lev": "IS4-135-30-V",
+"namn": "Trombolyskateter Valved tip, 135cm, 4F, 30cm,Fountain®"
+},
+"A3378900": {
+"lev": "IS4-135-50-V",
+"namn": "Trombolyskateter Valve tip, 135cm, 4F, 50cm,Fountain®"
+},
+"A2819558": {
+"lev": "B1040-020",
+"namn": "Ballongkat., OTW, 35mm, 4mm/20mm on 80cmcatheter, Armada 35"
+},
+"A2819559": {
+"lev": "B1040-040",
+"namn": "Ballongkat., OTW, 35mm, 4mm/40mm on 80cmcatheter, Armada 35"
+},
+"A2819605": {
+"lev": "B2040-040",
+"namn": "Ballongkat., OTW, 35mm, 4mm/40mm on 135cm catheter, Armada 35"
+},
+"A2819606": {
+"lev": "B2040-060",
+"namn": "Ballongkat., OTW, 35mm, 4mm/60mm on 135cm catheter, Armada 35"
+},
+"A2819556": {
+"lev": "B2040-120",
+"namn": "Ballongkat., OTW, 35mm, 4mm/120mm on 135cm catheter, Armada 35"
+},
+"A2819545": {
+"lev": "B1050-020",
+"namn": "Ballongkat., OTW, 35mm, 5mm/20mm on 80cmcatheter, Armada 35"
+},
+"A2819601": {
+"lev": "B2050-020",
+"namn": "Ballongkat., OTW, 35mm, 5mm/20mm on 135cm catheter, Armada 35"
+},
+"A2819546": {
+"lev": "B1050-040",
+"namn": "Ballongkat., OTW, 35mm, 5mm/40mm on 80cmcatheter, Armada 35"
+},
+"A2819602": {
+"lev": "B2050-040",
+"namn": "Ballongkat., OTW, 35mm, 5mm/40mm on 135cm catheter, Armada 35"
+},
+"A2819547": {
+"lev": "B1050-080",
+"namn": "Ballongkat., OTW, 35mm, 5mm/80mm on 80cmcatheter, Armada 35"
+},
+"A2819536": {
+"lev": "B2050-080",
+"namn": "Ballongkat., OTW, 35mm, 5mm/80mm on 135cm catheter, Armada 35"
+},
+"A2819548": {
+"lev": "B1050-120",
+"namn": "Ballongkat., OTW, 35mm, 5mm/120mm on 80cm catheter, Armada 35"
+},
+"A2819543": {
+"lev": "B1050-150",
+"namn": "Ballongkat., OTW, 35mm, 5mm/150mm on 80cm catheter, Armada 35"
+},
+"A2819572": {
+"lev": "B2050-150",
+"namn": "Ballongkat., OTW, 35mm, 5mm/150mm on 135cm catheter, Armada 35"
+},
+"A2819593": {
+"lev": "B1060-020",
+"namn": "Ballongkat., OTW, 35mm, 6mm/20mm on 80cmcatheter, Armada 35"
+},
+"A2819597": {
+"lev": "B1060-040",
+"namn": "Ballongkat., OTW, 35mm, 6mm/40mm on 80cmcatheter, Armada 35"
+},
+"A2819531": {
+"lev": "B2060-040",
+"namn": "Ballongkat., OTW, 35mm, 6mm/40mm on 135cm catheter, Armada 35"
+},
+"A2819570": {
+"lev": "B1060-080",
+"namn": "Ballongkat., OTW, 35mm, 6mm/80mm on 80cmcatheter, Armada 35"
+},
+"A2819533": {
+"lev": "B2060-080",
+"namn": "Ballongkat., OTW, 35mm, 6mm/80mm on 135cm catheter, Armada 35"
+},
+"A2819594": {
+"lev": "B2060-120",
+"namn": "Ballongkat., OTW, 35mm, 6mm/120mm on 135cm catheter, Armada 35"
+},
+"A2819539": {
+"lev": "B1060-200",
+"namn": "Ballongkat., OTW, 35mm, 6mm/200mm on 80cm catheter, Armada 35"
+},
+"A2819613": {
+"lev": "B2060-150",
+"namn": "Ballongkat., OTW, 35mm, 6mm/150mm on 135cm catheter, Armada 35"
+},
+"A2819567": {
+"lev": "B1060-150",
+"namn": "Ballongkat., OTW, 35mm, 6mm/150mm on 80cm catheter, Armada 35"
+},
+"A2819519": {
+"lev": "B1070-040",
+"namn": "Ballongkat., OTW, 35mm, 7mm/40mm on 80cmcatheter, Armada 35"
+},
+"A2819578": {
+"lev": "B2070-020",
+"namn": "Ballongkat., OTW, 35mm, 7mm/20mm on 135cm catheter, Armada 35"
+},
+"A2819579": {
+"lev": "B2070-040",
+"namn": "Ballongkat., OTW, 35mm, 7mm/40mm on 135cm catheter, Armada 35"
+},
+"A2819518": {
+"lev": "B1070-060",
+"namn": "Ballongkat., OTW, 35mm, 7mm/60mm on 80cmcatheter, Armada 35"
+},
+"A2819580": {
+"lev": "B2070-060",
+"namn": "Ballongkat., OTW, 35mm, 7mm/60mm on 135cm catheter, Armada 35"
+},
+"A2819571": {
+"lev": "B2070-120",
+"namn": "Ballongkat., OTW, 35mm, 7mm/120mm on 135cm catheter, Armada 35"
+},
+"A2819524": {
+"lev": "B1080-020",
+"namn": "Ballongkat., OTW, 35mm, 8mm/20mm on 80cmcatheter, Armada 35"
+},
+"A2819523": {
+"lev": "B1080-040",
+"namn": "Ballongkat., OTW, 35mm, 8mm/40mm on 80cmcatheter, Armada 35"
+},
+"A2819591": {
+"lev": "B1080-060",
+"namn": "Ballongkat., OTW, 35mm, 8mm/60mm on 80cmcatheter, Armada 35"
+},
+"A2819515": {
+"lev": "B2080-060",
+"namn": "Ballongkat., OTW, 35mm, 8mm/60mm on 135cm catheter, Armada 35"
+},
+"A2819555": {
+"lev": "B1090-040",
+"namn": "Ballongkat., OTW, 35mm, 9mm/40mm on 80cmcatheter, Armada 35"
+},
+"A2819626": {
+"lev": "B2090-040",
+"namn": "Ballongkat., OTW, 35mm, 9mm/40mm on 135cm catheter, Armada 35"
+},
+"A2819568": {
+"lev": "B1100-020",
+"namn": "Ballongkat., OTW, 35mm, 10mm/20mm on 80cm catheter, Armada 35"
+},
+"A2819528": {
+"lev": "B1100-040",
+"namn": "Ballongkat., OTW, 35mm, 10mm/40mm on 80cm catheter, Armada 35"
+},
+"A2819561": {
+"lev": "B1120-040",
+"namn": "Ballongkat., OTW, 35mm, 12mm/40mm on 80cm catheter, Armada 35"
+},
+"A2819574": {
+"lev": "B2080-040",
+"namn": "Ballongkat., OTW, 35mm, 8mm/40mm on 135cm catheter, Armada 35"
+},
+"A116620776": {
+"lev": "428695",
+"namn": ", Ballong, 0,035\", 6F, OTW, iliaca, 6/28/90,Dynetic-35"
+},
+"A116620777": {
+"lev": "428696",
+"namn": ", Ballong, 0,035\", 6F, OTW, iliaca, 7/28/90,Dynetic-35"
+},
+"A116620780": {
+"lev": "428702",
+"namn": ", Ballong, 0,035\", 6F, OTW, iliaca, 7/38/90,Dynetic-35"
+},
+"A116620807": {
+"lev": "448942",
+"namn": ", Ballong, 0,035\", 6F, OTW, iliaca, 8/28/90,Dynetic-35"
+},
+"A116620810": {
+"lev": "448945",
+"namn": ", Ballong, 0,035\", 6F, OTW, iliaca, 8/38/90,Dynetic-35"
+},
+"A116620813": {
+"lev": "448948",
+"namn": ", Ballong, 0,035\", 6F, OTW, iliaca, 8/58/90,Dynetic-35"
+},
+"A116620808": {
+"lev": "448943",
+"namn": ", Ballong, 0,035\", 6F, OTW, iliaca, 9/28/90,Dynetic-35"
+},
+"A116620811": {
+"lev": "448946",
+"namn": ", Ballong, 0,035\", 6F, OTW, iliaca, 9/38/90,Dynetic-35"
+},
+"A116620814": {
+"lev": "448949",
+"namn": ", Ballong, 0,035\", 6F, OTW, iliaca, 9/58/90,Dynetic-35"
+},
+"A116620815": {
+"lev": "448950",
+"namn": ", Ballong, 0,035\", 6F, OTW, iliaca, 10/58/90,Dynetic-35"
+},
+"A550665": {
+"lev": "EN2006010",
+"namn": "Snara av fleröglemodell. 6-10mm. 6F, 120cm.,EN Snare®"
+},
+"A550667": {
+"lev": "EN2006020",
+"namn": "Snara av fleröglemodell. 12-20mm. 6F, 120cm.,EN Snare®"
+},
+"19111413324539": {
+"lev": "RF*VA713M.",
+"namn": "Haemostasis valve"
+},
+"A2784450": {
+"lev": "EVX35-05-020-080",
+"namn": "Stent, självexpanderande, 5x20 mm, 80 CM, EVERFLEX ENTRUST"
+},
+"A2656356": {
+"lev": "EVX35-05-040-080",
+"namn": "Stent, självexpanderande, 5x40 mm, 80 CM, EVERFLEX ENTRUST"
+},
+"A2656369": {
+"lev": "EVX35-05-040-120",
+"namn": "Stent, självexpanderande, 5x40 mm, 120 CM, EVERFLEX ENTRUST"
+},
+"A2656357": {
+"lev": "EVX35-05-060-080",
+"namn": "Stent, självexpanderande, 5x60 mm, 80 CM, EVERFLEX ENTRUST"
+},
+"A2656370": {
+"lev": "EVX35-05-060-120",
+"namn": "Stent, självexpanderande, 5x60 mm, 120 CM, EVERFLEX ENTRUST"
+},
+"A2656358": {
+"lev": "EVX35-05-080-080",
+"namn": "Stent, självexpanderande, 5x80 mm, 80 CM, EVERFLEX ENTRUST"
+},
+"A2656372": {
+"lev": "EVX35-05-100-120",
+"namn": "Stent, självexpanderande, 5x100 mm, 120 CM, EVERFLEX ENTRUST"
+},
+"A2784357": {
+"lev": "EVX35-06-020-120",
+"namn": "Stent, självexpanderande, 6x20 mm, 120 CM, EVERFLEX ENTRUST"
+},
+"A2656373": {
+"lev": "EVX35-05-120-120",
+"namn": "Stent, självexpanderande, 5x120 mm, 120 CM, EVERFLEX ENTRUST"
+},
+"A2656374": {
+"lev": "EVX35-05-150-120",
+"namn": "Stent, självexpanderande, 5x150 mm, 120 CM, EVERFLEX ENTRUST"
+},
+"A2656362": {
+"lev": "EVX35-06-040-080",
+"namn": "Stent, självexpanderande, 6x50 mm, 80 CM, EVERFLEX ENTRUST"
+},
+"A2656375": {
+"lev": "EVX35-06-040-120",
+"namn": "Stent, självexpanderande, 6x40 mm, 120 CM, EVERFLEX ENTRUST"
+},
+"A2656363": {
+"lev": "EVX35-06-060-080",
+"namn": "Stent, självexpanderande, 6x60 mm, 80 CM, EVERFLEX ENTRUST"
+},
+"A2656364": {
+"lev": "EVX35-06-080-080",
+"namn": "Stent, självexpanderande, 6x80 mm, 80 CM, EVERFLEX ENTRUST"
+},
+"A2656378": {
+"lev": "EVX35-06-100-120",
+"namn": "Stent, självexpanderande, 6x100 mm, 120 CM, EVERFLEX ENTRUST"
+},
+"A2656366": {
+"lev": "EVX35-06-120-080",
+"namn": "Stent, självexpanderande, 6x120 mm, 80 CM, EVERFLEX ENTRUST"
+},
+"A2656379": {
+"lev": "EVX35-06-120-120",
+"namn": "Stent, självexpanderande, 6x120 mm, 120 CM, EVERFLEX ENTRUST"
+},
+"A2656367": {
+"lev": "EVX35-06-150-080",
+"namn": "Stent, självexpanderande, 6x150 mm, 80 CM, EVERFLEX ENTRUST"
+},
+"A116504518": {
+"lev": "M00115968B1",
+"namn": "Introducer, Röntgentät markering 038, 9Fr 25cm,SuperSheath"
+},
+"22060715165928": {
+"lev": "6913190",
+"namn": "Equistream (19 cm 16F rak) 5/fp"
+},
+"92976": {
+"lev": "6913230",
+"namn": "CDK-set antegrad tunnelering Equistream XK 16Fr (5,28 yd mm) 23cm rak"
+},
+"92977": {
+"lev": "6913270",
+"namn": "CDK-set antegrad tunnelering Equistream XK 16Fr (5,28 yd mm) 27cm rak"
+},
+"A2656391": {
+"lev": "EVX35-07-040-080",
+"namn": "Stent, självexpanderande, 7x40 mm, 80 CM, EVERFLEX ENTRUST"
+},
+"A2656388": {
+"lev": "EVX35-07-040-120",
+"namn": "Stent, självexpanderande, 7x40 mm, 120 CM, EVERFLEX ENTRUST"
+},
+"A2656368": {
+"lev": "EVX35-07-060-080",
+"namn": "Stent, självexpanderande, 7x60 mm, 80 CM, EVERFLEX ENTRUST"
+},
+"A2656405": {
+"lev": "EVX35-07-080-080",
+"namn": "Stent, självexpanderande, 7x80 mm, 80 CM, EVERFLEX ENTRUST"
+},
+"A2656407": {
+"lev": "EVX35-07-080-120",
+"namn": "Stent, självexpanderande, 7x80 mm, 120 CM, EVERFLEX ENTRUST"
+},
+"A2656415": {
+"lev": "EVX35-07-100-080",
+"namn": "Stent, självexpanderande, 7x100 mm, 80 CM, EVERFLEX ENTRUST"
+},
+"A2656414": {
+"lev": "EVX35-07-100-120",
+"namn": "Stent, självexpanderande, 7x100 mm, 120 CM, EVERFLEX ENTRUST"
+},
+"A2656419": {
+"lev": "EVX35-07-120-080",
+"namn": "Stent, självexpanderande, 7x120 mm, 80 CM, EVERFLEX ENTRUST"
+},
+"A2656382": {
+"lev": "EVX35-07-150-120",
+"namn": "Stent, självexpanderande, 7x150 mm, 120 CM, EVERFLEX ENTRUST"
+},
+"A2656394": {
+"lev": "EVX35-08-040-080",
+"namn": "Stent, självexpanderande, 8x40 mm, 80 CM, EVERFLEX ENTRUST"
+},
+"A2656393": {
+"lev": "EVX35-08-040-120",
+"namn": "Stent, självexpanderande, 8x40 mm, 120 CM, EVERFLEX ENTRUST"
+},
+"A2784375": {
+"lev": "EVX35-08-060-080",
+"namn": "Stent, självexpanderande, 8x60 mm, 80 CM, EVERFLEX ENTRUST"
+},
+"A2784346": {
+"lev": "EVX35-08-080-080",
+"namn": "Stent, självexpanderande, 8x80 mm, 80 CM, EVERFLEX ENTRUST"
+},
+"A2656417": {
+"lev": "EVX35-08-100-120",
+"namn": "Stent, självexpanderande, 8x100 mm, 120 CM, EVERFLEX ENTRUST"
+},
+"A2656422": {
+"lev": "EVX35-08-120-080",
+"namn": "Stent, självexpanderande, 8x120 mm, 80 CM, EVERFLEX ENTRUST"
+},
+"A2784333": {
+"lev": "EVX35-07-020-120",
+"namn": "Stent, självexpanderande, 7x20 mm, 120 CM, EVERFLEX ENTRUST"
+},
+"A2157343": {
+"lev": "SERP65-09-40-80",
+"namn": "Stent, Självexpanderande, 9mmx40mm, 80 CM, Protégé GPS"
+},
+"A2157356": {
+"lev": "SERP65-09-60-80",
+"namn": "Stent, Självexpanderande, 9mmx60mm, 80 CM, Protégé GPS"
+},
+"A2157371": {
+"lev": "SERP65-09-80-80",
+"namn": "Stent, Självexpanderande, 9mmx80mm, 80 CM, Protégé GPS"
+},
+"A2157344": {
+"lev": "SERP65-10-40-80",
+"namn": "Stent, Självexpanderande, 10mmx40mm, 80 CM, Protégé GPS"
+},
+"A2157358": {
+"lev": "SERP65-10-60-80",
+"namn": "Stent, Självexpanderande, 10mmx60mm, 80 CM, Protégé GPS"
+},
+"A2157373": {
+"lev": "SERP65-10-80-80",
+"namn": "Stent, Självexpanderande, 10mmx80mm, 80 CM, Protégé GPS"
+},
+"A2157360": {
+"lev": "SERP65-12-60-80",
+"namn": "Stent, Självexpanderande, 12mmx60mm, 80 CM, Protégé GPS"
+},
+"A2784407": {
+"lev": "SERP65-14-30-80",
+"namn": "Stent, Självexpanderande, 14mmx30mm, 80 CM, Protégé GPS"
+},
+"A3365248": {
+"lev": "ZVM14040",
+"namn": "Stent självexp utan drog 0,035 14mm x 40mm 80cm 6F,E-Luminexx"
+},
+"A3365302": {
+"lev": "ZVM14060",
+"namn": "Stent självexp utan drog 0,035 14mm x 60mm 80cm 6F,E-Luminexx"
+},
+"A2784350": {
+"lev": "EVX35-05-020-120",
+"namn": "Stent, självexpanderande, 5x20 mm, 120 CM, EVERFLEX ENTRUST"
+},
+"A116447904": {
+"lev": "451543H0",
+"namn": "Kateter till 038\"-ledare Tempo 5F .038 100 COB-2,Tempo"
+},
+"A3365254": {
+"lev": "ZVM12040",
+"namn": "Stent självexp utan drog 0,035 12mm x 40mm 80cm 6F,E-Luminexx"
+},
+"A520390": {
+"lev": "RCFW-12.0-38-45-RB",
+"namn": "Introducer, 12FR, 038\", 45cm, röntg.,Performer"
+},
+"A2819466": {
+"lev": "1014259-040",
+"namn": "Ballongkat., OTW, 18mm, 2.0 mm x 40 mm x150 cm, Armada 18"
+},
+"A2819480": {
+"lev": "1014261-040",
+"namn": "Ballongkat., OTW, 18mm, 3.0 mm x 40 mm x150 cm, Armada 18"
+},
+"A2819393": {
+"lev": "1014263-040",
+"namn": "Ballongkat., OTW, 18mm, 5.0 mm x 40 mm x150 cm, Armada 18"
+},
+"A2819414": {
+"lev": "1014263-100",
+"namn": "Ballongkat., OTW, 18mm, 5.0 mm x 100 mm x 150 cm, Armada 18"
+},
+"A2819403": {
+"lev": "1014265-040",
+"namn": "Ballongkat., OTW, 18mm, 6.0 mm x 40 mm x150 cm, Armada 18"
+},
+"A2819449": {
+"lev": "1014265-100",
+"namn": "Ballongkat., OTW, 18mm, 6.0 mm x 100 mm x 150 cm, Armada 18"
+},
+"A2656380": {
+"lev": "EVX35-06-150-120",
+"namn": "Stent, självexpanderande, 6x150 mm, 120 CM, EVERFLEX ENTRUST"
+},
+"A116448027": {
+"lev": "401011M",
+"namn": "Introducer Brite Tip CSI F10 11cm,Brite Tip"
+},
+"A116448028": {
+"lev": "401023M",
+"namn": "Introducer Brite Tip CSI F10 23cm,Brite Tip"
+},
+"A1446289": {
+"lev": "G23773",
+"namn": "Ocklusions-/moduler.ballong .035\",140cm,D:46mm,Advance Enforcerâ¢ 35"
+},
+"A1446288": {
+"lev": "G03831",
+"namn": "Ocklusions-/moduleringsbal. .035\",120cm,D:32mm,AdvanceÂ® Enforcerâ¢ 35"
+},
+"A2819482": {
+"lev": "1014258-100",
+"namn": "Ballongkat., OTW, 18mm, 6.0 mm x 100 mm x 90 cm, Armada 18"
+},
+"A2819471": {
+"lev": "1014256-040",
+"namn": "Ballongkateter, OTW, 18mm, 5.0 mm x 40 mm x 90 cm, Armada 18"
+},
+"A2819421": {
+"lev": "1014259-080",
+"namn": "Ballongkat., OTW, 18mm, 2.0 mm x 80 mm x150 cm, Armada 18"
+},
+"A2819433": {
+"lev": "1014259-150",
+"namn": "Ballongkat., OTW, 18mm, 2.0 mm x 150 mm x 150 cm, Armada 18"
+},
+"A2819436": {
+"lev": "1014265-020",
+"namn": "Ballongkat., OTW, 18mm, 6.0 mm x 20 mm x150 cm, Armada 18"
+},
+"A2819465": {
+"lev": "1014262-060",
+"namn": "Ballongkat., OTW, 18mm, 4.0 mm x 60 mm x150 cm, Armada 18"
+},
+"A2819469": {
+"lev": "1014261-080",
+"namn": "Ballongkat., OTW, 18mm, 3.0 mm x 80 mm x150 cm, Armada 18"
+},
+"A2819474": {
+"lev": "1014262-040",
+"namn": "Ballongkat., OTW, 18mm, 4.0 mm x 40 mm x150 cm, Armada 18"
+},
+"A2819478": {
+"lev": "1014261-150",
+"namn": "Ballongkat., OTW, 18mm, 3.0 mm x 150 mm x 150 cm, Armada 18"
+},
+"A2819557": {
+"lev": "B1030-040",
+"namn": "Ballongkat., OTW, 35mm, 3mm/40mm on 80cmcatheter, Armada 35"
+},
+"A2819587": {
+"lev": "B2030-040",
+"namn": "Ballongkat., OTW, 35mm, 3mm/40mm on 135cm catheter, Armada 35"
+},
+"A2819583": {
+"lev": "B1060-060",
+"namn": "Ballongkat., OTW, 35mm, 6mm/60mm on 80cmcatheter, Armada 35"
+},
+"A2819532": {
+"lev": "B2060-060",
+"namn": "Ballongkat., OTW, 35mm, 6mm/60mm on 135cm catheter, Armada 35"
+},
+"A2819454": {
+"lev": "1014258-040",
+"namn": "Ballongkateter, OTW, 18mm, 6.0 mm x 40 mm x 90 cm, Armada 18"
+},
+"A2819516": {
+"lev": "B1120-020",
+"namn": "Ballongkat., OTW, 35mm, 12mm/20mm on 80cm catheter, Armada 35"
+},
+"A2819448": {
+"lev": "1014260-040",
+"namn": "Ballongkat., OTW, 18mm, 2.5 mm x 40 mm x150 cm, Armada 18"
+},
+"A2819435": {
+"lev": "1014260-080",
+"namn": "Ballongkat., OTW, 18mm, 2.5 mm x 80 mm x150 cm, Armada 18"
+},
+"A2819425": {
+"lev": "1014260-150",
+"namn": "Ballongkat., OTW, 18mm, 2.5 mm x 150 mm x 150 cm, Armada 18"
+},
+"A2819424": {
+"lev": "1014262-150",
+"namn": "Ballongkat., OTW, 18mm, 4.0 mm x 150 mm x 150 cm, Armada 18"
+},
+"A2819540": {
+"lev": "B2050-200",
+"namn": "Ballongkat., OTW, 35mm, 5mm/200mm on 135cm catheter, Armada 35"
+},
+"A1437320": {
+"lev": "11166",
+"namn": "Arteriell förslutningsdevice FemoStop IIPlus Disposable Set"
+},
+"A2819458": {
+"lev": "1014256-100",
+"namn": "Ballongkat., OTW, 18mm, 5.0 mm x 100 mm x 90 cm, Armada 18"
+},
+"A2819492": {
+"lev": "1014255-060",
+"namn": "Ballongkateter, OTW, 18mm, 4.0 mm x 60 mm x 90 cm, Armada 18"
+},
+"A2819491": {
+"lev": "1014255-040",
+"namn": "Ballongkateter, OTW, 18mm, 4.0 mm x 40 mm x 90 cm, Armada 18"
+},
+"A2819432": {
+"lev": "1014255-150",
+"namn": "Ballongkat., OTW, 18mm, 4.0 mm x 150 mm x 90 cm, Armada 18"
+},
+"A2819404": {
+"lev": "1014254-080",
+"namn": "Ballongkateter, OTW, 18mm, 3.0 mm x 80 mm x 90 cm, Armada 18"
+},
+"A2819408": {
+"lev": "1014254-040",
+"namn": "Ballongkateter, OTW, 18mm, 3.0 mm x 40 mm x 90 cm, Armada 18"
+},
+"A2819402": {
+"lev": "1014254-150",
+"namn": "Ballongkat., OTW, 18mm, 3.0 mm x 150 mm x 90 cm, Armada 18"
+},
+"A2819486": {
+"lev": "1014252-080",
+"namn": "Ballongkateter, OTW, 18mm, 2.0 mm x 80 mm x 90 cm, Armada 18"
+},
+"A2819484": {
+"lev": "1014252-040",
+"namn": "Ballongkateter, OTW, 18mm, 2.0 mm x 40 mm x 90 cm, Armada 18"
+},
+"A2819497": {
+"lev": "1014252-150",
+"namn": "Ballongkat., OTW, 18mm, 2.0 mm x 150 mm x 90 cm, Armada 18"
+},
+"103233": {
+"lev": "61214080",
+"namn": "Endotrakealtub armerad HVLP-kuff utan ledare röntgentät stl 8,0mm"
+},
+"103231": {
+"lev": "61214070",
+"namn": "Endotrakealtub armerad HVLP-kuff utan ledare röntgentät stl 7,0mm"
+},
+"103229": {
+"lev": "61214060",
+"namn": "Endotrakealtub armerad HVLP-kuff utan ledare röntgentät stl 6,0mm"
+},
+"88204": {
+"lev": "0870028",
+"namn": "Sugkoppling slutkoppl mot sårfilm till Invia Liberty/Invia Motion,10-p"
+},
+"88176": {
+"lev": "0876225",
+"namn": "Behandlingsset skum till Invia Liberty/Invia Motion 8x10x3cm"
+},
+"88191": {
+"lev": "0874016",
+"namn": "Behållare med slang till Invia Motion 0,15 l, 5-p"
+},
+"88232": {
+"lev": "0870030",
+"namn": "Sårfilm till Invia Liberty/Invia Motion 26x32cm transparent, 20-p"
+},
+"91757": {
+"lev": "5050G",
+"namn": "Hudskydd barriärfilm med applikator Cavilon Advanced 2,7ml"
+},
+"97693": {
+"lev": "10018930",
+"namn": "Bukförband till V.A.C., Abthera"
+},
+"88245": {
+"lev": "10001744",
+"namn": "Y-koppling till V.A.C."
+},
+"88199": {
+"lev": "10001737",
+"namn": "Kanister till V.A.C. 1000ml 5/fp"
+},
+"88198": {
+"lev": "10001753",
+"namn": "Kanister till V.A.C. 500ml 10/fp"
+},
+"88223": {
+"lev": "10001741",
+"namn": "Hydrogelremsa dubbelhäftande till V.A.C.Prevena mfl 14x3cm"
+},
+"88206": {
+"lev": "10001751",
+"namn": "Sugkoppling för slutkoppl mot sårfilm till V.A.C."
+},
+"88152": {
+"lev": "10001938",
+"namn": "Behandlingsset skum large till V.A.C. 26x15x3,2cm"
+},
+"88160": {
+"lev": "10033445",
+"namn": "Behandlingsset skum vit till V.A.C. 10x7,5cm"
+},
+"88229": {
+"lev": "10001740",
+"namn": "Sårfilm till V.A.C. 30,5x26 cm"
+},
+"88196": {
+"lev": "10033359",
+"namn": "Kanister till V.A.C. 300ml 10/fp"
+},
+"14020610235441": {
+"lev": "5526604.",
+"namn": "REDYROB TRANS PLUS CLOSED.WOUNDDR.-SYST"
+},
+"88151": {
+"lev": "10001937",
+"namn": "Behandlingsset skum medium till V.A.C. 18x12,5x3,2cm"
+},
+"88161": {
+"lev": "10033444",
+"namn": "Behandlingsset skum vit till V.A.C. & Prevena 10x15cm"
+},
+"25050217351152": {
+"lev": "5526510.",
+"namn": "ENDO SPONGE"
+},
+"A2743473": {
+"lev": "EP8711H",
+"namn": "Sutur ej resorberbar monofil Prolene 6-075cm blå 2xRB-2 13mm"
+},
+"106233": {
+"lev": "97103856-02",
+"namn": "EVAR/TEVAR Lakan"
+},
+"GD305": {
+"lev": "",
+"namn": "Angio 1"
+},
+"GD306": {
+"lev": "",
+"namn": "Angio 2"
+},
+"GD307": {
+"lev": "",
+"namn": "Angio 3"
+},
+"GD308": {
+"lev": "",
+"namn": "Angio 4"
+},
+"GD309": {
+"lev": "",
+"namn": "Angio 5"
+},
+"GD310": {
+"lev": "",
+"namn": "Angio 6"
+},
+"A1443046": {
+"lev": "7602-20M",
+"namn": "Mätkateter 5F 100cm .035 20 band 10 sidohål UHF PIGTAIL,Performa®"
+},
+"19120313430892": {
+"lev": "316025-HP",
+"namn": "EZ 200ml Disposable Syringe ELS"
+},
+"A3315642": {
+"lev": "Z2973H",
+"namn": "Sutur resorberbar monofil PDS 2-0 ur-6 70cm lila"
+},
+"A249190": {
+"lev": "V362H",
+"namn": "Sutur resorberbar multifil Vicryl 3-0 70cm lila ctx 48mm"
+},
+"A247654": {
+"lev": "BCD10",
+"namn": "Skaftad tork engopath blunt sherry dis 10mm"
+},
+"63659": {
+"lev": "226516",
+"namn": "Urinkateter Nelaton 2-v 10ml 16Ch 40cm rosa"
+},
+"A2162541": {
+"lev": "VLOCM0604",
+"namn": "Sutur resorberba med hulling V-loc 3-0 15cm taper point 26mm 1/2c lila"
+},
+"A116487238": {
+"lev": "SXMP2B403",
+"namn": "Sutur resorb Stratafix Monocryl plus mono triklosan 4-0 2xrb-1 32cm ofärg"
+},
+"A3985203": {
+"lev": "CD001",
+"namn": "Preparatpåse 225ml Inzii 10mm Retrieval System, engångs 10/fp"
+},
+"18021213084373": {
+"lev": "6012020",
+"namn": "Redax uppsamlingspåse, tömbar,600ml"
+},
+"26011214500471": {
+"lev": "6024719",
+"namn": "Sårdränage runt typ Smart CH19 100cm utan troakar Silikon"
+},
+"A1178866": {
+"lev": "60WK544240",
+"namn": "Clips plast, L, flergångstång"
+},
+"A1178867": {
+"lev": "60WK544250",
+"namn": "Clips plast, XL, flergångstång"
+},
+"67104": {
+"lev": "FOL0100CE",
+"namn": "UTGÅENDE Dränage/kateterfixering (Foam) för urinkateter"
+},
+"A248689": {
+"lev": "EH7399H",
+"namn": "Sutur ej resorberbar multifil Ethibond 2-0 75cm grön SH-1 22mm"
+},
+"A116492096": {
+"lev": "420100",
+"namn": "Diatermipenna med rökutsug PTFE belagd"
+},
+"103795": {
+"lev": "4510097N-01",
+"namn": "Epiduralset NRFit 18G 80mm"
+},
+"96870": {
+"lev": "60701140",
+"namn": "Filmförband transparent duschbart 15x20cm Mediplast"
+},
+"86492": {
+"lev": "412018",
+"namn": "Gelbildande förband med fiberstruktur m hydrokolloid häftkant 9x15cm"
+},
+"86493": {
+"lev": "412019",
+"namn": "Gelbildande förband med fiberstruktur m hydrokolloid häftkant 9x25cm"
+},
+"86494": {
+"lev": "420669",
+"namn": "Gelbildande förband med fiberstruktur m hydrokolloid häftkant 9x30cm"
+},
+"66277": {
+"lev": "66800269",
+"namn": "Polyuretanskumförband m. fästkant 7,5x7,5cm Allevyn Gentle Border"
+},
+"97048": {
+"lev": "66800272",
+"namn": "Polyuretanskumförband m. fästkant 12,5x12,5cm Allevyn Gentle Border"
+},
+"104596": {
+"lev": "66800273",
+"namn": "Polyuretanskumförband m. fästkant 17,5x17,5cm Allevyn Gentle Border"
+},
+"85424": {
+"lev": "7459",
+"namn": "Salvkompress, ej vidhäftande 10x40cm Jelonet"
+},
+"A1520216": {
+"lev": "AR-7208",
+"namn": "Sutur ortopedi fiberwire blå x1 vit/svart x1 taperad nål #2 96,5cm"
+},
+"A3306047": {
+"lev": "VCP9991T",
+"namn": "Sutur resorberbar multifil Vicryl plus triklosan 1 90cm lila MFC ADJUSTMENT ctxd"
+},
+"A116485458": {
+"lev": "223114",
+"namn": "Sutur oc blue/viol. #2 W/ nd"
+},
+"A1519853": {
+"lev": "AR-7237",
+"namn": "Sutur ortopedi fibertape loop blå 2mm 91,4cm"
+},
+"A3308428": {
+"lev": "AR-7501",
+"namn": "Suturetape 1.3mm vit/blå, vit/svart"
+},
+"A3308424": {
+"lev": "AR-7535",
+"namn": "Sutur ortopedi fiberlink suture tape vit/blå stängd loop 1,3mm"
+},
+"A2741319": {
+"lev": "AR-7500",
+"namn": "Sutur ortopedi suturetape vit/blå taperad nål 1,3mm 96,5cm 26,5mm 1/2"
+},
+"92114": {
+"lev": "4710500394-3",
+"namn": "Förfyllt system för bencement Optipac 40g Refobacin"
+},
+"23110709484600": {
+"lev": "4712500398-3",
+"namn": "Optivac 80g Refobacin med Gentamicin"
+},
+"69100": {
+"lev": "M1173311",
+"namn": "Bencement för revision 1x40 Copal 1g gentamicin + 1g clindamycin"
+},
+"85690": {
+"lev": "7612.50.120",
+"namn": "Cementrestriktorplugg storlek 12-18mm femlock,plast"
+},
+"A2762480": {
+"lev": "GC510",
+"namn": "Hemostatika antibiotikaplatta Genta-Coll10cmx10cm"
+},
+"69058": {
+"lev": "7612.50.180",
+"namn": "Cementrestriktorplugg storlek 18-22mm femlock, plast"
+},
+"95021": {
+"lev": "7612.50.080",
+"namn": "Cementrestriktorplugg storlek 8-12mm femlock, plast"
+},
+"A3276700": {
+"lev": "01-110V-16010",
+"namn": "Bipolär pincett baj. 16cm 1.0mm rak sp. kompl med kabel VALLEYLAB 3M"
+},
+"69099": {
+"lev": "66038973",
+"namn": "Bencement för revision 1x40 Copal 0,5g gentamicin + 2g vankomycin"
+},
+"A2860691": {
+"lev": "013593",
+"namn": "Instrument engångs suture retriever"
+},
+"12121314531134": {
+"lev": "5071-583.",
+"namn": "LARGE BONE, HALL BLADE, OSCILLATING 127 X 90 X 089, 089MM, 5 EA"
+},
+"21122912572153": {
+"lev": "5023-133.",
+"namn": "14 X 41 X 04MM MICRO SAGITTAL BLADE, COARSE, QTY 5"
+},
+"21122912572236": {
+"lev": "5023-140.",
+"namn": "95 X 41 X 04MM MICRO SAGITTAL BLADE, FINE, QTY 5"
+},
+"12121314531258": {
+"lev": "5071-553.",
+"namn": "OSCILLATOR BLADE 195 X 63 X 06MM (024 INCH) 5 EA"
+},
+"12121314530892": {
+"lev": "5071-161.",
+"namn": "254 X 90 X 127MM (050INCH) OSCILLATOR BLADE, 5 EA"
+},
+"12121314531340": {
+"lev": "5071-174.",
+"namn": "195 X 86 X 08MM (031INCH) OSCILLATOR BLADE, 5 EA"
+},
+"A2896491": {
+"lev": "S44-064",
+"namn": "Sågblad SAGITTALT SÅGBLAD - SYNT. 10x50x0.60MM"
+},
+"69118": {
+"lev": "4154",
+"namn": "Injektionsrör cementblandningssystem förOptivac/Optipac nozzle slim"
+},
+"14020610254790": {
+"lev": "5052-258.",
+"namn": "125 X 89 X 06MM RECIPROCATOR BLADE 5 EA"
+},
+"98771": {
+"lev": "9751002",
+"namn": "Munstycke långt för koaxialkanal Pulsed Lavage längd 19cm"
+},
+"99691": {
+"lev": "84541230",
+"namn": "Dislokationspåse häftande 60µm 75x120cm polyethylene"
+},
+"18041615514608": {
+"lev": "306026",
+"namn": "Opmi Drapes mikroskopskydd 132cmX391cm"
+},
+"64219": {
+"lev": "6619",
+"namn": "Vertikallakan transparent 328x252cm uppsam.påse m avtappningskran"
+},
+"87670": {
+"lev": "5523",
+"namn": "C-bågsskydd Sterilsskydd för röntgenutrustning C-arm"
+},
+"17020808432642": {
+"lev": "TB29429CE.",
+"namn": "OP-LAKAN, HÖFT, ULT, M PÅSE, 217/290X350CM"
+},
+"99317": {
+"lev": "60-9400-003-00",
+"namn": "Blodtomhetsmanschett ben konisk 30-76cm dubbelport med strumpa"
+},
+"99315": {
+"lev": "60-7070-153-00",
+"namn": "Blodtomhetsmanschett arm rak 46cm dubbelport enkelblåsa med strumpa"
+},
+"102253": {
+"lev": "09350054",
+"namn": "Cementkompressor/pressare bencement Exeter acetabulum seal 54mm"
+},
+"102254": {
+"lev": "09350060",
+"namn": "Cementkompressor/pressare bencement Exeter acetabulum seal 60mm"
+},
+"102255": {
+"lev": "09350066",
+"namn": "Cementkompressor/pressare bencement Exeter acetabulum seal 66mm"
+},
+"A116485302": {
+"lev": "222984",
+"namn": "Suturankare super qa+ ds #2 orthocord *ea"
+},
+"A116485597": {
+"lev": "214116",
+"namn": "Arbetsportal clear Cannula 7,0x75mm thread"
+},
+"A3276704": {
+"lev": "01-110V-24010",
+"namn": "Bipolär pincett baj. 24cm 1.0mm rak sp. kompl med kabel VALLEYLAB 3M"
+},
+"A843803": {
+"lev": "72202468",
+"namn": "Menisksutur inside out fast-fix 360 curved"
+},
+"67793": {
+"lev": "0703005125",
+"namn": "Sughylsa 125mm till SafeAir diatermihandtag"
+},
+"62096": {
+"lev": "",
+"namn": "Knivelektrod till diatermihandtag belagdisolerad 125mm, SafeAir"
+},
+"A1520230": {
+"lev": "AR-1588RT",
+"namn": "Kortikal fixation ACL Tightrope RT"
+},
+"A1520231": {
+"lev": "AR-1588TN",
+"namn": "Kortikal fixation TightRope ABS"
+},
+"20111607364724": {
+"lev": "5071-181.",
+"namn": "195 X 86 X 127MM (050 INCH) OSCILLATOR BLADE, QTY 5"
+},
+"A2858985": {
+"lev": "AR-9821",
+"namn": "Ablationsprobe Apollo 90 grader XL"
+},
+"A116349468": {
+"lev": "AR-8500COT",
+"namn": "Fräs Burr, oval, clearcut, 12 Flute, 5.0mmx13cm"
+},
+"A1519945": {
+"lev": "AR-8400CEX",
+"namn": "Shaverblad kurverat 4.0mmx13cm ExcaliBur"
+},
+"A837281": {
+"lev": "AR-8550DC",
+"namn": "Shaverblad 5.5mmx13cm Double Cut"
+},
+"A837264": {
+"lev": "AR-8400EX",
+"namn": "Shaverblad 4.0mm x13cm ExcaliBur"
+},
+"A837283": {
+"lev": "AR-8550EX",
+"namn": "Shaverblad 5.5mm x13cm ExcaliBur"
+},
+"A1519976": {
+"lev": "AR-8400CDC",
+"namn": "Shaverblad kurverat 4.0mmx13cm double Cut"
+},
+"92826": {
+"lev": "60213",
+"namn": "Extremitetslakan förstärkt 3-lagers 230x315cm hål 7cm"
+},
+"69026": {
+"lev": "4160",
+"namn": "Blandningssystem för bencement Optivac M"
+},
+"A837315": {
+"lev": "AR-6420",
+"namn": "Slangset dagset, PVC med DEHP"
+},
+"A837314": {
+"lev": "AR-6430",
+"namn": "Slangset utflöde, PVC med DEHP"
+},
+"98772": {
+"lev": "9750000",
+"namn": "Nätdrift Pulsed Lavage"
+},
+"107056": {
+"lev": "63842",
+"namn": "Hålduk häftande 2-lagers 150x180cm hål 5x15cm"
+},
+"A843802": {
+"lev": "72202469",
+"namn": "Menisksutur inside out fast-fix 360 reverse curved"
+},
+"A837499": {
+"lev": "AR-1923PS",
+"namn": "Suturankare Peek pushlock 2.9x15.5mm"
+},
+"A2747219": {
+"lev": "AR-1588TB-4",
+"namn": "Kortkal fix TightRope ABS, Button, Round, Concave, diam 14mm"
+},
+"106911": {
+"lev": "6099905WB",
+"namn": "Sugslang kona/kona 3,5m Ø5,6x8,2mm steril"
+},
+"105612": {
+"lev": "74-2501-S",
+"namn": "Instrumentbordslakan tvåplan 122cm 152x205cm 3-lagers"
+},
+"88243": {
+"lev": "0870023",
+"namn": "Y-koppling till Invia Liberty, 10-p"
+},
+"88177": {
+"lev": "0876226",
+"namn": "Behandlingsset skum till Invia Liberty/Invia Motion 12,5x19x3cm"
+},
+"88178": {
+"lev": "0876227",
+"namn": "Behandlingsset skum till Invia Liberty/Invia Motion 15x25x3cm"
+},
+"104061": {
+"lev": "97031742-12",
+"namn": "Operationsset Ortopedibasset Modul 3 SÖS"
+},
+"104046": {
+"lev": "97001636-19",
+"namn": "Operationsset Höftplastikset Modul 3 SÖS"
+},
+"GD163": {
+"lev": "",
+"namn": "ORT op 2"
+},
+"GD164": {
+"lev": "",
+"namn": "ORT op 2B"
+},
+"GD161": {
+"lev": "",
+"namn": "ORT op 1"
+},
+"GD162": {
+"lev": "",
+"namn": "ORT op 1B"
+},
+"GD165": {
+"lev": "",
+"namn": "ORT op 3"
+},
+"GD167": {
+"lev": "",
+"namn": "ORT op 4"
+},
+"GD169": {
+"lev": "",
+"namn": "ORT op 5"
+},
+"GD170": {
+"lev": "",
+"namn": "ORT op 5B"
+},
+"GD171": {
+"lev": "",
+"namn": "ORT op 6"
+},
+"GD172": {
+"lev": "",
+"namn": "ORT op 6B"
+},
+"GD173": {
+"lev": "",
+"namn": "ORT op 7"
+},
+"GD174": {
+"lev": "",
+"namn": "ORT op 7B"
+},
+"GD175": {
+"lev": "",
+"namn": "ORT op 8"
+},
+"GD177": {
+"lev": "",
+"namn": "ORT op 9"
+},
+"GD178": {
+"lev": "",
+"namn": "ORT op 26"
+},
+"GD179": {
+"lev": "",
+"namn": "ORT op 10"
+},
+"GD180": {
+"lev": "",
+"namn": "ORT op 10B"
+},
+"GD181": {
+"lev": "",
+"namn": "ORT op 11"
+},
+"GD182": {
+"lev": "",
+"namn": "ORT op 11B"
+},
+"GD183": {
+"lev": "",
+"namn": "ORT op 12"
+},
+"GD184": {
+"lev": "",
+"namn": "ORT op 12B"
+},
+"GD185": {
+"lev": "",
+"namn": "ORT op 13"
+},
+"GD186": {
+"lev": "",
+"namn": "ORT op 13B"
+},
+"GD187": {
+"lev": "",
+"namn": "ORT op 14"
+},
+"GD188": {
+"lev": "",
+"namn": "ORT op 14B"
+},
+"GD189": {
+"lev": "",
+"namn": "ORT op 15"
+},
+"GD190": {
+"lev": "",
+"namn": "ORT op 15B"
+},
+"GD191": {
+"lev": "",
+"namn": "ORT op 16"
+},
+"GD192": {
+"lev": "",
+"namn": "ORT op 25"
+},
+"GD193": {
+"lev": "",
+"namn": "ORT op 17"
+},
+"GD194": {
+"lev": "",
+"namn": "Ort op 24"
+},
+"GD195": {
+"lev": "",
+"namn": "ORT op 18"
+},
+"GD196": {
+"lev": "",
+"namn": "Ort op 23"
+},
+"GD197": {
+"lev": "",
+"namn": "ORT op 19"
+},
+"GD198": {
+"lev": "",
+"namn": "Ort op 22"
+},
+"GD199": {
+"lev": "",
+"namn": "ORT op 20"
+},
+"GD200": {
+"lev": "",
+"namn": "Ort op 21"
+},
+"25121817053176": {
+"lev": "60301",
+"namn": "Bilaterlat extremitetsset knä"
+},
+"103899": {
+"lev": "dl-9090-7014",
+"namn": "Esophagusdopplerprobe kompatibel med Deltex ODM monitor engångs"
+},
+"95710": {
+"lev": "MHD6AZR5",
+"namn": "Tryckmätningsset artär med FloTrac med sensor 150 cm med VAMP vuxen"
+},
+"102191": {
+"lev": "00208-00",
+"namn": "Sugslang med antikoagulering standard passar Elite+"
+},
+"102192": {
+"lev": "HAR-A-1000",
+"namn": "Vakuumslang mellan reservoar och CellSaver Elite+"
+},
+"102193": {
+"lev": "CSE-B-1000",
+"namn": "Extra avfallspåse 10 liter till CellSaver Elite+"
+},
+"102190": {
+"lev": "00205-00",
+"namn": "Uppsamlingsreservoar 3 liter till Cellsaver Elite+"
+},
+"102188": {
+"lev": "CSE-P-125",
+"namn": "Klockset till Haemonetics Cellsaver Elite+, 125 ml"
+},
+"63785": {
+"lev": "4617304F",
+"namn": "Spruta injektions Luer Lock 3-komp 30ml graderad 1ml"
+},
+"A2162487": {
+"lev": "173052",
+"namn": "Slitsförslutare, vinklingsbar Stapler Endo Universal 65gr 12mm, 10x 4.8 mm"
+},
+"A116622734": {
+"lev": "711652",
+"namn": "Cytologiborste gall-och pancreasgång ERCP 9Fr Kort långt system"
+},
+"A347301": {
+"lev": "M00545840",
+"namn": "Microknife RX 3L Needle Knife"
+},
+"A347268": {
+"lev": "M00583040",
+"namn": "Papillotom m ledare Autot dubbeländad HydraJagwire RX 44-20mm/260cm"
+},
+"A1184239": {
+"lev": "M00534270",
+"namn": "Choledochusstent förladdat Advanix Bili Stent DB 8.5F 7cm"
+},
+"A1184243": {
+"lev": "M00534280",
+"namn": "Choledochusstent förladdat Advanix Bili Stent DB 8.5F 9cm"
+},
+"A1184242": {
+"lev": "M00534290",
+"namn": "Choledochusstent förladdat Advanix Bili Stent DB 8.5F 12cm"
+},
+"A1184240": {
+"lev": "M00534300",
+"namn": "Choledochusstent förladdat Advanix Bili Stent DB 8.5F 15cm"
+},
+"A1184271": {
+"lev": "M00534330",
+"namn": "Choledochusstent förladdat Advanix Bili Stent DB 10F 7cm"
+},
+"A1184249": {
+"lev": "M00534340",
+"namn": "Choledochusstent förladdat Advanix Bili Stent DB 10F 9cm"
+},
+"A1184275": {
+"lev": "M00534350",
+"namn": "Choledochusstent förladdat Advanix Bili Stent DB 10F 12cm"
+},
+"A1184276": {
+"lev": "M00534360",
+"namn": "Choledochusstent förladdat Advanix Bili Stent DB 10F 15cm"
+},
+"26110414080913": {
+"lev": "BF-2.2S-160SP-20.",
+"namn": "Biopsitång Engångs Captura Pro 2.2mm"
+},
+"A347325": {
+"lev": "M00562691",
+"namn": "Slynga Sensation small oval flexibel 13mm 5-pack"
+},
+"A347504": {
+"lev": "M00565010",
+"namn": "Duodenalstent Pylorus Wallflex UC 27mm 22mmX 6cm 230cm"
+},
+"A347505": {
+"lev": "M00565020",
+"namn": "Duodenalstent Pylorus Wallflex UC 27mm 22mmX 9cm 230cm"
+},
+"A347506": {
+"lev": "M00565030",
+"namn": "Duodenalstent Pylorus Wallflex UC 27mm 22mmX 12cm 230cm"
+},
+"A347230": {
+"lev": "M00510880",
+"namn": "Korg för ERCP Nitinol Trapezoid Rx LITHOBasket 2.5cm"
+},
+"A347403": {
+"lev": "M00556061",
+"namn": "Ledare med rak spets ss dubbeländad 0.035 450cm Hydra-Jag"
+},
+"22061611020819": {
+"lev": "M00566670.",
+"namn": "Sprutset för Hurricane ballonger Encore Inflation Device 20cc"
+},
+"A3359204": {
+"lev": "EGMAJ-2455",
+"namn": "Vajerlås kompatibel med 0.018-0.035 vajer CleverLock"
+},
+"22061611020831": {
+"lev": "M00550601.",
+"namn": "Sprutset för tryckmätning Alliance Inflation 5-pack"
+},
+"A2711019": {
+"lev": "990927723426",
+"namn": "Injektionsnål fibrinlimningsnål dubbellumen"
+},
+"A1016151": {
+"lev": "M00570480",
+"namn": "Choledochusstent WallFlex Heltäckt Biliary Stent 10 x 60 mm"
+},
+"A1016149": {
+"lev": "M00570490",
+"namn": "Choledochusstent WallFlex Heltäckt Biliary Stent 10 x 80 mm"
+},
+"A544273": {
+"lev": "M00558640",
+"namn": "Dilatationsballong CRE PRO med ledare 15-18mm 180cm"
+},
+"A347228": {
+"lev": "M00510860",
+"namn": "Korg för ERCP Nitinol Trapezoid Rx LITHOBasket 1.5cm"
+},
+"A347072": {
+"lev": "M00545900",
+"namn": "Dilatationsballong gallvägar Hurricane 4mm 4cm"
+},
+"A347074": {
+"lev": "M00545920",
+"namn": "Dilatationsballong gallvägar Hurricane 6mm 4cm"
+},
+"A347078": {
+"lev": "M00545960",
+"namn": "Dilatationsballong gallvägar Hurricane 10mm 4cm"
+},
+"A544272": {
+"lev": "M00558630",
+"namn": "Dilatationsballong CRE PRO med ledare 12-15mm 180cm"
+},
+"A544274": {
+"lev": "M00558650",
+"namn": "Dilatationsballong CRE PRO med ledare 18-20mm 180cm"
+},
+"A2724545": {
+"lev": "M00521231",
+"namn": "Clips roterbara förladdade Resolution 360 längd 235cm 11 mm 10-pack"
+},
+"A348097": {
+"lev": "MBL-6",
+"namn": "Gummibandsligatur Engångs Saeed 6 Band"
+},
+"A116586330": {
+"lev": "0301-10XXL04",
+"namn": "Plastclips ClickáV Plus röd XXL"
+},
+"A116586329": {
+"lev": "0301-10XL",
+"namn": "Plastclips ClickáV Plus guld XL"
+},
+"A347401": {
+"lev": "M00556041",
+"namn": "Ledare med rak spets dubbeländad 0.035 450cm Hydra-Jag"
+},
+"A1184149": {
+"lev": "M00556251",
+"namn": "Ledare med böjd spets SS 0.035 260cm 5-pack NaviPro Wire"
+},
+"A116622194": {
+"lev": "100.12n",
+"namn": "Clips OTS för blödning och perforationerOTSCneo System Set 12/6t"
+},
+"A2724909": {
+"lev": "M00547300",
+"namn": "Extraktionsballong Extractor PRO Rx förstärkt 912 mm över"
+},
+"A548130": {
+"lev": "M00570730",
+"namn": "Choledochusstent partiellt täckt Wallflex 10 x 60 mm"
+},
+"A548131": {
+"lev": "M00570740",
+"namn": "Choledochusstent partiellt täckt Wallflex 10 x 80 mm"
+},
+"106355": {
+"lev": "9640-20",
+"namn": "PEG-set komplett Mic Peg set PULL 20Fr Silikon"
+},
+"A2724794": {
+"lev": "M00536270",
+"namn": "Pankreasstent Advanix Rak utan inre vinge 5F x 5 cm"
+},
+"A2724908": {
+"lev": "M00547310",
+"namn": "Extraktionsballong Extractor PRO Rx förstärkt 1215 mm över"
+},
+"A347282": {
+"lev": "M00545170",
+"namn": "Papillotom Autotome RX 44 20mm skärtråd utan ledare"
+},
+"A1455188": {
+"lev": "019-08S-25-135-B",
+"namn": "Stentset till Esofagusvaricer täckt dia25mm L135mm Danis Basic"
+},
+"A116586162": {
+"lev": "MECRP45",
+"namn": "Magasin, Linjär endoskopisk stapler, medium Tissue 45mm Lila"
+},
+"98790": {
+"lev": "3707",
+"namn": "Retraktorkit kolorektal 1 retraktor 3307G 8 hakar 3311-8G"
+},
+"21112408421415": {
+"lev": "SU-101040",
+"namn": "Punktionsset Supra-Fix med pigtail PUR 8Ch 65 cm"
+},
+"14020610235316": {
+"lev": "BD671SU.",
+"namn": "SUSI® WAUGH TISSUE FORCEPS1x2TEETH200mm"
+},
+"24050215163419": {
+"lev": "7981832",
+"namn": "Freka Endolumina CH8/270 cm ENFit"
+},
+"A3032020": {
+"lev": "N6008830",
+"namn": "Griptång råttand alligatorkäft öppning 7,2mm 1745mm"
+},
+"A116622201": {
+"lev": "100.50n",
+"namn": "Clips OTS för fixering av stent"
+},
+"102309": {
+"lev": "PL770SU",
+"namn": "Instrument till avancerad bipolär CaimanMaryland ej böjbar D5/360mm"
+},
+"A3288569": {
+"lev": "PS3895",
+"namn": "Laparoskopisk 5mm Aspirations nål 29cm lång engångs"
+},
+"A247627": {
+"lev": "ER320",
+"namn": "Clips, ej resorberbar ligaclip rotating emca-m/l"
+},
+"A247629": {
+"lev": "EL5ML",
+"namn": "Clips, ej resorberbar ligamax 5mm endo clip applier"
+},
+"A247901": {
+"lev": "TCR75",
+"namn": "Magasin Proximate 75mm linjärt skärande blå"
+},
+"A1463054": {
+"lev": "HAR23",
+"namn": "Laparaskopiskt ultraljuds instrument 23 cm"
+},
+"A2162517": {
+"lev": "EGIA45AVM",
+"namn": "Magasin endo gia tri-staple, vinklad 45,vaskulär/medium 45 mm beige"
+},
+"A2162520": {
+"lev": "EGIA60AVM",
+"namn": "Magasin endo gia tri-staple, vinklad 60,vaskulär/medium 60 mm beige"
+},
+"A3292548": {
+"lev": "GIA80MTC",
+"namn": "Magasin till anastomostapler GIA 80 medium/tjock"
+},
+"A3292505": {
+"lev": "GIA80MTS",
+"namn": "Linjär skärande stapler GIA 80mm Höjd 3mm, 3,5mm, 4,0mm."
+},
+"A116586130": {
+"lev": "MEC160",
+"namn": "Stapler linjär Mirus Endoscopic medium Ej förladdad"
+},
+"86087": {
+"lev": "LF1923",
+"namn": "Kärlförslutningsinstrument LigaSure Maryland Jaw 23 cmx5mm"
+},
+"A1463058": {
+"lev": "HAR36",
+"namn": "Laparaskopiskt ultraljuds instrument 36 cm"
+},
+"A448239": {
+"lev": "B15LT",
+"namn": "Troakar med arbetshylsa xcel/bldless/stabslv/100/15"
+},
+"A448241": {
+"lev": "B5LT",
+"namn": "Troakar med arbetshylsa endopath/x/nbo/wstab/100/5"
+},
+"A448218": {
+"lev": "CB5LT",
+"namn": "Arbetshylsa endopath/x/nboc/wstab/100/5"
+},
+"A448212": {
+"lev": "CB12LT",
+"namn": "Arbetshylsa endopath/x/nboc/wstab/100/12"
+},
+"A2699387": {
+"lev": "PL475SU",
+"namn": "Clips Titan DS Appendectomy med latch 11,5x16,2mm"
+},
+"A247871": {
+"lev": "TLC75",
+"namn": "Linjära skärande stapler, Proximate stapler 75mm blå"
+},
+"26012915513513": {
+"lev": "6R45B.",
+"namn": "Magasin ets45 till endocutter reload blu"
+},
+"A2162488": {
+"lev": "174007",
+"namn": "Magasin, löspackat, till stapler MultiFire Endo Hernia 10x4.8 mm staples"
+},
+"88775": {
+"lev": "AK3400",
+"namn": "Konnektor Uret Ch03-08 spruta"
+},
+"A3263047": {
+"lev": "PP010",
+"namn": "Rökevakueringsslang Laparoskopisk PlumePort"
+},
+"A2707742": {
+"lev": "UPA1015",
+"namn": "Lättviktsnät Ultrapro advanced mesh 10x15cm"
+},
+"A2707755": {
+"lev": "UPA1515",
+"namn": "Lättviktsnät Ultrapro advanced mesh 15x15cm"
+},
+"A3054099": {
+"lev": "DXT1510AL",
+"namn": "Preformat bråcknät, polypropelen, Dextile 10x15 cm, vänster"
+},
+"A3054100": {
+"lev": "DXT1510AR",
+"namn": "Preformat bråcknät, polypropelen, Dextile 10x15 cm, höger"
+},
+"A2159379": {
+"lev": "TEM3015G",
+"namn": "Självfixerande bråcknät, polyester Progrip TEM/PLA 30x15cm"
+},
+"A249780": {
+"lev": "PML1",
+"namn": "Fullviktsnät för bråckplastik Prolene mesh 30x30cm 1st"
+},
+"102308": {
+"lev": "PL775SU",
+"namn": "Instrument till avancerad bipolär CaimanMaryland ej böjbar D5/170mm"
+},
+"A116581123": {
+"lev": "2N02E",
+"namn": "Sutur Taper Point CV-2, 91 cm, TH-26, 1/2 Circle Dubbelnål"
+},
+"A116581202": {
+"lev": "7M10E",
+"namn": "Sutur kärlgraft ej resorberbar 6-0 CV-7 taper Point 1/2c 76 cm"
+},
+"A116581187": {
+"lev": "6M12E",
+"namn": "Sutur kärlgraft ej resorberbar 5-0 CV-6 taper Point 1/2c 76 cm"
+},
+"A3062413": {
+"lev": "B-80800",
+"namn": "Tång Lap. Bipolar Johan Grasper, 5mm x 33cm, engångs"
+},
+"A3358478": {
+"lev": "M00546610",
+"namn": "SpyScope DS II"
+},
+"97215": {
+"lev": "66000599",
+"namn": "Polyuretanförband m.polyakrylathäftmassa10x10cm Allevyn Adhesive"
+},
+"86524": {
+"lev": "66000451",
+"namn": "Polyuretanförband m.akrylathäftmassa sacrum 22x22cm Allevyn Adhesive"
+},
+"19062411332376": {
+"lev": "N6192000",
+"namn": "MAJ-2315 Single use distal cover 20"
+},
+"A248169": {
+"lev": "8424H",
+"namn": "Sutur ej resorberbar monofil Prolene 0 75cm blå CT-1 36mm"
+},
+"A2130957": {
+"lev": "MCP3218H",
+"namn": "Sutur resorberbar monofil Monocryl plus triklosan 4-0 2xsh-1 vb 70"
+},
+"A116366410": {
+"lev": "Y500G",
+"namn": "Sutur resorberbar monofil Monocryl 5-0 45cm ofärgad PS-3 MP 16mm"
+},
+"A248023": {
+"lev": "W223",
+"namn": "Ligatur silk 2-0 10x75cm"
+},
+"A2162263": {
+"lev": "VLOCN0604",
+"namn": "Sutur ej resorber med hulling V-loc 3-0 15cm taper point 26mm 1/2c blå"
+},
+"A249326": {
+"lev": "V2920H",
+"namn": "Sutur resorberbar multifil Vicryl rapide4-0 45cm ofärgad fs-2S 19mm"
+},
+"A116586262": {
+"lev": "800106",
+"namn": "Insufflationskanyl Verresnål K-Line 150mm"
+},
+"26011511370759": {
+"lev": "62410100",
+"namn": "Uretärkateter Selectip 4F öppet ändhål Tiemann tip 0 sidohål"
+},
+"98810": {
+"lev": "WR-80S",
+"namn": "Sårretraktor/hake för öppen kirurgi, small 30-60 mm"
+},
+"A1163039": {
+"lev": "PO840SU",
+"namn": "Laparoskopisk sax, engångs, modell Metzenbaum, komplett"
+},
+"A3985209": {
+"lev": "CTF73",
+"namn": "Troakar gängad 12x100mm Kii Fios First Entry Z-thread, engångs 6/fp"
+},
+"A3985206": {
+"lev": "CTF03",
+"namn": "Troakar gängad 5x100mm Kii Fios First Entry Z-thread, engångs 6/fp"
+},
+"A3288300": {
+"lev": "EK002SU",
+"namn": "Ventil Tätningsenhet Universal för 10/12mm troakarer engångs"
+},
+"A3288301": {
+"lev": "EK001SU",
+"namn": "Ventil Tätningsenhet för 5mm troakarer engång"
+},
+"98520": {
+"lev": "68411",
+"namn": "Dränageset med troakar med sugboll uppspåse nr 18 effekt 75mm Hg"
+},
+"A1184250": {
+"lev": "M00534220",
+"namn": "Choledochusstent förladdat Advanix Bili Stent DB 7F 9cm"
+},
+"A1184246": {
+"lev": "M00534240",
+"namn": "Choledochusstent förladdat Advanix Bili Stent DB 7F 15cm"
+},
+"A1184247": {
+"lev": "M00534230",
+"namn": "Choledochusstent förladdat Advanix Bili Stent DB 7F 12cm"
+},
+"61915": {
+"lev": "669600",
+"namn": "Operationsset Akut Aortaset förstärkt"
+},
+"22012006515287": {
+"lev": "LGBP824B",
+"namn": "LAPAROSCOPIC GASTRIC BYPASS KIT"
+},
+"85633": {
+"lev": "97011703-24",
+"namn": "Operationsset Kir Lap galla/ lap colorektal SÖS"
+},
+"A116643198": {
+"lev": "97096174-03",
+"namn": "Operationsset Incisionsset SÖS"
+},
+"104036": {
+"lev": "97138102-02",
+"namn": "Operationsset Kir Lap app/Lap DiagnostikSÖS"
+},
+"A3288735": {
+"lev": "CDH29P",
+"namn": "Cirkulärstapler Batteridriven Ethelon 29mm"
+},
+"GD7": {
+"lev": "",
+"namn": "Kir op 4"
+},
+"GD11": {
+"lev": "",
+"namn": "Kir op 6"
+},
+"GD21": {
+"lev": "",
+"namn": "Kir op 11"
+},
+"GD28": {
+"lev": "",
+"namn": "Kir op 14B"
+},
+"GD29": {
+"lev": "",
+"namn": "Kir op 15"
+},
+"GD35": {
+"lev": "",
+"namn": "Kir op 18"
+},
+"GD40": {
+"lev": "",
+"namn": "Kir op 36"
+},
+"GD38": {
+"lev": "",
+"namn": "Kir op 37"
+},
+"GD288": {
+"lev": "",
+"namn": "Kir op 32"
+},
+"GD289": {
+"lev": "",
+"namn": "Kir op 25"
+},
+"GD292": {
+"lev": "",
+"namn": "Kir op 30"
+},
+"GD295": {
+"lev": "",
+"namn": "Kir op 29"
+},
+"GD23": {
+"lev": "",
+"namn": "Kir op 12"
+},
+"A116516974": {
+"lev": "97103291-04",
+"namn": "Operationsset Trachset SÖS"
+},
+"GD36": {
+"lev": "",
+"namn": "Kir Op 38"
+},
+"GD296": {
+"lev": "",
+"namn": "Kir op 39"
+},
+"GD297": {
+"lev": "",
+"namn": "Kir op 40"
+},
+"GD298": {
+"lev": "",
+"namn": "Kir op 41"
+},
+"GD299": {
+"lev": "",
+"namn": "Kir op 42"
+},
+"GD300": {
+"lev": "",
+"namn": "Kir op 43"
+},
+"GD22": {
+"lev": "",
+"namn": "kir op 45"
+},
+"GD24": {
+"lev": "",
+"namn": "kir op 46"
+},
+"63786": {
+"lev": "4617022V",
+"namn": "Spruta injektions Luer Lock 3-komp 3ml graderad 0,1ml"
+},
+"A3985168": {
+"lev": "CTS22",
+"namn": "Troakar 12x100 mm Kii Z-Thread - Hylsa"
+},
+"A3985142": {
+"lev": "CTS02",
+"namn": "Arbetshylsa gängad 5x100mm Kii Z-thread,engångs 12/fp"
+},
+"103786": {
+"lev": "24-1013-64CZ",
+"namn": "Epiduralkanyl NRFit honkoppling 18G 110mm"
+},
+"96742": {
+"lev": "4251622-01",
+"namn": "Infusionskanyl säkerh produkt 22Gx 64 mmu inj port blå 300 PSI"
+},
+"99896": {
+"lev": "8888233213",
+"namn": "CDK-set trippellumen med böjda skänklar Mahurkar Elite 12,5Frx13cm"
+},
+"84684": {
+"lev": "689460",
+"namn": "Tryckmätningsset slutet 2-linje röd/blå 185+30 cm"
+},
+"103294": {
+"lev": "18860",
+"namn": "Endotrakealtub lågtryckskuff sugkanal f subglottisasp. Stl 6,0mm"
+},
+"102228": {
+"lev": "412371000",
+"namn": "Dubbellumentub vänster Ambu VivaSight 2 DLT Kit 37 Fr"
+},
+"102229": {
+"lev": "412391000",
+"namn": "Dubbellumentub vänster Ambu VivaSight 2 DLT Kit 39 Fr"
+},
+"95908": {
+"lev": "476001000",
+"namn": "Flexibelt videoskop till Ambu aScope 4 Broncho Slim"
+},
+"99897": {
+"lev": "8888233216",
+"namn": "CDK-set trippellumen med böjda skänklar Mahurkar Elite 12,5Frx16cm"
+},
+"85097": {
+"lev": "C-CAE-14.0-83",
+"namn": "Utbytesledare 14Fr längd 83cm med Rapi-Fit adaptorer"
+},
+"105455": {
+"lev": "3725",
+"namn": "Skalpell med skaft stl 10 med knivbladsskydd"
+},
+"96299": {
+"lev": "8201000-S",
+"namn": "Larynxmask i-gel stl 1 engångs utan uppblåsbar kuff"
+},
+"84930": {
+"lev": "408150000",
+"namn": "Larynxmask förböjd stl 1,5 sugkanal 8 Frintuberingsbar max ETT 4,0"
+},
+"A2709842": {
+"lev": "DSF1433",
+"namn": "Introducer sheath med hydrofil coating 14Fr, längd 33cm"
+},
+"A2709843": {
+"lev": "DSF1633",
+"namn": "Introducer 16Fr,Gore® Dryseal Flex Introducer Sheath"
+},
+"A2709844": {
+"lev": "DSF1833",
+"namn": "Introducer 18Fr,Gore® Dryseal Flex Introducer Sheath"
+},
+"A2709845": {
+"lev": "DSF2033",
+"namn": "Introducer 20Fr,Gore® Dryseal Flex Introducer Sheath"
+},
+"A2709846": {
+"lev": "DSF2233",
+"namn": "Introducer 22Fr,Gore® Dryseal Flex Introducer Sheath"
+},
+"A520781": {
+"lev": "TSCMG-35-260-LESDC",
+"namn": "Ledare, 035\", 260cm, Double curve,Lunderquist® Extra-Stiff Wire Guide"
+},
+"A3365925": {
+"lev": "DR8074",
+"namn": "Högtrycksballongkat. minst 20 atm, 0,0357mm x 40mm 80cm 6F,Dorado"
+},
+"A3365856": {
+"lev": "DR8084",
+"namn": "Högtrycksballongk minst 20 atm, 0,035 8mm x 40mm 80cm 6F,Dorado"
+},
+"A3365846": {
+"lev": "DR8094",
+"namn": "Högtrycksballongk minst 20 atm, 0,035 9mm x 40mm 80cm 6F,Dorado"
+},
+"A344133": {
+"lev": "G01264",
+"namn": "Ledare, 035\", 180cm, 1.5cm floppy,Rosen Wire Guide"
+},
+"A2781625": {
+"lev": "G01253",
+"namn": "Ledare, 035\", 160cm, 1.5cm floppy,Rosen Wire Guide"
+},
+"A2781591": {
+"lev": "JCDS-1618-EDS-HC",
+"namn": "Dilatatorset, dilator set. 16-18FR"
+},
+"A550666": {
+"lev": "EN2006015",
+"namn": "Snara av fleröglemodell. 9-15mm. 6F, 120cm.,EN Snare®"
+},
+"A1189050": {
+"lev": "EN2007030",
+"namn": "Snara av fleröglemodell. 18-30mm. 7F, 120cm.,EN Snare®"
+},
+"A116447836": {
+"lev": "451406H0",
+"namn": "Kateter till 038\"-ledare Tempo 4F .038 100 MPA-1,Tempo"
+},
+"19111414155984": {
+"lev": "BCL2645",
+"namn": "GORE Tri-Lobe Balloon Catheter 26-42 mm"
+},
+"A520494": {
+"lev": "GTRS-200-RB",
+"namn": "retrieval set, Introducer 60cm, Snara/kateter 80cm.,GÃ¼nther TulipÂ®"
+},
+"A3365882": {
+"lev": "DR80104",
+"namn": "Högtrycksballongkat. minst 20 atm, 0,03510mm x 40mm 80cm 6F,Dorado"
+},
+"A550967": {
+"lev": "AB46",
+"namn": "Ballongkateter, OTW, 10-46mm, Reliant"
+},
+"A545641": {
+"lev": "M001BP35520B0",
+"namn": "Cutting ballong , 0,018, 500mm / 20cm / 135cm, RBP 10ATM, 7F, PCB,PCB"
+},
+"A545644": {
+"lev": "M001BP35720B0",
+"namn": "Cutting ballong , 0,018, 700mm / 20cm / 135cm, RBP 10ATM, 7F, PCB,PCB"
+},
+"A247790": {
+"lev": "MCM20",
+"namn": "Clips, ej resorberbar Ligaclip förladdad20 titanium medium 29,2cm"
+},
+"A116585741": {
+"lev": "J1180-1",
+"namn": "Clips titan small gul, 6 clips/magasin"
+},
+"A116585742": {
+"lev": "B2180-1",
+"namn": "Clips titan medium blå, 6 clips/magasin"
+},
+"23111610272105": {
+"lev": "H-DIPP10",
+"namn": "Huntleigh intraoperativ engångs-probe 8MHz 10-pack"
+},
+"26011213414830": {
+"lev": "2012-10M",
+"namn": "Pruitt F3 Carotic Shunt"
+},
+"22033013435748": {
+"lev": "IGK1206SG",
+"namn": "InterGard K Syn 12x6mm 50cm"
+},
+"22033013435764": {
+"lev": "IGK1407SG",
+"namn": "InterGard K Syn 14x7mm 50cm"
+},
+"22033013435777": {
+"lev": "IGK1608SG",
+"namn": "InterGard K Syn 16x8mm 50cm"
+},
+"22033013435791": {
+"lev": "IGK1809SG",
+"namn": "InterGard K Syn 18x9mm 50cm"
+},
+"22033013435805": {
+"lev": "IGK2010SG",
+"namn": "InterGard K Syn 20x10mm 50cm"
+},
+"22033013435819": {
+"lev": "IGK2211SG",
+"namn": "InterGard K Syn 22x11mm 50cm"
+},
+"22033013435831": {
+"lev": "IGK2412SG",
+"namn": "InterGard K Syn 24x12mm 50cm"
+},
+"26011213414876": {
+"lev": "1BV14M",
+"namn": "XenoSure biologisk vascular patch 1x14cm"
+},
+"26011213414860": {
+"lev": "1BV6M",
+"namn": "XenoSure biologisk patch 10mmx60mm"
+},
+"20121511022324": {
+"lev": "682230",
+"namn": "Pressure tubing MF 60in Tryckmätarslang Carotis"
+},
+"105775": {
+"lev": "1601-34",
+"namn": "Embolektomikateter 3F 40cm ballongdia 8.0mm volym 0.20ml latex"
+},
+"105777": {
+"lev": "1601-38",
+"namn": "Embolektomikateter 3F 80cm ballongdia 8.0mm volym 0.20ml latex"
+},
+"105779": {
+"lev": "1601-44",
+"namn": "Embolektomikateter 4F 40cm ballongdia 10.5mm volym 0.75ml latex"
+},
+"105781": {
+"lev": "1601-48",
+"namn": "Embolektomikateter 4F 80cm ballongdia 10.5mm volym 0.75ml latex"
+},
+"105784": {
+"lev": "1601-58",
+"namn": "Embolektomikateter 5F 80cm ballongdia 13.0mm volym 1.50ml latex"
+},
+"26011213414887": {
+"lev": "1009-0M",
+"namn": "Valvulotome 1,5mm"
+},
+"A2743534": {
+"lev": "HS6857H",
+"namn": "Sutur ej resorberbar monofil Prolene 4-090cm blå hemoseal 2xRB-1"
+},
+"A1452825": {
+"lev": "EP8812SLH",
+"namn": "Sutur ej resorberbar monofil Prolene 7-075cm blå 2xCC175-8 ep 9.3mm"
+},
+"23021614134778": {
+"lev": "10017190",
+"namn": "Prevena Peel & Place Kit 13 cm"
+},
+"23021614134771": {
+"lev": "10017188",
+"namn": "Prevena Peel & Place Kit 20 cm"
+},
+"A3263181": {
+"lev": "LF2019",
+"namn": "Kärlförslutning nano coated 21cm instrument längd"
+},
+"59613": {
+"lev": "10012676",
+"namn": "Urinkateter Nelaton 2v 30cm Ch8 kuff 3mlff spruta silikon"
+},
+"68067": {
+"lev": "10001695",
+"namn": "Urinkateter Nelaton 2v 40cm Ch16 10ml ffspruta silikon"
+},
+"48439": {
+"lev": "10001607",
+"namn": "Urinkateter Tiemann 2v 40cm Ch16 10ml ffspruta silikon"
+},
+"84465": {
+"lev": "453-940700-20",
+"namn": "Hudstans engångs 2 mm 20/fp"
+},
+"A3312141": {
+"lev": "J375H",
+"namn": "Sutur resorberbar multifil Vicryl 2-0 ur-5 70cm lila"
+},
+"A248628": {
+"lev": "EH6455H",
+"namn": "Ligatur ej resorberbar multifil Ethibond0 2x70cm"
+},
+"A3289103": {
+"lev": "IAS8-100LP",
+"namn": "Port till insufflationsslang AIRSEAL Access Port, Optisk, 8 x 100mm"
+},
+"88853": {
+"lev": "SOUR2002ST12",
+"namn": "Slangset med tryckkammare 2 spikar luerkoppling"
+},
+"88854": {
+"lev": "SOUR9107ST12",
+"namn": "Slangset med tryckkammare 1 spik TraxerFlow"
+},
+"98781": {
+"lev": "3304G",
+"namn": "Retraktor engångs gynekologi manlig urologi 32x18cm"
+},
+"98748": {
+"lev": "3332-4G",
+"namn": "Krok tvåfinger 14mm 4pk"
+},
+"16052508115084": {
+"lev": "LS01040",
+"namn": "Testisprotes MEDIUM"
+},
+"A1186681": {
+"lev": "WA22302D",
+"namn": "Resektionsslynga bipolär elektrod mediumtill 12° optik"
+},
+"A1186684": {
+"lev": "WA22503D",
+"namn": "Resektionsslynga bipolär elektrod large till 12° optik"
+},
+"A2726973": {
+"lev": "MF272ST",
+"namn": "Laserfiber Rocamed, engångs, 272 mikrometer, Holmium"
+},
+"A2726811": {
+"lev": "MR-410626",
+"namn": "Uretärstent JJ-pigtailkateter med magnethydrofil ändhål 6Fx26cm"
+},
+"A2727843": {
+"lev": "FUS-120035-P",
+"namn": "Accesshylsa för uretär/njurbäcken 12Fr 35cm Parallell"
+},
+"A2727321": {
+"lev": "M0063905000",
+"namn": "Stenfångare Dakota Nitinol korg 1,9Fr 120cm arbetslängd"
+},
+"A2727005": {
+"lev": "ROUS1035ST",
+"namn": "Bi-Flex accesshylsa 10/12, 35cm"
+},
+"A548418": {
+"lev": "M0065051600",
+"namn": "Biopsitång Piranha 3 Fr/1.0 mm Ureteroscopy forceps"
+},
+"24041712210222": {
+"lev": "K2016361",
+"namn": "Performance Fiber Thulio 272?m for stones"
+},
+"88326": {
+"lev": "M0064051000",
+"namn": "Uretärkateter dubbellumen 10Fr 54cm"
+},
+"A116484936": {
+"lev": "US31D",
+"namn": "Uretäroskop engångs flexibelt Innovex EU-scope 8,4Fr"
+},
+"105958": {
+"lev": "62450200",
+"namn": "Uretärkateter Selectip 5F öppet ändhål rak tip 0 sidohål"
+},
+"17012611300345": {
+"lev": "DHYNSSOAST-035-H-180",
+"namn": "D-E Hydrophilic Nitinol GW-Angled standard tip, straight soft tip"
+},
+"97938": {
+"lev": "U02A050210",
+"namn": "Uretärkateter dilatation S-dilator set 8-20Fr 37cm ändhål gradering"
+},
+"88783": {
+"lev": "C010014",
+"namn": "Instrumenttätning till ureteroscop upp till 10Ch"
+},
+"A347575": {
+"lev": "M0063901050",
+"namn": "Stenfångare Zero Tip Basket 1.9Frx120cm"
+},
+"105596": {
+"lev": "AB6120",
+"namn": "Urinkateter hematuri Couvelaire 3v 50ml ballong 20Ch 42cm silikon"
+},
+"61370": {
+"lev": "680801-B",
+"namn": "Fluido Irrigation URO Patient Line 200cmpatientslang"
+},
+"61369": {
+"lev": "670800-B",
+"namn": "Fluido Irrigation URO Set slanglängd 2000mm"
+},
+"63466": {
+"lev": "10038708",
+"namn": "Urinpåse för blåssköljning 4L slang 120cm"
+},
+"GD41": {
+"lev": "",
+"namn": "Uro op 1"
+},
+"GD42": {
+"lev": "",
+"namn": "Uro op 1B"
+},
+"GD43": {
+"lev": "",
+"namn": "Uro op 2"
+},
+"GD44": {
+"lev": "",
+"namn": "Uro op 2B"
+},
+"GD45": {
+"lev": "",
+"namn": "Uro op 3"
+},
+"GD46": {
+"lev": "",
+"namn": "Uro op 3B"
+},
+"GD47": {
+"lev": "",
+"namn": "Uro op 4"
+},
+"GD48": {
+"lev": "",
+"namn": "Uro op 4B"
+},
+"GD49": {
+"lev": "",
+"namn": "Uro op 5"
+},
+"GD50": {
+"lev": "",
+"namn": "Uro op 5B"
+},
+"GD51": {
+"lev": "",
+"namn": "Uro op 6"
+},
+"GD52": {
+"lev": "",
+"namn": "Uro op 6B"
+},
+"GD53": {
+"lev": "",
+"namn": "Uro op 7"
+},
+"GD54": {
+"lev": "",
+"namn": "Uro op 7B"
+},
+"GD55": {
+"lev": "",
+"namn": "Uro op 8"
+},
+"GD56": {
+"lev": "",
+"namn": "Uro op 8B"
+},
+"GD57": {
+"lev": "",
+"namn": "Uro op 9"
+},
+"GD58": {
+"lev": "",
+"namn": "Uro op 9B"
+},
+"GD59": {
+"lev": "",
+"namn": "Uro op 10"
+},
+"GD60": {
+"lev": "",
+"namn": "Uro op 10B"
+},
+"GD61": {
+"lev": "",
+"namn": "Uro op 11"
+},
+"GD62": {
+"lev": "",
+"namn": "Uro op 11B"
+},
+"GD63": {
+"lev": "",
+"namn": "Uro op 12"
+},
+"GD75": {
+"lev": "",
+"namn": "Uro op 18"
+},
+"GD65": {
+"lev": "",
+"namn": "Uro op 13"
+},
+"GD67": {
+"lev": "",
+"namn": "Uro op 14 Robot Xi"
+},
+"GD71": {
+"lev": "",
+"namn": "Uro op 16"
+},
+"GD69": {
+"lev": "",
+"namn": "Uro op 16B"
+},
+"GD137": {
+"lev": "",
+"namn": "DKC op 9"
+},
+"GD139": {
+"lev": "",
+"namn": "DKC op 10"
+},
+"GD141": {
+"lev": "",
+"namn": "DKC op 11"
+},
+"GD73": {
+"lev": "",
+"namn": "Uro op 17"
+},
+"GD145": {
+"lev": "",
+"namn": "DKC op 13"
+},
+"GD121": {
+"lev": "",
+"namn": "DKC op 1"
+},
+"GD133": {
+"lev": "",
+"namn": "DKC op 7"
+},
+"GD135": {
+"lev": "",
+"namn": "DKC op 8"
+},
+"GD147": {
+"lev": "",
+"namn": "DKC op 14"
+},
+"GD153": {
+"lev": "",
+"namn": "DKC op 17"
+},
+"GD155": {
+"lev": "",
+"namn": "DKC op 18"
+},
+"GD72": {
+"lev": "",
+"namn": "Uro op"
+},
+"107020": {
+"lev": "PC3787EU",
+"namn": "Ultraljudsprobeskydd transparant 13x244cm"
+},
+"63799": {
+"lev": "4436946",
+"namn": "Subcutan venport set Celsite ST305P SM set PUR 6,5Fr IV"
+},
+"A3360333": {
+"lev": "0117311",
+"namn": "Preformerat nät 3D Max Light Large Vänster 10,3x15,7cm polypropylen"
+},
+"A3360334": {
+"lev": "0117321",
+"namn": "Preformerat nät 3D Max Light Large Höger10,3x15,7cm polypropylen"
+},
+"65922": {
+"lev": "66800842",
+"namn": "Polyuretanskumförband drän transp film 10x9cm OpsitePostopVisibleDrain"
+},
+"A2825234": {
+"lev": "NSTM1015E",
+"namn": "Matrix för bröstrekonstruktion TIGR Surgical Mesh 10x15cm Rektangulär"
+},
+"A2825235": {
+"lev": "NSTM1520E",
+"namn": "Matrix för bröstrekonstruktion TIGR Surgical Mesh 15x20cm Rektangulär"
+},
+"66327": {
+"lev": "411962",
+"namn": "Hemostatika passiv skiktad oxiderad cellulosa Surgicel fib 5,1x10,2cm"
+},
+"A116594738": {
+"lev": "MCP3488G",
+"namn": "Sutur resorberbar monofil Monocryl plus triklosan 2-0 v-34 70cm lila"
+},
+"A116487236": {
+"lev": "SXMP2B412",
+"namn": "Sutur resorberbar Stratafix Monocryl plus monofil triklosan 3-0 2xps 60cm ofärg"
+},
+"A249619": {
+"lev": "V4930H",
+"namn": "Sutur resorberbar multifil Vicryl rapide5-0 45cm ofärgad P-3 13mm"
+},
+"A3262743": {
+"lev": "12-ENM10-63GYE",
+"namn": "Coloradonål 63mm-3mm tipp-Durable Grey II beläggning"
+},
+"A116492251": {
+"lev": "DN-0300",
+"namn": "Nålskalpell Optimicro diatermielektrod, l=3 mm, spets=40 µm, 30 mm"
+},
+"A3985202": {
+"lev": "CD003",
+"namn": "Preparatpåse 180ml Inzii Universal Retrieval System 10/fp"
+},
+"21102914175528": {
+"lev": "480440",
+"namn": "SynchroSeal"
+},
+"A3985164": {
+"lev": "CFF73",
+"namn": "Troakar ballong 12x100mm Kii Fios Advanced Fixation, engångs 6/fp"
+},
+"A3289116": {
+"lev": "VUETIP10",
+"namn": "Rengöringkit Trokar Microfiberduk 2 elefant tops 3-7mm, 7-12mm VueTip"
+},
+"104412": {
+"lev": "3258131",
+"namn": "Elastisk linda för stabilisering, bomull/syntet 6cmx2,1m steril"
+},
+"104414": {
+"lev": "3258133",
+"namn": "Elastisk linda för stabilisering, bomull/syntet 10cmx2,1m steril"
+},
+"66259": {
+"lev": "420672",
+"namn": "Gelbildande förband för riklig sårvätska10x10cm Aquacel Extra"
+},
+"97149": {
+"lev": "212015",
+"namn": "Polyuretanskumförband trögflytande sårvätska 5x5cm Mepilex Up"
+},
+"85361": {
+"lev": "212100",
+"namn": "Polyuretanskumförband trögflytande sårvätska 10x10cm Mepilex Up"
+},
+"A2733516": {
+"lev": "1865G",
+"namn": "Sutur ej resorberbar monofil Ethilon 5-045cm svart PC-3 16mm"
+},
+"A2744538": {
+"lev": "PDP994H",
+"namn": "Sutur resorberbar monofil PDS plus triklosan 4-0 v-5 70cm lila"
+},
+"A248527": {
+"lev": "W2808",
+"namn": "Sutur ej resorberbar monofil Ethilon 8-013cm svart BV130-5 6.4mm"
+},
+"A248604": {
+"lev": "W2898",
+"namn": "Sutur ej resorberbar monofil Ethilon 9-013cm svart V100-3 3.5mm"
+},
+"A249350": {
+"lev": "VCP423H",
+"namn": "Sutur resorberbar multifil Vicryl plus triklosan 3-0 70cm ofärgad fs-2 19mm"
+},
+"A3313754": {
+"lev": "PDP14H",
+"namn": "Sutur resorberbar monofil PDS plus 2-0 uclx 70cm lila"
+},
+"61719": {
+"lev": "697H",
+"namn": "Sutur ej resorberbar monofil Ethilon 6-0p-1 45cm"
+},
+"A2746367": {
+"lev": "88862862-34",
+"namn": "Sutur ej resorberbar Ticron 4-0 P-13 3/8circle 45cm White"
+},
+"A2741292": {
+"lev": "AR-7229-12",
+"namn": "Sutur ortopedi fiberloop blå taperad nål4-0 25,4cm 17,9mm 3/8"
+},
+"A3064068": {
+"lev": "X7418H",
+"namn": "Sutur ej resorberbar multifil Ethibond 4-0 35cm grön 2xST-4 19mm"
+},
+"A2755795": {
+"lev": "EH7761H",
+"namn": "Sutur ej resorberbar monofil Ethilon 4-045cm svart PS-3 16mm"
+},
+"A3313697": {
+"lev": "PDP489H",
+"namn": "Sutur resorberbar monofil PDS plus triklosan 6-0 p-1 mp 45cm ofärg"
+},
+"A249407": {
+"lev": "VCP292H",
+"namn": "Sutur resorberbar multifil Vicryl plus triklosan 4-0 45cm ofärgad fs-2S 19mm"
+},
+"A2130923": {
+"lev": "MCP4260H",
+"namn": "Sutur resorberbar monofil Monocryl plus triklosan 4-0 ps-2 70cm un"
+},
+"A3313756": {
+"lev": "PDP113H",
+"namn": "Sutur resorberbar monofil PDS plus 3-0 ucl 70cm lila"
+},
+"A2744489": {
+"lev": "PDP276H",
+"namn": "Sutur resorberbar monofil PDS plus triklosan 3-0 70cm lila V-5 17mm"
+},
+"A2130869": {
+"lev": "PDP463H",
+"namn": "Sutur resorberbar monofil PDS plus triklosan 5-0 45cm lila P-3 13mm"
+},
+"A116594592": {
+"lev": "PDP513H",
+"namn": "Sutur resorberbar monofil PDS plus triklosan 4-0 ps-2s 45cm vio"
+},
+"A3276696": {
+"lev": "01-022V-11507",
+"namn": "Bipolär pincett rak 11.5cm 0.7mm vink sp. kompl med kabel VALLEYLAB 3M"
+},
+"104519": {
+"lev": "66045560",
+"namn": "Salvkompress 7.5x7.5 Cuticerin"
+},
+"103970": {
+"lev": "21310",
+"namn": "Fingerförband vadderat storlek S FingerDerm"
+},
+"103972": {
+"lev": "21312",
+"namn": "Fingerförband vadderat storlek L FingerDerm"
+},
+"24031211202853": {
+"lev": "TCS",
+"namn": "Tourni-Cot Stasring Small"
+},
+"A116485298": {
+"lev": "212843",
+"namn": "Suturankare micro qa+ #3/0 oc v-4 W/bit"
+},
+"A116485294": {
+"lev": "212035",
+"namn": "Suturankare miniqa+ #2/0 oc v-5 W/bit"
+},
+"A116485297": {
+"lev": "212042",
+"namn": "Suturankare micro qa+ #4/0 oc p-3 W/bit"
+},
+"A2683515": {
+"lev": "292.090S",
+"namn": "K-wire diam 0.8 l150 sst"
+},
+"A116442538": {
+"lev": "KWHS098-S",
+"namn": "Kirschnertråd diam 1,0 mm 100 mm flat/troc steril"
+},
+"A116442539": {
+"lev": "KWHS0015A-S",
+"namn": "K-WIRE 1.25 x 150mm t/r steril"
+},
+"A116442510": {
+"lev": "KWHS308-S",
+"namn": "K-WIRE 0.8 x 150mm t/t - steril"
+},
+"A116442526": {
+"lev": "KWHS0011-S",
+"namn": "K-WIRE 1.4 x 150mm t/t Steril"
+},
+"A116442540": {
+"lev": "KWHS0021-S",
+"namn": "K-WIRE 1.4 x 150mm t/r Steril"
+},
+"A116442543": {
+"lev": "KWHS0018-S",
+"namn": "K-WIRE 2.0 x 150mm t/r Steril"
+},
+"86976": {
+"lev": "97007858-21",
+"namn": "Operationsset Handkir-op SÖS"
+},
+"GD201": {
+"lev": "",
+"namn": "Hand op 1"
+},
+"GD202": {
+"lev": "",
+"namn": "Hand op 1B"
+},
+"GD203": {
+"lev": "",
+"namn": "Hand op 2"
+},
+"GD204": {
+"lev": "",
+"namn": "Hand op 2B"
+},
+"GD205": {
+"lev": "",
+"namn": "Hand op 3"
+},
+"GD206": {
+"lev": "",
+"namn": "Hand op 3B"
+},
+"GD207": {
+"lev": "",
+"namn": "Hand op 4"
+},
+"GD208": {
+"lev": "",
+"namn": "Hand op 4B"
+},
+"GD209": {
+"lev": "",
+"namn": "Hand op 5"
+},
+"GD125": {
+"lev": "",
+"namn": "DKC op 3"
+},
+"GD127": {
+"lev": "",
+"namn": "DKC op 4"
+},
+"GD129": {
+"lev": "",
+"namn": "DKC op 5"
+},
+"GD131": {
+"lev": "",
+"namn": "DKC op 6"
+},
+"GD149": {
+"lev": "",
+"namn": "DKC op 15"
+},
+"A249137": {
+"lev": "V422H",
+"namn": "Sutur resorberbar multifil vicryl 4-0 70cm ofärgad fs-2S 19mm"
+},
+"86443": {
+"lev": "97083663-07",
+"namn": "Operationsset Axelset Litet Ort Modul 3 SÖS"
+},
+"102350": {
+"lev": "97006322-16",
+"namn": "Operationsset Korsbandset Modul 3 SÖS"
+},
+"86439": {
+"lev": "97068023-08",
+"namn": "Operationsset Artroskopiset Modul 3 SÖS"
+},
+"105993": {
+"lev": "60233035N",
+"namn": "Kateteriseringsset stort"
+},
+"90998": {
+"lev": "367364",
+"namn": "Venprovtagningsset UltraTouch lueradapter 23G 0,6x19mm slang 305mm blå"
+},
+"98569": {
+"lev": "10026808",
+"namn": "Säkerhetsskalpell med handtag i plast rostfritt stål nr 15"
+},
+"104465": {
+"lev": "6250021",
+"namn": "Sårdyna, semipermiabelt, duschbart 5x7cmAST"
+},
+"103859": {
+"lev": "4898115NR",
+"namn": "Kanylset NRFit för perifer nervblockad 25G 190mm 15grader"
+},
+"14020610235531": {
+"lev": "4511200.",
+"namn": "Perifix® kateterfixering"
+},
+"103863": {
+"lev": "4898710NR-01",
+"namn": "Kanylset NRFit för perifer nervblockad ALB 18G 100mm"
+},
+"103864": {
+"lev": "4898610NR-27",
+"namn": "Kanylset NRFit för perifer nervblockad ALB 18G 100mm 20grader"
+},
+"103861": {
+"lev": "4898705NR-01",
+"namn": "Kanylset NRFit för perifer nervblockad ALB 18G 50mm"
+},
+"103862": {
+"lev": "4898650NR-27",
+"namn": "Kanylset NRFit för perifer nervblockad ALB 18G 50mm 20grader"
+},
+"68025": {
+"lev": "AB6518",
+"namn": "Urinkateter hematuri Couvelaire 2v 50ml ballong Ch18 42cm silikon"
+},
+"A116609648": {
+"lev": "G47419",
+"namn": "Embolisering coil med fibrer, 018\", D:6/2mm"
+},
+"A527506": {
+"lev": "RF*GR35183M",
+"namn": "Angioledare standard RADIFOCUS J-curve 1.5mm 0.035' x 180cm 3cm flex"
+},
+"21102914175805": {
+"lev": "480445",
+"namn": "SureForm 45 instrument"
+},
+"21102914175509": {
+"lev": "480422",
+"namn": "Vessel sealer extend"
+},
+"21102914180843": {
+"lev": "470359",
+"namn": "8 mm bladeless obturator (optical)"
+},
+"21102914175698": {
+"lev": "470380",
+"namn": "12 mm and stapler cannula seal"
+},
+"A2162205": {
+"lev": "VLOCL0326",
+"namn": "Sutur resorberbar med hulling V-loc0 45cm taper point 37mm 1/2c grön"
+},
+"A2162548": {
+"lev": "VLOCN1126",
+"namn": "Sutur ej resorberbar med hulling V-loc 045cm taper point 27mm1/2c blå"
+},
+"21102914175887": {
+"lev": "48360G",
+"namn": "SureForm 60 green reload (4.3 mm, 6-row)"
+},
+"21102914175487": {
+"lev": "480299",
+"namn": "Endowrist suction irrigator"
+},
+"21102914175784": {
+"lev": "480460",
+"namn": "SureForm 60 instrument"
+},
+"21102914175989": {
+"lev": "48345G",
+"namn": "SureForm 45 green reload (4.3 mm, 6-row)"
+},
+"21102914175867": {
+"lev": "48360B",
+"namn": "SureForm 60 blue reload (3.5 mm, 6-row)"
+},
+"21102914175719": {
+"lev": "470381",
+"namn": "12 - 8 mm reducer"
+},
+"A2699465": {
+"lev": "RB008",
+"namn": "Preparatpåse Endopouch med snöre, 1500ml, metalram, till 12mm Troakar"
+},
+"A116433088": {
+"lev": "AD750-KE35",
+"namn": "Uterus manipulator, engångs, Advincula Delineator storlek 35 mm"
+},
+"A3289106": {
+"lev": "IAS5-100LP",
+"namn": "Port till insufflationsslang AIRSEAL Access Port, Optisk, 5 x 100mm"
+},
+"A1438235": {
+"lev": "SV1051",
+"namn": "Angioset koronar Södersjukhuset"
+},
+"A2144048": {
+"lev": "606001779",
+"namn": "Tryckmätningsset för koronarangio"
+},
+"105456": {
+"lev": "3727",
+"namn": "Skalpell med skaft stl 11 med knivbladsskydd"
+},
+"A766755464": {
+"lev": "CCS320",
+"namn": "Tryckspruta 20 mL Roterande hane luerkopling Ringgrepp"
+},
+"25041711225340": {
+"lev": "VAC130",
+"namn": "Syringe.VacLok.30 mL.Fixed Male Luer Connector.Flat Grip.White"
+},
+"85853": {
+"lev": "10702",
+"namn": "Infusionsaggregat m luftning 320cm Filterstop hydrofilt/luftstopp"
+},
+"45901": {
+"lev": "4043E",
+"namn": "Blodgasspruta 3 ml utan kanyl Luer slip Portex"
+},
+"17061908322515": {
+"lev": "8728844F-06",
+"namn": "OPS 50ML LL-EU/AP"
+},
+"25041711225448": {
+"lev": "PD7F038.",
+"namn": "Prelude 7F.16 cm (6.3)"
+},
+"25041711225427": {
+"lev": "PD6F038.",
+"namn": "Prelude 6F.16 cm (6.3)"
+},
+"A527475": {
+"lev": "XX*RF06L",
+"namn": "Arteriell förslutningsdevice, radialis TR Band Large (up to 29 cm)"
+},
+"A116575056": {
+"lev": "DAR 630",
+"namn": "Blodstillande plåster, för radialis, Statseal"
+},
+"A527189": {
+"lev": "RS*B50N10MRD",
+"namn": "Introducer femoralis RADIFOCUS 5Fr x 10cm SJ 0.035' GW"
+},
+"A2788420": {
+"lev": "C11202",
+"namn": "Kärlförslutning 7F , 0.035\" manuell,Femoseal"
+},
+"A116435251": {
+"lev": "XX*RF02MH",
+"namn": "Skruvlåsning Passar 0.010\" - 0.038,Torque Device Terumo"
+},
+"A529115": {
+"lev": "K6/56",
+"namn": "Punktionsnål 18G, med löstagbar vinge, längd 9,5 cm"
+},
+"A2997053": {
+"lev": "22290",
+"namn": "Införingsnål, Guide Wire Introducer"
+},
+"A2149113": {
+"lev": "YOK0A",
+"namn": "Y-konnektor,OKAYII"
+},
+"A2144549": {
+"lev": "RM*RS7F10PQ",
+"namn": "Introducer radialis SLENDER Mcoat 7Frx10cm S 0.021'GW 21Gx35mm MNd"
+},
+"A1437939": {
+"lev": "RM*RS6F10PQ",
+"namn": "Introducer radialis SLENDER Mcoat 6Frx10cm S 0.021'GW 21Gx35 mm MNd"
+},
+"A550617": {
+"lev": "PSI-6F-11-018NT4",
+"namn": "Introducer radialis 6F 11cm .018\" nitinolledare 21gx4cm kanyl,"
+},
+"A527188": {
+"lev": "RS*B40K10MR",
+"namn": "Introducer femoralis RADIFOCUS 4Fr x 10cm SJ 0.035' GW"
+},
+"A527190": {
+"lev": "RS*B60N10MRD",
+"namn": "Introducer femoralis RADIFOCUS 6Fr x 10cm SJ 0.035' GW"
+},
+"A527191": {
+"lev": "RS*B70N10MRD",
+"namn": "Introducer femoralis RADIFOCUS 7Fr x 10cm SJ 0.035' GW"
+},
+"A527192": {
+"lev": "RS*B80N10MRD",
+"namn": "Introducer femoralis RADIFOCUS 8Fr x 10cm SJ 0.035' GW"
+},
+"A1437131": {
+"lev": "IQ35F210J3",
+"namn": "Ledare Hydrofil 0.035\" 210cm 3mm J-tipp Standard,InQwire®"
+},
+"A116575057": {
+"lev": "DAP 629",
+"namn": "Blodstillande plåster, för femoralis, Statseal"
+},
+"A527748": {
+"lev": "90400039",
+"namn": "Spike för kontrast"
+},
+"A116431841": {
+"lev": "91021102",
+"namn": "Förlängningsslang lågtryck 500 psi, 25 cm"
+},
+"A116442368": {
+"lev": "97070747-08",
+"namn": "Operationsset Pacemakerset SÖS"
+},
+"61972": {
+"lev": "159860",
+"namn": "Operationsduk gasväv 10x60cm 12-lager m röntgentråd röd 5pk"
+},
+"A2152424": {
+"lev": "EH6443H",
+"namn": "Ligatur ej resorberbar multifil Ethibond3-0 6x45cm green"
+},
+"A249312": {
+"lev": "VCP416H",
+"namn": "Sutur resorberbar multifil Vicryl plus triklosan 3-0 70cm ofärgad SH 26mm"
+},
+"A248692": {
+"lev": "EH7491H",
+"namn": "Sutur ej resorberbar multifil Ethibond 075cm grön MH 36mm"
+},
+"A2775225": {
+"lev": "GC55",
+"namn": "Hemostatika antibiotikaplatta Genta-Coll5x5cm"
+},
+"A468823696": {
+"lev": "F47507NG/S",
+"namn": "Introducer Enkel 13,5cm 7F Peel away"
+},
+"104947": {
+"lev": "C31-19-102",
+"namn": "Diatermihandtag med rökutsug & coated elektrod, hölster"
+},
+"A625251": {
+"lev": "405416",
+"namn": "Introducer Enkel 14cm 9F Peel away"
+},
+"A1034029": {
+"lev": "405108",
+"namn": "Introducerset 7F 14cm Peel away +AA593AA353AA348:AA591"
+},
+"A1034030": {
+"lev": "405116",
+"namn": "Introducerset 9F 14cm Peel away"
+},
+"25021113062877": {
+"lev": "SGF1A",
+"namn": "SAFEGUARD FOCUS COMPRESSION DEVICE.17 cm.15 cm.120 mL"
+},
+"101181": {
+"lev": "63011",
+"namn": "Skydd för röntgenrör rund 90cm"
+},
+"A2824854": {
+"lev": "106164",
+"namn": "Stylet till elektrod pacemaker 60 cm Medium J-shaped S 60-J"
+},
+"A3034005": {
+"lev": "667060",
+"namn": "Kniv till introducer till CS"
+},
+"A116474723": {
+"lev": "RF*GA35083M",
+"namn": "Ledare , 0.035\", 80cm, 3cm böjd mjuk tip,Radifocus Guide Wire M"
+},
+"A1503730": {
+"lev": "AC-IS4PP",
+"namn": "Plugg IS4/DF4 Abbott"
+},
+"A625259": {
+"lev": "AC-IP-2",
+"namn": "Plugg IS1 Abbott"
+},
+"A625260": {
+"lev": "AC-DP-3",
+"namn": "Plugg DF1 Abbott"
+},
+"104525": {
+"lev": "9158131",
+"namn": "Omläggningsset med tråg, 5 torkar 10 kompresser, peang, omslagsduk"
+},
+"A3276745": {
+"lev": "666623",
+"namn": "Hatt för elektrod. IS-1, DF-1, 4,75mm."
+},
+"A3024596": {
+"lev": "CMRM6133INT",
+"namn": "Antibaktriellt nätTYRX antibiotika kuvärStort för ICD CRT-D"
+},
+"A3276793": {
+"lev": "667001",
+"namn": "Rotation tool kit DF4 connector tool"
+},
+"A78416": {
+"lev": "6056",
+"namn": "Rotation tool kit IS1"
+},
+"A1156710": {
+"lev": "6232ADJ",
+"namn": "Adjustable Slitter"
+},
+"A78413": {
+"lev": "5873W",
+"namn": "Skruvmejsel Set med en kullager och en fast #2"
+},
+"A78390": {
+"lev": "6082-58",
+"namn": "Ledare Styrtråd Stylet Kit till elektrod58cm"
+},
+"25021113062884": {
+"lev": "MDD200H.",
+"namn": "MDD.1400 mL.48 (122 cm) Large Bore.DrapeClip.Female Luer Check Relief Valve.Lar"
+},
+"A2824735": {
+"lev": "405422",
+"namn": "Introducer Enkel 14cm 10,5F Peel away"
+},
+"A1503716": {
+"lev": "405254",
+"namn": "Introducer Enkel 23cm 9F Peel away"
+},
+"A3276773": {
+"lev": "664648",
+"namn": "Ledare Guidewire till Whisper view EDS CS-J Böjd tip"
+},
+"A1445492": {
+"lev": "THSCF-35-180-3-AES",
+"namn": "Ledare, 035\", 180cm, 3cm floppy J-tipp,Amplatz Extra Stiff"
+},
+"A1034045": {
+"lev": "7122Q/58",
+"namn": "Elektrod ICD Aktiv fixering 58cm DF4 Enkelcoil Durata"
+},
+"A1503690": {
+"lev": "PM2272",
+"namn": "Pacemaker DDDR IS1 Assurity MR DR"
+},
+"A2730623": {
+"lev": "1458QL/86",
+"namn": "Elektrod Pacemaker LV Quadripol IS4 Passiv 86cm Quartet S-form"
+},
+"A116439629": {
+"lev": "460161",
+"namn": "Pacemaker SSIR IS1 Amvia Sky SR-T"
+},
+"A1503769": {
+"lev": "429678",
+"namn": "Elektrod Pacemaker LV Bipolär IS1 78cm Attain Ability Plus"
+},
+"A116439630": {
+"lev": "460160",
+"namn": "Pacemaker DDDR IS1 Amvia Sky DR-T"
+},
+"A116468581": {
+"lev": "LPA1231/52",
+"namn": "Elektrod Pacemaker Bipolär aktiv fixering 52cm IS1 UltiPace LPA1231"
+},
+"A78367": {
+"lev": "6215",
+"namn": "Ballongkateter för venogram i CS 80cm 6215"
+},
+"A3276732": {
+"lev": "644671",
+"namn": "Elektrod Pacemaker LV Quadripol IS4 86cmRak Acuity X4 Straight"
+},
+"A116468582": {
+"lev": "LPA1231/58",
+"namn": "Elektrod Pacemaker Bipolär aktiv fix 58cm IS1 UltiPace LPA1231"
+},
+"A2825161": {
+"lev": "479888",
+"namn": "Elektrod Pacemaker LV Quadripolä 88cm IS4 Attain Stability Multipolär"
+},
+"A1503719": {
+"lev": "404570",
+"namn": "Ledare, 150 cm, 0.035 Fixed Core Design J"
+},
+"A4107829": {
+"lev": "60L210",
+"namn": "Pacemaker SSIR IS1 Proponent MRI SR"
+},
+"A4107844": {
+"lev": "60L231",
+"namn": "Pacemaker DDDR IS1 Proponent MRI EL DR"
+},
+"A2730622": {
+"lev": "1458Q/86",
+"namn": "Elektrod Pacemaker LV Quadripol IS4 Passiv 86cm Quartet stand S-form"
+},
+"A1465168": {
+"lev": "429878",
+"namn": "Elektrod Pacemaker LV Quadripolär 78cm Attain Performa Canted"
+},
+"A4108018": {
+"lev": "W3DR01",
+"namn": "Pacemaker DDDR IS1 Azure S DR MRI"
+},
+"A1503692": {
+"lev": "PM1272",
+"namn": "Pacemaker SSIR IS1 Assurity MRI"
+},
+"RS433116329082": {
+"lev": "AHW14R104S",
+"namn": "PCI ledare standard SION BLUE 0,5G 180 CM Rak tip Hydrofil Beläggning"
+},
+"25021309332220": {
+"lev": "M0044000040",
+"namn": "Viking 6F 115CMS JOS 4E 5mm"
+},
+"A2730617": {
+"lev": "1456Q/86",
+"namn": "Elektrod Pacemaker LV Quadripol IS4 Passiv 86cm Quartet liten S-form"
+},
+"A1034046": {
+"lev": "7122Q/65",
+"namn": "Elektrod ICD Aktiv fixering 65cm DF4 Enkelcoil Durata"
+},
+"A2824740": {
+"lev": "405122",
+"namn": "Introducerset 10,5F 14cm Peel away"
+},
+"A116468584": {
+"lev": "LPA1231/65",
+"namn": "Elektrod Pacemaker Bipolär aktiv fixering 65cm IS1 UltiPace LPA1231"
+},
+"A1437964": {
+"lev": "RF*PA35153M",
+"namn": "Ledare , 0.035\", 150cm, styv, 3cm böjd mjuk tip,Radifocus Guide Wire M"
+},
+"101894": {
+"lev": "10553-01",
+"namn": "Infusionskran 3-vägs evercare 100cm sla ng 3x4,1mm"
+}
+}
+}
