@@ -1,5 +1,5 @@
 // Skapad automatiskt av uppdatera_databas.py - ändra inte för hand.
-window.LAGER_UPPDATERAD = '2026-11-28 05:30';
+window.LAGER_UPPDATERAD = '2026-11-30 15:06';
 window.LAGER_CSV = `Artikelnummer;Leverantörsnummer;Produktnamn;Plats;Bulkplats;Bild;Alternativa
 100082;97122501-03;Röntgen Nefrostomi SÖS,ProcedurePak®;B-21-01-01;BPA-31
 100132;87470;Endotrakealtub SHILEY HI-LO ID 7.0mm;D-13-03-01
@@ -20,7 +20,6 @@ window.LAGER_CSV = `Artikelnummer;Leverantörsnummer;Produktnamn;Plats;Bulkplats
 101886;4550591;Uppdragningskanyl universal Spike med injektionsmembran f flaska blå;G-10-03-01
 101894;10553-01;Infusionskran 3-vägs evercare 100cm slang 3x4,1mm;X-03-06-01
 101895;10575-02;Infusionskran 3-vägs evercare 10cm slang 3x4,1mm 2injmemb;G-12-05-01;BD-08-01
-101909;B956017;Spruta injektions Luer Lock 3-komp 1ml grad 0,01ml centrisk;G-11-05-02
 102032;393227;Infusionskanyl säkerhetsprodukt 18Gx45mm grön BD Venflon™ Pro Safety;D-10-08-02
 102033;900406;Injektionskanyl 14Gx80mm ljusgrön KD-FINE;G-08-05-02
 102188;CSE-P-125;Klockset till Haemonetics Cellsaver Elite+, 125 ml;D-22-07-01;BF-03-04
@@ -1280,7 +1279,6 @@ A520388;RCFW-12.0-38-30-RB;Introducer, 12FR, 038", 30cm, röntg.,Performer™;Z-
 A520389;RCFW-14.0-38-30-RB;Introducer, 14FR, 038", 30cm, röntg.,Performer™;Z-04-01-04
 A520390;RCFW-12.0-38-45-RB;Introducer, 12FR, 038", 45cm, röntg.,Performer™;Z-05-01-11
 A520786;TSMG-35-180-7-LES;Ledare, 035", 180cm, 7cm floppy,Lunderquist® Extra-Stiff Wire Guide;X-27-02-02
-A527029;RF-XB55108M;Glidekateter Hydrofil Glidecath 5F CobraMiddle 80cm;Z-03-01-11
 A527134;MC-PP27131;Microkateter hydrofil med ledare 0.021", 2.7Fr, 130cm,Progreat;X-25-06-01
 A527188;RS*B40K10MR;Introducer femoralis RADIFOCUS 4Fr x 10cm SJ 0.035' GW;X-13-02-01
 A527189;RS*B50N10MRD;Introducer femoralis RADIFOCUS 5Fr x 10cm SJ 0.035' GW;X-13-03-01
