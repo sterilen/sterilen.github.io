@@ -1,5 +1,5 @@
 // Skapad automatiskt av uppdatera_databas.py - ändra inte för hand.
-window.LAGER_UPPDATERAD = '2026-11-30 15:06';
+window.LAGER_UPPDATERAD = '2026-12-01 05:30';
 window.LAGER_CSV = `Artikelnummer;Leverantörsnummer;Produktnamn;Plats;Bulkplats;Bild;Alternativa
 100082;97122501-03;Röntgen Nefrostomi SÖS,ProcedurePak®;B-21-01-01;BPA-31
 100132;87470;Endotrakealtub SHILEY HI-LO ID 7.0mm;D-13-03-01
@@ -65,8 +65,8 @@ window.LAGER_CSV = `Artikelnummer;Leverantörsnummer;Produktnamn;Plats;Bulkplats
 103799;10026975;Blood patch set NRFit Tuohykanyl 18G 90mm med ledare;D-26-06-01
 103801;8700132SP;Aggregat NRFit t infusionspump Infusomat Space och space plus 300cm;G-18-04-01
 103807;8722865;Förlängningsslang NRFit tryckstabil till sprutpump 200cm dia 1,3x2,4mm;D-26-02-02
-103818;10026792;Spinalkanyl NRFit Sprotte 25G 90mm med 30mm införare;D-08-02-02
-103819;10026779;Spinalkanyl NRFit Sprotte 25G 120mm med40mm införare;D-08-02-01
+103818;10026792;Spinalkanyl NRFit Sprotte 25G 90mm med 30mm införare;D-08-02-02;;;021163-29A
+103819;10026779;Spinalkanyl NRFit Sprotte 25G 120mm med40mm införare;D-08-02-01;;;051163-29A
 103826;4470046N;Spinalset NRFit kundanpassat 25G 88mm;D-02-02-01;BPA-08
 103828;15491050;Uppdragningskanyl NRFit trubbig tvärslipad 18Gx50mm;D-10-04-01
 103829;-;Uppdragningskanyl NRFit trubbig tvärslip;G-20-04-01
@@ -564,7 +564,7 @@ window.LAGER_CSV = `Artikelnummer;Leverantörsnummer;Produktnamn;Plats;Bulkplats
 89225;87435;Endotrakealtub SHILEY HI-LO ID 3.5mm;D-28-03-02
 89226;87440;Endotrakealtub SHILEY HI-LO ID 4.0mm;D-28-03-01
 89227;87445;Endotrakealtub SHILEY HI-LO ID 4.5mm;D-28-02-02
-89228;87450;Endotrakealtub SHILEY HI-LO ID 5.0mm;D-28-02-01
+89228;87450;Endotrakealtub SHILEY HI-LO ID 5.0mm;D-28-02-01;;;TF89228
 89229;87455;Endotrakealtub SHILEY HI-LO ID 5.5mm;D-22-02-02
 89230;87460;Endotrakealtub SHILEY HI-LO ID 6.0mm;D-15-04-01
 90998;367364;Venprovtagningsset UltraTouch lueradapter 23G 0,6x19mm slang 305mm blå;G-23-03-01
