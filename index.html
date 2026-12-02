@@ -1442,6 +1442,9 @@
         // hämtas först när man trycker på kameraknappen, ligger mappen tesseract bredvid sidan används den, annars behövs nät första gången (ca 8 MB).
         const TESS_JS = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
         const TESS_SPRAK = 'https://cdn.jsdelivr.net/npm/@tesseract.js-data/eng@1.0.0/4.0.0_best_int';
+        // Snabba språkmodellen (tessdata_fast, 2 MB) ligger bredvid sidan. Läser 2–3 gånger fortare per bild än den noggranna,
+        // men missar lite oftare liten text. Läsare 1 kör den snabba, läsare 2 (på kraftfullare telefoner) den noggranna; den som hittar först vinner.
+        const TESS_SNABB = new URL('tesseract-snabb/', location.href).href;
         let kamNummerIndex = null;
         // Snabbare avläsning: inga ordlistor (numren är inga ord), bara de tecken som kan förekomma i artikelnummer,
         // och bara ren text som svar (ingen hOCR/TSV/blockdata som annars byggs för varje bild).
@@ -1596,9 +1599,16 @@
             });
         }
         // Skapar en textläsare. Lokala filer först (om mappen tesseract finns), annars internet.
-        async function kamSkapaWorker() {
+        async function kamSkapaWorker(snabb) {
             let w = null;
-            if (kamLokal) {
+            if (snabb) {
+                try {
+                    const opt = { langPath: TESS_SNABB, cachePath: 'snabb', gzip: true };   // egen cache, annars blandas modellerna ihop
+                    if (kamLokal) { const bas = new URL('tesseract/', location.href).href; opt.workerPath = bas + 'worker.min.js'; opt.corePath = bas; }
+                    w = await Tesseract.createWorker('eng', 1, opt, KAM_INIT);
+                } catch (e) { w = null; }       // modellen kunde inte hämtas: den noggranna används i stället
+            }
+            if (!w && kamLokal) {
                 const bas = new URL('tesseract/', location.href).href;   // måste vara fullständiga adresser (arbetaren startas från en blob)
                 try {
                     w = await Tesseract.createWorker('eng', 1, { workerPath: bas + 'worker.min.js', corePath: bas, langPath: bas + 'lang', gzip: true }, KAM_INIT);
@@ -1613,7 +1623,7 @@
             try {
                 if ((navigator.hardwareConcurrency || 2) < 4) return;
                 if (navigator.deviceMemory && navigator.deviceMemory < 3) return;
-                const w = await kamSkapaWorker();
+                const w = await kamSkapaWorker(false);    // noggranna modellen
                 kamArbetare.push({ w, psm: null });
             } catch (e) {}
         }
@@ -1624,7 +1634,7 @@
                     try { await kamLaddaSkript('tesseract/tesseract.min.js'); kamLokal = true; }
                     catch (e) { await kamLaddaSkript(TESS_JS); }
                 }
-                kamWorker = await kamSkapaWorker();
+                kamWorker = await kamSkapaWorker(true);   // snabba modellen
                 kamArbetare = [{ w: kamWorker, psm: null }];
                 try { localStorage.setItem('kamAnvand', '1'); } catch (e) {}
                 setTimeout(kamLaddaExtra, 500);
@@ -1650,6 +1660,18 @@
                 d[i] = d[i + 1] = d[i + 2] = g;
             }
             ctx.putImageData(bild, 0, 0);
+            // Skärpa: hur kraftiga kanterna är (medel av kvadrerade skillnaden mot grannpunkten till höger och nedanför). Suddiga bilder får lågt värde.
+            const W = canvas.width, H = canvas.height;
+            let kant = 0, n = 0;
+            for (let y = 0; y < H - 1; y += 2) {
+                for (let x = 0; x < W - 1; x += 2) {
+                    const i = (y * W + x) * 4;
+                    const gx = d[i] - d[i + 4], gy = d[i] - d[i + W * 4];
+                    kant += gx * gx + gy * gy;          // kvadraten: skarpa kanter väger tungt, utsmetade nästan inget
+                    n++;
+                }
+            }
+            canvas.kamSkarpa = n ? kant / n : 0;
             return canvas;
         }
 
@@ -1766,11 +1788,20 @@
             const klart = Date.now() + (kamSerie() ? 180000 : 60000);   // serieläget scannar längre mellan produkterna
             // Oftast bara rutan (snabbast), varannan gång hela bilden ifall numret står utanför rutan
             const upplagg = [[false, 6], [true, 11], [false, 11], [true, 6], [false, 6], [false, 11]];
+            // Suddiga bilder (telefonen rör sig) läses inte: textläsaren skulle ändå inte hitta något och upptas en halv sekund.
+            // Jämförs med den skarpaste bilden på senare tid, för rutan och hela bilden var för sig. Högst 6 bilder i rad hoppas över.
+            const skarpMax = { true: 0, false: 0 };
+            let hoppade = 0;
             const lopp = async (ent) => {                   // en läsare = ett varv; med två läsare tas två bilder samtidigt
                 while (kamAktiv && gen === kamGen && Date.now() < klart) {
-                    const [hel, psm] = upplagg[kamVarv++ % upplagg.length];
+                    const [hel, psm] = upplagg[kamVarv % upplagg.length];
                     const bild = kamTaBild(hel);
                     if (!bild) { await new Promise(r => setTimeout(r, 300)); continue; }
+                    const sk = bild.kamSkarpa || 0;
+                    skarpMax[hel] = Math.max(skarpMax[hel] * 0.93, sk);
+                    if (sk < skarpMax[hel] * 0.5 && hoppade < 6) { hoppade++; await new Promise(r => setTimeout(r, 50)); continue; }
+                    hoppade = 0;
+                    kamVarv++;
                     let text = '';
                     try { text = await kamLas(bild, psm, ent); } catch (e) { kamStatus('Textläsningen misslyckades'); return; }
                     if (!kamAktiv || gen !== kamGen) return;

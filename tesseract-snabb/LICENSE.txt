@@ -1,0 +1,3 @@
+eng.traineddata.gz = Tesseracts snabba engelska språkmodell (tessdata_fast 4.0.0, via naptha/tessdata, gh-pages/4.0.0_fast).
+Licens: Apache License 2.0 – https://github.com/tesseract-ocr/tessdata_fast
+Används av kameraknappen i Lagersök för att läsa artikelnummer snabbare.
