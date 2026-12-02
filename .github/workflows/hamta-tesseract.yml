@@ -1,0 +1,41 @@
+# Hämtar textläsaren (tesseract.js) till mappen tesseract/ så att kameran inte behöver cdn.jsdelivr.net.
+# Körs när den här filen ändras, eller för hand under Actions.
+name: Hämta textläsaren
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/hamta-tesseract.yml']
+permissions:
+  contents: write
+jobs:
+  hamta:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Hämta paketen från npm
+        run: |
+          set -e
+          mkdir -p /tmp/p && cd /tmp/p
+          npm pack tesseract.js@5.1.1 tesseract.js-core@5.1.1 @tesseract.js-data/eng@1.0.0 >/dev/null
+          for f in *.tgz; do mkdir -p "${f%.tgz}"; tar -xzf "$f" -C "${f%.tgz}"; done
+          ls -R /tmp/p | head -80
+      - name: Lägg filerna i tesseract/
+        run: |
+          set -e
+          T=tesseract
+          rm -rf $T && mkdir -p $T/lang
+          cp /tmp/p/tesseract.js-5.1.1/package/dist/tesseract.min.js $T/
+          cp /tmp/p/tesseract.js-5.1.1/package/dist/worker.min.js $T/
+          cp /tmp/p/tesseract.js-core-5.1.1/package/tesseract-core*lstm.wasm.js $T/
+          cp /tmp/p/tesseract.js-core-5.1.1/package/tesseract-core*lstm.wasm $T/ 2>/dev/null || true
+          cp /tmp/p/tesseract.js-data-eng-1.0.0/package/4.0.0_best_int/eng.traineddata.gz $T/lang/
+          cp /tmp/p/tesseract.js-5.1.1/package/LICENSE.md $T/LICENSE-tesseract.js.md 2>/dev/null || cp /tmp/p/tesseract.js-5.1.1/package/LICENSE $T/LICENSE-tesseract.js 2>/dev/null || true
+          printf 'Textläsaren för kameraknappen: tesseract.js 5.1.1, tesseract.js-core 5.1.1 (Apache 2.0) och engelska språkmodellen 4.0.0_best_int.\nHämtas av arbetsflödet .github/workflows/hamta-tesseract.yml.\n' > $T/LASMIG.txt
+          ls -la $T $T/lang
+      - name: Spara i repot
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add tesseract
+          git diff --cached --quiet || git commit -m "Textläsaren (tesseract.js 5.1.1) lokalt i tesseract/"
+          git push
