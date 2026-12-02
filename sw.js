@@ -1,6 +1,13 @@
-// sw.js v7 – räknarna längst ner
-const CACHE = 'sterilsok-v22';
+// sw.js v8 – räknarna längst ner
+const CACHE = 'sterilsok-v23';
 const ASSETS = ['./', './index.html', './data.js', './manifest.webmanifest'];
+// Textläsaren för kameran (tesseract/ och tesseract-snabb/): sparas i telefonen första gången den används och hämtas sedan därifrån.
+// Byts versionen av textläsaren ändras namnet här, så att den gamla rensas bort.
+const TEXTLASARE = 'textlasare-v1';
+// Produktbilderna (bilder/): visas direkt från telefonen och hämtas samtidigt på nytt i bakgrunden, så att en utbytt bild syns nästa gång.
+const BILDER = 'bilder-v1';
+const BILDER_MAX = 1500;            // ungefär 1500 bilder (miniatyrer är 5–15 kB, stora bilder 50–150 kB); de äldsta tas bort först
+const BEHALL = [CACHE, TEXTLASARE, BILDER];
 
 self.addEventListener('install', e => {
   self.skipWaiting();
@@ -9,19 +16,55 @@ self.addEventListener('install', e => {
 
 self.addEventListener('activate', e => {
   e.waitUntil(
-    caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(()=> self.clients.claim())
+    caches.keys().then(keys => Promise.all(keys.filter(k => !BEHALL.includes(k)).map(k => caches.delete(k)))).then(()=> self.clients.claim())
   );
 });
 
+let rensaVantar = false;
+function rensaBilder() {
+  if (rensaVantar) return;
+  rensaVantar = true;
+  setTimeout(() => {
+    rensaVantar = false;
+    caches.open(BILDER).then(c => c.keys().then(keys => {
+      const for_manga = keys.length - BILDER_MAX;
+      if (for_manga > 0) return Promise.all(keys.slice(0, for_manga).map(k => c.delete(k)));   // keys() ger dem i den ordning de sparades
+    })).catch(()=>{});
+  }, 5000);
+}
+
 self.addEventListener('fetch', e => {
+  if (e.request.method !== 'GET') return;
   const url = new URL(e.request.url);
+  const egen = url.origin === self.location.origin;
   // Hämta alltid färsk index.html och data.js
-  if (url.pathname.endsWith('index.html') || url.pathname.endsWith('/') || url.pathname.endsWith('data.js')) {
+  if (egen && (url.pathname.endsWith('index.html') || url.pathname.endsWith('/') || url.pathname.endsWith('data.js'))) {
     e.respondWith(fetch(e.request, {cache:'no-store'}).then(r => {
       const clone = r.clone();
       caches.open(CACHE).then(c => c.put(e.request, clone)).catch(()=>{});
       return r;
     }).catch(()=> caches.match(e.request)));
+    return;
+  }
+  // Textläsaren: från telefonen om den finns där, annars från nätet (och sparas)
+  if (egen && /\/tesseract(-snabb)?\//.test(url.pathname)) {
+    e.respondWith(caches.open(TEXTLASARE).then(c => c.match(e.request).then(sparad => sparad || fetch(e.request).then(r => {
+      if (r.ok) c.put(e.request, r.clone()).catch(()=>{});
+      return r;
+    }))));
+    return;
+  }
+  // Produktbilder: direkt från telefonen, och en ny hämtning i bakgrunden
+  if (egen && /\/bilder\/[^/]+\.(webp|jpe?g|png)$/i.test(url.pathname)) {
+    e.respondWith(caches.open(BILDER).then(c => c.match(e.request, { ignoreSearch: true }).then(sparad => {
+      const natet = fetch(e.request).then(r => {
+        if (r.ok) { c.put(e.request, r.clone()).then(rensaBilder).catch(()=>{}); }
+        else if (r.status === 404 && sparad) c.delete(e.request, { ignoreSearch: true }).catch(()=>{});   // bilden har tagits bort
+        return r;
+      });
+      if (sparad) { e.waitUntil(natet.catch(()=>{})); return sparad; }
+      return natet;
+    })));
     return;
   }
   e.respondWith(caches.match(e.request).then(r => r || fetch(e.request).catch(()=> caches.match('./index.html'))));
