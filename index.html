@@ -928,6 +928,7 @@
                 if (typeof window.LAGER_CSV !== 'string' || !window.LAGER_CSV.trim()) throw new Error("Hittade inte data.js - ligger den i samma mapp som index.html?");
                 const rawText = window.LAGER_CSV.trim();
                 lagerData = hanteraCSV(rawText);
+                sokForberedIBakgrunden();
                 if (window.LAGER_UPPDATERAD) document.getElementById('dbdatum').innerText = ' · Databas ' + window.LAGER_UPPDATERAD;
                 try {
                     const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(window.LAGER_UPPDATERAD || '');
@@ -1016,6 +1017,23 @@
         //    Ord med siffror i (artikelnummer) läses aldrig "ungefär", för ett fel nummer kan ge fel produkt.
         function sokNorm(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
         function sokKompakt(t) { return sokNorm(t).replace(/[^a-z0-9]/g, ''); }
+        // Första sökningen behöver annars förbereda alla artiklar (normaliserade namn, nummer och ljudlika former), ca 0,4 s på en telefon.
+        // Görs i stället i små bitar när appen inte har annat för sig, så att första sökningen (ofta från kameran) går direkt.
+        let sokForberedKlar = false;
+        function sokForberedIBakgrunden() {
+            let i = 0;
+            const vila = window.requestIdleCallback || (f => setTimeout(() => f({ timeRemaining: () => 8 }), 30));
+            const bit = (dl) => {
+                const data = lagerData;
+                while (i < data.length && (dl.timeRemaining() > 2 || dl.didTimeout)) {
+                    const slut = Math.min(data.length, i + 50);
+                    for (; i < slut; i++) sokForbered(data[i]);
+                }
+                if (i < data.length) vila(bit, { timeout: 1500 });
+                else sokForberedKlar = true;
+            };
+            vila(bit, { timeout: 1500 });
+        }
         function sokForbered(item) {
             if (item._n !== undefined) return;
             const altText = (item.alt || '').split('|').join(' ');
@@ -1845,6 +1863,8 @@
             if (lager.hidden) { try { skickaStat('kamera', false, 2); } catch (e) {} }   // bara när kameran öppnas, inte vid "Försök igen"
             lager.hidden = false;
             kamLasSkarm();
+            // Medan kameran startar: bygg nummerregistret och förbered sökningen, så att det går direkt när numret är läst
+            setTimeout(() => { try { if (!kamNummerIndex) kamByggIndex(); if (!sokForberedKlar) lagerData.forEach(sokForbered); sokForberedKlar = true; } catch (e) {} }, 0);
             kamBotten('');
             kamStatus('Startar kameran...');
             try {
