@@ -545,10 +545,22 @@ async function hamta() {
   const dagar = parseInt($('period').value, 10) || 30;
   $('hamta').disabled = true; $('status').className = 'status'; $('status').textContent = 'Hämtar…';
   try {
-    const r = await fetch(STAT_URL.replace(/\/$/, '') + '/stats?dagar=' + (dagar * 2), { headers: { 'X-Admin-Key': nyckel } });
-    if (r.status === 401) { lagra('statnyckel', null); visaNyckel('Nyckeln stämmer inte. Skriv in rätt nyckel.'); $('status').textContent = ''; return; }
-    if (!r.ok) throw new Error('Svar ' + r.status);
-    const data = await r.json();
+    // Sida för sida (högst 3000 sökningar per sida) så att långa perioder inte kapas
+    const data = { events: [] };
+    let fore = null, forerad = null;
+    for (let varv = 0; varv < 200; varv++) {
+      let adr = STAT_URL.replace(/\/$/, '') + '/stats?dagar=' + (dagar * 2) + '&sida=1';
+      if (fore !== null) adr += '&fore=' + fore + '&forerad=' + forerad;
+      const r = await fetch(adr, { headers: { 'X-Admin-Key': nyckel } });
+      if (r.status === 401) { lagra('statnyckel', null); visaNyckel('Nyckeln stämmer inte. Skriv in rätt nyckel.'); $('status').textContent = ''; return; }
+      if (!r.ok) throw new Error('Svar ' + r.status);
+      const d = await r.json();
+      if (d.error && !(d.events || []).length) throw new Error(d.error);
+      for (const e of (d.events || [])) data.events.push(e);
+      if (!d.mer || d.fore == null || d.forerad == null) break;
+      fore = d.fore; forerad = d.forerad;
+      $('status').textContent = 'Hämtar… ' + data.events.length + ' sökningar';
+    }
     tjanster.stat = true; ritaTjanster();
     await hamtaDbNu();
     rita(data, dagar);
