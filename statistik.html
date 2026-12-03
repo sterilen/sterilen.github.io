@@ -486,11 +486,9 @@ async function hamtaPafyllning(dagar) {
     pafFinns = per.length > 0;
     if (!pafFinns) { kortEl.hidden = true; if ($('etPaf')) $('etPaf').dataset.cw = ''; return; }
     kortEl.hidden = false;
-    const listor = per.reduce((a, [, v]) => a + (v.listor || 0), 0);
     const art = per.reduce((a, [, v]) => a + (v.artiklar || 0), 0);
-    const st = per.reduce((a, [, v]) => a + (v.styck || 0), 0);
     const dgr = per.length;
-    $('pafText').textContent = 'Påfyllning enligt Clockwork: ' + art + ' artiklar och ' + st + ' st på ' + listor + ' påfyllningslistor under ' + dgr + ' dagar' +
+    $('pafText').textContent = 'Påfyllning enligt Clockwork: ' + art + ' artiklar under ' + dgr + ' dagar' +
       (dgr ? ', i snitt ' + Math.round(art / dgr) + ' artiklar per dag' : '') + '.';
     const karta = new Map(per.map(([k, v]) => [k, v.artiklar || 0]));
     const antal = Math.min(dagar, 60), dl = [];
