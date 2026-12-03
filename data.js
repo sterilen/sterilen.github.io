@@ -1,5 +1,5 @@
 // Skapad automatiskt av uppdatera_databas.py - ändra inte för hand.
-window.LAGER_UPPDATERAD = '2026-12-01 05:30';
+window.LAGER_UPPDATERAD = '2026-12-03 05:30';
 window.LAGER_CSV = `Artikelnummer;Leverantörsnummer;Produktnamn;Plats;Bulkplats;Bild;Alternativa
 100082;97122501-03;Röntgen Nefrostomi SÖS,ProcedurePak®;B-21-01-01;BPA-31
 100132;87470;Endotrakealtub SHILEY HI-LO ID 7.0mm;D-13-03-01
@@ -173,13 +173,13 @@ window.LAGER_CSV = `Artikelnummer;Leverantörsnummer;Produktnamn;Plats;Bulkplats
 106911;6099905WB;Sugslang kona/kona 3,5m Ø5,6x8,2mm steril;E-20-04-01
 107020;PC3787EU;Ultraljudsprobeskydd transparant 13x244cm;F-19-03-01
 107024;PS4611A;Lamphandtagsskydd för operationslampa Polaris Dräger 1-pack;C-22-03-01
-107055;63628;Hålduk häftande flexibel 2-delad 2-lagers 75x100cm;G-16-04-01
+107055;63628;Hålduk häftande flexibel 2-delad 2-lagers 75x100cm;G-16-04-01;;;706630
 107056;63842;Hålduk häftande 2-lagers 150x180cm hål 5x15cm;C-13-04-01
 107057;63850;Benpåse 2-lagers 75x120cm 2-pack BARRIER;C-09-04-01;;;610930
 107059;63858;Instrumentbordslakan 150x190cm 2-lagers;C-11-02-01;BD-03-05;;98590
 107074;060022725;Spruta injektions förfylld m NaCl Luer-Lock 3-komp 20ml 0.9% NaCl;G-29-07-01;BG-06-01
 107213;63619;Operationshandduk 75x90cm 2-lagers;G-25-08-01
-107217;10035442;CVK-set för högt tryck enkellumen Altius 7Fr 20cm;G-21-07-01
+107217;10035442;CVK-set för högt tryck enkellumen Altius 7Fr 20cm;G-21-07-01;;;K2CS120701P
 107737;97124863-02;Dukningsset för CVK vuxen;B-29-01-01
 107927;-;Blandningsaggregat 180cm, injektionsmemb;G-12-03-01
 107930;-;Infusionsaggregat 320cm luftat Air-Guard;H-15-01-01
@@ -472,8 +472,8 @@ window.LAGER_CSV = `Artikelnummer;Leverantörsnummer;Produktnamn;Plats;Bulkplats
 84917;350-005-000;Videolaryngoskopblad McGrath MAC blad st 3;D-10-03-01
 84918;350-013-000;Videolaryngoskopblad McGrath MAC blad st 4;D-10-01-01
 84919;X3-003-000;Videolaryngoskopblad McGrath MAC X bladst X3;D-10-02-01
-84927;0270-1078;Laryngoskopblad engångs Spectrum LoProS3 stl 3;D-24-03-01
-84928;0270-1079;Laryngoskopblad engångs Spectrum LoPro S4 stl4;D-24-04-01
+84927;0270-1078;Laryngoskopblad engångs Spectrum LoProS3 stl 3;D-24-03-01;;;0574-0221
+84928;0270-1079;Laryngoskopblad engångs Spectrum LoPro S4 stl4;D-24-04-01;;;0574-0222
 84930;408150000;Larynxmask förböjd stl 1,5 sugkanal 8 Fr intuberingsbar max ETT 4,0;D-24-06-01
 84931;408200000;Larynxmask förböjd stl 2 sugkanal 10 Frintuberingsbar max ETT 5,0;D-22-03-02
 84932;408250000;Larynxmask förböjd stl 2,5 sugkanal 10 Fr intuberingsbar max ETT 5,5;D-24-06-02
@@ -530,30 +530,30 @@ window.LAGER_CSV = `Artikelnummer;Leverantörsnummer;Produktnamn;Plats;Bulkplats
 87397;595300;Polyuretanskumförband m. fästkant 10x10cm Mepilex Border Flex;G-27-04-01
 87670;5523;C-bågsskydd Sterilsskydd för röntgenutrustning C-arm;F-23-06-01;BD-02-02
 88087;706500;Operationshandduk häftande 75x75cm 3-lagers;C-15-02-01;BE-01-01
-88151;10001937;Behandlingsset skum medium till V.A.C. 18x12,5x3,2cm;G-28-01-01
-88152;10001938;Behandlingsset skum large till V.A.C. 26x15x3,2cm;G-28-03-01
-88160;10033445;Behandlingsset skum vit till V.A.C. 10x7,5cm;G-26-02-01
+88151;10001937;Behandlingsset skum medium till V.A.C. 18x12,5x3,2cm;G-28-01-01;;;M8275052/5
+88152;10001938;Behandlingsset skum large till V.A.C. 26x15x3,2cm;G-28-03-01;;;M8275053/5
+88160;10033445;Behandlingsset skum vit till V.A.C. 10x7,5cm;G-26-02-01;;;M6275033/10
 88161;10033444;Behandlingsset skum vit till V.A.C. & Prevena 10x15cm;G-26-01-01
-88176;0876225;Behandlingsset skum till Invia Liberty/Invia Motion 8x10x3cm;G-22-04-01
-88177;0876226;Behandlingsset skum till Invia Liberty/Invia Motion 12,5x19x3cm;F-25-02-01
+88176;0876225;Behandlingsset skum till Invia Liberty/Invia Motion 8x10x3cm;G-22-04-01;;;200.8905
+88177;0876226;Behandlingsset skum till Invia Liberty/Invia Motion 12,5x19x3cm;F-25-02-01;;;087.6222
 88178;0876227;Behandlingsset skum till Invia Liberty/Invia Motion 15x25x3cm;F-29-04-01
 88191;0874016;Behållare med slang till Invia Motion 0,15 l, 5-p;G-24-03-01
-88196;10033359;Kanister till V.A.C. 300ml 10/fp;G-24-06-01
+88196;10033359;Kanister till V.A.C. 300ml 10/fp;G-24-06-01;;;M8275058/5
 88198;10001753;Kanister till V.A.C. 500ml 10/fp;G-24-04-01
 88199;10001737;Kanister till V.A.C. 1000ml 5/fp;G-30-03-01
 88204;0870028;Sugkoppling slutkoppl mot sårfilm till Invia Liberty/Invia Motion,10-p;G-22-02-01
-88206;10001751;Sugkoppling för slutkoppl mot sårfilm till V.A.C.;G-26-03-01
+88206;10001751;Sugkoppling för slutkoppl mot sårfilm till V.A.C.;G-26-03-01;;;M8275057/10
 88223;10001741;Hydrogelremsa dubbelhäftande till V.A.C. Prevena mfl 14x3cm;G-22-03-01
 88229;10001740;Sårfilm till V.A.C. 30,5x26 cm;G-24-01-01
 88232;0870030;Sårfilm till Invia Liberty/Invia Motion26x32cm transparent, 20-p;G-24-02-01
 88243;0870023;Y-koppling till Invia Liberty, 10-p;E-06-01-01
-88245;10001744;Y-koppling till V.A.C.;G-30-01-01
+88245;10001744;Y-koppling till V.A.C.;G-30-01-01;;;M6275066/5
 88326;M0064051000;Uretärkateter dubbellumen 10Fr 54cm;F-26-01-04
 88484;10035437;CVK-set för högt tryck enkellumen Altius 7Fr 15cm;G-21-03-01
 88495;10035439;CVK-set för högt tryck trippellumen Altius 7Fr 15cm;G-21-05-01
 88496;10035444;CVK-set för högt tryck trippellumen Altius 7Fr 20cm;G-21-02-01
 88504;10035441;CVK-set för högt tryck femlumen 9Fr 15cm;G-21-01-01
-88505;10035446;CVK-set för högt tryck femlumen 9Fr 20cm;G-21-09-01
+88505;10035446;CVK-set för högt tryck femlumen 9Fr 20cm;G-21-09-01;;;K2CS120905P
 88509;8886803712;Hudstapler med 35 st Wide staplers 3,25mm Appose;E-07-01-01
 88513;150462;Stapleborttagare, engångs, till Appose hudstapler;F-13-06-01
 88775;AK3400;Konnektor Uret Ch03-08 spruta;F-05-05-01
