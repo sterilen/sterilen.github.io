@@ -240,6 +240,7 @@
         .kamera-botten { position: relative; z-index: 2; margin-top: auto; padding: 12px 14px 22px; display: flex; flex-direction: column; gap: 8px; background: linear-gradient(rgba(0,0,0,0), rgba(0,0,0,0.8)); max-height: 55%; overflow-y: auto; }
         .kamera-val { display: flex; flex-direction: column; align-items: flex-start; width: 100%; padding: 12px 14px; border: none; border-radius: 12px; background: #ffffff; color: #0f172a; font-size: 17px; font-weight: 800; text-align: left; cursor: pointer; }
         .kamera-val small { font-size: 13px; font-weight: 600; color: #475569; }
+        .kamera-val small.kamera-lart { font-size: 12px; font-weight: 600; color: #0e7490; margin-top: 2px; }
         .kamera-igen { padding: 12px 14px; border: 2px solid #ffffff; border-radius: 12px; background: transparent; color: #ffffff; font-size: 16px; font-weight: 700; cursor: pointer; }
 
         /* ===== Mörkt läge ===== */
@@ -929,6 +930,7 @@
                 const rawText = window.LAGER_CSV.trim();
                 lagerData = hanteraCSV(rawText);
                 sokForberedIBakgrunden();
+                setTimeout(() => { try { kamHamtaLart(); } catch (e) {} }, 4000);   // kamerans inlärda felläsningar (litet svar, sparas i sex timmar)
                 if (window.LAGER_UPPDATERAD) document.getElementById('dbdatum').innerText = ' · Databas ' + window.LAGER_UPPDATERAD;
                 try {
                     const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(window.LAGER_UPPDATERAD || '');
@@ -1327,6 +1329,7 @@
             resultatOmråde.innerHTML = ""; 
             
             if (!sökord) { document.getElementById('söktid').textContent = ''; return; }
+            try { if (kamEfterMiss) kamEfterSokning(loggQ); } catch (e) {}
 
             lagerData.forEach(sokForbered);
             const platsFraga = sokPlatsFraga(document.getElementById('searchInput').value);
@@ -1539,7 +1542,16 @@
                 }
             });
             exakta.forEach(x => osakra.delete(x));
-            return { exakta: [...exakta], osakra: [...osakra] };
+            // Inlärda felläsningar: andra har valt ett visst nummer när kameran läst just den här texten (bara förslag, väljs aldrig automatiskt)
+            const larda = [];
+            if (!exakta.size && kamLart.size) {
+                ord.forEach(o => {
+                    const l = kamLart.get(kamNorm(o));
+                    if (l && exakt.has(l.n) && !larda.some(x => x.n === l.n)) larda.push({ t: kamNorm(o), n: l.n, a: l.a });
+                });
+                larda.forEach(x => osakra.delete(x.n));
+            }
+            return { exakta: [...exakta], osakra: [...osakra], larda };
         }
 
         // Rutans storlek: liten (snabbast, standard) eller stor. Valet sparas på enheten.
@@ -1724,15 +1736,20 @@
             return data.text || '';
         }
 
-        function kamVisaVal(exakta, osakra) {
-            const rad = (nr, osaker) => {
+        function kamVisaVal(exakta, osakra, larda) {
+            larda = larda || [];
+            const rad = (nr, lart) => {
                 const art = (kamNummerIndex.exakt.get(nr) || [])[0];
-                return `<button type="button" class="kamera-val" data-nr="${esc(nr)}">${esc(nr)}${art ? `<small>${esc(art.namn)} · ${esc(art.plats)}</small>` : ''}</button>`;
+                const varfor = lart ? `<small class="kamera-lart">Valts ${lart.a} gånger när kameran läst ${esc(lart.t)}</small>` : '';
+                return `<button type="button" class="kamera-val" data-nr="${esc(nr)}" data-osaker="${exakta.length ? '' : '1'}">${esc(nr)}${art ? `<small>${esc(art.namn)} · ${esc(art.plats)}</small>` : ''}${varfor}</button>`;
             };
             kamStatus(exakta.length ? 'Flera träffar, välj rätt' : 'Menade du något av dessa?');
-            kamBotten(exakta.map(n => rad(n)).concat(osakra.filter(n => kamNummerIndex.exakt.has(n)).map(n => rad(n))).join('') +
+            const visade = new Set(exakta);
+            larda.forEach(x => visade.add(x.n));
+            kamBotten(exakta.map(n => rad(n)).concat(larda.map(x => rad(x.n, x)))
+                .concat(osakra.filter(n => kamNummerIndex.exakt.has(n) && !visade.has(n)).map(n => rad(n))).join('') +
                 '<button type="button" class="kamera-igen" onclick="kamStart()">Läs av igen</button>');
-            document.querySelectorAll('.kamera-val').forEach(b => b.onclick = () => kamValj(b.dataset.nr));
+            document.querySelectorAll('.kamera-val').forEach(b => b.onclick = () => { if (b.dataset.osaker) kamLarDig(b.dataset.nr); kamValj(b.dataset.nr); });
         }
 
         function kamValj(nr) {
@@ -1767,6 +1784,7 @@
         }
         function kamIngenTraff(omFil) {
             const kand = [...kamKand.entries()].filter(e => e[1] >= (omFil ? 1 : 2)).sort((a, b) => b[1] - a[1]).slice(0, 5).map(e => e[0]);
+            kamEfterMiss = { kand: new Map(kamKand), tid: Date.now() };   // söker man sedan själv på rätt nummer lär sig kameran av det
             kamStatus('Hittade inget nummer som finns i databasen');
             let h = omFil ? '<button type="button" class="kamera-igen" onclick="document.getElementById(\'kameraFil\').click()">Ta en ny bild</button>'
                           : '<button type="button" class="kamera-igen" onclick="kamStart()">Försök igen</button>';
@@ -1777,6 +1795,74 @@
             kamBotten(h);
             document.querySelectorAll('#kameraBotten [data-kopp]').forEach(b => b.onclick = () => kopplaOppna(b.dataset.kopp));
         }
+        // ===== Inlärning av felläsningar =====
+        // När någon väljer ett föreslaget nummer, eller själv söker på rätt nummer efter att kameran inte hittade något, sparas
+        // vad kameran läste och vilket nummer som valdes. Först när samma koppling gjorts minst 3 gånger, på minst två telefoner eller två dagar,
+        // visas den som förslag för alla. Inget väljs automatiskt. Kopplingarna kan ses och tas bort på statistiksidan.
+        let kamLart = new Map(), kamEfterMiss = null;
+        const KAM_LART_URL = STAT_URL.replace(/\/$/, '') + '/kam';
+        function kamEnhet() {
+            try {
+                let id = localStorage.getItem('kamEnhet');
+                if (!id) { id = Math.random().toString(36).slice(2, 10); localStorage.setItem('kamEnhet', id); }
+                return id;
+            } catch (e) { return 'okand'; }
+        }
+        function kamAvstand(a, b) {                     // Levenshtein, för korta nummer
+            if (Math.abs(a.length - b.length) > 2) return 9;
+            let f = Array.from({ length: b.length + 1 }, (_, j) => j);
+            for (let i = 1; i <= a.length; i++) {
+                const n = [i];
+                for (let j = 1; j <= b.length; j++) n[j] = Math.min(f[j] + 1, n[j - 1] + 1, f[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+                f = n;
+            }
+            return f[b.length];
+        }
+        function kamArNara(t, nr) {
+            if (t === nr || t.length < 5 || t.length > 20) return false;
+            if (/^\d{6,8}[-+]?\d{4}$/.test(t)) return false;          // ser ut som ett personnummer: sparas aldrig
+            return kamAvstand(kamFuzz(t), kamFuzz(nr)) <= 2;
+        }
+        function kamLarDig(nr, kand) {
+            try {
+                nr = kamNorm(nr);
+                kand = kand || kamKand;
+                let bast = null;
+                kand.forEach((antal, t) => {
+                    if (!kamArNara(t, nr)) return;
+                    const d = kamAvstand(kamFuzz(t), kamFuzz(nr));
+                    if (!bast || d < bast.d || (d === bast.d && antal > bast.antal)) bast = { t, d, antal };
+                });
+                if (!bast) return;
+                const kropp = JSON.stringify({ t: bast.t, n: nr, e: kamEnhet() });
+                fetch(KAM_LART_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: kropp, keepalive: true }).catch(() => {});
+            } catch (e) {}
+        }
+        function kamEfterSokning(q) {                     // anropas av sökningen: rätt nummer efter en kameraläsning utan träff
+            const m = kamEfterMiss;
+            if (!m || Date.now() - m.tid > 180000) return;
+            const n = kamNorm(q);
+            if (!kamNummerIndex) kamByggIndex();
+            if (!kamNummerIndex.exakt.has(n)) return;
+            kamEfterMiss = null;
+            kamLarDig(n, m.kand);
+        }
+        async function kamHamtaLart() {
+            try {
+                const c = JSON.parse(localStorage.getItem('kamLart') || 'null');
+                if (c && c.lista) kamLart = new Map(c.lista.map(x => [x[0], { n: x[1], a: x[2] }]));
+                if (c && Date.now() - c.tid < 6 * 3600000) return;
+            } catch (e) {}
+            try {
+                const r = await fetch(KAM_LART_URL);
+                if (!r.ok) return;
+                const d = await r.json();
+                if (!Array.isArray(d.lart)) return;
+                kamLart = new Map(d.lart.map(x => [x[0], { n: x[1], a: x[2] }]));
+                try { localStorage.setItem('kamLart', JSON.stringify({ tid: Date.now(), lista: d.lart })); } catch (e) {}
+            } catch (e) {}
+        }
+
         function kamHantera(text, slutgiltig) {
             try { kamSamlaKand(text); } catch (e) {}
             const r = kameraHittaNummer(text);
@@ -1793,6 +1879,7 @@
             }
             if (r.exakta.length === 1) { kamValj(r.exakta[0]); return true; }
             if (r.exakta.length > 1) { kamAktiv = false; kamVisaVal(r.exakta, []); return true; }
+            if (r.larda.length) { kamAktiv = false; kamVisaVal([], [...kamOsakra, ...r.osakra], r.larda); return true; }
             r.osakra.forEach(n => kamOsakra.add(n));
             if (kamOsakra.size && slutgiltig) { kamAktiv = false; kamVisaVal([], [...kamOsakra]); return true; }
             return false;
