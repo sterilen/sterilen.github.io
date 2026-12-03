@@ -1,5 +1,5 @@
 // Skapad automatiskt av uppdatera_databas.py - ändra inte för hand.
-window.LAGER_UPPDATERAD = '2026-12-03 05:30';
+window.LAGER_UPPDATERAD = '2026-12-03 13:47';
 window.LAGER_CSV = `Artikelnummer;Leverantörsnummer;Produktnamn;Plats;Bulkplats;Bild;Alternativa
 100082;97122501-03;Röntgen Nefrostomi SÖS,ProcedurePak®;B-21-01-01;BPA-31
 100132;87470;Endotrakealtub SHILEY HI-LO ID 7.0mm;D-13-03-01
@@ -177,7 +177,6 @@ window.LAGER_CSV = `Artikelnummer;Leverantörsnummer;Produktnamn;Plats;Bulkplats
 107056;63842;Hålduk häftande 2-lagers 150x180cm hål 5x15cm;C-13-04-01
 107057;63850;Benpåse 2-lagers 75x120cm 2-pack BARRIER;C-09-04-01;;;610930
 107059;63858;Instrumentbordslakan 150x190cm 2-lagers;C-11-02-01;BD-03-05;;98590
-107074;060022725;Spruta injektions förfylld m NaCl Luer-Lock 3-komp 20ml 0.9% NaCl;G-29-07-01;BG-06-01
 107213;63619;Operationshandduk 75x90cm 2-lagers;G-25-08-01
 107217;10035442;CVK-set för högt tryck enkellumen Altius 7Fr 20cm;G-21-07-01;;;K2CS120701P
 107737;97124863-02;Dukningsset för CVK vuxen;B-29-01-01
@@ -188,6 +187,7 @@ window.LAGER_CSV = `Artikelnummer;Leverantörsnummer;Produktnamn;Plats;Bulkplats
 107992;-;Injektionskanyl KD-FINE 27G 0,4x20mm grå;D-24-07-01
 108004;-;Uppdragningskanyl trubbig/tvärslipad uta;D-17-01-01;BD-02-04
 108017;-;Infusionskran 3-vägs evercare 100cm slan;D-27-03-01;BD-05-04;;71.4841
+108031;-;Spruta injektion förfylld 20ml NaCl dubb;G-29-07-01;BG-06-01
 108043;-;Spruta injektion Luer Lock 3-komp Bluebi;G-11-05-02
 1089;6066500208;Öronsugkanyl metall engångs 14G, 2,0x70mm grön;E-26-08-02
 11080413034606;HEK06/75CPUT.;Hemacarotid Patch 6x75mm;F-18-07-01
@@ -289,6 +289,10 @@ window.LAGER_CSV = `Artikelnummer;Leverantörsnummer;Produktnamn;Plats;Bulkplats
 26012915513513;6R45B.;Magasin ets45 till endocutter reload blu;F-18-05-03
 26110414080913;BF-2.2S-160SP-20.;Biopsitång Engångs Captura Pro 2.2mm;F-16-02-01
 26110613542636;1001-78A.;SURG-I-LOOP Vessel loop, blå super maxi,;H-21-03-01
+26112510321972;-;Ventrikelsond 12Fr;D-14-02-01
+26112510321986;-;Ventrikelsond 14Fr;D-18-06-01
+26112510321997;-;Ventrikelsond 16Fr;D-19-05-01;BD-06-01
+26112510322040;-;Ventrikelsond 18Fr;D-18-07-01
 28256;1629H;Sutur ej resorberbar monofil Ethilon 4-0 fs-1 45cm black;Z-12-01-01
 28257;1671H;Sutur ej resorberbar monofil Ethilon 3-0 fsl 75cm black;Z-12-01-02
 28466;663H;Sutur ej resorberbar monofil Ethilon 3-0 fs-1 45cm black;Z-12-05-01
@@ -378,10 +382,6 @@ window.LAGER_CSV = `Artikelnummer;Leverantörsnummer;Produktnamn;Plats;Bulkplats
 62695;294700;Polyuretanskumförband vätsketransporterande 10x12cm Mepilex Transfer;G-27-07-01
 62936;4031200;Tappningskateter hydrofil Nelaton utan vätska 20cm Ch 12 vit Lofric;E-25-01-01
 63382;1340.10;Magsond dubbellumen 10Fr 90cm PUR;D-14-01-01
-63384;1340.12;Magsond dubbellumen 12Fr 120cm PUR;D-14-02-01
-63387;1340.14;Magsond dubbellumen 14Fr 120cm PUR;D-18-06-01
-63390;1340.16;Magsond dubbellumen 16Fr 120cm PUR;D-19-05-01;BD-06-01
-63393;1340.18;Magsond dubbellumen 18Fr 120cm PUR;D-18-07-01
 63466;10038708;Urinpåse för blåssköljning 4L slang 120cm;G-03-03-01
 63659;226516;Urinkateter Nelaton 2-v 10ml 16Ch 40cm rosa;G-09-04-01
 63783;4617100V;Spruta injektions Luer Lock 3-komp 10mlgraderad 0,5ml;H-05-01-01
