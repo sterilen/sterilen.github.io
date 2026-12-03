@@ -1,5 +1,5 @@
 // Skapad automatiskt av uppdatera_databas.py - ändra inte för hand.
-window.LAGER_UPPDATERAD = '2026-12-03 13:47';
+window.LAGER_UPPDATERAD = '2026-12-03 17:11';
 window.LAGER_CSV = `Artikelnummer;Leverantörsnummer;Produktnamn;Plats;Bulkplats;Bild;Alternativa
 100082;97122501-03;Röntgen Nefrostomi SÖS,ProcedurePak®;B-21-01-01;BPA-31
 100132;87470;Endotrakealtub SHILEY HI-LO ID 7.0mm;D-13-03-01
@@ -289,10 +289,12 @@ window.LAGER_CSV = `Artikelnummer;Leverantörsnummer;Produktnamn;Plats;Bulkplats
 26012915513513;6R45B.;Magasin ets45 till endocutter reload blu;F-18-05-03
 26110414080913;BF-2.2S-160SP-20.;Biopsitång Engångs Captura Pro 2.2mm;F-16-02-01
 26110613542636;1001-78A.;SURG-I-LOOP Vessel loop, blå super maxi,;H-21-03-01
+26112510321943;-;Ventrikelsond 10Fr;D-14-01-01
 26112510321972;-;Ventrikelsond 12Fr;D-14-02-01
 26112510321986;-;Ventrikelsond 14Fr;D-18-06-01
 26112510321997;-;Ventrikelsond 16Fr;D-19-05-01;BD-06-01
 26112510322040;-;Ventrikelsond 18Fr;D-18-07-01
+26112510322075;-;Ventrikelsond 20Fr;D-18-07-02
 28256;1629H;Sutur ej resorberbar monofil Ethilon 4-0 fs-1 45cm black;Z-12-01-01
 28257;1671H;Sutur ej resorberbar monofil Ethilon 3-0 fsl 75cm black;Z-12-01-02
 28466;663H;Sutur ej resorberbar monofil Ethilon 3-0 fs-1 45cm black;Z-12-05-01
