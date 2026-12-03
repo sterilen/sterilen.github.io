@@ -155,6 +155,12 @@ button.sek { background: var(--kort); color: var(--text); border-color: var(--ka
         </div>
       </div>
     </div>
+    <div class="kort sektion" style="margin-bottom:14px" id="pafKort" hidden><h2>🔄 Påfyllning enligt Clockwork</h2>
+      <div style="font-weight:700;margin-bottom:4px" id="pafText"></div>
+      <div class="under" style="margin:0 0 10px">Från lagersaldots historik (plusposten på förrådsplatsen). Läses vid programmets databasuppdatering på morgonen, så i dag syns först i morgon. Samma siffror som under STATISTIK i Lagersök Admin.</div>
+      <div class="dim" style="font-size:13px;font-weight:700;margin-bottom:6px">Påfyllda artiklar per dag</div><div id="pafDag"></div>
+      <div class="under" id="pafUppd"></div>
+    </div>
     <div class="rad k3" id="enheter"></div>
     <div class="kort" style="margin-bottom:14px"><h2>📷 Kameran</h2><div class="flode" id="kamera"></div><div class="under" id="kameraText"></div></div>
     <div class="kort" style="margin-bottom:14px"><h2>🧠 Kameran har lärt sig</h2>
@@ -433,7 +439,7 @@ function ritaEtiketter(rader, dagar) {
   for (let i = antal - 1; i >= 0; i--) { const d = new Date(base); d.setDate(d.getDate() - i); dl.push(d); }
   kolumner($('etDag'), dl.map(d => String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0')), dl.map(d => perDag.get(dagKey(d)) || 0), false, Math.ceil(antal / 6));
   const paf = rader.filter(r => r.kalla === 'Påfyllningslista');
-  $('etPaf').hidden = !paf.length;
+  $('etPaf').hidden = !paf.length || pafFinns;
   if (paf.length) {
     const pPerDag = new Map(); paf.forEach(r => pPerDag.set(r.datum, (pPerDag.get(r.datum) || 0) + r.n));
     const pTot = paf.reduce((a, r) => a + r.n, 0), pUt = new Set(paf.map(r => r.datum + ' ' + r.tid)).size;
@@ -462,6 +468,38 @@ function ritaEtiketter(rader, dagar) {
   rader.forEach(r => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(r.datum || ''); if (m) perVd[(new Date(+m[1], +m[2] - 1, +m[3], 12).getDay() + 6) % 7] += r.n; });
   const sm = $('etSenaste'); tom(sm);
   stapelLista(sm, VD.map((n, i) => [n, perVd[i], pct(perVd[i], tot)]).filter((x, i) => i < 5 || x[1] > 0));
+}
+
+// Påfyllning per dag ur Clockworks historik: programmet skickar samma siffror som visas under STATISTIK till bildtjänsten
+let pafFinns = false;
+async function hamtaPafyllning(dagar) {
+  const kortEl = $('pafKort');
+  if (!ETIKETT_NYCKEL || ETIKETT_NYCKEL.startsWith('KLISTRA_IN')) { kortEl.hidden = true; return; }
+  try {
+    const r = await fetch(ETIKETT_URL.replace(/\/$/, '') + '/pafyllning?dagar=' + (dagar + 1), { headers: { 'x-las-key': ETIKETT_NYCKEL } });
+    if (!r.ok) throw new Error('svar ' + r.status);
+    const d = await r.json();
+    const dagKey = (x) => x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0');
+    const f = new Date(); f.setHours(12, 0, 0, 0); f.setDate(f.getDate() - (Math.max(dagar, 1) - 1));
+    const fran = dagKey(f);                                   // som i programmet: i dag och dagarna innan, totalt 'dagar' dagar
+    const per = Object.entries(d.dagar || {}).filter(([k]) => k >= fran);
+    pafFinns = per.length > 0;
+    if (!pafFinns) { kortEl.hidden = true; if ($('etPaf')) $('etPaf').dataset.cw = ''; return; }
+    kortEl.hidden = false;
+    const listor = per.reduce((a, [, v]) => a + (v.listor || 0), 0);
+    const art = per.reduce((a, [, v]) => a + (v.artiklar || 0), 0);
+    const st = per.reduce((a, [, v]) => a + (v.styck || 0), 0);
+    const dgr = per.length;
+    $('pafText').textContent = 'Påfyllning enligt Clockwork: ' + art + ' artiklar och ' + st + ' st på ' + listor + ' påfyllningslistor under ' + dgr + ' dagar' +
+      (dgr ? ', i snitt ' + Math.round(art / dgr) + ' artiklar per dag' : '') + '.';
+    const karta = new Map(per.map(([k, v]) => [k, v.artiklar || 0]));
+    const antal = Math.min(dagar, 60), dl = [];
+    const base = new Date(); base.setHours(12, 0, 0, 0);
+    for (let i = antal - 1; i >= 0; i--) { const x = new Date(base); x.setDate(x.getDate() - i); dl.push(x); }
+    kolumner($('pafDag'), dl.map(x => String(x.getDate()).padStart(2, '0') + '/' + String(x.getMonth() + 1).padStart(2, '0')), dl.map(x => karta.get(dagKey(x)) || 0), false, Math.ceil(antal / 6));
+    $('pafUppd').textContent = d.uppdaterad ? 'Senast uppdaterad ' + new Date(d.uppdaterad).toLocaleString('sv-SE', { dateStyle: 'short', timeStyle: 'short' }) + (dagar > 60 ? '. Diagrammet visar de senaste 60 dagarna.' : '.') : '';
+    if ($('etPaf')) $('etPaf').hidden = true;             // som i programmet: Clockworks siffror ersätter påfyllningslistans etiketter
+  } catch (e) { kortEl.hidden = true; }
 }
 
 async function hamtaEtiketter(dagar) {
@@ -602,6 +640,7 @@ async function hamta() {
     await hamtaDbNu();
     rita(data, dagar);
     hamtaEtiketter(dagar);
+    hamtaPafyllning(dagar);
     hamtaDrift();
     hamtaLart(nyckel);
     const nu = new Date();
