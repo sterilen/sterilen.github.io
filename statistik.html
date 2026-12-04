@@ -548,7 +548,7 @@ async function hamtaLart(nyckel) {
   if (!ruta) return;
   const bas = STAT_URL.replace(/\/$/, '');
   try {
-    const r = await fetch(bas + '/kam?alla=1', { headers: { 'X-Admin-Key': nyckel } });
+    const r = await fetch(bas + '/kam?alla=1', { headers: { 'X-Admin-Key': nyckel, 'X-Las-Key': LAS_NYCKEL } });
     if (r.status === 401) { ruta.innerHTML = '<div class="dim">Nyckeln stämmer inte med statistiktjänstens, så listan kan inte visas.</div>'; return; }
     const d = await r.json();
     const lista = d.lista || [];
@@ -564,7 +564,7 @@ async function hamtaLart(nyckel) {
       if (!confirm('Ta bort kopplingen ' + b.dataset.t + ' → ' + b.dataset.n + '?\n\nDen används inte längre och sparas inte igen.')) return;
       b.disabled = true;
       try {
-        const s = await fetch(bas + '/kam/bort', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Admin-Key': nyckel }, body: JSON.stringify({ t: b.dataset.t, n: b.dataset.n }) });
+        const s = await fetch(bas + '/kam/bort', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Admin-Key': nyckel, 'X-Las-Key': LAS_NYCKEL }, body: JSON.stringify({ t: b.dataset.t, n: b.dataset.n }) });
         if (!s.ok) throw new Error(s.status === 401 ? 'nyckeln stämmer inte' : 'svar ' + s.status);
         hamtaLart(nyckel);
       } catch (err) { b.disabled = false; alert('Kunde inte ta bort: ' + err.message); }
