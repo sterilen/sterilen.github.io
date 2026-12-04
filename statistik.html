@@ -195,8 +195,9 @@ button.sek { background: var(--kort); color: var(--text); border-color: var(--ka
 const STAT_URL = "https://sterilsok-stat.pelle-holmstrom.workers.dev";
 const STAT_NYCKEL = "Dce0nlyz!Dce0nlyz!";
 // Etikettstatistiken kommer från bildtjänsten. Nyckeln är en egen läs-nyckel (LAS_KEY i Cloudflare) som bara kan läsa etikettloggen.
-const ETIKETT_URL = "https://lagersok-bilder.pelle-holmstrom.workers.dev";
-const ETIKETT_NYCKEL = "fKF5Dibk8LXQbBvP";
+// All statistik (sökningar, etiketter, påfyllning, kameran) hämtas från statistiktjänsten. Läsnyckel för etiketter och påfyllning:
+const LAS_NYCKEL = "fKF5Dibk8LXQbBvP";
+const BILD_URL = "https://lagersok-bilder.pelle-holmstrom.workers.dev";   // bara för att visa om bildtjänsten svarar
 
 // Driftstatus läser söksidans egna filer: data.js (databasen) och bildmappen i samma GitHub-repo. Båda är publika.
 const DATA_URL = "data.js";
@@ -474,9 +475,9 @@ function ritaEtiketter(rader, dagar) {
 let pafFinns = false;
 async function hamtaPafyllning(dagar) {
   const kortEl = $('pafKort');
-  if (!ETIKETT_NYCKEL || ETIKETT_NYCKEL.startsWith('KLISTRA_IN')) { kortEl.hidden = true; return; }
+  if (!LAS_NYCKEL) { kortEl.hidden = true; return; }
   try {
-    const r = await fetch(ETIKETT_URL.replace(/\/$/, '') + '/pafyllning?dagar=' + (dagar + 1), { headers: { 'x-las-key': ETIKETT_NYCKEL } });
+    const r = await fetch(STAT_URL.replace(/\/$/, '') + '/pafyllning?dagar=' + (dagar + 1), { headers: { 'x-las-key': LAS_NYCKEL } });
     if (!r.ok) throw new Error('svar ' + r.status);
     const d = await r.json();
     const dagKey = (x) => x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0');
@@ -500,17 +501,21 @@ async function hamtaPafyllning(dagar) {
   } catch (e) { kortEl.hidden = true; }
 }
 
+async function kollaBildtjanst() {
+  try { const r = await fetch(BILD_URL); tjanster.bild = r.ok; } catch (e) { tjanster.bild = false; }
+  ritaTjanster();
+}
+
 async function hamtaEtiketter(dagar) {
   const st = $('etStatus'), inn = $('etInnehall');
-  if (!ETIKETT_NYCKEL || ETIKETT_NYCKEL.startsWith('KLISTRA_IN')) { inn.hidden = true; st.textContent = 'Etikettstatistiken är inte inkopplad än (läs-nyckeln saknas i filen).'; return; }
+  if (!LAS_NYCKEL) { inn.hidden = true; st.textContent = 'Etikettstatistiken är inte inkopplad än (läs-nyckeln saknas i filen).'; return; }
   try {
-    const r = await fetch(ETIKETT_URL.replace(/\/$/, '') + '/etikettlogg?dagar=' + dagar, { headers: { 'x-las-key': ETIKETT_NYCKEL } });
+    const r = await fetch(STAT_URL.replace(/\/$/, '') + '/etikettlogg?dagar=' + dagar, { headers: { 'x-las-key': LAS_NYCKEL } });
     if (!r.ok) throw new Error(r.status === 401 ? 'fel nyckel' : 'svar ' + r.status);
     const data = await r.json();
     const rader = (data.rader || []).slice().sort((a, b) => (a.datum + a.tid < b.datum + b.tid ? -1 : 1));
-    tjanster.bild = true; ritaTjanster();
     ritaEtiketter(rader, dagar);
-  } catch (e) { tjanster.bild = false; ritaTjanster(); inn.hidden = true; st.textContent = 'Kunde inte hämta etikettstatistiken (' + e.message + ').'; }
+  } catch (e) { inn.hidden = true; st.textContent = 'Kunde inte hämta etikettstatistiken (' + e.message + ').'; }
 }
 
 function ritaTjanster() {
@@ -639,6 +644,7 @@ async function hamta() {
     rita(data, dagar);
     hamtaEtiketter(dagar);
     hamtaPafyllning(dagar);
+    kollaBildtjanst();
     hamtaDrift();
     hamtaLart(nyckel);
     const nu = new Date();
