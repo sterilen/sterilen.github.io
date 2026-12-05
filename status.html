@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Lagersök Admin – status</title>
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="admin.css">
+<style> ul.lista { margin:0; padding-left:18px; font-size:14px; line-height:1.55; } .fel td:last-child { color:var(--rod); } </style>
+</head>
+<body>
+<div class="sida">
+  <div class="topp">
+    <div class="rubrik"><a class="tillbaka" href="admin.html">← Alla sidor</a><h1>Status</h1><small id="stamp">–</small></div>
+    <button id="uppd" type="button" class="sek">↻ Uppdatera</button>
+  </div>
+  <div class="status" id="status"></div>
+  <div class="rad k4" id="tal" style="margin-bottom:14px"></div>
+  <div class="kort varn"><h2>Senaste fel och varningar (senaste dygnet)</h2><div id="fel" class="tom">–</div></div>
+  <div class="kort"><h2>Datorer som kör programmet</h2><div id="datorer" class="tom">–</div></div>
+  <div class="kort gron"><h2>Ändringar vid senaste databasuppdateringen</h2><div id="andr" class="tom">–</div></div>
+  <div class="kort rod"><h2>Avvikelser</h2><div id="avv" class="tom">–</div></div>
+</div>
+<script src="admin.js"></script>
+<script>
+testRad();
+document.querySelector('.tillbaka').href = lank('admin.html');
+function tal(rubrik, varde, under, klass) { return `<div class="kort ${klass || ''}" style="margin:0"><div class="stor">${esc(varde)}</div><div class="under">${esc(rubrik)}</div>${under ? `<div class="under">${under}</div>` : ''}</div>`; }
+async function las() {
+  const st = document.getElementById('status'); st.className = 'status'; st.textContent = 'Hämtar…';
+  const [s, meta, logg] = await Promise.all([
+    fetch((TEST ? 'testlage/' : '') + 'status.json?t=' + Date.now()).then(r => r.ok ? r.json() : null).catch(() => null),
+    hamtaMeta().catch(() => ({ per: {}, datorer: [] })),
+    hamtaData('logg.json').catch(() => ({ rader: [] }))]);
+  st.textContent = '';
+  if (s) {
+    document.getElementById('stamp').textContent = 'Databasen uppdaterad ' + s.stampel + (s.forra_stampel ? ' (förra ' + s.forra_stampel + ')' : '');
+    testRad();
+    const a = s.antal || {}, diff = (a.totalt || 0) - (s.forra_totalt || 0);
+    document.getElementById('tal').innerHTML =
+      tal('Artiklar totalt', a.totalt, (diff ? (diff > 0 ? '+' : '') + diff + ' sedan förra' : 'samma som förra')) +
+      tal('Förbrukning', a.forbruk, (a.bulk || 0) + ' med bulkplats', 'gron') +
+      tal('Galler', a.galler, '') +
+      tal('Spärrade (procent)', (s.sparr_procent ?? '–') + ' %', esc(s.sparr_varning || ''), s.sparr_varning ? 'rod' : 'varn');
+    const n = s.andringar || {}, del = [];
+    const lista = (rub, l, f) => l && l.length ? `<h2 style="margin-top:8px">${rub} (${l.length})</h2><ul class="lista">${l.map(f).join('')}</ul>` : '';
+    del.push(lista('Nya', n.nya, x => `<li><b>${esc(x.artnr)}</b> ${esc(x.namn)} ${x.plats ? '– ' + esc(x.plats) : ''}</li>`));
+    del.push(lista('Borttagna', n.borttagna, x => `<li><b>${esc(x.artnr)}</b> ${esc(x.namn)}</li>`));
+    del.push(lista('Flyttade', n.flyttade, x => `<li><b>${esc(x.artnr)}</b> ${esc(x.namn)}: ${esc(x.fran)} → ${esc(x.till)}</li>`));
+    document.getElementById('andr').innerHTML = del.join('') || 'Inga ändringar.';
+    document.getElementById('avv').innerHTML = (s.avvikelser || []).length ? '<ul class="lista">' + s.avvikelser.map(x => `<li>${esc(x)}</li>`).join('') + '</ul>' : 'Inga avvikelser.';
+  } else st.textContent = 'status.json kunde inte läsas.';
+  const igar = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
+  const fel = logg.rader.filter(x => x[0] >= igar && (x[4] === 'fel' || x[4] === 'varning')).slice(-40).reverse();
+  document.getElementById('fel').innerHTML = fel.length ? '<div class="tabell" style="max-height:340px"><table><tr><th>Tid</th><th>Dator</th><th>Källa</th><th>Rad</th></tr>' +
+    fel.map(x => `<tr class="${x[4]}"><td class="num">${esc(x[0].slice(5))} ${esc(x[1])}</td><td>${esc(x[2])}</td><td>${esc(x[3])}</td><td>${esc(x[5])}</td></tr>`).join('') + '</table></div>' : 'Inga fel eller varningar senaste dygnet.';
+  document.getElementById('datorer').innerHTML = meta.datorer.length ? '<table><tr><th>Dator</th><th>Senast uppladdat</th><th>Version</th></tr>' +
+    meta.datorer.map(m => `<tr><td>${esc(m.dator)}</td><td>${esc(sedan(m.tid))}</td><td>${esc(m.version)}</td></tr>`).join('') + '</table>' : 'Ingen dator har laddat upp något än.';
+}
+document.getElementById('uppd').onclick = las;
+las();
+</script>
+</body>
+</html>

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Lagersök Admin – SAMIR</title>
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="admin.css">
+<style>
+.filter { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:12px; }
+tr.b { cursor:pointer; } tr.b:hover td { background:var(--spar); } tr.b.vald td { background:color-mix(in srgb, var(--bla) 18%, var(--kort)); }
+tr.sen td:first-child { box-shadow:inset 3px 0 0 var(--rod); }
+.inne td { background:var(--kort) !important; padding:4px 10px 12px 26px; }
+.inne table { font-size:13px; } .inne th { position:static; background:transparent; border-bottom:1px solid var(--kant); }
+.kvar { color:var(--rod); font-weight:700; }
+.mer { margin-top:10px; }
+</style>
+</head>
+<body>
+<div class="sida">
+  <div class="topp">
+    <div class="rubrik"><a class="tillbaka" href="admin.html">← Alla sidor</a><h1>SAMIR – beställningar</h1><small id="stamp">–</small></div>
+    <button id="uppd" type="button" class="sek">↻ Uppdatera</button>
+  </div>
+  <div class="rad k4" id="tal" style="margin-bottom:14px"></div>
+  <div class="filter">
+    <select id="lager"><option value="">Alla lager</option></select>
+    <label class="bock"><input type="checkbox" id="barasen"> Bara försenade</label>
+    <label class="bock"><input type="checkbox" id="ejklara"> Dölj levererade</label>
+    <input id="sok" type="search" placeholder="Sök beställning, leverantör, artikel…" style="flex:1 1 240px">
+    <span class="dim" id="antal"></span>
+  </div>
+  <div class="status" id="status"></div>
+  <div class="tabell"><table id="tab"></table></div>
+  <div class="mer"><button id="fler" type="button" class="sek" hidden>Visa fler</button></div>
+</div>
+<script src="admin.js"></script>
+<script>
+testRad();
+document.querySelector('.tillbaka').href = lank('admin.html');
+let B = [], SORT = ['reg', true], VISA = 300, OPPEN = null;
+const KOL = [['so', 'Beställning'], ['enhet', 'Lager id'], ['bnamn', 'Beställande enhet'], ['lev', 'Leverantör'], ['reg', 'Beställd'], ['forv', 'Förväntat'], ['sen', 'Försenad'], ['status', 'Status'], ['n', 'Rader']];
+const klar = b => !!b.klar;
+const num = v => (Math.round(v * 100) / 100).toLocaleString('sv-SE');
+function filtrerade() {
+  const l = document.getElementById('lager').value, sen = document.getElementById('barasen').checked, ej = document.getElementById('ejklara').checked, q = document.getElementById('sok').value.trim().toLowerCase();
+  let r = B.filter(b => (!l || b.enhet === l) && (!sen || b.sen > 0) && (!ej || !klar(b)) && (!q || b._sok.includes(q)));
+  const [k, fall] = SORT;
+  r.sort((a, b) => { const x = a[k], y = b[k]; const c = (typeof x === 'number' ? x - y : String(x).localeCompare(String(y), 'sv')); return fall ? -c : c; });
+  return r;
+}
+function rita() {
+  const r = filtrerade();
+  const h = '<tr>' + KOL.map(([k, t]) => `<th data-k="${k}" class="${['sen', 'n'].includes(k) ? 'num' : ''}">${t}${SORT[0] === k ? (SORT[1] ? ' ▼' : ' ▲') : ''}</th>`).join('') + '</tr>';
+  const rader = r.slice(0, VISA).map(b => {
+    let s = `<tr class="b${b.sen > 0 ? ' sen' : ''}${OPPEN === b.so ? ' vald' : ''}" data-so="${esc(b.so)}"><td><b>${esc(b.so)}</b></td><td>${esc(b.enhet)}</td><td>${esc(b.bnamn)}</td><td>${esc(b.lev)}</td><td class="num">${esc(b.reg)}</td><td class="num">${esc(b.forv)}</td>` +
+      `<td class="num">${b.sen > 0 ? `<span class="pill rod">${b.sen} d</span>` : ''}</td><td>${esc(b.status)}</td><td class="num">${b.n}</td></tr>`;
+    if (OPPEN === b.so) s += `<tr class="inne"><td colspan="${KOL.length}"><table><tr><th>Rad</th><th>Art.nr</th><th>Artikelnamn</th><th class="num">Beställt</th><th class="num">Mottaget</th><th class="num">Kvar</th><th>Enhet</th><th>Lev artnr</th></tr>` +
+      b.rader.map(x => `<tr><td>${esc(x[0])}</td><td>${esc(x[1])}</td><td>${esc(x[2])}</td><td class="num">${num(x[3])}</td><td class="num">${x[4] ? num(x[4]) : ''}</td><td class="num ${x[3] > x[4] ? 'kvar' : ''}">${num(Math.max(x[3] - x[4], 0))}</td><td>${esc(x[5])}</td><td>${esc(x[6])}</td></tr>`).join('') + '</table></td></tr>';
+    return s;
+  }).join('');
+  document.getElementById('tab').innerHTML = h + (rader || `<tr><td colspan="${KOL.length}" class="tom">Inga beställningar</td></tr>`);
+  document.getElementById('antal').textContent = r.length + ' av ' + B.length + ' beställningar';
+  const f = document.getElementById('fler'); f.hidden = r.length <= VISA; f.textContent = 'Visa fler (' + (r.length - VISA) + ' till)';
+}
+document.getElementById('tab').onclick = e => {
+  const th = e.target.closest('th[data-k]');
+  if (th) { const k = th.dataset.k; SORT = SORT[0] === k ? [k, !SORT[1]] : [k, ['reg', 'forv', 'sen', 'n', 'so'].includes(k)]; rita(); return; }
+  const tr = e.target.closest('tr.b'); if (tr) { OPPEN = OPPEN === tr.dataset.so ? null : tr.dataset.so; rita(); }
+};
+document.getElementById('fler').onclick = () => { VISA += 300; rita(); };
+for (const id of ['lager', 'barasen', 'ejklara']) document.getElementById(id).onchange = () => { VISA = 300; rita(); };
+document.getElementById('sok').oninput = () => { VISA = 300; rita(); };
+function tal(r, v, u, k) { return `<div class="kort ${k || ''}" style="margin:0"><div class="stor">${esc(v)}</div><div class="under">${esc(r)}</div>${u ? `<div class="under">${esc(u)}</div>` : ''}</div>`; }
+async function las() {
+  const st = document.getElementById('status'); st.className = 'status'; st.textContent = 'Hämtar beställningarna…';
+  try {
+    const [d, meta] = await Promise.all([hamtaData('samir.json'), hamtaMeta().catch(() => ({ per: {} }))]);
+    B = d.bestallningar.map(b => Object.assign(b, { n: b.rader.length, _sok: (b.so + ' ' + b.enhet + ' ' + b.bnamn + ' ' + b.lev + ' ' + b.status + ' ' + b.rader.map(x => x[1] + ' ' + x[2] + ' ' + x[6]).join(' ')).toLowerCase() }));
+    const lag = [...new Set(B.map(b => b.enhet))].sort(), v = document.getElementById('lager').value;
+    document.getElementById('lager').innerHTML = '<option value="">Alla lager</option>' + lag.map(x => `<option${x === v ? ' selected' : ''}>${esc(x)}</option>`).join('');
+    const m = meta.per['samir.json'];
+    document.getElementById('stamp').textContent = (m ? 'Uppladdad ' + sedan(m.tid) + ' från ' + m.dator : 'Uppladdningstid okänd') + ' · försenad när förväntat datum + ' + d.sen_dagar + ' dagar har passerat';
+    testRad();
+    const sen = B.filter(b => b.sen > 0), oppna = B.filter(b => !klar(b));
+    document.getElementById('tal').innerHTML = tal('Beställningar', B.length, d.lager.length + ' lager', '') + tal('Inte levererade', oppna.length, '', 'varn') +
+      tal('Försenade', sen.length, sen.length ? 'längst ' + Math.max(...sen.map(b => b.sen)) + ' dagar' : '', 'rod') +
+      tal('Artikelrader', B.reduce((s, b) => s + b.n, 0), '', 'gron');
+    st.textContent = ''; rita();
+  } catch (e) { st.className = 'status fel'; st.textContent = 'Kunde inte hämta beställningarna (' + e.message + '). De läggs upp av Lagersök Admin när SAMIR-listan har hämtats.'; }
+}
+document.getElementById('uppd').onclick = las;
+las();
+</script>
+</body>
+</html>

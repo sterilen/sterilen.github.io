@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Lagersök Admin – webbsidor</title>
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="admin.css">
+<style>
+.sidor { display:grid; grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); gap:12px; margin-bottom:14px; }
+a.ruta { display:block; text-decoration:none; color:var(--text); background:var(--kort); border:1px solid var(--kant); border-top:3px solid var(--bla); border-radius:12px; padding:16px; transition:transform .12s, box-shadow .12s; }
+a.ruta:hover { transform:translateY(-2px); box-shadow:0 6px 18px rgba(15,23,42,.10); }
+a.ruta .ik { font-size:26px; } a.ruta h2 { font-size:17px; margin:8px 0 4px; } a.ruta p { margin:0; color:var(--dim); font-size:14px; line-height:1.4; }
+a.ruta .info { margin-top:10px; font-size:13px; color:var(--dim); min-height:18px; } a.ruta .info b { color:var(--text); }
+a.ruta.rod { border-top-color:var(--rod); } a.ruta.gron { border-top-color:var(--gron); } a.ruta.varn { border-top-color:var(--varn); } a.ruta.lila { border-top-color:var(--lila); }
+</style>
+</head>
+<body>
+<div class="sida">
+  <div class="topp">
+    <div class="rubrik"><h1>Lagersök Admin</h1><small>Sidor med det som programmet vet. Underlaget läggs upp av programmet var 15:e minut när något har ändrats.</small></div>
+    <button id="uppd" type="button" class="sek">↻ Uppdatera</button>
+  </div>
+  <div class="sidor">
+    <a class="ruta" id="s_stat" href="statistik.html"><div class="ik">📊</div><h2>Statistik</h2><p>Sökningar i Lagersök, etiketter och följesedlar, påfyllning och driftstatus.</p><div class="info"></div></a>
+    <a class="ruta varn" id="s_logg" href="logg.html"><div class="ik">📝</div><h2>Logg</h2><p>Programmets logg från alla datorer: databasuppdateringar, bilder, program och meddelanden.</p><div class="info"></div></a>
+    <a class="ruta gron" id="s_status" href="status.html"><div class="ik">🩺</div><h2>Status</h2><p>Databasen, avvikelser, ändringar och vilka datorer som kör programmet.</p><div class="info"></div></a>
+    <a class="ruta lila" id="s_samir" href="samir.html"><div class="ik">📦</div><h2>SAMIR</h2><p>Beställningar för STC-lagren och övriga lager, med innehåll och förseningar.</p><div class="info"></div></a>
+    <a class="ruta rod" id="s_bev" href="leveransbevakning.html"><div class="ik">⏰</div><h2>Leveransbevakning</h2><p>Beställningar där förväntat leveransdatum har passerat och något fortfarande saknas.</p><div class="info"></div></a>
+  </div>
+  <div class="status" id="status"></div>
+</div>
+<script src="admin.js"></script>
+<script>
+testRad();
+for (const [id, s] of [['s_logg', 'logg.html'], ['s_status', 'status.html'], ['s_samir', 'samir.html'], ['s_bev', 'leveransbevakning.html']]) document.getElementById(id).href = lank(s);
+function info(id, html) { document.querySelector('#' + id + ' .info').innerHTML = html; }
+async function las() {
+  document.getElementById('status').textContent = 'Hämtar…';
+  let meta = { per: {}, datorer: [] };
+  try { meta = await hamtaMeta(); } catch (e) {}
+  const t = f => meta.per[f] ? 'Uppdaterad ' + sedan(meta.per[f].tid) : 'Inte uppladdad än';
+  hamtaData('logg.json').then(d => {
+    const igar = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
+    const r = d.rader.filter(x => x[0] >= igar), fel = r.filter(x => x[4] === 'fel').length, varn = r.filter(x => x[4] === 'varning').length;
+    info('s_logg', t('logg.json') + ' · senaste dygnet <b>' + fel + '</b> fel, <b>' + varn + '</b> varningar');
+  }).catch(() => info('s_logg', t('logg.json')));
+  hamtaData('samir.json').then(d => {
+    const sen = d.bestallningar.filter(b => b.sen > 0).length;
+    info('s_samir', t('samir.json') + ' · <b>' + d.bestallningar.length + '</b> beställningar, <b>' + sen + '</b> försenade');
+  }).catch(() => info('s_samir', t('samir.json')));
+  hamtaData('leveransbevakning.json').then(d => info('s_bev', t('leveransbevakning.json') + ' · <b>' + d.forsenade.length + '</b> försenade beställningar'))
+    .catch(() => info('s_bev', t('leveransbevakning.json')));
+  fetch('status.json?t=' + Date.now()).then(r => r.json()).then(s => info('s_status', 'Databasen uppdaterad <b>' + esc(s.stampel) + '</b> · ' + s.antal.totalt + ' artiklar' +
+    (s.avvikelser && s.avvikelser.length ? ' · <b>' + s.avvikelser.length + '</b> avvikelser' : ''))).catch(() => info('s_status', ''));
+  info('s_stat', 'Hämtas direkt från statistiktjänsten');
+  document.getElementById('status').textContent = meta.datorer.length ? 'Senast uppladdat från ' + meta.datorer[0].dator + ', ' + sedan(meta.datorer[0].tid) + '.' : '';
+}
+document.getElementById('uppd').onclick = las;
+las();
+</script>
+</body>
+</html>

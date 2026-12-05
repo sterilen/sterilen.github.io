@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Lagersök Admin – logg</title>
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="admin.css">
+<style>
+.filter { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:12px; }
+.logg { background:#0f172a; color:#cbd5e1; border-radius:12px; padding:10px 0; max-height:74vh; overflow:auto; }
+.logg .r { display:grid; grid-template-columns:120px 120px 100px 1fr; gap:10px; padding:2px 14px; font-family:Consolas,"SFMono-Regular",Menlo,monospace; font-size:13px; line-height:1.5; }
+.logg .r:hover { background:#1e293b; }
+.logg .tid { color:#64748b; white-space:nowrap; } .logg .dat { color:#94a3b8; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.logg .k { font-weight:700; } .k-Databas { color:#7dd3fc; } .k-Bilder { color:#c4b5fd; } .k-Program { color:#fcd34d; } .k-Meddelanden { color:#86efac; }
+.logg .t { white-space:pre-wrap; word-break:break-word; }
+.logg .fel .t { color:#fca5a5; } .logg .varning .t { color:#fcd34d; } .logg .ok .t { color:#86efac; }
+.logg .dag { padding:8px 14px 4px; color:#94a3b8; font-weight:700; font-size:12px; letter-spacing:.04em; text-transform:uppercase; border-top:1px solid #1e293b; margin-top:4px; }
+@media (max-width:700px) { .logg .r { grid-template-columns:62px 1fr; } .logg .dat { display:none; } .logg .k { grid-column:2; } .logg .t { grid-column:1 / -1; } }
+</style>
+</head>
+<body>
+<div class="sida">
+  <div class="topp">
+    <div class="rubrik"><a class="tillbaka" href="admin.html">← Alla sidor</a><h1>Logg</h1><small id="stamp">–</small></div>
+    <button id="uppd" type="button" class="sek">↻ Uppdatera</button>
+  </div>
+  <div class="filter">
+    <div class="seg" id="kallor"></div>
+    <select id="dator"><option value="">Alla datorer</option></select>
+    <label class="bock"><input type="checkbox" id="barafel"> Bara varningar och fel</label>
+    <input id="sok" type="search" placeholder="Sök i loggen…" style="flex:1 1 200px">
+    <span class="dim" id="antal"></span>
+  </div>
+  <div class="status" id="status"></div>
+  <div class="logg" id="logg"></div>
+</div>
+<script src="admin.js"></script>
+<script>
+testRad();
+document.querySelector('.tillbaka').href = lank('admin.html');
+let RADER = [], KALLA = 'Alla';
+const KALLOR = ['Alla', 'Databas', 'Bilder', 'Program', 'Meddelanden'];
+document.getElementById('kallor').innerHTML = KALLOR.map(k => `<button type="button" data-k="${k}" class="${k === 'Alla' ? 'val' : ''}">${k}</button>`).join('');
+document.getElementById('kallor').onclick = e => { const b = e.target.closest('button'); if (!b) return; KALLA = b.dataset.k; document.querySelectorAll('#kallor button').forEach(x => x.classList.toggle('val', x === b)); rita(); };
+for (const id of ['dator', 'barafel']) document.getElementById(id).onchange = rita;
+document.getElementById('sok').oninput = rita;
+function rita() {
+  const dator = document.getElementById('dator').value, bara = document.getElementById('barafel').checked, q = document.getElementById('sok').value.trim().toLowerCase();
+  const idag = new Date().toISOString().slice(0, 10);
+  const r = RADER.filter(x => (KALLA === 'Alla' || x[3] === KALLA) && (!dator || x[2] === dator) && (!bara || x[4] === 'fel' || x[4] === 'varning') && (!q || x[5].toLowerCase().includes(q)));
+  const ut = []; let dag = '';
+  for (const x of r.slice().reverse()) {          // nyaste överst
+    if (x[0] !== dag) { dag = x[0]; ut.push(`<div class="dag">${dag === idag ? 'I dag' : esc(dag)}</div>`); }
+    ut.push(`<div class="r ${esc(x[4])}"><span class="tid">${esc(x[1])}</span><span class="dat" title="${esc(x[2])}">${esc(x[2])}</span><span class="k k-${esc(x[3])}">${esc(x[3])}</span><span class="t">${esc(x[5])}</span></div>`);
+  }
+  document.getElementById('logg').innerHTML = ut.join('') || '<div class="dag">Inga rader</div>';
+  document.getElementById('antal').textContent = r.length + ' av ' + RADER.length + ' rader';
+}
+async function las() {
+  const st = document.getElementById('status');
+  st.className = 'status'; st.textContent = 'Hämtar loggen…';
+  try {
+    const [d, meta] = await Promise.all([hamtaData('logg.json'), hamtaMeta().catch(() => ({ per: {} }))]);
+    RADER = d.rader;
+    const datorer = [...new Set(RADER.map(x => x[2]).filter(Boolean))].sort();
+    const v = document.getElementById('dator').value;
+    document.getElementById('dator').innerHTML = '<option value="">Alla datorer</option>' + datorer.map(x => `<option${x === v ? ' selected' : ''}>${esc(x)}</option>`).join('');
+    const m = meta.per['logg.json'];
+    document.getElementById('stamp').textContent = (m ? 'Uppladdad ' + sedan(m.tid) + ' från ' + m.dator : 'Uppladdningstid okänd') + ' · de senaste ' + RADER.length + ' raderna';
+    testRad(); st.textContent = '';
+    rita();
+  } catch (e) { st.className = 'status fel'; st.textContent = 'Kunde inte hämta loggen (' + e.message + '). Den läggs upp av Lagersök Admin var 15:e minut.'; }
+}
+document.getElementById('uppd').onclick = las;
+las();
+</script>
+</body>
+</html>

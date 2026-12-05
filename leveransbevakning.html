@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Lagersök Admin – leveransbevakning</title>
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="admin.css">
+<style>
+.filter { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:12px; }
+.saknas { margin:4px 0 0; padding-left:16px; font-size:13px; color:var(--dim); } .saknas b { color:var(--text); }
+details summary { cursor:pointer; color:var(--bla); font-size:13px; }
+.kom { color:var(--varn); font-size:13px; margin-top:3px; }
+.info { font-size:13px; padding:8px 12px; border-left:4px solid var(--varn); background:color-mix(in srgb, var(--varn) 10%, var(--kort)); border-radius:6px; margin-bottom:12px; }
+</style>
+</head>
+<body>
+<div class="sida">
+  <div class="topp">
+    <div class="rubrik"><a class="tillbaka" href="admin.html">← Alla sidor</a><h1>Leveransbevakning</h1><small id="stamp">–</small></div>
+    <button id="uppd" type="button" class="sek">↻ Uppdatera</button>
+  </div>
+  <div class="info" id="info"></div>
+  <div class="filter">
+    <input id="sok" type="search" placeholder="Sök order, leverantör, artikel…" style="flex:1 1 240px">
+    <label class="bock"><input type="checkbox" id="vecka"> Bara en vecka eller mer</label>
+    <span class="dim" id="antal"></span>
+  </div>
+  <div class="status" id="status"></div>
+  <div id="lista"></div>
+</div>
+<script src="admin.js"></script>
+<script>
+testRad();
+document.querySelector('.tillbaka').href = lank('admin.html');
+let D = null;
+function rita() {
+  if (!D) return;
+  const q = document.getElementById('sok').value.trim().toLowerCase(), vecka = document.getElementById('vecka').checked;
+  const r = D.forsenade.filter(b => (!vecka || b.dagar >= 7) && (!q || (b.so + ' ' + b.lev + ' ' + b.status + ' ' + b.lagernamn + ' ' + b.saknas.map(s => s.artnr + ' ' + s.namn).join(' ')).toLowerCase().includes(q)));
+  const ut = [];
+  for (const lid of D.lager) {
+    const rr = r.filter(b => b.lager === lid);
+    if (!rr.length) continue;
+    ut.push(`<div class="kort rod"><h2>${esc(lid)}${rr[0].lagernamn ? ' – ' + esc(rr[0].lagernamn) : ''} <span class="pill rod">${rr.length}</span></h2><div class="tabell" style="max-height:none"><table>
+      <tr><th>Order</th><th>Leverantör</th><th>Beställd</th><th>Förväntat</th><th>Försenad</th><th>Status</th><th>Saknas</th></tr>` +
+      rr.map(b => `<tr><td><a href="${esc(D.order_url.replace('{so}', encodeURIComponent(b.so)))}" target="_blank" rel="noopener"><b>${esc(b.so)}</b></a></td><td>${esc(b.lev)}</td>
+        <td class="num">${esc(b['beställd'])}</td><td class="num">${esc(b.forvantat)}</td>
+        <td><span class="pill ${b.dagar >= 7 ? 'rod' : 'varn'}">${b.dagar} dag${b.dagar === 1 ? '' : 'ar'}</span>${b.brukar ? `<div class="dim" style="font-size:12px;margin-top:3px">Leverantören ${esc(b.brukar)} dagar</div>` : ''}</td>
+        <td>${esc(b.status)}</td>
+        <td><details><summary>${b.saknas.length} ${b.saknas.length === 1 ? 'artikel' : 'artiklar'} saknas</summary><ul class="saknas">${b.saknas.map(s => `<li><b>${esc(s.artnr)}</b> ${esc(s.namn)} – ${s.saknas} av ${s.antal} ${esc(s.enhet)}</li>`).join('')}</ul></details>${b.kommentar ? `<div class="kom">💬 ${esc(b.kommentar)}</div>` : ''}</td></tr>`).join('') + '</table></div></div>');
+  }
+  document.getElementById('lista').innerHTML = ut.join('') || '<div class="kort gron"><div class="tom">Inga försenade beställningar.</div></div>';
+  document.getElementById('antal').textContent = r.length + ' av ' + D.forsenade.length + ' försenade';
+}
+document.getElementById('sok').oninput = rita; document.getElementById('vecka').onchange = rita;
+async function las() {
+  const st = document.getElementById('status'); st.className = 'status'; st.textContent = 'Hämtar…';
+  try {
+    const [d, meta] = await Promise.all([hamtaData('leveransbevakning.json'), hamtaMeta().catch(() => ({ per: {} }))]);
+    D = d;
+    const m = meta.per['leveransbevakning.json'];
+    document.getElementById('stamp').textContent = (m ? 'Uppladdad ' + sedan(m.tid) + ' från ' + m.dator : 'Uppladdningstid okänd') + ' · lager ' + d.lager.join(', ');
+    testRad();
+    document.getElementById('info').innerHTML = `Beställningar där det gått mer än ${d.marginal} dag${d.marginal === 1 ? '' : 'ar'} efter förväntat leveransdatum och något fortfarande saknas. Förväntat datum är Clockworks + ${d.tillagg_dagar} dagar, som i programmet. ` +
+      `Ordernumren öppnar beställningen i Clockwork på sjukhusets nät – <a href="${esc(d.login_url)}" target="_blank" rel="noopener">logga in i Clockwork först</a>.`;
+    st.textContent = ''; rita();
+  } catch (e) { st.className = 'status fel'; st.textContent = 'Kunde inte hämta leveransbevakningen (' + e.message + '). Den läggs upp av Lagersök Admin var 15:e minut.'; }
+}
+document.getElementById('uppd').onclick = las;
+las();
+</script>
+</body>
+</html>
