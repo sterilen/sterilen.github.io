@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Lagersök Admin – restorder</title>
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="admin.css">
+<style> .filter { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:12px; } .kom { color:var(--varn); font-size:13px; } </style>
+</head>
+<body>
+<div class="sida">
+  <div class="topp">
+    <div class="rubrik"><a class="tillbaka" href="admin.html">← Alla sidor</a><h1>Restorder</h1><small id="stamp">–</small></div>
+    <button id="uppd" type="button" class="sek">↻ Uppdatera</button>
+  </div>
+  <div class="rad k4" id="tal" style="margin-bottom:14px"></div>
+  <div class="filter">
+    <input id="sok" type="search" placeholder="Sök artikel, mottagare, order…" style="flex:1 1 240px">
+    <label class="bock"><input type="checkbox" id="ejkollade"> Bara de som inte är kollade</label>
+    <span class="dim" id="antal"></span>
+  </div>
+  <div class="status" id="status"></div>
+  <div class="tabell"><table id="tab"></table></div>
+  <p class="dim" style="font-size:13px">Restade artiklar för lager 3350 i perioden som senast hämtades i fliken RESTORDER (även den automatiska hämtningen). Kollad och kommentar är samma som i programmet.</p>
+</div>
+<script src="admin.js"></script>
+<script>
+testRad();
+document.querySelector('.tillbaka').href = lank('admin.html');
+let R = [], SORT = [0, false];
+const KOL = ['Datum', 'Mottagare', 'Art.nr', 'Artikel', 'Antal', 'Order', 'Kommentar', 'Kollad'];
+const IDX = [0, 2, 3, 4, 5, 7, 8, 9];
+function rita() {
+  const q = document.getElementById('sok').value.trim().toLowerCase(), ej = document.getElementById('ejkollade').checked;
+  const r = R.filter(x => (!ej || !x[9]) && (!q || x.join(' ').toLowerCase().includes(q)));
+  const k = IDX[SORT[0]];
+  r.sort((a, b) => { const c = typeof a[k] === 'number' ? a[k] - b[k] : String(a[k]).localeCompare(String(b[k]), 'sv'); return SORT[1] ? -c : c; });
+  const idag = new Date();
+  document.getElementById('tab').innerHTML = '<tr>' + KOL.map((t, i) => `<th data-i="${i}" data-k="1" class="${i === 4 ? 'num' : ''}">${t}${SORT[0] === i ? (SORT[1] ? ' ▼' : ' ▲') : ''}</th>`).join('') + '</tr>' +
+    (r.map(x => { const dgr = x[0] ? Math.round((idag - new Date(x[0])) / 864e5) : null;
+      return `<tr><td class="num">${esc(x[0])}${dgr != null && dgr >= 14 ? ` <span class="pill rod">${dgr} d</span>` : ''}</td><td>${esc((x[1] + '  ' + x[2]).trim())}</td><td>${esc(x[3])}</td><td>${esc(x[4])}</td>` +
+        `<td class="num">${String(x[5]).replace('.', ',')} ${esc(x[6])}</td><td>${esc(x[7])}</td><td class="kom">${esc(x[8])}</td><td>${x[9] ? '<span class="pill gron">kollad</span>' : ''}</td></tr>`; }).join('') ||
+      `<tr><td colspan="${KOL.length}" class="tom">Inga restade artiklar</td></tr>`);
+  document.getElementById('antal').textContent = r.length + ' av ' + R.length;
+}
+document.getElementById('tab').onclick = e => { const th = e.target.closest('th[data-i]'); if (!th) return; const i = +th.dataset.i; SORT = SORT[0] === i ? [i, !SORT[1]] : [i, i === 4]; rita(); };
+document.getElementById('sok').oninput = rita; document.getElementById('ejkollade').onchange = rita;
+function tal(r, v, u, k) { return `<div class="kort ${k || ''}" style="margin:0"><div class="stor">${esc(v)}</div><div class="under">${esc(r)}</div>${u ? `<div class="under">${esc(u)}</div>` : ''}</div>`; }
+async function las() {
+  const st = document.getElementById('status'); st.className = 'status'; st.textContent = 'Hämtar…';
+  try {
+    const [d, meta] = await Promise.all([hamtaData('restorder.json'), hamtaMeta().catch(() => ({ per: {} }))]);
+    R = d.rader;
+    const m = meta.per['restorder.json'];
+    document.getElementById('stamp').textContent = 'Period ' + d.fran + ' – ' + d.till + (m ? ' · uppladdad ' + sedan(m.tid) + ' från ' + m.dator : '');
+    testRad();
+    const aldst = R.map(x => x[0]).filter(Boolean).sort()[0];
+    document.getElementById('tal').innerHTML = tal('Restade artiklar', R.length, '', 'varn') + tal('Order', new Set(R.map(x => x[7])).size, '') +
+      tal('Inte kollade', R.filter(x => !x[9]).length, '', 'rod') + tal('Äldsta', aldst || '–', aldst ? Math.round((new Date() - new Date(aldst)) / 864e5) + ' dagar sedan' : '', 'gron');
+    st.textContent = ''; rita();
+  } catch (e) { st.className = 'status fel'; st.textContent = 'Kunde inte hämta restorder (' + e.message + '). De läggs upp när restade artiklar har hämtats i programmet på en dator på sjukhuset.'; }
+}
+document.getElementById('uppd').onclick = las;
+las();
+</script>
+</body>
+</html>

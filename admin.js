@@ -94,3 +94,79 @@ function sedan(iso) {
 }
 function testRad() { if (TEST) document.querySelectorAll('.topp .rubrik small').forEach(e => e.insertAdjacentHTML('beforeend', ' · <b style="color:var(--rod)">TESTLÄGE</b>')); }
 function lank(sida) { return sida + (TEST ? '?test=1' : ''); }
+
+// ---------------------------------------------------------------- statistiktjänsten (samma läsnycklar som statistik.html)
+const STAT_URL = 'https://sterilsok-stat.pelle-holmstrom.workers.dev';
+const STAT_NYCKEL = 'Dce0nlyz!Dce0nlyz!';
+const LAS_NYCKEL = 'fKF5Dibk8LXQbBvP';
+function dagNyckel(d) { d = new Date(d); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+async function hamtaEtikettlogg(dagar) {
+  const r = await fetch(STAT_URL + '/etikettlogg?dagar=' + dagar, { headers: { 'x-las-key': LAS_NYCKEL } });
+  if (!r.ok) throw new Error('svar ' + r.status);
+  return (await r.json()).rader || [];
+}
+async function hamtaPafyllning(dagar) {
+  const r = await fetch(STAT_URL + '/pafyllning?dagar=' + dagar, { headers: { 'x-las-key': LAS_NYCKEL } });
+  if (!r.ok) throw new Error('svar ' + r.status);
+  return (await r.json()).dagar || {};
+}
+async function hamtaSokningar(dagar) {
+  const ev = []; let fore = null, forerad = null;
+  for (let varv = 0; varv < 200; varv++) {
+    let adr = STAT_URL + '/stats?dagar=' + dagar + '&sida=1';
+    if (fore !== null) adr += '&fore=' + fore + '&forerad=' + forerad;
+    const r = await fetch(adr, { headers: { 'X-Admin-Key': STAT_NYCKEL } });
+    if (!r.ok) throw new Error('svar ' + r.status);
+    const d = await r.json();
+    for (const e of (d.events || [])) ev.push(e);
+    if (!d.mer || d.fore == null || d.forerad == null) break;
+    fore = d.fore; forerad = d.forerad;
+  }
+  return rensaSok(ev.filter(e => e[8] !== 2));    // som statistik.html: kamera-öppningar räknas inte, upprepningar en gång
+}
+function kompakt(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]/g, ''); }
+function rensaSok(ev) {
+  const enh = e => [e[4], e[5], e[7]].join('|');
+  const steg1 = [], senast = new Map();
+  [...ev].sort((a, b) => a[0] - b[0]).forEach(e => {
+    const q = kompakt(e[1]); if (!q) return;
+    const n = enh(e), i = senast.get(n);
+    if (i !== undefined) {
+      const f = steg1[i], fq = kompakt(f[1]);
+      if (e[0] - f[0] <= 30000 && (q.startsWith(fq) || fq.startsWith(q)) && Math.min(q.length, fq.length) >= 2) {
+        const behall = (q.length > fq.length || (e[2] && !f[2])) ? e : f;
+        const ny = behall.slice(); ny[0] = e[0]; ny[2] = !!(f[2] || e[2]); steg1[i] = ny; return;
+      }
+    }
+    senast.set(n, steg1.length); steg1.push(e.slice());
+  });
+  const ut = [], sedd = new Map();
+  steg1.forEach(e => {
+    const n = enh(e) + '#' + kompakt(e[1]), t = sedd.get(n); sedd.set(n, e[0]);
+    if (t !== undefined && e[0] - t <= 600000) {
+      if (e[2]) { for (let j = ut.length - 1; j >= 0; j--) if (enh(ut[j]) + '#' + kompakt(ut[j][1]) === n) { ut[j][2] = true; break; } }
+      return;
+    }
+    ut.push(e);
+  });
+  return ut;
+}
+// ISO-vecka: [år, vecka]
+function isoVecka(d) {
+  d = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+  const dag = d.getUTCDay() || 7; d.setUTCDate(d.getUTCDate() + 4 - dag);
+  const ar = d.getUTCFullYear(); return [ar, Math.ceil(((d - Date.UTC(ar, 0, 1)) / 864e5 + 1) / 7)];
+}
+// Enkelt stapeldiagram i SVG. varden: [[etikett, tal], ...]
+function staplar(el, varden, farg, enhet) {
+  const W = 520, H = 170, v = 22, n = varden.length, mx = Math.max(1, ...varden.map(x => x[1])), b = (W - v) / n;
+  const steg = Math.pow(10, Math.floor(Math.log10(mx))), topp = Math.ceil(mx / steg) * steg;
+  let s = `<svg viewBox="0 0 ${W} ${H + 24}" width="100%" role="img" style="display:block">`;
+  for (let i = 0; i <= 2; i++) { const y = 6 + (H - 6) * i / 2; s += `<line x1="${v}" x2="${W}" y1="${y}" y2="${y}" stroke="var(--kant)"/><text x="${v - 4}" y="${y + 4}" text-anchor="end" font-size="10" fill="var(--dim)">${Math.round(topp * (1 - i / 2))}</text>`; }
+  varden.forEach(([et, tal], i) => {
+    const h = (H - 6) * tal / topp, x = v + i * b + b * .18, w = b * .64;
+    s += `<rect x="${x}" y="${H - h}" width="${w}" height="${h}" rx="3" fill="${farg}" opacity="${i === n - 1 ? .55 : 1}"><title>${esc(et)}: ${tal} ${esc(enhet || '')}</title></rect>`;
+    if (n <= 14 || i % 2 === 0) s += `<text x="${x + w / 2}" y="${H + 15}" text-anchor="middle" font-size="10" fill="var(--dim)">${esc(et)}</text>`;
+  });
+  el.innerHTML = s + '</svg>';
+}

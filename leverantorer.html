@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Lagersök Admin – leverantörer</title>
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="admin.css">
+<style>
+.filter { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:12px; }
+tr.b { cursor:pointer; } tr.b:hover td { background:var(--spar); }
+.inne td { background:var(--kort) !important; padding:4px 10px 12px 26px; } .inne table { font-size:13px; } .inne th { position:static; background:transparent; border-bottom:1px solid var(--kant); }
+.andel { display:inline-block; width:60px; height:8px; border-radius:4px; background:var(--spar); vertical-align:middle; margin-left:6px; overflow:hidden; } .andel i { display:block; height:100%; background:var(--rod); }
+</style>
+</head>
+<body>
+<div class="sida">
+  <div class="topp">
+    <div class="rubrik"><a class="tillbaka" href="admin.html">← Alla sidor</a><h1>Leverantörer</h1><small id="stamp">–</small></div>
+    <button id="uppd" type="button" class="sek">↻ Uppdatera</button>
+  </div>
+  <div class="rad k4" id="tal" style="margin-bottom:14px"></div>
+  <div class="filter">
+    <input id="sok" type="search" placeholder="Sök leverantör…" style="flex:1 1 220px">
+    <label class="bock"><input type="checkbox" id="baramed" checked> Bara leverantörer med minst <span id="minorder">5</span> levererade order</label>
+    <span class="dim" id="antal"></span>
+  </div>
+  <div class="status" id="status"></div>
+  <div class="tabell"><table id="tab"></table></div>
+  <p class="dim" style="font-size:13px">Leveranstid = dagar från beställning till leverans, för färdiglevererade order. Sen = levererad efter Clockworks förväntade datum. Ovanligt sena = öppna order som redan tagit längre tid än leverantörens "9 av 10 inom". Försenade nu kommer från leveransbevakningen. Klicka på en leverantör för att se dess order.</p>
+</div>
+<script src="admin.js"></script>
+<script>
+testRad();
+document.querySelector('.tillbaka').href = lank('admin.html');
+let L = [], ORD = {}, SORT = ['n', true], OPPEN = null;
+const KOL = [['lev', 'Leverantör'], ['n', 'Levererade order'], ['median', 'Brukar ta'], ['p90', '9 av 10 inom'], ['andel', 'Sena leveranser'], ['oppna', 'Öppna order'], ['ovanliga', 'Ovanligt sena nu'], ['nu', 'Försenade nu']];
+function rita() {
+  const q = document.getElementById('sok').value.trim().toLowerCase(), med = document.getElementById('baramed').checked;
+  const r = L.filter(l => (!q || l.lev.toLowerCase().includes(q)) && (!med || l.n >= MIN));
+  const [k, fall] = SORT;
+  r.sort((a, b) => { const x = a[k] ?? -1, y = b[k] ?? -1; const c = typeof x === 'string' ? x.localeCompare(y, 'sv') : x - y; return fall ? -c : c; });
+  let h = '<tr>' + KOL.map(([k, t]) => `<th data-k="${k}" class="${k === 'lev' ? '' : 'num'}">${t}${SORT[0] === k ? (SORT[1] ? ' ▼' : ' ▲') : ''}</th>`).join('') + '</tr>';
+  for (const l of r) {
+    h += `<tr class="b" data-l="${esc(l.lev)}"><td><b>${esc(l.lev || '(utan namn)')}</b></td><td class="num">${l.n}</td><td class="num">${l.median == null ? '–' : l.median + ' d'}</td><td class="num">${l.p90 == null ? '–' : l.p90 + ' d'}</td>` +
+      `<td class="num">${l.n ? l.sena + ' (' + l.andel + ' %)<span class="andel"><i style="width:${l.andel}%"></i></span>' : '–'}</td><td class="num">${l.oppna || ''}</td>` +
+      `<td class="num">${l.ovanliga ? `<span class="pill varn">${l.ovanliga}</span>` : ''}</td><td class="num">${l.nu ? `<span class="pill rod">${l.nu}</span>` : ''}</td></tr>`;
+    if (OPPEN === l.lev) {
+      const o = (ORD[l.lev] || []).slice(0, 60);
+      h += `<tr class="inne"><td colspan="${KOL.length}"><table><tr><th>Beställd</th><th>Order</th><th>Lager</th><th>Förväntat</th><th>Levererad</th><th class="num">Dagar</th><th></th></tr>` +
+        o.map(x => `<tr><td>${esc(x[3])}</td><td>${esc(x[1])}</td><td>${esc(x[2])}</td><td>${esc(x[4])}</td><td>${esc(x[5])}</td><td class="num">${x[6] ?? ''}</td><td>${x[7] ? '<span class="pill rod">sen</span>' : ''}</td></tr>`).join('') +
+        `</table>${(ORD[l.lev] || []).length > 60 ? '<div class="dim" style="font-size:12px">Visar de 60 senaste.</div>' : ''}</td></tr>`;
+    }
+  }
+  document.getElementById('tab').innerHTML = h;
+  document.getElementById('antal').textContent = r.length + ' leverantörer';
+}
+let MIN = 5;
+document.getElementById('tab').onclick = e => {
+  const th = e.target.closest('th[data-k]'); if (th) { const k = th.dataset.k; SORT = SORT[0] === k ? [k, !SORT[1]] : [k, k !== 'lev']; rita(); return; }
+  const tr = e.target.closest('tr.b'); if (tr) { OPPEN = OPPEN === tr.dataset.l ? null : tr.dataset.l; rita(); }
+};
+document.getElementById('sok').oninput = rita; document.getElementById('baramed').onchange = rita;
+function tal(r, v, u, k) { return `<div class="kort ${k || ''}" style="margin:0"><div class="stor">${esc(v)}</div><div class="under">${esc(r)}</div>${u ? `<div class="under">${esc(u)}</div>` : ''}</div>`; }
+async function las() {
+  const st = document.getElementById('status'); st.className = 'status'; st.textContent = 'Hämtar…';
+  try {
+    const [d, bev, meta] = await Promise.all([hamtaData('leverantorer.json'), hamtaData('leveransbevakning.json').catch(() => null), hamtaMeta().catch(() => ({ per: {} }))]);
+    MIN = d.min_order; document.getElementById('minorder').textContent = MIN;
+    const nu = {}; for (const b of (bev ? bev.forsenade : [])) nu[b.lev] = (nu[b.lev] || 0) + 1;
+    L = d.leverantorer.map(l => Object.assign(l, { andel: l.n ? Math.round(l.sena / l.n * 100) : 0, nu: nu[l.lev] || 0 }));
+    ORD = {}; for (const o of d.order) (ORD[o[0]] = ORD[o[0]] || []).push(o);
+    const m = meta.per['leverantorer.json'];
+    document.getElementById('stamp').textContent = m ? 'Uppladdad ' + sedan(m.tid) + ' från ' + m.dator : 'Uppladdningstid okänd';
+    testRad();
+    const med = L.filter(l => l.n >= MIN), alla = med.reduce((a, l) => a + l.n, 0), sena = med.reduce((a, l) => a + l.sena, 0);
+    const vart = med.filter(l => l.n >= 10).sort((a, b) => b.andel - a.andel)[0];
+    document.getElementById('tal').innerHTML = tal('Leverantörer med leveranstid', med.length, '') + tal('Levererade order', alla, '', 'gron') +
+      tal('Levererade i tid', alla ? Math.round((alla - sena) / alla * 100) + ' %' : '–', '', 'varn') +
+      tal('Flest sena (minst 10 order)', vart ? vart.andel + ' %' : '–', vart ? vart.lev : '', 'rod');
+    st.textContent = ''; rita();
+  } catch (e) { st.className = 'status fel'; st.textContent = 'Kunde inte hämta leverantörerna (' + e.message + '). De läggs upp av Lagersök Admin på en dator på sjukhuset.'; }
+}
+document.getElementById('uppd').onclick = las;
+las();
+</script>
+</body>
+</html>
