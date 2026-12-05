@@ -29,22 +29,24 @@ function fragaLosen(kuvert) {
       #las .fel{color:var(--rod);font-size:14px;min-height:20px;margin:6px 0}#las button{width:100%}</style>
       <form autocomplete="on"><h2>🔒 Lagersök Admin</h2><p>Skriv lösenordet för webbsidorna.</p>
       <input type="text" name="username" value="Lagersök Admin" autocomplete="username" hidden>
-      <input type="password" id="losen" autocomplete="current-password" placeholder="Lösenord" required>
+      <input type="password" id="losen" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Lösenord" required>
+      <label class="bock" style="margin-right:14px"><input type="checkbox" id="visa"> Visa tecknen</label>
       <label class="bock"><input type="checkbox" id="kom"> Kom ihåg på den här enheten</label>
       <div class="fel" id="lasfel"></div><button type="submit">Lås upp</button></form>`;
     document.body.appendChild(d);
     const f = d.querySelector('form'), fel = d.querySelector('#lasfel'), knapp = d.querySelector('button');
     setTimeout(() => d.querySelector('#losen').focus(), 50);
+    d.querySelector('#visa').onchange = e => { d.querySelector('#losen').type = e.target.checked ? 'text' : 'password'; };
     f.onsubmit = async e => {
       e.preventDefault(); fel.textContent = ''; knapp.disabled = true; knapp.textContent = 'Kontrollerar…';
       try {
-        const bas = await crypto.subtle.importKey('raw', new TextEncoder().encode(d.querySelector('#losen').value), 'PBKDF2', false, ['deriveKey']);
+        const bas = await crypto.subtle.importKey('raw', new TextEncoder().encode(d.querySelector('#losen').value.normalize('NFC')), 'PBKDF2', false, ['deriveKey']);
         const n = await crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: b64(kuvert.salt), iterations: kuvert.varv }, bas, { name: 'AES-GCM', length: 256 }, true, ['decrypt']);
         await dekryptera(kuvert, n);                    // fel lösenord ger fel här
         const spar = JSON.stringify({ salt: kuvert.salt, raw: tillB64(await crypto.subtle.exportKey('raw', n)) });
         try { (d.querySelector('#kom').checked ? localStorage : sessionStorage).setItem(NYCKEL_LAGER, spar); } catch (e2) {}
         d.remove(); FRAGA = null; klar(n);
-      } catch (e2) { fel.textContent = 'Fel lösenord.'; knapp.disabled = false; knapp.textContent = 'Lås upp'; }
+      } catch (e2) { fel.textContent = 'Fel lösenord. Stora och små bokstäver räknas. Tryck Visa tecknen för att se vad du skrev.'; knapp.disabled = false; knapp.textContent = 'Lås upp'; }
     };
   });
   return FRAGA;
