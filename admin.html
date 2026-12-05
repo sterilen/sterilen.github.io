@@ -60,7 +60,8 @@ a.ruta.rod { border-top-color:var(--rod); } a.ruta.gron { border-top-color:var(-
   </div>
 
   <h2 class="avsnitt">Arbetsvolym per vecka</h2>
-  <div class="rad k3">
+  <div class="rad k2">
+    <div class="kort rod diagram"><h3>Mottagna beställningar</h3><div class="under">registrerade som mottagna i Clockwork (lager 3350), oavsett etiketter</div><div id="d_mott" class="tom">Hämtar…</div></div>
     <div class="kort gron diagram"><h3>Etiketter utskrivna</h3><div class="under">senaste 12 veckorna, pågående vecka ljusare</div><div id="d_et" class="tom">Hämtar…</div></div>
     <div class="kort diagram"><h3>Beställningar hanterade</h3><div class="under">följesedlar med utskrivna etiketter</div><div id="d_so" class="tom">Hämtar…</div></div>
     <div class="kort lila diagram"><h3>Påfyllda artiklar</h3><div class="under">enligt Clockwork</div><div id="d_paf" class="tom">Hämtar…</div></div>
@@ -139,6 +140,9 @@ async function las() {
     staplar($('d_et'), iVecka(0, v => et.filter(r => r.datum >= v.fran && r.datum <= v.till).reduce((a, r) => a + r.n, 0)), 'var(--gron)', 'etiketter');
     staplar($('d_so'), iVecka(0, v => new Set(et.filter(r => r.datum >= v.fran && r.datum <= v.till && r.so !== 'MANUELL').map(r => r.so)).size), 'var(--bla)', 'beställningar');
   } else { $('d_et').textContent = $('d_so').textContent = 'Statistiktjänsten svarar inte.'; }
+  const mott = lev ? lev.order.filter(o => o[2] === '3350' && o[5]) : null;
+  if (mott) staplar($('d_mott'), iVecka(0, v => mott.filter(o => o[5] >= v.fran && o[5] <= v.till).length), 'var(--rod)', 'mottagna beställningar');
+  else $('d_mott').textContent = 'Läggs upp av programmet på en dator på sjukhuset.';
   if (paf && Object.keys(paf).length) staplar($('d_paf'), iVecka(0, v => Object.entries(paf).filter(([d]) => d >= v.fran && d <= v.till).reduce((a, [, x]) => a + (x.artiklar || 0), 0)), 'var(--lila)', 'artiklar');
   else $('d_paf').textContent = 'Ingen påfyllning från Clockwork än.';
 
@@ -166,7 +170,17 @@ async function rapport() {
   if (D.et) {
     const sum = (f, t) => D.et.filter(r => r.datum >= f && r.datum <= t).reduce((x, r) => x + r.n, 0);
     const so = (f, t) => new Set(D.et.filter(r => r.datum >= f && r.datum <= t && r.so !== 'MANUELL').map(r => r.so)).size;
-    lagg('Etiketter utskrivna', sum(F, T), sum(FF, FT)); lagg('Beställningar hanterade', so(F, T), so(FF, FT));
+    lagg('Etiketter utskrivna', sum(F, T), sum(FF, FT)); lagg('Beställningar hanterade (etiketter utskrivna)', so(F, T), so(FF, FT));
+  }
+  if (D.lev) {
+    const mt = (f, t) => D.lev.order.filter(o => o[2] === '3350' && o[5] && o[5] >= f && o[5] <= t);
+    const a = mt(F, T), b = mt(FF, FT);
+    lagg('Mottagna beställningar (Clockwork)', a.length, b.length);
+    if (D.et) {
+      const soEt = new Set(D.et.map(r => r.so));
+      const andel = l => l.length ? Math.round(l.filter(o => soEt.has(o[1])).length / l.length * 100) : null;
+      lagg('Mottagna som fick etiketter utskrivna', andel(a), andel(b), true, x => x + ' %', true);
+    }
   }
   if (D.paf) { const p = (f, t) => Object.entries(D.paf).filter(([d]) => d >= f && d <= t).reduce((x, [, v]) => x + (v.artiklar || 0), 0); lagg('Påfyllda artiklar (Clockwork)', p(F, T), p(FF, FT)); }
   if (D.sok) {
@@ -180,7 +194,7 @@ async function rapport() {
     const a = lv(F, T), b = lv(FF, FT);
     const itid = l => l.length ? Math.round(l.filter(o => !o[7]).length / l.length * 100) : null;
     const med = l => { if (!l.length) return null; const s = l.map(o => o[6]).sort((x, y) => x - y); return s[Math.floor(s.length / 2)]; };
-    lagg('Levererade beställningar', a.length, b.length); lagg('Levererade i tid', itid(a), itid(b), true, x => x + ' %', true);
+    lagg('Levererade beställningar (alla bevakade lager)', a.length, b.length); lagg('Levererade i tid', itid(a), itid(b), true, x => x + ' %', true);
     lagg('Leveranstid, median', med(a), med(b), false, x => x + ' dagar');
     const per = {}; for (const o of a) { const p = per[o[0]] = per[o[0]] || { n: 0, sena: 0 }; p.n++; p.sena += o[7]; }
     const topp = Object.entries(per).filter(([, p]) => p.sena).sort((x, y) => y[1].sena - x[1].sena).slice(0, 6);
@@ -193,7 +207,7 @@ async function rapport() {
   $('rapport').className = '';
   $('rapport').innerHTML = (rader.length ? `<div class="tabell" style="max-height:none"><table><tr><th>Mått</th><th>${esc(namn)}</th><th>${esc(fnamn)}</th><th>Förändring</th></tr>${rader.join('')}</table></div>` : '<div class="tom">Inget underlag för månaden.</div>') +
     levTab + (lage.length ? `<p class="dim" style="font-size:14px;margin:14px 0 0">Just nu (${new Date().toLocaleDateString('sv-SE')}): ${lage.join(', ')}.</p>` : '') +
-    `<p class="dim" style="font-size:12px;margin:8px 0 0">Etiketter, beställningar och sökningar från statistiktjänsten. Påfyllning och leveranser från Clockwork via Lagersök Admin. Sena leveranser = levererade efter förväntat datum.</p>`;
+    `<p class="dim" style="font-size:12px;margin:8px 0 0">Etiketter, beställningar och sökningar från statistiktjänsten. Påfyllning och leveranser från Clockwork via Lagersök Admin. Mottagna = registrerade som mottagna i Clockwork (lager 3350), delleveranser på sista dagen. Sena leveranser = levererade efter förväntat datum.</p>`;
 }
 $('manad').onchange = rapport;
 $('uppd').onclick = las;

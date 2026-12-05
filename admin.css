@@ -29,8 +29,8 @@ tr:nth-child(even) td { background:var(--rad); }
 .num { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
 .pill { display:inline-block; border-radius:999px; padding:2px 9px; font-size:12px; font-weight:700; color:#fff; background:var(--dim); white-space:nowrap; }
 .pill.rod { background:var(--rod); } .pill.gron { background:var(--gron); } .pill.varn { background:var(--varn); } .pill.bla { background:var(--bla); }
-.rad { display:grid; gap:12px; } .k4 { grid-template-columns:repeat(4,1fr); } .k3 { grid-template-columns:repeat(3,1fr); }
-@media (max-width:900px) { .k4 { grid-template-columns:repeat(2,1fr); } .k3 { grid-template-columns:1fr; } }
+.rad { display:grid; gap:12px; } .k4 { grid-template-columns:repeat(4,1fr); } .k3 { grid-template-columns:repeat(3,1fr); } .k2 { grid-template-columns:repeat(2,1fr); }
+@media (max-width:900px) { .k4 { grid-template-columns:repeat(2,1fr); } .k3, .k2 { grid-template-columns:1fr; } }
 @media (max-width:480px) { .k4 { grid-template-columns:1fr; } body { padding:10px; } }
 .stor { font-size:32px; font-weight:700; color:var(--bla); line-height:1.1; } .kort.rod .stor { color:var(--rod); } .kort.gron .stor { color:var(--gron); } .kort.varn .stor { color:var(--varn); }
 .under { color:var(--dim); font-size:14px; margin-top:4px; }
