@@ -55,8 +55,15 @@ async function las() {
   const fel = logg.rader.filter(x => x[0] >= igar && (x[4] === 'fel' || x[4] === 'varning')).slice(-40).reverse();
   document.getElementById('fel').innerHTML = fel.length ? '<div class="tabell" style="max-height:340px"><table><tr><th>Tid</th><th>Dator</th><th>Källa</th><th>Rad</th></tr>' +
     fel.map(x => `<tr class="${x[4]}"><td class="num">${esc(x[0].slice(5))} ${esc(x[1])}</td><td>${esc(x[2])}</td><td>${esc(x[3])}</td><td>${esc(x[5])}</td></tr>`).join('') + '</table></div>' : 'Inga fel eller varningar senaste dygnet.';
-  document.getElementById('datorer').innerHTML = meta.datorer.length ? '<table><tr><th>Dator</th><th>Senast uppladdat</th><th>Version</th></tr>' +
-    meta.datorer.map(m => `<tr><td>${esc(m.dator)}</td><td>${esc(sedan(m.tid))}</td><td>${esc(m.version)}</td></tr>`).join('') + '</table>' : 'Ingen dator har laddat upp något än.';
+  // datorerna: senaste loggrad per dator (alla datorer skriver till loggen), och vilken som är huvuddator (laddar upp webbsidorna)
+  const sist = {};
+  for (const x of logg.rader) { const t = x[0] + 'T' + x[1]; if (x[2] && (!sist[x[2]] || sist[x[2]] < t)) sist[x[2]] = t; }
+  const huvud = meta.datorer.length ? meta.datorer[0] : null;
+  const rader = Object.entries(sist).sort((a, b) => b[1].localeCompare(a[1]));
+  document.getElementById('datorer').innerHTML = rader.length ? '<table><tr><th>Dator</th><th>Senast i loggen</th><th>Roll</th></tr>' +
+    rader.map(([d, t]) => `<tr><td>${esc(d)}</td><td>${esc(sedan(t))}</td><td>${huvud && huvud.dator === d ? '<span class="pill gron">huvuddator</span> laddar upp webbsidorna, ' + esc(sedan(huvud.tid)) : ''}</td></tr>`).join('') + '</table>' +
+    '<p class="dim" style="font-size:13px;margin:8px 0 0">Huvuddatorn hämtar från Clockwork och lägger upp webbsidorna. De andra datorerna visar det den hämtat. Stängs huvuddatorn tar nästa dator som är igång över inom 50 minuter.</p>'
+    : 'Ingen dator har skrivit i loggen än.';
 }
 document.getElementById('uppd').onclick = las;
 las();
