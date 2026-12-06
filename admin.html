@@ -60,7 +60,8 @@ a.ruta.rod { border-top-color:var(--rod); } a.ruta.gron { border-top-color:var(-
   </div>
 
   <h2 class="avsnitt">Arbetsvolym per vecka</h2>
-  <div class="rad k2">
+  <div class="rad k3">
+    <div class="kort diagram" style="border-top-color:#0e7490"><h3>Lagda beställningar</h3><div class="under">registrerade i Clockwork av lager 3350</div><div id="d_lagda" class="tom">Hämtar…</div></div>
     <div class="kort rod diagram"><h3>Mottagna beställningar</h3><div class="under">registrerade som mottagna i Clockwork (lager 3350), oavsett etiketter</div><div id="d_mott" class="tom">Hämtar…</div></div>
     <div class="kort gron diagram"><h3>Etiketter utskrivna</h3><div class="under">senaste 12 veckorna, pågående vecka ljusare</div><div id="d_et" class="tom">Hämtar…</div></div>
     <div class="kort diagram"><h3>Beställningar hanterade</h3><div class="under">följesedlar med utskrivna etiketter</div><div id="d_so" class="tom">Hämtar…</div></div>
@@ -140,6 +141,9 @@ async function las() {
     staplar($('d_et'), iVecka(0, v => et.filter(r => r.datum >= v.fran && r.datum <= v.till).reduce((a, r) => a + r.n, 0)), 'var(--gron)', 'etiketter');
     staplar($('d_so'), iVecka(0, v => new Set(et.filter(r => r.datum >= v.fran && r.datum <= v.till && r.so !== 'MANUELL').map(r => r.so)).size), 'var(--bla)', 'beställningar');
   } else { $('d_et').textContent = $('d_so').textContent = 'Statistiktjänsten svarar inte.'; }
+  const lagda = lev ? lev.order.filter(o => o[2] === '3350' && o[3]) : null;
+  if (lagda) staplar($('d_lagda'), iVecka(0, v => lagda.filter(o => o[3] >= v.fran && o[3] <= v.till).length), '#0e7490', 'lagda beställningar');
+  else $('d_lagda').textContent = 'Läggs upp av programmet på en dator på sjukhuset.';
   const mott = lev ? lev.order.filter(o => o[2] === '3350' && o[5]) : null;
   if (mott) staplar($('d_mott'), iVecka(0, v => mott.filter(o => o[5] >= v.fran && o[5] <= v.till).length), 'var(--rod)', 'mottagna beställningar');
   else $('d_mott').textContent = 'Läggs upp av programmet på en dator på sjukhuset.';
@@ -173,6 +177,8 @@ async function rapport() {
     lagg('Etiketter utskrivna', sum(F, T), sum(FF, FT)); lagg('Beställningar hanterade (etiketter utskrivna)', so(F, T), so(FF, FT));
   }
   if (D.lev) {
+    const lg = (f, t) => D.lev.order.filter(o => o[2] === '3350' && o[3] && o[3] >= f && o[3] <= t).length;
+    lagg('Lagda beställningar (Clockwork)', lg(F, T), lg(FF, FT));
     const mt = (f, t) => D.lev.order.filter(o => o[2] === '3350' && o[5] && o[5] >= f && o[5] <= t);
     const a = mt(F, T), b = mt(FF, FT);
     lagg('Mottagna beställningar (Clockwork)', a.length, b.length);
@@ -207,7 +213,7 @@ async function rapport() {
   $('rapport').className = '';
   $('rapport').innerHTML = (rader.length ? `<div class="tabell" style="max-height:none"><table><tr><th>Mått</th><th>${esc(namn)}</th><th>${esc(fnamn)}</th><th>Förändring</th></tr>${rader.join('')}</table></div>` : '<div class="tom">Inget underlag för månaden.</div>') +
     levTab + (lage.length ? `<p class="dim" style="font-size:14px;margin:14px 0 0">Just nu (${new Date().toLocaleDateString('sv-SE')}): ${lage.join(', ')}.</p>` : '') +
-    `<p class="dim" style="font-size:12px;margin:8px 0 0">Etiketter, beställningar och sökningar från statistiktjänsten. Påfyllning och leveranser från Clockwork via Lagersök Admin. Mottagna = registrerade som mottagna i Clockwork (lager 3350), delleveranser på sista dagen. Sena leveranser = levererade efter förväntat datum.</p>`;
+    `<p class="dim" style="font-size:12px;margin:8px 0 0">Etiketter, beställningar och sökningar från statistiktjänsten. Påfyllning och leveranser från Clockwork via Lagersök Admin. Lagda = registrerade i Clockwork av lager 3350. Mottagna = registrerade som mottagna i Clockwork (lager 3350), delleveranser på sista dagen. Sena leveranser = levererade efter förväntat datum.</p>`;
 }
 $('manad').onchange = rapport;
 $('uppd').onclick = las;
