@@ -25,10 +25,13 @@ a.ruta.rod { border-top-color:var(--rod); } a.ruta.gron { border-top-color:var(-
 #rapport table td:nth-child(n+2), #rapport table th:nth-child(n+2) { text-align:right; font-variant-numeric:tabular-nums; }
 .utskrift { display:none; }
 @media print {
-  body { background:#fff; padding:0; } body * { visibility:hidden; }
-  #rapportkort, #rapportkort * { visibility:visible; } #rapportkort { position:absolute; left:0; top:0; width:100%; border:0; box-shadow:none; }
+  /* bara månadsrapporten: allt annat tas bort helt (visibility:hidden lät det ta plats och gav tomma sidor) */
+  html, body { background:#fff !important; padding:0; min-height:0 !important; } .sida { padding:0; max-width:none; min-height:0 !important; }
+  .sida > *:not(#rapportkort) { display:none !important; }
+  #rapportkort { border:0; box-shadow:none; margin:0; padding:0; width:100%; }
+  #rapport .tabell { max-height:none !important; height:auto !important; overflow:visible !important; background:none !important; }
   #rapportkort button, #rapportkort select { display:none; } .utskrift { display:block; }
-  .kort { break-inside:avoid; } th { position:static; }
+  tr { break-inside:avoid; } th { position:static; }
 }
 </style>
 </head>
