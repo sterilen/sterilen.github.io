@@ -1,5 +1,5 @@
 // Skapad automatiskt av uppdatera_databas.py - ändra inte för hand.
-window.LAGER_UPPDATERAD = '2026-12-07 05:49';
+window.LAGER_UPPDATERAD = '2026-12-07 15:02';
 window.LAGER_CSV = `Artikelnummer;Leverantörsnummer;Produktnamn;Plats;Bulkplats;Bild;Alternativa
 100082;97122501-03;Röntgen Nefrostomi SÖS,ProcedurePak®;B-21-01-01;BPA-31
 100132;87470;Endotrakealtub SHILEY HI-LO ID 7.0mm;D-13-03-01
@@ -231,7 +231,7 @@ window.LAGER_CSV = `Artikelnummer;Leverantörsnummer;Produktnamn;Plats;Bulkplats
 19111910363249;682225;Pressure Accessory.COMP Adapter Male/Male;X-08-06-01
 19111910363261;MAK-NV-016;Micropunktionsset,6F kateter,nål 21Gx15cm, ledare 60cmx0,018 rak tipp;X-19-07-01
 19120313430892;316025-HP;EZ 200ml Disposable Syringe ELS;H-07-03-01;BC-01-04
-20111607364724;5071-181.;195 X 86 X 127MM (050 INCH) OSCILLATOR BLADE, QTY 5;E-27-03-02
+20111607364724;5071-181.;195 X 86 X 127MM (050 INCH) OSCILLATOR BLADE, QTY 5;E-27-03-02;;;00507118100
 20121511022324;682230;Pressure tubing MF 60in TryckmätarslangCarotis;F-03-07-01
 21102914175487;480299;Endowrist suction irrigator;C-13-02-02
 21102914175509;480422;Vessel sealer extend;B-18-02-01;BA-01-03
