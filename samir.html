@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Lagersök Admin – SAMIR</title>
+<title>Lagersök Info – SAMIR</title>
 <link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="admin.css">
 <style>
@@ -20,7 +20,7 @@ tr.sen td:first-child { box-shadow:inset 3px 0 0 var(--rod); }
 <body>
 <div class="sida">
   <div class="topp">
-    <div class="rubrik"><a class="tillbaka" href="admin.html">← Alla sidor</a><h1>SAMIR – beställningar</h1><small id="stamp">–</small></div>
+    <div class="rubrik"><a class="tillbaka" href="info.html">← Alla sidor</a><h1>SAMIR – beställningar</h1><small id="stamp">–</small></div>
     <button id="uppd" type="button" class="sek">↻ Uppdatera</button>
   </div>
   <div class="rad k4" id="tal" style="margin-bottom:14px"></div>
@@ -38,7 +38,7 @@ tr.sen td:first-child { box-shadow:inset 3px 0 0 var(--rod); }
 <script src="admin.js"></script>
 <script>
 testRad();
-document.querySelector('.tillbaka').href = lank('admin.html');
+document.querySelector('.tillbaka').href = lank('info.html');
 let B = [], SORT = ['reg', true], VISA = 300, OPPEN = null;
 const KOL = [['so', 'Beställning'], ['enhet', 'Lager id'], ['bnamn', 'Beställande enhet'], ['lev', 'Leverantör'], ['reg', 'Beställd'], ['forv', 'Förväntat'], ['sen', 'Försenad'], ['status', 'Status'], ['n', 'Rader']];
 const klar = b => !!b.klar;

@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Lagersök Info</title>
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="admin.css">
+<style>
+h2.avsnitt { font-size:16px; margin:18px 0 10px; }
+.lage { display:grid; grid-template-columns:repeat(5,1fr); gap:12px; margin-bottom:6px; }
+@media (max-width:1000px) { .lage { grid-template-columns:repeat(3,1fr); } }
+@media (max-width:600px) { .lage { grid-template-columns:repeat(2,1fr); } }
+.lage .kort { margin:0; } .lage .stor { font-size:28px; }
+.pil { font-size:13px; font-weight:700; } .pil.upp { color:var(--gron); } .pil.ner { color:var(--rod); } .pil.lika { color:var(--dim); }
+.sidor { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:12px; margin-bottom:6px; }
+a.ruta { display:block; text-decoration:none; color:var(--text); background:var(--kort); border:1px solid var(--kant); border-top:3px solid var(--bla); border-radius:12px; padding:14px 16px; transition:transform .12s, box-shadow .12s; }
+a.ruta:hover { transform:translateY(-2px); box-shadow:0 6px 18px rgba(15,23,42,.10); }
+a.ruta .ik { font-size:24px; } a.ruta h2 { font-size:16px; margin:6px 0 4px; } a.ruta p { margin:0; color:var(--dim); font-size:14px; line-height:1.4; }
+a.ruta .info { margin-top:8px; font-size:13px; color:var(--dim); min-height:18px; } a.ruta .info b { color:var(--text); }
+a.ruta.rod { border-top-color:var(--rod); } a.ruta.gron { border-top-color:var(--gron); } a.ruta.varn { border-top-color:var(--varn); } a.ruta.lila { border-top-color:var(--lila); }
+.diagram h3 { font-size:14px; margin:0 0 2px; } .diagram .under { margin:0 0 6px; }
+.rapporthuvud { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:12px; } .rapporthuvud h2 { margin:0; flex:1 1 220px; }
+#rapport table td:nth-child(n+2), #rapport table th:nth-child(n+2) { text-align:right; font-variant-numeric:tabular-nums; }
+.utskrift { display:none; }
+@media print {
+  /* bara månadsrapporten: allt annat tas bort helt (visibility:hidden lät det ta plats och gav tomma sidor) */
+  html, body { background:#fff !important; padding:0; min-height:0 !important; } .sida { padding:0; max-width:none; min-height:0 !important; }
+  .sida > *:not(#rapportkort) { display:none !important; }
+  #rapportkort { border:0; box-shadow:none; margin:0; padding:0; width:100%; }
+  #rapport .tabell { max-height:none !important; height:auto !important; overflow:visible !important; background:none !important; }
+  #rapportkort button, #rapportkort select { display:none; } .utskrift { display:block; }
+  tr { break-inside:avoid; } th { position:static; }
+}
+</style>
+</head>
+<body>
+<div class="sida">
+  <div class="topp">
+    <div class="rubrik"><h1>Lagersök Info</h1><small>Läget på Sterilcentrum. Underlaget läggs upp av programmet var 15:e minut när något har ändrats.</small></div>
+    <button id="uppd" type="button" class="sek">↻ Uppdatera</button>
+  </div>
+
+  <h2 class="avsnitt">Läget just nu</h2>
+  <div class="lage">
+    <div class="kort rod" id="t_sen"><div class="stor">–</div><div class="under">försenade beställningar</div><div class="under" data-u></div></div>
+    <div class="kort varn" id="t_rest"><div class="stor">–</div><div class="under">restade artiklar</div><div class="under" data-u></div></div>
+    <div class="kort gron" id="t_et"><div class="stor">–</div><div class="under">etiketter den här veckan</div><div class="under" data-u></div></div>
+    <div class="kort" id="t_traff"><div class="stor">–</div><div class="under">hittar rätt i Lagersök (30 dagar)</div><div class="under" data-u></div></div>
+    <div class="kort lila" id="t_db"><div class="stor">–</div><div class="under">databasen uppdaterad</div><div class="under" data-u></div></div>
+  </div>
+
+  <h2 class="avsnitt">Sidor</h2>
+  <div class="sidor">
+    <a class="ruta" id="s_stat" href="statistik.html"><div class="ik">📊</div><h2>Statistik</h2><p>Sökningar i Lagersök, etiketter och följesedlar, påfyllning och driftstatus.</p><div class="info"></div></a>
+    <a class="ruta rod" id="s_bev" href="leveransbevakning.html"><div class="ik">⏰</div><h2>Leveransbevakning</h2><p>Beställningar där förväntat datum har passerat och något saknas.</p><div class="info"></div></a>
+    <a class="ruta" id="s_lev" href="leverantorer.html"><div class="ik">🚚</div><h2>Leverantörer</h2><p>Leveranstider och förseningar per leverantör.</p><div class="info"></div></a>
+    <a class="ruta varn" id="s_rest" href="restorder.html"><div class="ik">📋</div><h2>Restorder</h2><p>Restade artiklar: vad, sedan när och på vilken order.</p><div class="info"></div></a>
+    <a class="ruta lila" id="s_samir" href="samir.html"><div class="ik">📦</div><h2>SAMIR</h2><p>Beställningar för STC-lagren och övriga lager, med innehåll.</p><div class="info"></div></a>
+    <a class="ruta gron" id="s_status" href="status.html"><div class="ik">🩺</div><h2>Status</h2><p>Databasen, avvikelser, ändringar och datorerna som kör programmet.</p><div class="info"></div></a>
+    <a class="ruta varn" id="s_logg" href="logg.html"><div class="ik">📝</div><h2>Logg</h2><p>Programmets logg från alla datorer.</p><div class="info"></div></a>
+  </div>
+
+  <h2 class="avsnitt">Arbetsvolym per vecka</h2>
+  <div class="rad k3">
+    <div class="kort diagram" style="border-top-color:#0e7490"><h3>Lagda beställningar</h3><div class="under">registrerade i Clockwork av lager 3350</div><div id="d_lagda" class="tom">Hämtar…</div></div>
+    <div class="kort rod diagram"><h3>Mottagna beställningar</h3><div class="under">registrerade som mottagna i Clockwork (lager 3350), oavsett etiketter</div><div id="d_mott" class="tom">Hämtar…</div></div>
+    <div class="kort gron diagram"><h3>Etiketter utskrivna</h3><div class="under">senaste 12 veckorna, pågående vecka ljusare</div><div id="d_et" class="tom">Hämtar…</div></div>
+    <div class="kort diagram"><h3>Beställningar hanterade</h3><div class="under">följesedlar med utskrivna etiketter</div><div id="d_so" class="tom">Hämtar…</div></div>
+    <div class="kort lila diagram"><h3>Påfyllda artiklar</h3><div class="under">enligt Clockwork</div><div id="d_paf" class="tom">Hämtar…</div></div>
+  </div>
+
+  <div class="kort" id="rapportkort">
+    <div class="utskrift"><h1>Lagersök – månadsrapport</h1><div class="dim">Sterilcentrum, Södersjukhuset · utskriven <span id="utskriven"></span></div><br></div>
+    <div class="rapporthuvud"><h2>Månadsrapport</h2><select id="manad"></select><button type="button" class="sek" onclick="window.print()">🖨 Skriv ut</button></div>
+    <div id="rapport" class="tom">Hämtar…</div>
+  </div>
+  <div class="status" id="status"></div>
+</div>
+<script src="admin.js"></script>
+<script>
+testRad();
+for (const [id, s] of [['s_logg', 'logg.html'], ['s_status', 'status.html'], ['s_samir', 'samir.html'], ['s_bev', 'leveransbevakning.html'], ['s_lev', 'leverantorer.html'], ['s_rest', 'restorder.html']]) document.getElementById(id).href = lank(s);
+const $ = id => document.getElementById(id);
+function info(id, html) { document.querySelector('#' + id + ' .info').innerHTML = html; }
+function tile(id, stor, under) { $(id).querySelector('.stor').textContent = stor; $(id).querySelector('[data-u]').innerHTML = under || ''; }
+function pil(nu, fore, battreUpp = true) {
+  if (!fore && !nu) return '';
+  if (!fore) return '<span class="pil lika">ny</span>';
+  const p = Math.round((nu - fore) / fore * 100);
+  if (p === 0) return '<span class="pil lika">± 0 %</span>';
+  return `<span class="pil ${(p > 0) === battreUpp ? 'upp' : 'ner'}">${p > 0 ? '▲ +' : '▼ '}${p} %</span>`;
+}
+const MAN = ['januari', 'februari', 'mars', 'april', 'maj', 'juni', 'juli', 'augusti', 'september', 'oktober', 'november', 'december'];
+let D = {};          // allt underlag
+
+async function las() {
+  $('status').textContent = '';
+  let meta = { per: {}, datorer: [] };
+  try { meta = await hamtaMeta(); } catch (e) {}
+  const t = f => meta.per[f] ? 'Uppdaterad ' + sedan(meta.per[f].tid) : 'Inte uppladdad än';
+  const [bev, rest, lev, samir, logg, status, et, paf] = await Promise.all([
+    hamtaData('leveransbevakning.json').catch(() => null), hamtaData('restorder.json').catch(() => null), hamtaData('leverantorer.json').catch(() => null),
+    hamtaData('samir.json').catch(() => null), hamtaData('logg.json').catch(() => null),
+    fetch((TEST ? 'testlage/' : '') + 'status.json?t=' + Date.now()).then(r => r.ok ? r.json() : null).catch(() => null),
+    hamtaEtikettlogg(400).catch(() => null), hamtaPafyllning(400).catch(() => null)]);
+  D = { bev, rest, lev, et, paf, sok: null, sokDagar: 0 };
+
+  // ---- läget just nu
+  if (bev) { const v = bev.forsenade.filter(b => b.dagar >= 7).length; tile('t_sen', bev.forsenade.length, v ? v + ' av dem minst en vecka' : 'ingen över en vecka'); } else tile('t_sen', '–', 'inte uppladdat än');
+  if (rest) { const o = new Set(rest.rader.map(r => r[7])).size; tile('t_rest', rest.rader.length, o + ' order · ' + esc(rest.fran) + ' – ' + esc(rest.till)); } else tile('t_rest', '–', 'hämtas i fliken RESTORDER');
+  if (et) {
+    const m = new Date(); m.setHours(0, 0, 0, 0); m.setDate(m.getDate() - ((m.getDay() + 6) % 7));
+    const borja = dagNyckel(m), forra = dagNyckel(new Date(m - 7 * 864e5)), igar = new Date(); igar.setDate(igar.getDate() - 7);
+    const nu = et.filter(r => r.datum >= borja).reduce((a, r) => a + r.n, 0);
+    const samma = et.filter(r => r.datum >= forra && r.datum <= dagNyckel(igar)).reduce((a, r) => a + r.n, 0);   // förra veckan fram till samma veckodag
+    tile('t_et', nu, pil(nu, samma) + ' mot samma dagar förra veckan (' + samma + ')');
+  } else tile('t_et', '–', 'statistiktjänsten svarar inte');
+  if (status) tile('t_db', status.stampel ? status.stampel.slice(5) : '–', (status.antal ? status.antal.totalt + ' artiklar' : '') + (status.avvikelser && status.avvikelser.length ? ' · ' + status.avvikelser.length + ' avvikelser' : ''));
+  hamtaSokningar(30).then(ev => {
+    const traff = ev.filter(e => e[2]).length;
+    tile('t_traff', ev.length ? Math.round(traff / ev.length * 100) + ' %' : '–', ev.length + ' sökningar, ' + (ev.length - traff) + ' utan träff');
+  }).catch(() => tile('t_traff', '–', 'statistiktjänsten svarar inte'));
+
+  // ---- sidorna
+  info('s_stat', 'Hämtas direkt från statistiktjänsten');
+  info('s_bev', bev ? t('leveransbevakning.json') + ' · <b>' + bev.forsenade.length + '</b> försenade' : t('leveransbevakning.json'));
+  info('s_rest', rest ? t('restorder.json') + ' · <b>' + rest.rader.length + '</b> restade artiklar' : t('restorder.json'));
+  info('s_lev', lev ? t('leverantorer.json') + ' · <b>' + lev.leverantorer.filter(l => l.n >= lev.min_order).length + '</b> leverantörer med leveranstid' : t('leverantorer.json'));
+  info('s_samir', samir ? t('samir.json') + ' · <b>' + samir.bestallningar.length + '</b> beställningar, <b>' + samir.bestallningar.filter(b => b.sen > 0).length + '</b> försenade' : t('samir.json'));
+  info('s_status', status ? 'Databasen uppdaterad <b>' + esc(status.stampel) + '</b>' : '');
+  if (logg) {
+    const igar = new Date(Date.now() - 864e5).toISOString().slice(0, 10), r = logg.rader.filter(x => x[0] >= igar);
+    info('s_logg', t('logg.json') + ' · senaste dygnet <b>' + r.filter(x => x[4] === 'fel').length + '</b> fel');
+  } else info('s_logg', t('logg.json'));
+
+  // ---- arbetsvolym per vecka (12 veckor)
+  const veckor = [];
+  const m0 = new Date(); m0.setHours(12, 0, 0, 0); m0.setDate(m0.getDate() - ((m0.getDay() + 6) % 7));
+  for (let i = 11; i >= 0; i--) { const s = new Date(m0 - i * 7 * 864e5); veckor.push({ fran: dagNyckel(s), till: dagNyckel(new Date(+s + 6 * 864e5)), namn: 'v' + isoVecka(s)[1] }); }
+  const iVecka = (dat, f) => veckor.map(v => [v.namn, f(v)]);
+  if (et) {
+    staplar($('d_et'), iVecka(0, v => et.filter(r => r.datum >= v.fran && r.datum <= v.till).reduce((a, r) => a + r.n, 0)), 'var(--gron)', 'etiketter');
+    staplar($('d_so'), iVecka(0, v => new Set(et.filter(r => r.datum >= v.fran && r.datum <= v.till && r.so !== 'MANUELL').map(r => r.so)).size), 'var(--bla)', 'beställningar');
+  } else { $('d_et').textContent = $('d_so').textContent = 'Statistiktjänsten svarar inte.'; }
+  const lagda = lev ? lev.order.filter(o => o[2] === '3350' && o[3]) : null;
+  if (lagda) staplar($('d_lagda'), iVecka(0, v => lagda.filter(o => o[3] >= v.fran && o[3] <= v.till).length), '#0e7490', 'lagda beställningar');
+  else $('d_lagda').textContent = 'Läggs upp av programmet på en dator på sjukhuset.';
+  const mott = lev ? lev.order.filter(o => o[2] === '3350' && o[5]) : null;
+  if (mott) staplar($('d_mott'), iVecka(0, v => mott.filter(o => o[5] >= v.fran && o[5] <= v.till).length), 'var(--rod)', 'mottagna beställningar');
+  else $('d_mott').textContent = 'Läggs upp av programmet på en dator på sjukhuset.';
+  if (paf && Object.keys(paf).length) staplar($('d_paf'), iVecka(0, v => Object.entries(paf).filter(([d]) => d >= v.fran && d <= v.till).reduce((a, [, x]) => a + (x.artiklar || 0), 0)), 'var(--lila)', 'artiklar');
+  else $('d_paf').textContent = 'Ingen påfyllning från Clockwork än.';
+
+  // ---- månadsrapport
+  const sel = $('manad'), nu = new Date(), gammal = sel.value;
+  sel.innerHTML = '';
+  for (let i = 0; i < 12; i++) { const d = new Date(nu.getFullYear(), nu.getMonth() - i, 1); const v = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); sel.insertAdjacentHTML('beforeend', `<option value="${v}">${MAN[d.getMonth()]} ${d.getFullYear()}${i === 0 ? ' (hittills)' : ''}</option>`); }
+  sel.value = gammal || sel.options[1].value;
+  rapport();
+  if (meta.datorer.length) $('status').textContent = 'Senast uppladdat från ' + meta.datorer[0].dator + ', ' + sedan(meta.datorer[0].tid) + '.';
+}
+
+async function rapport() {
+  const [ar, mn] = $('manad').value.split('-').map(Number);
+  const fran = new Date(ar, mn - 1, 1), till = new Date(ar, mn, 0), ffran = new Date(ar, mn - 2, 1), ftill = new Date(ar, mn - 1, 0);
+  const F = dagNyckel(fran), T = dagNyckel(till), FF = dagNyckel(ffran), FT = dagNyckel(ftill);
+  const namn = MAN[mn - 1] + ' ' + ar, fnamn = MAN[ffran.getMonth()] + ' ' + ffran.getFullYear();
+  $('utskriven').textContent = new Date().toLocaleDateString('sv-SE');
+  $('rapport').innerHTML = 'Räknar…';
+  const behov = Math.ceil((Date.now() - ffran) / 864e5) + 1;           // sökningar hämtas bara för de månader som behövs
+  if (!D.sok || D.sokDagar < behov) { try { D.sok = await hamtaSokningar(behov); D.sokDagar = behov; } catch (e) { D.sok = null; } }
+  const rader = [];
+  const pe = (a, b) => { const d = a - b; return d === 0 ? '<span class="pil lika">± 0</span>' : `<span class="pil ${d > 0 ? 'upp' : 'ner'}">${d > 0 ? '▲ +' : '▼ '}${d} procentenheter</span>`; };
+  const lagg = (mat, a, b, battreUpp = true, fmt = x => x, andel = false) => rader.push(`<tr><td>${mat}</td><td><b>${a == null ? '–' : fmt(a)}</b></td><td>${b == null ? '–' : fmt(b)}</td><td>${a == null || b == null ? '' : andel ? pe(a, b) : pil(a, b, battreUpp)}</td></tr>`);
+  if (D.et) {
+    const sum = (f, t) => D.et.filter(r => r.datum >= f && r.datum <= t).reduce((x, r) => x + r.n, 0);
+    const so = (f, t) => new Set(D.et.filter(r => r.datum >= f && r.datum <= t && r.so !== 'MANUELL').map(r => r.so)).size;
+    lagg('Etiketter utskrivna', sum(F, T), sum(FF, FT)); lagg('Beställningar hanterade (etiketter utskrivna)', so(F, T), so(FF, FT));
+  }
+  if (D.lev) {
+    const lg = (f, t) => D.lev.order.filter(o => o[2] === '3350' && o[3] && o[3] >= f && o[3] <= t).length;
+    lagg('Lagda beställningar (Clockwork)', lg(F, T), lg(FF, FT));
+    const mt = (f, t) => D.lev.order.filter(o => o[2] === '3350' && o[5] && o[5] >= f && o[5] <= t);
+    const a = mt(F, T), b = mt(FF, FT);
+    lagg('Mottagna beställningar (Clockwork)', a.length, b.length);
+    if (D.et) {
+      const soEt = new Set(D.et.map(r => r.so));
+      const andel = l => l.length ? Math.round(l.filter(o => soEt.has(o[1])).length / l.length * 100) : null;
+      lagg('Mottagna som fick etiketter utskrivna', andel(a), andel(b), true, x => x + ' %', true);
+    }
+  }
+  if (D.paf) { const p = (f, t) => Object.entries(D.paf).filter(([d]) => d >= f && d <= t).reduce((x, [, v]) => x + (v.artiklar || 0), 0); lagg('Påfyllda artiklar (Clockwork)', p(F, T), p(FF, FT)); }
+  if (D.sok) {
+    const s = (f, t) => D.sok.filter(e => { const d = dagNyckel(e[0]); return d >= f && d <= t; });
+    const a = s(F, T), b = s(FF, FT), pr = l => l.length ? Math.round(l.filter(e => e[2]).length / l.length * 100) : null;
+    lagg('Sökningar i Lagersök', a.length, b.length); lagg('Hittar rätt i Lagersök', pr(a), pr(b), true, x => x + ' %', true);
+  }
+  let levTab = '';
+  if (D.lev) {
+    const lv = (f, t) => D.lev.order.filter(o => o[5] && o[5] >= f && o[5] <= t && o[6] != null);
+    const a = lv(F, T), b = lv(FF, FT);
+    const itid = l => l.length ? Math.round(l.filter(o => !o[7]).length / l.length * 100) : null;
+    const med = l => { if (!l.length) return null; const s = l.map(o => o[6]).sort((x, y) => x - y); return s[Math.floor(s.length / 2)]; };
+    lagg('Levererade beställningar (alla bevakade lager)', a.length, b.length); lagg('Levererade i tid', itid(a), itid(b), true, x => x + ' %', true);
+    lagg('Leveranstid, median', med(a), med(b), false, x => x + ' dagar');
+    const per = {}; for (const o of a) { const p = per[o[0]] = per[o[0]] || { n: 0, sena: 0 }; p.n++; p.sena += o[7]; }
+    const topp = Object.entries(per).filter(([, p]) => p.sena).sort((x, y) => y[1].sena - x[1].sena).slice(0, 6);
+    if (topp.length) levTab = `<h3 style="font-size:14px;margin:16px 0 6px">Flest sena leveranser i ${namn}</h3><table><tr><th>Leverantör</th><th>Sena</th><th>Levererade</th><th>Andel sena</th></tr>` +
+      topp.map(([l, p]) => `<tr><td>${esc(l)}</td><td>${p.sena}</td><td>${p.n}</td><td>${Math.round(p.sena / p.n * 100)} %</td></tr>`).join('') + '</table>';
+  }
+  const lage = [];
+  if (D.bev) lage.push(`<b>${D.bev.forsenade.length}</b> försenade beställningar`);
+  if (D.rest) lage.push(`<b>${D.rest.rader.length}</b> restade artiklar`);
+  $('rapport').className = '';
+  $('rapport').innerHTML = (rader.length ? `<div class="tabell" style="max-height:none"><table><tr><th>Mått</th><th>${esc(namn)}</th><th>${esc(fnamn)}</th><th>Förändring</th></tr>${rader.join('')}</table></div>` : '<div class="tom">Inget underlag för månaden.</div>') +
+    levTab + (lage.length ? `<p class="dim" style="font-size:14px;margin:14px 0 0">Just nu (${new Date().toLocaleDateString('sv-SE')}): ${lage.join(', ')}.</p>` : '') +
+    `<p class="dim" style="font-size:12px;margin:8px 0 0">Etiketter, beställningar och sökningar från statistiktjänsten. Påfyllning och leveranser från Clockwork via Lagersök Admin. Lagda = registrerade i Clockwork av lager 3350. Mottagna = registrerade som mottagna i Clockwork (lager 3350), delleveranser på sista dagen. Sena leveranser = levererade efter förväntat datum.</p>`;
+}
+$('manad').onchange = rapport;
+$('uppd').onclick = las;
+las();
+</script>
+</body>
+</html>

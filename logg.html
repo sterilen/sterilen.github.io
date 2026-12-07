@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Lagersök Admin – logg</title>
+<title>Lagersök Info – logg</title>
 <link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="admin.css">
 <style>
@@ -23,7 +23,7 @@
 <body>
 <div class="sida">
   <div class="topp">
-    <div class="rubrik"><a class="tillbaka" href="admin.html">← Alla sidor</a><h1>Logg</h1><small id="stamp">–</small></div>
+    <div class="rubrik"><a class="tillbaka" href="info.html">← Alla sidor</a><h1>Logg</h1><small id="stamp">–</small></div>
     <button id="uppd" type="button" class="sek">↻ Uppdatera</button>
   </div>
   <div class="filter">
@@ -39,7 +39,7 @@
 <script src="admin.js"></script>
 <script>
 testRad();
-document.querySelector('.tillbaka').href = lank('admin.html');
+document.querySelector('.tillbaka').href = lank('info.html');
 let RADER = [], KALLA = 'Alla';
 const KALLOR = ['Alla', 'Databas', 'Bilder', 'Program', 'Meddelanden'];
 document.getElementById('kallor').innerHTML = KALLOR.map(k => `<button type="button" data-k="${k}" class="${k === 'Alla' ? 'val' : ''}">${k}</button>`).join('');

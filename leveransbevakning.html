@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Lagersök Admin – leveransbevakning</title>
+<title>Lagersök Info – leveransbevakning</title>
 <link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="admin.css">
 <style>
@@ -18,7 +18,7 @@ details summary { cursor:pointer; color:var(--bla); font-size:13px; }
 <body>
 <div class="sida">
   <div class="topp">
-    <div class="rubrik"><a class="tillbaka" href="admin.html">← Alla sidor</a><h1>Leveransbevakning</h1><small id="stamp">–</small></div>
+    <div class="rubrik"><a class="tillbaka" href="info.html">← Alla sidor</a><h1>Leveransbevakning</h1><small id="stamp">–</small></div>
     <button id="uppd" type="button" class="sek">↻ Uppdatera</button>
   </div>
   <div class="info" id="info"></div>
@@ -33,7 +33,7 @@ details summary { cursor:pointer; color:var(--bla); font-size:13px; }
 <script src="admin.js"></script>
 <script>
 testRad();
-document.querySelector('.tillbaka').href = lank('admin.html');
+document.querySelector('.tillbaka').href = lank('info.html');
 let D = null;
 function rita() {
   if (!D) return;

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Lagersök Admin – leverantörer</title>
+<title>Lagersök Info – leverantörer</title>
 <link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="admin.css">
 <style>
@@ -17,7 +17,7 @@ tr.b { cursor:pointer; } tr.b:hover td { background:var(--spar); }
 <body>
 <div class="sida">
   <div class="topp">
-    <div class="rubrik"><a class="tillbaka" href="admin.html">← Alla sidor</a><h1>Leverantörer</h1><small id="stamp">–</small></div>
+    <div class="rubrik"><a class="tillbaka" href="info.html">← Alla sidor</a><h1>Leverantörer</h1><small id="stamp">–</small></div>
     <button id="uppd" type="button" class="sek">↻ Uppdatera</button>
   </div>
   <div class="rad k4" id="tal" style="margin-bottom:14px"></div>
@@ -33,7 +33,7 @@ tr.b { cursor:pointer; } tr.b:hover td { background:var(--spar); }
 <script src="admin.js"></script>
 <script>
 testRad();
-document.querySelector('.tillbaka').href = lank('admin.html');
+document.querySelector('.tillbaka').href = lank('info.html');
 let L = [], ORD = {}, SORT = ['n', true], OPPEN = null;
 const KOL = [['lev', 'Leverantör'], ['n', 'Levererade order'], ['median', 'Brukar ta'], ['p90', '9 av 10 inom'], ['andel', 'Sena leveranser'], ['oppna', 'Öppna order'], ['ovanliga', 'Ovanligt sena nu'], ['nu', 'Försenade nu']];
 function rita() {

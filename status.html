@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Lagersök Admin – status</title>
+<title>Lagersök Info – status</title>
 <link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="admin.css">
 <style> ul.lista { margin:0; padding-left:18px; font-size:14px; line-height:1.55; } .fel td:last-child { color:var(--rod); } </style>
@@ -12,7 +12,7 @@
 <body>
 <div class="sida">
   <div class="topp">
-    <div class="rubrik"><a class="tillbaka" href="admin.html">← Alla sidor</a><h1>Status</h1><small id="stamp">–</small></div>
+    <div class="rubrik"><a class="tillbaka" href="info.html">← Alla sidor</a><h1>Status</h1><small id="stamp">–</small></div>
     <button id="uppd" type="button" class="sek">↻ Uppdatera</button>
   </div>
   <div class="status" id="status"></div>
@@ -25,7 +25,7 @@
 <script src="admin.js"></script>
 <script>
 testRad();
-document.querySelector('.tillbaka').href = lank('admin.html');
+document.querySelector('.tillbaka').href = lank('info.html');
 function tal(rubrik, varde, under, klass) { return `<div class="kort ${klass || ''}" style="margin:0"><div class="stor">${esc(varde)}</div><div class="under">${esc(rubrik)}</div>${under ? `<div class="under">${under}</div>` : ''}</div>`; }
 async function las() {
   const st = document.getElementById('status'); st.className = 'status'; st.textContent = 'Hämtar…';

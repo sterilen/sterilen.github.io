@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Lagersök Admin – restorder</title>
+<title>Lagersök Info – restorder</title>
 <link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="admin.css">
 <style> .filter { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:12px; } .kom { color:var(--varn); font-size:13px; } </style>
@@ -12,7 +12,7 @@
 <body>
 <div class="sida">
   <div class="topp">
-    <div class="rubrik"><a class="tillbaka" href="admin.html">← Alla sidor</a><h1>Restorder</h1><small id="stamp">–</small></div>
+    <div class="rubrik"><a class="tillbaka" href="info.html">← Alla sidor</a><h1>Restorder</h1><small id="stamp">–</small></div>
     <button id="uppd" type="button" class="sek">↻ Uppdatera</button>
   </div>
   <div class="rad k4" id="tal" style="margin-bottom:14px"></div>
@@ -28,7 +28,7 @@
 <script src="admin.js"></script>
 <script>
 testRad();
-document.querySelector('.tillbaka').href = lank('admin.html');
+document.querySelector('.tillbaka').href = lank('info.html');
 let R = [], SORT = [0, false];
 const KOL = ['Datum', 'Mottagare', 'Art.nr', 'Artikel', 'Antal', 'Order', 'Kommentar', 'Kollad'];
 const IDX = [0, 2, 3, 4, 5, 7, 8, 9];

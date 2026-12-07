@@ -27,7 +27,7 @@ function fragaLosen(kuvert) {
       #las form{background:var(--kort);border:1px solid var(--kant);border-top:3px solid var(--lila);border-radius:14px;padding:22px;width:min(380px,100%);box-shadow:0 10px 40px rgba(15,23,42,.18)}
       #las h2{font-size:18px;margin:0 0 4px}#las p{margin:0 0 14px;color:var(--dim);font-size:14px}#las input[type=password]{width:100%;margin-bottom:10px}
       #las .fel{color:var(--rod);font-size:14px;min-height:20px;margin:6px 0}#las button{width:100%}</style>
-      <form autocomplete="on"><h2>🔒 Lagersök Admin</h2><p>Skriv lösenordet för webbsidorna.</p>
+      <form autocomplete="on"><h2>🔒 Lagersök Info</h2><p>Skriv lösenordet för webbsidorna.</p>
       <input type="text" name="username" value="Lagersök Admin" autocomplete="username" hidden>
       <input type="password" id="losen" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Lösenord" required>
       <label class="bock" style="margin-right:14px"><input type="checkbox" id="visa"> Visa tecknen</label>
