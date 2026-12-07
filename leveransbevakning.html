@@ -49,8 +49,12 @@ function rita() {
         <td class="num">${esc(b['beställd'])}</td><td class="num">${esc(b.forvantat)}</td>
         <td><span class="pill ${b.dagar >= 7 ? 'rod' : 'varn'}">${b.dagar} dag${b.dagar === 1 ? '' : 'ar'}</span>${b.brukar ? `<div class="dim" style="font-size:12px;margin-top:3px">Leverantören ${esc(b.brukar)} dagar</div>` : ''}</td>
         <td>${esc(b.status)}</td>
-        <td><details><summary>${b.saknas.length} ${b.saknas.length === 1 ? 'artikel' : 'artiklar'} saknas</summary><ul class="saknas">${b.saknas.map(s => `<li><b>${esc(s.artnr)}</b> ${esc(s.namn)} – ${s.saknas} av ${s.antal} ${esc(s.enhet)}</li>`).join('')}</ul></details>${b.kommentar ? `<div class="kom">💬 ${esc(b.kommentar)}</div>` : ''}</td></tr>`).join('') + '</table></div></div>');
+        <td><details><summary>${b.saknas.length} ${b.saknas.length === 1 ? 'artikel' : 'artiklar'} saknas</summary><ul class="saknas">${b.saknas.map(s => `<li><b>${esc(s.artnr)}</b> ${esc(s.namn)} – ${s.saknas} av ${s.antal} ${esc(s.enhet)}</li>`).join('')}</ul></details>${b.kommentar ? `<div class="kom">💬 ${esc(b.kommentar)}</div>` : ''}${b.varumottagning ? `<div class="kom" style="color:#1d4ed8">📦 Ett kolli från leverantören ligger i varumottagningen sedan ${esc(b.varumottagning)}</div>` : ''}</td></tr>`).join('') + '</table></div></div>');
   }
+  if (!ut.length) ut.push('<div class="kort gron"><div class="tom">Inga försenade beställningar.</div></div>');
+  const vm = D.varumottagning || [];
+  if (vm.length) ut.unshift(`<div class="kort"><h2>📦 I varumottagningen just nu <span class="pill varn">${vm.length}</span></h2><div class="dim" style="margin:-4px 0 8px">Kollin till ${esc(D.lager[0])} som kommit till SÖS varumottagning men inte körts ut till förrådet än (enligt Clockwork, ${esc((D.varumottagning_hamtad || '').replace('T', ' ').slice(0, 16))}).</div><div class="tabell" style="max-height:none"><table>
+      <tr><th>Ankomst</th><th>Leverantör</th><th>Kom</th></tr>` + vm.map(a => `<tr><td>${esc(a.an)}</td><td>${esc(a.levnamn || a.lev)}</td><td class="num">${esc(a.reg)}</td></tr>`).join('') + '</table></div></div>');
   document.getElementById('lista').innerHTML = ut.join('') || '<div class="kort gron"><div class="tom">Inga försenade beställningar.</div></div>';
   document.getElementById('antal').textContent = r.length + ' av ' + D.forsenade.length + ' försenade';
 }
