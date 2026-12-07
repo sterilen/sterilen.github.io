@@ -1310,10 +1310,15 @@
         }
         // Sökordet som kameran just la in. Räknas som kamerasökning bara om det står kvar oförändrat när sökningen loggas.
         let kamSokOrd = null;
+        // Samma sökord igen inom 30 sekunder (byte av sortering eller Visa-val, eller Sök tryckt en gång till) räknas inte som en ny sökning
+        let senastLoggad = { q: '', kod: -1, ts: 0 };
         function logSearchStat(q, antal, ms){
           if(!q || q.length<2) return;
           const kod = (kamSokOrd !== null && q === kamSokOrd) ? 1 : 0;
           kamSokOrd = null;
+          const nu = Date.now(), ql = q.toLowerCase();
+          if (ql === senastLoggad.q && kod === senastLoggad.kod && nu - senastLoggad.ts < 30000) return;
+          senastLoggad = { q: ql, kod: kod, ts: nu };
           skickaStat(q, (antal||0) > 0, kod);
         }
         document.addEventListener('DOMContentLoaded', ()=>{ setTimeout(renderHist, 300); });
