@@ -1,5 +1,5 @@
 // Skapad automatiskt av uppdatera_databas.py - ändra inte för hand.
-window.LAGER_UPPDATERAD = '2026-12-05 05:49';
+window.LAGER_UPPDATERAD = '2026-12-07 05:49';
 window.LAGER_CSV = `Artikelnummer;Leverantörsnummer;Produktnamn;Plats;Bulkplats;Bild;Alternativa
 100082;97122501-03;Röntgen Nefrostomi SÖS,ProcedurePak®;B-21-01-01;BPA-31
 100132;87470;Endotrakealtub SHILEY HI-LO ID 7.0mm;D-13-03-01
@@ -39,7 +39,7 @@ window.LAGER_CSV = `Artikelnummer;Leverantörsnummer;Produktnamn;Plats;Bulkplats
 102310;PL740SU;Instrument till avancerad bipolär Caiman trubbig ej böjbar D5/360mm;F-13-02-01
 102322;EGIAUSTND;Handtag till stapler endo gia ultra standard 12mm, 16 cm;F-11-02-01
 102328;97128636-04;Operationsset Knäplastik Modul 3 SÖS;A-13-01-01
-102350;97006322-16;Operationsset Korsbandset Modul 3 SÖS;A-23-01-01
+102350;97006322-16;Operationsset Korsbandset Modul 3 SÖS;A-23-01-01;;;97006322-15
 102355;8701148SP;Aggregat till infusionspump Spaceline SafeSet PVC-DEHP fri 250 cm;D-25-04-01;BPA-06
 102358;8250146;Förlängningsslang till sprutpump 300cm;E-03-05-01;BE-05-01
 102877;9158121;Suturset engångs med metallinstrument;G-16-06-01
@@ -69,7 +69,7 @@ window.LAGER_CSV = `Artikelnummer;Leverantörsnummer;Produktnamn;Plats;Bulkplats
 103819;10026779;Spinalkanyl NRFit Sprotte 25G 120mm med40mm införare;D-08-02-01;;;051163-29A
 103826;4470046N;Spinalset NRFit kundanpassat 25G 88mm;D-02-02-01;BPA-08
 103828;15491050;Uppdragningskanyl NRFit trubbig tvärslipad 18Gx50mm;D-10-04-01
-103829;-;Uppdragningskanyl NRFit trubbig tvärslip;D-04-06-01
+103829;-;Uppdragningskanyl NRFit trubbig tvärslip;D-04-06-01;;;15291050
 103831;10027051;Propp NRFit lock hankoppling;D-22-01-01
 103837;4892610NR-01;Kanyl NRFit för perifer nervblockad injslang atr spets 20G 100mm;D-18-02-01
 103839;4892605NR-01;Kanyl NRFit för perifer nervblockad injslang atr spets 22G 50mm;D-10-05-01
@@ -117,9 +117,9 @@ window.LAGER_CSV = `Artikelnummer;Leverantörsnummer;Produktnamn;Plats;Bulkplats
 104840;60701915;Suturtejp förstärkt 6st/kuvert förstärkt 13x100 mm vit;F-18-03-01
 104841;60701916;Suturtejp förstärkt 4st/kuvert förstärkt 25x125 mm vit;F-18-02-02
 104944;C-CAE-8.0-35-FII;Ledare för intubation 8Fr längd 35cm med stylet förböjd;H-15-06-01
-104945;C-CAE-14.0-70-FIC-SP;Ledare för intubation 14Fr 70cm med bougiespets;H-15-06-02
+104945;C-CAE-14.0-70-FIC-SP;Ledare för intubation 14Fr 70cm med bougiespets;H-15-06-02;;;C-CAE-14.0-70-FIC-SPOPS
 104946;C-CAE-19.0-56-AIC;Tubbytesledare 19Fr 56cm Aintree;Z-05-01-01
-104948;97137967-01;Operationsset ASNIS/DHS Modul 3 SÖS;A-25-01-01
+104948;97137967-01;Operationsset ASNIS/DHS Modul 3 SÖS;A-25-01-01;;;97137967-03
 104951;97033568-14;Operationsset Axelset Modul 3 SÖS;A-17-01-01
 104967;15910121;Urimeter vuxen/barn med krok Q 500 150cm slang 2000ml;E-07-03-01;BG-06-03
 104968;42221210;Tempkateter Urinkateter strl 12 Fr/Ch längd 40 cm;D-22-05-01
@@ -169,7 +169,7 @@ window.LAGER_CSV = `Artikelnummer;Leverantörsnummer;Produktnamn;Plats;Bulkplats
 106355;9640-20;PEG-set komplett Mic Peg set PULL 20Fr Silikon;F-14-07-01
 106390;EN0120;Enteralspruta Caina Medical 20ml ENFit engångs;G-20-04-01
 106576;595400;Polyuretanskumförband m. fästkant 15x15cm Mepilex Border Flex;G-27-06-01
-106848;-;Insulinspruta 0.5ml med stickskydd 30G (;D-15-01-01
+106848;-;Insulinspruta 0.5ml med stickskydd 30G (;D-15-01-01;;;DC030053085
 106911;6099905WB;Sugslang kona/kona 3,5m Ø5,6x8,2mm steril;E-20-04-01
 107020;PC3787EU;Ultraljudsprobeskydd transparant 13x244cm;F-19-03-01
 107024;PS4611A;Lamphandtagsskydd för operationslampa Polaris Dräger 1-pack;C-22-03-01
@@ -180,15 +180,15 @@ window.LAGER_CSV = `Artikelnummer;Leverantörsnummer;Produktnamn;Plats;Bulkplats
 107213;63619;Operationshandduk 75x90cm 2-lagers;G-25-08-01
 107217;10035442;CVK-set för högt tryck enkellumen Altius 7Fr 20cm;G-21-07-01;;;K2CS120701P
 107737;97124863-02;Dukningsset för CVK vuxen;B-29-01-01
-107927;-;Blandningsaggregat 180cm, injektionsmemb;G-12-03-01
-107930;-;Infusionsaggregat 320cm luftat Air-Guard;H-15-01-01
-107971;-;Injektionskanyl 22G 0,7x50mm svart;D-26-04-01
-107988;-;Injektionskanyl KD-FINE 23G 0,6x25mm blå;D-26-04-02
-107992;-;Injektionskanyl KD-FINE 27G 0,4x20mm grå;D-24-07-01
-108004;-;Uppdragningskanyl trubbig/tvärslipad uta;D-17-01-01;BD-02-04
-108017;-;Infusionskran 3-vägs evercare 100cm slan;D-27-03-01;BD-05-04;;71.4841
-108031;-;Spruta injektion förfylld 20ml NaCl dubb;G-29-07-01;BG-06-01
-108043;-;Spruta injektion Luer Lock 3-komp Bluebi;G-11-05-02
+107927;-;Blandningsaggregat 180cm, injektionsmemb;G-12-03-01;;;60SRL03508057CS
+107930;-;Infusionsaggregat 320cm luftat Air-Guard;H-15-01-01;;;60SRL60500162AG
+107971;-;Injektionskanyl 22G 0,7x50mm svart;D-26-04-01;;;10027461
+107988;-;Injektionskanyl KD-FINE 23G 0,6x25mm blå;D-26-04-02;;;900284
+107992;-;Injektionskanyl KD-FINE 27G 0,4x20mm grå;D-24-07-01;;;900727
+108004;-;Uppdragningskanyl trubbig/tvärslipad uta;D-17-01-01;BD-02-04;;110023
+108017;-;Infusionskran 3-vägs evercare 100cm slan;D-27-03-01;BD-05-04;;71.4841|10625
+108031;-;Spruta injektion förfylld 20ml NaCl dubb;G-29-07-01;BG-06-01;;10040007
+108043;-;Spruta injektion Luer Lock 3-komp Bluebi;G-11-05-02;;;792101
 1089;6066500208;Öronsugkanyl metall engångs 14G, 2,0x70mm grön;E-26-08-02
 11080413034606;HEK06/75CPUT.;Hemacarotid Patch 6x75mm;F-18-07-01
 12091313580927;H060010;Propaten graft 6mm 10cm;F-06-02-01
@@ -258,12 +258,12 @@ window.LAGER_CSV = `Artikelnummer;Leverantörsnummer;Produktnamn;Plats;Bulkplats
 22033013435819;IGK2211SG;InterGard K Syn 22x11mm 50cm;F-12-02-01
 22033013435831;IGK2412SG;InterGard K Syn 24x12mm 50cm;F-12-04-01
 22051614103081;M001467400.;Ledare PLATINUM PLUS GUIDEWIRE/ST/.014/180cm;H-30-07-01
-22060715165928;6913190;Equistream (19 cm 16F rak) 5/fp;H-17-06-01
+22060715165928;6913190;Equistream (19 cm 16F rak) 5/fp;H-17-06-01;;;107053
 22061611020819;M00566670.;Sprutset för Hurricane ballonger EncoreInflation Device 20cc;F-14-03-01
 22061611020831;M00550601.;Sprutset för tryckmätning Alliance Inflation 5-pack;F-14-05-01
 23021614134771;10017188;Prevena Peel & Place Kit 20 cm;H-03-03-01
 23021614134778;10017190;Prevena Peel & Place Kit 13 cm;H-01-02-01
-23031711015735;165250;R-LOCK backventil;D-21-01-01;BD-01-02
+23031711015735;165250;R-LOCK backventil;D-21-01-01;BD-01-02;;108022
 23110709484600;4712500398-3;Optivac 80g Refobacin med Gentamicin;E-14-01-01;BPA-02
 23111610272105;H-DIPP10;Huntleigh intraoperativ engångs-probe 8MHz 10-pack;F-08-09-01
 24041712210222;K2016361;Performance Fiber Thulio 272?m for stones;G-09-02-01
@@ -335,7 +335,7 @@ window.LAGER_CSV = `Artikelnummer;Leverantörsnummer;Produktnamn;Plats;Bulkplats
 60558;393230;Infusionskanyl säkerh prod 14Gx45mm orange BD Venflon™ Pro Safety;D-18-08-01
 61220;10010896;Nästub Wirupren stl 28 längd 170mm;D-30-05-04
 61221;10010897;Nästub Wirupren stl 30 längd 170mm;D-30-05-03
-61222;10010898;Nästub Wirupren stl 32 längd 170mm;D-30-05-01
+61222;10010898;Nästub Wirupren stl 32 längd 170mm;D-30-05-01;;;10034912
 61223;10010899;Nästub Wirupren stl 34 längd 170mm;D-30-05-02
 61358;444821;Infusionskranblock 3-ingångar MultiflowSWAN-LOCK 150cm slang;G-18-03-01
 61368;671500;Slangset Traumaset Fluido komplett, 2 spikes, 1 500 mm infusionsslang;D-14-03-01;BE-07-02
@@ -382,7 +382,7 @@ window.LAGER_CSV = `Artikelnummer;Leverantörsnummer;Produktnamn;Plats;Bulkplats
 62666;60881425;Sugkateter rak 25cm nr 14 grön;G-06-03-01
 62694;294600;Polyuretanskumförband vätsketransporterande 7,5x8,5cm Mepilex Transfer;C-30-05-01
 62695;294700;Polyuretanskumförband vätsketransporterande 10x12cm Mepilex Transfer;G-27-07-01
-62936;4031200;Tappningskateter hydrofil Nelaton utan vätska 20cm Ch 12 vit Lofric;E-25-01-01
+62936;4031200;Tappningskateter hydrofil Nelaton utan vätska 20cm Ch 12 vit Lofric;E-25-01-01;;;108412
 63382;1340.10;Magsond dubbellumen 10Fr 90cm PUR;D-14-01-01
 63466;10038708;Urinpåse för blåssköljning 4L slang 120cm;G-03-03-01
 63659;226516;Urinkateter Nelaton 2-v 10ml 16Ch 40cm rosa;G-09-04-01
@@ -514,7 +514,7 @@ window.LAGER_CSV = `Artikelnummer;Leverantörsnummer;Produktnamn;Plats;Bulkplats
 86274;10021969;Sugset Extrudan 4,0/6,5mm 30cm risslersug rak 3,5m;E-18-03-01;BD-03-04
 86425;489-531;Skål 2500ml graderad i plast blå styckförpackad;H-29-04-01
 86439;97068023-08;Operationsset Artroskopiset Modul 3 SÖS;A-19-01-01
-86443;97083663-07;Operationsset Axelset Litet Ort Modul 3SÖS;A-19-04-01
+86443;97083663-07;Operationsset Axelset Litet Ort Modul 3SÖS;A-19-04-01;;;97083663-06
 86474;97068857-04;Operationsset Proctoset SÖS/DKC;B-11-01-01
 86475;97061834-16;Operationsset Robotset Benstöd SÖS;A-14-01-01;BPA-20
 86476;97061844-17;Operationsset Robotset Universal SÖS;A-16-01-01;BPA-19
@@ -648,7 +648,7 @@ window.LAGER_CSV = `Artikelnummer;Leverantörsnummer;Produktnamn;Plats;Bulkplats
 98546;IDE1000;Kantduk häftande 30x45cm m tejp transparent PE;E-15-02-01
 98569;10026808;Säkerhetsskalpell med handtag i plast rostfritt stål nr 15;G-29-05-02
 98607;610900;Assistansbordspåse förstärkt 3-lagers 79x145cm;C-09-02-01;BF-04-04
-98719;-;Ultraljudsprobeskydd med klister på 18x3;D-04-05-01
+98719;-;Ultraljudsprobeskydd med klister på 18x3;D-04-05-01;;;ND-2502-SG
 98748;3332-4G;Krok tvåfinger 14mm 4pk;G-03-01-01
 98771;9751002;Munstycke långt för koaxialkanal PulsedLavage längd 19cm;E-29-09-01
 98772;9750000;Nätdrift Pulsed Lavage;E-16-02-01;BD-08-02
@@ -678,7 +678,7 @@ A1034046;7122Q/65;Elektrod ICD Aktiv fixering 65cm DF4 Enkelcoil Durata;X-05-02-
 A1156710;6232ADJ;Adjustable Slitter;X-11-05-01
 A1163028;PL579T;Clips Ti-P, medium-large, 8,1x7,9mm 8clips/magasin;F-01-03-01
 A1163039;PO840SU;Laparoskopisk sax, engångs, modell Metzenbaum, komplett;G-07-05-01
-A116343158;97133096-00;Operationsset Placentalösning SÖS;B-12-01-01
+A116343158;97133096-00;Operationsset Placentalösning SÖS;B-12-01-01;;;102387
 A116349468;AR-8500COT;Fräs Burr, oval, clearcut, 12 Flute, 5.0mmx13cm;E-29-01-03
 A116366410;Y500G;Sutur resorberbar monofil Monocryl 5-0 45cm ofärgad PS-3 MP 16mm;Z-13-04-02
 A116431841;91021102;Förlängningsslang lågtryck 500 psi, 25 cm;X-06-01-01
@@ -730,7 +730,7 @@ A116492251;DN-0300;Nålskalpell Optimicro diatermielektrod,l=3 mm, spets=40 µm,
 A116504517;M00115967B1;Introducer, Röntgentät markering 038, 8Fr 25cm,SuperSheath;H-12-09-01
 A116504518;M00115968B1;Introducer, Röntgentät markering 038, 9Fr 25cm,SuperSheath;H-05-06-01
 A116504894;M00115961B1;Introducer, SuperSheath, 5Fr 11cm,Supers;H-05-04-01
-A116505043;LABS-200-J;Punktionsset TransJug leveraccess,LiverAccess and Biopsy Set;Z-02-01-07
+A116505043;LABS-200-J;Punktionsset TransJug leveraccess,LiverAccess and Biopsy Set;Z-02-01-07;;;LABS-200-J-01
 A116505850;TSMG-35-260-LES;Ledare, 035", 260cm, 3cm floppy,Lunderquist® Extra-Stiff Wire Guide;X-27-01-01
 A116507050;H787107140165;Angiografisk katBER, 4Fx100cm 038 Bernstein NB 0SH 5/PK,AngioDynamics;H-19-01-11
 A116507099;H787107204085;Angiogr kateterSO0, 5Fx80cm 038 SOS Omni0 NB 0SH 5/PK,AngioDynamics;Z-03-01-06
@@ -739,7 +739,7 @@ A116507982;IS5-90-10-V;Trombolyskateter Valved tip, 90cm, 5F, 10cm,Fountain®;X-
 A116507983;IS5-90-20-V;Trombolyskateter Valved tip, 90cm, 5F, 20cm,Fountain®;X-23-07-01
 A116510561;RF*ZM74110M;Periferkateter/Hydrofil kateter 4F Straight, 100cm,Glidecath;Z-03-01-10
 A116510579;RF*ZV94110M;Periferkateter/Hydrofil kateter 4F Non tapered angled, 100cm,Glidecath;Z-03-01-05
-A116516974;97103291-04;Operationsset Trachset SÖS;B-16-01-01
+A116516974;97103291-04;Operationsset Trachset SÖS;B-16-01-01;;;91144
 A116575056;DAR 630;Blodstillande plåster, för radialis, Statseal;X-01-04-01;;;DAR020
 A116575057;DAP 629;Blodstillande plåster, för femoralis, Statseal;X-01-04-02;;;DAP019
 A116581123;2N02E;Sutur Taper Point CV-2, 91 cm, TH-26, 1/2 Circle Dubbelnål;F-08-07-01
@@ -889,7 +889,7 @@ A2162328;TA4548S;Stapler linjär öppet bruk, 45 mm, mediumtjock vävnad. Färg 
 A2162482;173050G;Preparatpåse endo catch gold, 190 ml, 12mm;F-01-01-01;BC-04-01
 A2162487;173052;Slitsförslutare, vinklingsbar Stapler Endo Universal 65gr 12mm, 10x 4.8 mm;B-18-01-01
 A2162488;174007;Magasin, löspackat, till stapler MultiFire Endo Hernia 10x4.8 mm staples;F-18-05-01
-A2162495;EGIAUSHORT;Handtag till stapler endo gia ultra kort12mm, 6 cm;F-09-01-01
+A2162495;EGIAUSHORT;Handtag till stapler endo gia ultra kort12mm, 6 cm;F-09-01-01;;;102323
 A2162511;EGIA45AMT;Magasin endo gia tri-staple, vinklad 45mm lila medium/tjock lila;F-08-02-01
 A2162517;EGIA45AVM;Magasin endo gia tri-staple, vinklad 45,vaskulär/medium 45 mm beige;F-08-03-02
 A2162519;EGIA60AMT;Magasin endo gia tri-staple, vinklad 60,medium/tjock 60 mm lila;F-08-05-01
@@ -980,7 +980,7 @@ A2656417;EVX35-08-100-120;Stent, självexpanderande, 8x100 mm, 120CM, EVERFLEX E
 A2656419;EVX35-07-120-080;Stent, självexpanderande, 7x120 mm, 80 CM, EVERFLEX ENTRUST;H-06-09-01
 A2656422;EVX35-08-120-080;Stent, självexpanderande, 8x120 mm, 80 CM, EVERFLEX ENTRUST;H-08-06-01
 A2683515;292.090S;K-wire diam 0.8 l150 sst;E-29-06-03
-A2699352;PL738SU;Instrument till avancerad bipolär Caimantrubbig ej böjbar D5/240mm;E-23-02-01;BH-02-02
+A2699352;PL738SU;Instrument till avancerad bipolär Caimantrubbig ej böjbar D5/240mm;E-23-02-01;BH-02-02;;102307
 A2699387;PL475SU;Clips Titan DS Appendectomy med latch 11,5x16,2mm;Z-11-06-01
 A2700164;899107;Lap sug&spol set 5mm/33cm Dubbelspike;E-21-04-01;BE-07-03
 A2706420;610132;Kärlförslutning 6F , 0.035" manuell VIP,AngioSeal VIP;H-07-01-01;BG-07-01
@@ -1055,8 +1055,8 @@ A2788420;C11202;Kärlförslutning 7F , 0.035" manuell,Femoseal;X-01-05-01
 A2788754;RF*ZM74111M;Periferkateter/Hydrofil kateter 4F Straight, 110cm,Glidecath;Z-03-01-08
 A2793082;TF14180S;Mikroledare 0.014", 180 cm, rak tipp, formbar,True Form™;H-30-08-01
 A2793202;MSS031-Y;Spruta 3ml Male luer Gul,Medallion®;H-12-10-01
-A2804155;05-1-015;Suturbootis blandade färger, 1,57x11,13mm 5 par/dyna, 5 dynor/box: 50st/fp;F-18-06-02
-A2804156;05-2-003;Suturbootis standard gul, 1,57x11,13mm 2par/dyna, 5 dynor/box: 20st/fp;F-18-06-03
+A2804155;05-1-015;Suturbootis blandade färger, 1,57x11,13mm 5 par/dyna, 5 dynor/box: 50st/fp;F-18-06-02;;;99345
+A2804156;05-2-003;Suturbootis standard gul, 1,57x11,13mm 2par/dyna, 5 dynor/box: 20st/fp;F-18-06-03;;;99344
 A2811586;899108;Lap sug&spol set 5mm/45cm Dubbelspike;G-13-04-01;BG-05-03
 A2812219;1673BH;Sutur ej resorberbar monofil Ethilon 3-075cm blå fslx 36mm;Z-12-02-01
 A2818932;14679-02;Arteriell förslutningsdevice, StarCloseSE, Vascular Closure System;H-15-03-01
@@ -1149,7 +1149,7 @@ A2860691;013593;Instrument engångs suture retriever;E-16-01-01
 A299009;XX*RF06;Arteriell förslutningsdevice, radialis TR Band Standard (up to 24 cm);X-04-03-01
 A2997053;22290;Införingsnål, Guide Wire Introducer;X-11-06-01
 A3024596;CMRM6133INT;Antibaktriellt nätTYRX antibiotika kuvärStort för ICD CRT-D;X-01-03-01
-A3031894;510001000;Nasopharyngoskop Ambu aScope 4 RhinoLaryngo dia 3.0 mm;G-17-02-01
+A3031894;510001000;Nasopharyngoskop Ambu aScope 4 RhinoLaryngo dia 3.0 mm;G-17-02-01;;;102233
 A3032020;N6008830;Griptång råttand alligatorkäft öppning 7,2mm 1745mm;F-06-06-01;;;FG-244NR
 A3034005;667060;Kniv till introducer till CS;X-08-07-01
 A3054099;DXT1510AL;Preformat bråcknät, polypropelen, Dextile 10x15 cm, vänster;F-21-07-01
@@ -1319,14 +1319,14 @@ A550617;PSI-6F-11-018NT4;Introducer radialis 6F 11cm .018" nitinolledare 21gx4cm
 A550665;EN2006010;Snara av fleröglemodell. 6-10mm. 6F, 120cm.,EN Snare®;H-30-01-01
 A550666;EN2006015;Snara av fleröglemodell. 9-15mm. 6F, 120cm.,EN Snare®;H-30-02-01
 A550667;EN2006020;Snara av fleröglemodell. 12-20mm. 6F, 120cm.,EN Snare®;H-30-03-01
-A550753;S-MAK401N;Mikropunktionsset för kärlaccess styvt 4F 10cm ,,Merit S-MAK™;H-05-02-01
+A550753;S-MAK401N;Mikropunktionsset för kärlaccess styvt 4F 10cm ,,Merit S-MAK™;H-05-02-01;;;85818
 A550967;AB46;Ballongkateter, OTW, 10-46mm, Reliant;H-08-08-01
 A576654;G11637;Introducer Flexor Raabe 8Fr 70cm Rak Ejhydrofil;Z-03-01-03
 A576705;G49043;Introducer, 7FR, armerad, röntg, 035", 55cm, böjd.,High-Flex Ansel;Z-05-01-07
 A576706;G49045;Introducer, 8FR, armerad, röntg, 035", 55cm, böjd.,High-Flex Ansel;Z-05-01-09
 A576718;G47701;Introducer, 12FR, armerad, röntg, 035",45cm, böjd.,High-Flex Ansel;Z-05-01-08
 A576722;G29989;Introducer, 6FR, armerad, röntg, 018/38", 90cm, böjd.,Flexor® Ansel;Z-05-01-05
-A586110499;97138981-01;Operationsset TOS M4 SÖS;B-25-03-01
+A586110499;97138981-01;Operationsset TOS M4 SÖS;B-25-03-01;;;102990
 A625251;405416;Introducer Enkel 14cm 9F Peel away;X-13-08-01
 A625259;AC-IP-2;Plugg IS1 Abbott;X-05-06-02
 A625260;AC-DP-3;Plugg DF1 Abbott;X-05-06-03
