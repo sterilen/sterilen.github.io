@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Lagersök Info – PCI/PACE</title>
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="admin.css">
+<style>
+  .filter { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:12px; }
+  tr.vecka td { background:#dbe5f1; font-weight:700; color:#0f172a; }
+  tr.ingen td { color:#94a3b8; }
+  @media print { .filter, #uppd, .tillbaka { display:none; } }
+</style>
+</head>
+<body>
+<div class="sida">
+  <div class="topp">
+    <div class="rubrik"><a class="tillbaka" href="info.html">← Alla sidor</a><h1>PCI/PACE – avläsning</h1><small id="stamp">–</small></div>
+    <button id="uppd" type="button" class="sek">↻ Uppdatera</button>
+  </div>
+  <div class="rad k4" id="tal" style="margin-bottom:14px"></div>
+  <div class="filter">
+    <label>Period: <select id="period"><option value="7">7 dagar</option><option value="30" selected>30 dagar</option><option value="90">90 dagar</option><option value="0">Från 1 augusti</option></select></label>
+    <button type="button" class="sek" onclick="window.print()">🖨 Skriv ut</button>
+    <span class="dim" id="antal"></span>
+  </div>
+  <div class="status" id="status"></div>
+  <div class="tabell"><table id="tab"></table></div>
+  <p class="dim" style="font-size:13px">En rad per vardag (måndag–fredag). <b>Avläst</b> med klockslaget då den första beställningen till PCI/PACE-lagren skickades iväg i Clockwork mellan kl. <span id="f1">14</span> och <span id="f2">21</span>. Annars <b>Ingen avläsning</b>. Lager: <span id="lager"></span>.</p>
+</div>
+<script src="admin.js"></script>
+<script>
+testRad();
+document.querySelector('.tillbaka').href = lank('info.html');
+const VD = ['sön', 'mån', 'tis', 'ons', 'tors', 'fre', 'lör'], MAN = ['jan', 'feb', 'mars', 'april', 'maj', 'juni', 'juli', 'aug', 'sep', 'okt', 'nov', 'dec'];
+const TEXT = { a: kl => 'Avläst kl. ' + kl.replace(':', '.'), n: () => 'Ingen avläsning', k: () => 'Kontrolleras (tiden hämtas från Clockwork)', v: () => 'Ännu ingen avläsning' };
+let P = null;
+const dat = s => new Date(s + 'T12:00:00');
+function mandag(d) { const m = new Date(d); m.setDate(m.getDate() - ((m.getDay() + 6) % 7)); return m; }
+function vecka(d) { const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); const n = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - n); const y = new Date(Date.UTC(t.getUTCFullYear(), 0, 1)); return Math.ceil(((t - y) / 864e5 + 1) / 7); }
+const kort = d => d.getDate() + ' ' + MAN[d.getMonth()];
+function urval(dagar) {
+  if (!P) return [];
+  if (!+dagar) return P.dagar;
+  const g = new Date(); g.setHours(0, 0, 0, 0); g.setDate(g.getDate() - (+dagar - 1));
+  return P.dagar.filter(r => dat(r[0]) >= g);
+}
+function rita() {
+  const r = urval(document.getElementById('period').value).slice().reverse();
+  const grupper = new Map();
+  for (const x of r) { const m = mandag(dat(x[0])).toISOString().slice(0, 10); if (!grupper.has(m)) grupper.set(m, []); grupper.get(m).push(x); }
+  let html = '<tr><th>Datum</th><th>Tid</th><th>Avläsning</th></tr>';
+  for (const [m, rader] of grupper) {
+    const md = dat(m), fr = new Date(md); fr.setDate(fr.getDate() + 4);
+    const rakn = rader.filter(x => x[2] !== 'v').length, avl = rader.filter(x => x[2] === 'a').length;
+    html += `<tr class="vecka"><td>Vecka ${vecka(md)} (${kort(md)} – ${kort(fr)} ${fr.getFullYear()})</td><td></td><td>${avl} av ${rakn} ${rakn === 1 ? 'dag' : 'dagar'}</td></tr>`;
+    for (const x of rader) html += `<tr class="${x[2] === 'a' ? '' : 'ingen'}"><td>${VD[dat(x[0]).getDay()]} ${esc(x[0])}</td><td class="num">${x[1] ? esc(x[1]) : '—'}</td><td>${x[2] === 'a' ? '<span class="pill gron">' + esc(TEXT.a(x[1])) + '</span>' : esc(TEXT[x[2]]())}</td></tr>`;
+  }
+  if (!r.length) html += '<tr><td colspan="3" class="tom">Inga vardagar i perioden</td></tr>';
+  document.getElementById('tab').innerHTML = html;
+  const avl = r.filter(x => x[2] === 'a').length, utan = r.filter(x => x[2] === 'n').length;
+  document.getElementById('antal').textContent = avl + ' vardagar avlästa' + (utan ? ', ' + utan + ' utan avläsning' : '');
+}
+function tal(r, v, u, k) { return `<div class="kort ${k || ''}" style="margin:0"><div class="stor">${esc(v)}</div><div class="under">${esc(r)}</div>${u ? `<div class="under">${esc(u)}</div>` : ''}</div>`; }
+function andel(dagar) { const r = urval(dagar).filter(x => x[2] === 'a' || x[2] === 'n'); const a = r.filter(x => x[2] === 'a').length; return [r.length ? Math.round(a / r.length * 100) + ' %' : '–', a + ' av ' + r.length + ' vardagar']; }
+async function las() {
+  const st = document.getElementById('status'); st.className = 'status'; st.textContent = 'Hämtar…';
+  try {
+    const [d, meta] = await Promise.all([hamtaData('pci.json'), hamtaMeta().catch(() => ({ per: {} }))]);
+    P = d;
+    const m = meta.per['pci.json'];
+    document.getElementById('stamp').textContent = 'Från ' + d.fran + (m ? ' · uppladdad ' + sedan(m.tid) + ' från ' + m.dator : '');
+    document.getElementById('f1').textContent = d.fonster[0].slice(0, 2); document.getElementById('f2').textContent = d.fonster[1].slice(0, 2);
+    document.getElementById('lager').textContent = d.lager.join(', ');
+    testRad();
+    const s = d.dagar.slice().reverse().find(x => x[2] === 'a'), v7 = andel(7), v30 = andel(30), alla = andel(0);
+    const igar = d.dagar.slice().reverse().find(x => x[2] === 'a' || x[2] === 'n');
+    document.getElementById('tal').innerHTML = tal('Senaste avläsning', s ? s[0].slice(5) + ' ' + s[1] : '–', s ? VD[dat(s[0]).getDay()] + ' ' + s[0] : '', 'gron') +
+      tal('Senaste 7 dagarna', v7[0], v7[1]) + tal('Senaste 30 dagarna', v30[0], v30[1], 'lila') + tal('Från 1 augusti', alla[0], alla[1], igar && igar[2] === 'n' ? 'rod' : '');
+    st.textContent = ''; rita();
+  } catch (e) { st.className = 'status fel'; st.textContent = 'Kunde inte hämta avläsningarna (' + e.message + '). De läggs upp av huvuddatorn när SAMIR-listan har hämtats på sjukhuset.'; }
+}
+document.getElementById('period').onchange = rita;
+document.getElementById('uppd').onclick = las;
+las();
+</script>
+</body>
+</html>
