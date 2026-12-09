@@ -1,5 +1,5 @@
 // Skapad automatiskt av uppdatera_databas.py - ändra inte för hand.
-window.LAGER_UPPDATERAD = '2026-12-08 12:21';
+window.LAGER_UPPDATERAD = '2026-12-09 05:48';
 window.LAGER_CSV = `Artikelnummer;Leverantörsnummer;Produktnamn;Plats;Bulkplats;Bild;Alternativa
 100082;97122501-03;Röntgen Nefrostomi SÖS,ProcedurePak®;B-21-01-01;BPA-31
 100132;87470;Endotrakealtub SHILEY HI-LO ID 7.0mm;D-13-03-01
@@ -169,7 +169,7 @@ window.LAGER_CSV = `Artikelnummer;Leverantörsnummer;Produktnamn;Plats;Bulkplats
 106355;9640-20;PEG-set komplett Mic Peg set PULL 20Fr Silikon;F-14-07-01
 106390;EN0120;Enteralspruta Caina Medical 20ml ENFit engångs;G-20-04-01
 106576;595400;Polyuretanskumförband m. fästkant 15x15cm Mepilex Border Flex;G-27-06-01
-106848;-;Insulinspruta 0.5ml med stickskydd 30G (;D-15-01-01;;;DC030053085|JIBDC030053085
+106848;DC030053085;Insulinspruta 0.5ml med stickskydd 30G (;D-15-01-01;;;JIBDC030053085
 106911;6099905WB;Sugslang kona/kona 3,5m Ø5,6x8,2mm steril;E-20-04-01
 107020;PC3787EU;Ultraljudsprobeskydd transparant 13x244cm;F-19-03-01
 107024;PS4611A;Lamphandtagsskydd för operationslampa Polaris Dräger 1-pack;C-22-03-01;;;PS4611
@@ -180,10 +180,10 @@ window.LAGER_CSV = `Artikelnummer;Leverantörsnummer;Produktnamn;Plats;Bulkplats
 107213;63619;Operationshandduk 75x90cm 2-lagers;G-25-08-01
 107217;10035442;CVK-set för högt tryck enkellumen Altius 7Fr 20cm;G-21-07-01;;;K2CS120701P
 107737;97124863-02;Dukningsset för CVK vuxen;B-29-01-01
-107927;-;Blandningsaggregat 180cm, injektionsmemb;G-12-03-01;;;60SRL03508057CS
-107930;-;Infusionsaggregat 320cm luftat Air-Guard;H-15-01-01;;;60SRL60500162AG
+107927;60SRL03508057CS;Blandningsaggregat 180cm, injektionsmemb;G-12-03-01
+107930;60SRL60500162AG;Infusionsaggregat 320cm luftat Air-Guard;H-15-01-01
 107971;-;Injektionskanyl 22G 0,7x50mm svart;D-26-04-01;;;10027461
-107988;-;Injektionskanyl KD-FINE 23G 0,6x25mm blå;D-26-04-02;;;900284
+107988;900284;Injektionskanyl KD-FINE 23G 0,6x25mm blå;D-26-04-02
 107992;-;Injektionskanyl KD-FINE 27G 0,4x20mm grå;D-24-07-01;;;900727
 108004;-;Uppdragningskanyl trubbig/tvärslipad uta;D-17-01-01;BD-02-04;;110023
 108017;-;Infusionskran 3-vägs evercare 100cm slan;D-27-03-01;BD-05-04;;71.4841|10625
@@ -289,12 +289,12 @@ window.LAGER_CSV = `Artikelnummer;Leverantörsnummer;Produktnamn;Plats;Bulkplats
 26012915513513;6R45B.;Magasin ets45 till endocutter reload blu;F-18-05-03
 26110414080913;BF-2.2S-160SP-20.;Biopsitång Engångs Captura Pro 2.2mm;F-16-02-01
 26110613542636;1001-78A.;SURG-I-LOOP Vessel loop, blå super maxi,;H-21-03-01
-26112510321943;-;Ventrikelsond 10Fr;D-14-01-01
-26112510321972;-;Ventrikelsond 12Fr;D-14-02-01
-26112510321986;-;Ventrikelsond 14Fr;D-18-06-01
-26112510321997;-;Ventrikelsond 16Fr;D-19-05-01;BD-06-01
-26112510322040;-;Ventrikelsond 18Fr;D-18-07-01
-26112510322075;-;Ventrikelsond 20Fr;D-18-07-02
+26112510321943;550110-10;Ventrikelsond 10Fr;D-14-01-01
+26112510321972;550110-12;Ventrikelsond 12Fr;D-14-02-01
+26112510321986;550110-14;Ventrikelsond 14Fr;D-18-06-01
+26112510321997;550110-16;Ventrikelsond 16Fr;D-19-05-01;BD-06-01
+26112510322040;550110-18;Ventrikelsond 18Fr;D-18-07-01
+26112510322075;550110-20;Ventrikelsond 20Fr;D-18-07-02
 28256;1629H;Sutur ej resorberbar monofil Ethilon 4-0 fs-1 45cm black;Z-12-01-01
 28257;1671H;Sutur ej resorberbar monofil Ethilon 3-0 fsl 75cm black;Z-12-01-02
 28466;663H;Sutur ej resorberbar monofil Ethilon 3-0 fs-1 45cm black;Z-12-05-01
