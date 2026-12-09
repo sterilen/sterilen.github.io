@@ -51,11 +51,15 @@ function fragaLosen(kuvert) {
   });
   return FRAGA;
 }
-async function hamtaData(fil) {
+async function hamtaData(fil, fraga = true) {
   const r = await fetch(DATA_BAS + fil + '?t=' + Date.now(), { cache: 'no-store' });
   if (!r.ok) throw new Error(r.status === 404 ? 'finns inte än' : 'HTTP ' + r.status);
   const j = await r.json();
   if (!(j && j.v === 1 && j.data)) return j;            // okrypterat (gammalt underlag)
+  if (!fraga) {                                        // statusfiler: bara om de har samma nyckel som underlaget (en dator
+    if (!NYCKEL || NYCKEL.salt !== j.salt) return null; // som inte startats sedan lösenordet byttes har kvar den gamla)
+    try { return await dekryptera(j, await NYCKEL.n); } catch (e) { return null; }
+  }
   if (!NYCKEL || NYCKEL.salt !== j.salt) NYCKEL = { salt: j.salt, n: (await nyckelUrLager(j.salt)) || (await fragaLosen(j)) };
   try { return await dekryptera(j, NYCKEL.n); }
   catch (e) {                                          // nytt lösenord sedan nyckeln sparades: fråga igen
@@ -73,7 +77,8 @@ async function hamtaMeta() {
   const t = await fetch(API_TRAD, { headers: { Accept: 'application/vnd.github+json' } }).then(r => r.ok ? r.json() : { tree: [] });
   const pre = TEST ? 'testlage/meta_' : 'meta_';
   const filer = (t.tree || []).filter(x => x.path.startsWith(pre) && x.path.endsWith('.json')).map(x => x.path.slice(TEST ? 9 : 0));
-  const meta = await Promise.all(filer.map(f => hamtaData(f).catch(() => null)));
+  if (!NYCKEL) await hamtaData('restorder.json').catch(() => null);   // lösenordet prövas mot underlaget, inte mot en statusfil
+  const meta = await Promise.all(filer.map(f => hamtaData(f, false).catch(() => null)));
   const per = {}; const datorer = [];
   for (const m of meta.filter(Boolean)) {
     datorer.push(m);
