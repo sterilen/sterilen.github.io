@@ -95,6 +95,10 @@ function pil(nu, fore, battreUpp = true) {
 }
 const MAN = ['januari', 'februari', 'mars', 'april', 'maj', 'juni', 'juli', 'augusti', 'september', 'oktober', 'november', 'december'];
 let D = {};          // allt underlag
+// lagda/mottagna per dag räknas av programmet (samma som fliken STATISTIK, bakåt till 1 augusti); äldre underlag: orderna
+const summaDag = (m, f, t) => Object.entries(m).reduce((a, [d, n]) => a + (d >= f && d <= t ? n : 0), 0);
+function antalLagda(f, t) { const L = D.lev; if (!L) return 0; return L.lagda_dag ? summaDag(L.lagda_dag, f, t) : L.order.filter(o => o[2] === '3350' && o[3] && o[3] >= f && o[3] <= t).length; }
+function antalMott(f, t) { const L = D.lev; if (!L) return 0; return L.mottagna_dag ? summaDag(L.mottagna_dag, f, t) : L.order.filter(o => o[2] === '3350' && o[5] && o[5] >= f && o[5] <= t).length; }
 
 async function las() {
   $('status').textContent = '';
@@ -149,11 +153,9 @@ async function las() {
     staplar($('d_et'), iVecka(0, v => et.filter(r => r.datum >= v.fran && r.datum <= v.till).reduce((a, r) => a + r.n, 0)), 'var(--gron)', 'etiketter');
     staplar($('d_so'), iVecka(0, v => new Set(et.filter(r => r.datum >= v.fran && r.datum <= v.till && r.so !== 'MANUELL').map(r => r.so)).size), 'var(--bla)', 'beställningar');
   } else { $('d_et').textContent = $('d_so').textContent = 'Statistiktjänsten svarar inte.'; }
-  const lagda = lev ? lev.order.filter(o => o[2] === '3350' && o[3]) : null;
-  if (lagda) staplar($('d_lagda'), iVecka(0, v => lagda.filter(o => o[3] >= v.fran && o[3] <= v.till).length), '#0e7490', 'lagda beställningar');
+  if (lev) staplar($('d_lagda'), iVecka(0, v => antalLagda(v.fran, v.till)), '#0e7490', 'lagda beställningar');
   else $('d_lagda').textContent = 'Läggs upp av programmet på en dator på sjukhuset.';
-  const mott = lev ? lev.order.filter(o => o[2] === '3350' && o[5]) : null;
-  if (mott) staplar($('d_mott'), iVecka(0, v => mott.filter(o => o[5] >= v.fran && o[5] <= v.till).length), 'var(--rod)', 'mottagna beställningar');
+  if (lev) staplar($('d_mott'), iVecka(0, v => antalMott(v.fran, v.till)), 'var(--rod)', 'mottagna beställningar');
   else $('d_mott').textContent = 'Läggs upp av programmet på en dator på sjukhuset.';
   if (paf && Object.keys(paf).length) staplar($('d_paf'), iVecka(0, v => Object.entries(paf).filter(([d]) => d >= v.fran && d <= v.till).reduce((a, [, x]) => a + (x.artiklar || 0), 0)), 'var(--lila)', 'artiklar');
   else $('d_paf').textContent = 'Ingen påfyllning från Clockwork än.';
@@ -185,11 +187,10 @@ async function rapport() {
     lagg('Etiketter utskrivna', sum(F, T), sum(FF, FT)); lagg('Beställningar hanterade (etiketter utskrivna)', so(F, T), so(FF, FT));
   }
   if (D.lev) {
-    const lg = (f, t) => D.lev.order.filter(o => o[2] === '3350' && o[3] && o[3] >= f && o[3] <= t).length;
-    lagg('Lagda beställningar (Clockwork)', lg(F, T), lg(FF, FT));
+    lagg('Lagda beställningar (Clockwork)', antalLagda(F, T), antalLagda(FF, FT));
     const mt = (f, t) => D.lev.order.filter(o => o[2] === '3350' && o[5] && o[5] >= f && o[5] <= t);
     const a = mt(F, T), b = mt(FF, FT);
-    lagg('Mottagna beställningar (Clockwork)', a.length, b.length);
+    lagg('Mottagna beställningar (Clockwork)', antalMott(F, T), antalMott(FF, FT));
     if (D.et) {
       const soEt = new Set(D.et.map(r => r.so));
       const andel = l => l.length ? Math.round(l.filter(o => soEt.has(o[1])).length / l.length * 100) : null;
