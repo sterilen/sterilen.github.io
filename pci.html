@@ -12,7 +12,7 @@
   .manad h2 { flex:1; text-align:center; margin:0; font-size:18px; }
   .kal { display:grid; grid-template-columns:44px repeat(5, minmax(0, 1fr)); gap:6px; }
   .kal .h { text-align:center; font-size:13px; font-weight:600; color:var(--dim); padding-bottom:2px; }
-  .kal .v { font-size:12px; color:var(--dim); display:flex; align-items:center; justify-content:center; }
+  .kal .vnr { font-size:12px; color:var(--dim); display:flex; align-items:center; justify-content:center; }
   .kal .d { border-radius:8px; padding:8px 10px; min-height:58px; font-size:13px; }
   .kal .d b { display:block; font-size:15px; }
   .d.a { background:#EAF3DE; color:#27500A; } .d.n { background:#FCEBEB; color:#791F1F; } .d.k { background:#FAEEDA; color:#633806; }
@@ -54,7 +54,7 @@ function rita() {
   while (m < nasta) {
     const fre = new Date(m); fre.setDate(fre.getDate() + 4);
     if (fre < forsta) { m.setDate(m.getDate() + 7); continue; }      // veckan har inga vardagar i månaden
-    html += `<div class="v">v ${vecka(m)}</div>`;
+    html += `<div class="vnr">v ${vecka(m)}</div>`;
     for (let i = 0; i < 5; i++) {
       const d = new Date(m); d.setDate(d.getDate() + i);
       if (d.getMonth() !== MN) { html += '<div class="d tom"></div>'; continue; }
