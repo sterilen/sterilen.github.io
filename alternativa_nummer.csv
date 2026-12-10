@@ -1,4 +1,4 @@
-Alternativt nummer;Artikelnummer;Föreslagen av;Datum
+﻿Alternativt nummer;Artikelnummer;Föreslagen av;Datum
 FG-244NR;A3032020;Pelle Holmström;2026-11-05
 9158133;103724;Pelle Holmström;2026-11-16
 DAP019;A116575057;Pelle Holmström;2026-11-25
@@ -103,3 +103,5 @@ ABT1055;97693;MediCarrier (tillverkarens nr);2026-12-07
 PSF15;98569;MediCarrier (tillverkarens nr);2026-12-07
 051015PBX;A2804155;MediCarrier (tillverkarens nr);2026-12-07
 052003PBX;A2804156;MediCarrier (tillverkarens nr);2026-12-07
+544240;A1178866;Admin (tillverkarens nr, Teleflex);2026-12-10
+544250;A1178867;Admin (tillverkarens nr, Teleflex);2026-12-10
