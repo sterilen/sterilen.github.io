@@ -9,7 +9,6 @@ on:
     paths:
       - 'alternativa_nummer.csv'
       - 'data.js'
-      - '.github/scripts/kolla_alternativa.py'
       - '.github/workflows/kolla-alternativa.yml'
 
 permissions:
@@ -21,4 +20,101 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-      - run: python3 .github/scripts/kolla_alternativa.py alternativa_nummer.csv data.js
+      - name: Kontrollera listan
+        shell: python3 {0}
+        run: |
+          """Kontrollerar alternativa_nummer.csv mot data.js. Fel ger röd körning (och mejl från GitHub), varningar bara text.
+          Samma nyckel som uppdatera_databas.py: bara bokstäver och siffror, versaler."""
+          import re
+          import sys
+          from datetime import date
+
+          RUBRIK = 'Alternativt nummer;Artikelnummer;Föreslagen av;Datum'
+
+
+          def nyckel(t):
+              return re.sub(r'[^0-9A-Za-z]', '', str(t or '')).upper()
+
+
+          def artiklar_i_data_js(text):
+              m = re.search(r'window\.LAGER_CSV\s*=\s*`(.*?)`', text, re.S)
+              if not m:
+                  return None, None
+              art, lev = set(), set()
+              for rad in m.group(1).splitlines()[1:]:
+                  d = rad.split(';')
+                  if d and d[0] and d[0] != '-':
+                      art.add(nyckel(d[0]))
+                  if len(d) > 1 and d[1] and d[1] != '-':
+                      lev.add(nyckel(d[1]))
+              return art, lev
+
+
+          def kolla(csv_text, data_text):
+              fel, varn = [], []
+              rader = csv_text.lstrip('﻿').splitlines()
+              if not rader or rader[0].strip() != RUBRIK:
+                  fel.append(f"Rad 1: rubriken ska vara '{RUBRIK}'")
+              art, lev = artiklar_i_data_js(data_text)
+              if art is None:
+                  varn.append("Hittade ingen artikellista i data.js - artiklarna kontrolleras inte")
+              sedda, alt_till = {}, {}
+              for nr, rad in enumerate(rader[1:], start=2):
+                  if not rad.strip():
+                      continue
+                  d = [x.strip() for x in rad.split(';')]
+                  if len(d) != 4:
+                      fel.append(f"Rad {nr}: {len(d)} fält i stället för 4: {rad}")
+                      continue
+                  alt, artnr, av, datum = d
+                  if not alt or not artnr:
+                      fel.append(f"Rad {nr}: alternativt nummer eller artikelnummer saknas")
+                      continue
+                  if not nyckel(alt):
+                      fel.append(f"Rad {nr}: '{alt}' innehåller inga bokstäver eller siffror")
+                      continue
+                  try:
+                      if date.fromisoformat(datum) > date.today():
+                          varn.append(f"Rad {nr}: datumet {datum} ligger i framtiden")
+                  except ValueError:
+                      fel.append(f"Rad {nr}: datumet '{datum}' är inte ÅÅÅÅ-MM-DD")
+                  k = (nyckel(alt), nyckel(artnr))
+                  if k in sedda:
+                      fel.append(f"Rad {nr}: {alt} -> {artnr} finns redan på rad {sedda[k]}")
+                      continue
+                  sedda[k] = nr
+                  if nyckel(alt) == nyckel(artnr):
+                      fel.append(f"Rad {nr}: {alt} är samma som artikelnumret")
+                  tidigare = alt_till.setdefault(nyckel(alt), (artnr, nr))
+                  if nyckel(tidigare[0]) != nyckel(artnr):
+                      fel.append(f"Rad {nr}: {alt} pekar på {artnr}, men på rad {tidigare[1]} på {tidigare[0]} - samma nummer kan inte gå till två artiklar")
+                  if art is not None:
+                      if nyckel(artnr) not in art:
+                          varn.append(f"Rad {nr}: artikel {artnr} finns inte i lagret (data.js) - {alt} syns inte i appen")
+                      if nyckel(alt) in art or nyckel(alt) in lev:
+                          varn.append(f"Rad {nr}: {alt} är redan artikel- eller leverantörsnummer - läggs inte till i appen")
+              return fel, varn
+
+
+          def main():
+              csv_fil = sys.argv[1] if len(sys.argv) > 1 else 'alternativa_nummer.csv'
+              data_fil = sys.argv[2] if len(sys.argv) > 2 else 'data.js'
+              with open(csv_fil, encoding='utf-8-sig') as f:
+                  csv_text = f.read()
+              try:
+                  with open(data_fil, encoding='utf-8') as f:
+                      data_text = f.read()
+              except OSError:
+                  data_text = ''
+              fel, varn = kolla(csv_text, data_text)
+              antal = sum(1 for r in csv_text.lstrip('﻿').splitlines()[1:] if r.strip())
+              for v in varn:
+                  print(f"::warning file={csv_fil}::{v}")
+              for f in fel:
+                  print(f"::error file={csv_fil}::{f}")
+              print(f"{antal} rader, {len(fel)} fel, {len(varn)} varningar")
+              sys.exit(1 if fel else 0)
+
+
+          if __name__ == '__main__':
+              main()
