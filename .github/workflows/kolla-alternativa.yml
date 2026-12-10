@@ -1,0 +1,24 @@
+name: Kontrollera alternativa nummer
+
+# Körs när listan eller lagret (data.js) ändras. Fel (dubbletter, fel format, samma nummer till två artiklar)
+# ger röd körning och mejl från GitHub. Varningar (artikel som inte finns i lagret m.m.) syns i körningen.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'alternativa_nummer.csv'
+      - 'data.js'
+      - '.github/scripts/kolla_alternativa.py'
+      - '.github/workflows/kolla-alternativa.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  kolla:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 .github/scripts/kolla_alternativa.py alternativa_nummer.csv data.js
