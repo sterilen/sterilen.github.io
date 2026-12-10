@@ -58,12 +58,15 @@ async function las() {
   // datorerna: senaste loggrad per dator (alla datorer skriver till loggen), och vilken som är huvuddator (laddar upp webbsidorna)
   const sist = {};
   for (const x of logg.rader) { const t = x[0] + 'T' + x[1]; if (x[2] && (!sist[x[2]] || sist[x[2]] < t)) sist[x[2]] = t; }
+  // bara datorer som hörts av de senaste 7 dagarna; grön punkt = skrivit i loggen senaste timmen (igång), grå = inte nyligen
   const huvud = meta.datorer.length ? meta.datorer[0] : null;
-  const rader = Object.entries(sist).sort((a, b) => b[1].localeCompare(a[1]));
+  const nu = Date.now(), alder = t => (nu - new Date(t).getTime()) / 60000;
+  const rader = Object.entries(sist).filter(([, t]) => alder(t) <= 7 * 24 * 60).sort((a, b) => b[1].localeCompare(a[1]));
+  const punkt = t => `<span title="${alder(t) <= 60 ? 'igång' : 'inte hörts av senaste timmen'}" style="display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;background:${alder(t) <= 60 ? '#16a34a' : '#cbd5e1'}"></span>`;
   document.getElementById('datorer').innerHTML = rader.length ? '<table><tr><th>Dator</th><th>Senast i loggen</th><th>Roll</th></tr>' +
-    rader.map(([d, t]) => `<tr><td>${esc(d)}</td><td>${esc(sedan(t))}</td><td>${huvud && huvud.dator === d ? '<span class="pill gron">huvuddator</span> laddar upp webbsidorna, ' + esc(sedan(huvud.tid)) : ''}</td></tr>`).join('') + '</table>' +
-    '<p class="dim" style="font-size:13px;margin:8px 0 0">Huvuddatorn hämtar från Clockwork och lägger upp webbsidorna. De andra datorerna visar det den hämtat. Stängs huvuddatorn tar nästa dator som är igång över inom 50 minuter.</p>'
-    : 'Ingen dator har skrivit i loggen än.';
+    rader.map(([d, t]) => `<tr><td>${punkt(t)}${esc(d)}</td><td>${esc(sedan(t))}</td><td>${huvud && huvud.dator === d ? '<span class="pill gron">huvuddator</span> laddar upp webbsidorna, ' + esc(sedan(huvud.tid)) : ''}</td></tr>`).join('') + '</table>' +
+    '<p class="dim" style="font-size:13px;margin:8px 0 0">Datorer som skrivit i loggen de senaste 7 dagarna. Grön punkt: har skrivit i loggen den senaste timmen (igång). Grå: inte hörts av sedan dess (avstängd eller utan nät). Huvuddatorn hämtar från Clockwork och lägger upp webbsidorna. De andra datorerna visar det den hämtat. Stängs huvuddatorn tar nästa dator som är igång över inom 50 minuter.</p>'
+    : 'Ingen dator har skrivit i loggen de senaste 7 dagarna.';
 }
 document.getElementById('uppd').onclick = las;
 las();
