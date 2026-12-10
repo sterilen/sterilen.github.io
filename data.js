@@ -1,5 +1,5 @@
 // Skapad automatiskt av uppdatera_databas.py - ändra inte för hand.
-window.LAGER_UPPDATERAD = '2026-12-09 14:37';
+window.LAGER_UPPDATERAD = '2026-12-10 15:21';
 window.LAGER_CSV = `Artikelnummer;Leverantörsnummer;Produktnamn;Plats;Bulkplats;Bild;Alternativa
 100082;97122501-03;Röntgen Nefrostomi SÖS,ProcedurePak®;B-21-01-01;BPA-31
 100132;87470;Endotrakealtub SHILEY HI-LO ID 7.0mm;D-13-03-01
@@ -69,7 +69,7 @@ window.LAGER_CSV = `Artikelnummer;Leverantörsnummer;Produktnamn;Plats;Bulkplats
 103819;10026779;Spinalkanyl NRFit Sprotte 25G 120mm med40mm införare;D-08-02-01;;;051163-29A
 103826;4470046N;Spinalset NRFit kundanpassat 25G 88mm;D-02-02-01;BPA-08
 103828;15491050;Uppdragningskanyl NRFit trubbig tvärslipad 18Gx50mm;D-10-04-01
-103829;-;Uppdragningskanyl NRFit trubbig tvärslip;D-04-06-01;;;15291050
+103829;-;Uppdragningskanyl NRFit trubbig tvärslip;D-04-05-01;;;15291050
 103831;10027051;Propp NRFit lock hankoppling;D-22-01-01;;;15111001
 103837;4892610NR-01;Kanyl NRFit för perifer nervblockad injslang atr spets 20G 100mm;D-18-02-01
 103839;4892605NR-01;Kanyl NRFit för perifer nervblockad injslang atr spets 22G 50mm;D-10-05-01
@@ -648,7 +648,7 @@ window.LAGER_CSV = `Artikelnummer;Leverantörsnummer;Produktnamn;Plats;Bulkplats
 98546;IDE1000;Kantduk häftande 30x45cm m tejp transparent PE;E-15-02-01
 98569;10026808;Säkerhetsskalpell med handtag i plast rostfritt stål nr 15;G-29-05-02;;;PSF15
 98607;610900;Assistansbordspåse förstärkt 3-lagers 79x145cm;C-09-02-01;BF-04-04
-98719;-;Ultraljudsprobeskydd med klister på 18x3;D-04-05-01;;;ND-2502-SG
+98719;-;Ultraljudsprobeskydd med klister på 18x3;D-04-06-01;;;ND-2502-SG
 98748;3332-4G;Krok tvåfinger 14mm 4pk;G-03-01-01
 98771;9751002;Munstycke långt för koaxialkanal PulsedLavage längd 19cm;E-29-09-01
 98772;9750000;Nätdrift Pulsed Lavage;E-16-02-01;BD-08-02
@@ -1061,8 +1061,6 @@ A2811586;899108;Lap sug&spol set 5mm/45cm Dubbelspike;G-13-04-01;BG-05-03
 A2812219;1673BH;Sutur ej resorberbar monofil Ethilon 3-075cm blå fslx 36mm;Z-12-02-01
 A2818932;14679-02;Arteriell förslutningsdevice, StarCloseSE, Vascular Closure System;H-15-03-01
 A2818934;2078175;Ledare, .014 Guide Wire, 300cm, HT Command ES,HT Command 14;X-29-02-01
-A2818963;1012588;Ledare, .018 Guide Wire 195 CM, HT Connect,;X-29-03-02
-A2818969;1012589;Ledare, .018 Guide Wire 300 CM, HT Connect,;X-29-03-01
 A2819393;1014263-040;Ballongkat., OTW, 18mm, 5.0 mm x 40 mm x150 cm, Armada 18;H-26-02-01
 A2819402;1014254-150;Ballongkat., OTW, 18mm, 3.0 mm x 150 mmx 90 cm, Armada 18;H-24-03-01
 A2819403;1014265-040;Ballongkat., OTW, 18mm, 6.0 mm x 40 mm x150 cm, Armada 18;H-26-07-01
