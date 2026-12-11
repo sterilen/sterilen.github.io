@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Lagersök Info – Clockwork</title>
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="admin.css">
+<style>
+  .prick { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:8px; vertical-align:-1px; }
+  .forlopp { height:10px; border-radius:5px; background:var(--kant); overflow:hidden; margin:6px 0 2px; }
+  .forlopp > div { height:100%; border-radius:5px; background:var(--gron); }
+  .cwbakat td { vertical-align:middle; } .cwbakat td:last-child { width:45%; }
+</style>
+</head>
+<body>
+<div class="sida">
+  <div class="topp">
+    <div class="rubrik"><a class="tillbaka" href="info.html">← Alla sidor</a><h1>Clockwork</h1><small>Hur Lagersök Admin arbetar mot Clockwork: frågor, svarstider, fel och hämtningar</small></div>
+    <button id="uppd" type="button" class="sek">↻ Uppdatera</button>
+  </div>
+  <div class="status" id="cw_status"></div>
+  <div class="rad k4" id="cw_tal" style="margin-bottom:12px"></div>
+  <div class="kort gron"><h2>Hämtningarna just nu</h2><div class="under">Senaste lyckade hämtning per jobb. Grön: som väntat, gul: äldre än vanligt, röd: har stannat.</div><div id="cw_jobb" class="tom">Hämtar…</div></div>
+  <div class="rad k2">
+    <div class="kort diagram"><h3>Frågor per dag</h3><div class="under">alla datorer, senaste 14 dagarna (i dag ljusare)</div><div id="cw_dag" class="tom">–</div></div>
+    <div class="kort diagram"><h3>Frågor per timme</h3><div class="under">snitt per dag, senaste 7 dagarna</div><div id="cw_timme" class="tom">–</div></div>
+    <div class="kort varn diagram"><h3>Svarstid</h3><div class="under">Clockworks svarstid i snitt per dag (millisekunder); högsta står i rutan när man pekar</div><div id="cw_ms" class="tom">–</div></div>
+    <div class="kort rod diagram"><h3>Fel och utloggningar</h3><div class="under">misslyckade frågor plus gånger inloggningen gått ut, per dag</div><div id="cw_fel" class="tom">–</div></div>
+  </div>
+  <div class="rad k2">
+    <div class="kort"><h2>Frågor per sida i Clockwork</h2><div id="cw_sidor" class="tom">–</div></div>
+    <div class="kort"><h2>Frågor per dator</h2><div id="cw_datorer" class="tom">–</div></div>
+  </div>
+  <div class="rad k2">
+    <div class="kort lila"><h2>Arbetet bakåt till 1 augusti</h2><div id="cw_bakat" class="tom">–</div></div>
+    <div class="kort gron"><h2>Vad hämtningarna gav i dag</h2><div id="cw_nytta" class="tom">–</div></div>
+  </div>
+  <div class="kort"><h2>Byten av huvuddator</h2><div class="under">Den dator som hämtar från Clockwork. Byter om den stängs av eller inte når Clockwork.</div><div id="cw_huvud" class="tom">–</div></div>
+  <p class="dim" style="font-size:12px;margin:8px 0 0">Räknas av Lagersök Admin på varje dator när den frågar Clockwork; inga extra frågor görs för statistiken. Programmet bara läser i Clockwork.</p>
+</div>
+<script src="admin.js?v=20261211"></script>
+<script>
+testRad();
+document.querySelector('.tillbaka').href = lank('info.html');
+async function lasCw() {
+  const $ = id => document.getElementById(id);
+  let c = null;
+  try { c = await hamtaData('clockwork.json'); } catch (e) { c = null; }
+  if (!c) { $('cw_status').textContent = 'Clockwork-statistiken läggs upp av programmet på huvuddatorn (från nästa bygge).'; return; }
+  const dagar = c.dagar || {}, nycklar = [];
+  const idag = dagNyckel(new Date());
+  for (let i = 13; i >= 0; i--) nycklar.push(dagNyckel(new Date(Date.now() - i * 864e5)));
+  const D = k => dagar[k] || { n: 0, fel: 0, ms: 0, max: 0, inlogg: 0, utloggad: 0, sidor: {}, timmar: Array(24).fill(0), handelser: {} };
+  const vecka = nycklar.slice(-7), sum = (l, f) => l.reduce((a, k) => a + f(D(k)), 0);
+  const nIdag = D(idag).n, nV = sum(vecka, d => d.n), msIdag = D(idag).n ? Math.round(D(idag).ms / D(idag).n) : null;
+  const felV = sum(vecka, d => d.fel), andelFel = nV ? (felV / nV * 100) : 0;
+  const tal2 = (r, v, u, k) => `<div class="kort ${k || ''}" style="margin:0"><div class="stor">${esc(String(v))}</div><div class="under">${esc(r)}</div>${u ? `<div class="under">${u}</div>` : ''}</div>`;
+  $('cw_tal').innerHTML = tal2('frågor i dag', nIdag, 'snitt ' + Math.round(nV / 7) + ' per dag senaste veckan') +
+    tal2('frågor senaste 7 dagarna', nV, String(nV ? Math.round(nV / 7 / 24 * 10) / 10 : 0).replace('.', ',') + ' i timmen i snitt', 'gron') +
+    tal2('svarstid i dag', msIdag == null ? '–' : msIdag + ' ms', 'högst ' + (D(idag).max || 0) + ' ms', 'varn') +
+    tal2('misslyckade frågor, 7 dagar', felV, andelFel.toFixed(1).replace('.', ',') + ' % av frågorna', felV ? 'rod' : '');
+  // hälsa per jobb
+  const nu = Date.now(), tim = t => t ? (nu - new Date(t).getTime()) / 36e5 : Infinity;
+  const grans = { 'som beställningarna': [1, 6], 'var 15:e minut vardagar 07–16': [1, 6], 'en gång per natt och vid veckomejlet': [30, 72],
+    'när fliken uppdateras': [30, 96], 'vardagar efter 21': [30, 80], 'kvällar och nätter': [30, 72], 'kvällar, nätter och helger': [72, 200] };
+  $('cw_jobb').className = ''; $('cw_jobb').innerHTML = '<table><tr><th>Jobb</th><th>Senast</th><th>Hur ofta</th></tr>' + (c.jobb || []).map(j => {
+    const [g, r] = grans[j.takt] || [24, 72], h = tim(j.senast), farg = h <= g ? 'var(--gron)' : h <= r ? 'var(--varn)' : 'var(--rod)';
+    return `<tr><td><span class="prick" style="background:${farg}"></span>${esc(j.namn)}</td><td>${j.senast ? esc(sedan(j.senast)) : '<span class="dim">aldrig</span>'}</td><td class="dim">${esc(j.takt)}</td></tr>`; }).join('') + '</table>';
+  // diagram
+  const et = k => k.slice(8) + '/' + String(+k.slice(5, 7));
+  staplar($('cw_dag'), nycklar.map(k => [et(k), D(k).n]), 'var(--bla)', 'frågor');
+  const timmar = Array(24).fill(0); vecka.forEach(k => D(k).timmar.forEach((x, i) => timmar[i] += x));
+  staplar($('cw_timme'), timmar.map((x, i) => [String(i).padStart(2, '0'), Math.round(x / 7 * 10) / 10]), '#0e7490', 'frågor per dag', false);
+  staplar($('cw_ms'), nycklar.map(k => [et(k), D(k).n ? Math.round(D(k).ms / D(k).n) : 0]), '#d97706', 'ms i snitt');
+  staplar($('cw_fel'), nycklar.map(k => [et(k), D(k).fel + D(k).utloggad]), 'var(--rod)', 'fel och utloggningar');
+  // per sida
+  const sidor = {}; vecka.forEach(k => Object.entries(D(k).sidor).forEach(([n, x]) => sidor[n] = (sidor[n] || 0) + x));
+  const sIdag = D(idag).sidor;
+  const sl = Object.entries(sidor).sort((a, b) => b[1] - a[1]);
+  $('cw_sidor').className = ''; $('cw_sidor').innerHTML = sl.length ? '<table><tr><th>Sida</th><th class="num">I dag</th><th class="num">7 dagar</th><th class="num">Andel</th></tr>' +
+    sl.map(([n, x]) => `<tr><td>${esc(n)}</td><td class="num">${sIdag[n] || 0}</td><td class="num">${x}</td><td class="num">${Math.round(x / nV * 100)} %</td></tr>`).join('') + '</table>' : 'Inga frågor senaste veckan.';
+  const dl = (c.datorer || []).filter(d => d.vecka).sort((a, b) => b.vecka - a.vecka);
+  $('cw_datorer').className = ''; $('cw_datorer').innerHTML = dl.length ? '<table><tr><th>Dator</th><th class="num">I dag</th><th class="num">7 dagar</th><th>Senaste fel</th></tr>' +
+    dl.map(d => `<tr><td>${esc(d.dator)}</td><td class="num">${d.idag}</td><td class="num">${d.vecka}</td><td class="dim">${d.senast_fel ? esc(sedan(d.senast_fel[0]) + ': ' + d.senast_fel[1]) : '–'}</td></tr>`).join('') + '</table>' : 'Ingen dator har frågat Clockwork senaste veckan.';
+  // bakåt
+  const b = c.bakat || {}, rad = (n, kvar, tot, enh) => {
+    if (kvar == null || !tot) return `<tr><td>${n}</td><td class="dim">okänt</td><td></td></tr>`;
+    const p = Math.round((tot - kvar) / tot * 100);
+    return `<tr><td>${n}</td><td>${kvar ? kvar + ' ' + enh + ' kvar' : '<b>klart</b>'}</td><td><div class="forlopp"><div style="width:${p}%"></div></div><span class="dim" style="font-size:12px">${p} % av ${tot} ${enh}</span></td></tr>`; };
+  $('cw_bakat').className = ''; $('cw_bakat').innerHTML = '<table class="cwbakat">' + rad('Beställningar (dagslistor)', b.dagar_kvar, b.dagar_tot, 'dagar') +
+    rad('Mottagna (Spåra ankomst)', b.veckor_kvar, b.veckor_tot, 'veckor') + rad('PCI/PACE: sändningstid och inköpare', b.pci_kvar, b.pci_tot, 'beställningar') + '</table>' +
+    '<p class="dim" style="font-size:12px;margin:8px 0 0">Görs kvällar, nätter och helger, lite i taget, så att Clockwork inte belastas på dagtid.</p>';
+  const i = c.idag || {}, h = D(idag);
+  $('cw_nytta').className = ''; $('cw_nytta').innerHTML = '<table>' +
+    `<tr><td>Nya beställningar upptäckta</td><td class="num"><b>${i.nya_order ?? 0}</b></td></tr>` +
+    `<tr><td>Beställningar som bytt status</td><td class="num"><b>${i.statusbyten ?? 0}</b></td></tr>` +
+    `<tr><td>Kollin ankomna till varumottagningen</td><td class="num"><b>${i.kollin ?? '–'}</b></td></tr>` +
+    `<tr><td>Restade artiklar just nu</td><td class="num"><b>${i.restorder ?? '–'}</b></td></tr>` +
+    `<tr><td>Inloggningar i Clockwork</td><td class="num"><b>${h.inlogg + h.utloggad}</b>${h.utloggad ? ` <span class="dim">(${h.utloggad} efter utloggning)</span>` : ''}</td></tr></table>`;
+  const hv = (c.huvuddator || []).slice().reverse();
+  $('cw_huvud').className = ''; $('cw_huvud').innerHTML = hv.length ? '<table><tr><th>Tid</th><th>Dator</th><th>Vad hände</th></tr>' +
+    hv.map(x => `<tr><td class="num">${esc(x[0].slice(5))} ${esc(x[1].slice(0, 5))}</td><td>${esc(x[2])}</td><td>${esc(x[3])}</td></tr>`).join('') + '</table>' : 'Inga byten i loggen.';
+  $('cw_status').textContent = c.skapad ? 'Clockwork-statistiken sammanställd ' + sedan(c.skapad) + '.' : '';
+}
+document.getElementById('uppd').onclick = lasCw;
+lasCw();
+</script>
+</body>
+</html>
