@@ -49,7 +49,7 @@
   <div class="kort"><h2>Byten av huvuddator</h2><div class="under">Den dator som hämtar från Clockwork. Byter om den stängs av eller inte når Clockwork.</div><div id="cw_huvud" class="tom">–</div></div>
   <p class="dim" style="font-size:12px;margin:8px 0 0">Räknas av Lagersök Admin på varje dator när den frågar Clockwork; inga extra frågor görs för statistiken. Programmet bara läser i Clockwork.</p>
 </div>
-<script src="admin.js?v=20261209"></script>
+<script src="admin.js?v=20261211"></script>
 <script>
 testRad();
 document.querySelector('.tillbaka').href = lank('info.html');
@@ -124,7 +124,7 @@ async function lasCw() {
   const et = k => k.slice(8) + '/' + String(+k.slice(5, 7));
   staplar($('cw_dag'), nycklar.map(k => [et(k), D(k).n]), 'var(--bla)', 'frågor');
   const timmar = Array(24).fill(0); vecka.forEach(k => D(k).timmar.forEach((x, i) => timmar[i] += x));
-  staplar($('cw_timme'), timmar.map((x, i) => [String(i).padStart(2, '0'), Math.round(x / 7 * 10) / 10]), '#0e7490', 'frågor per dag');
+  staplar($('cw_timme'), timmar.map((x, i) => [String(i).padStart(2, '0'), Math.round(x / 7 * 10) / 10]), '#0e7490', 'frågor per dag', false);
   staplar($('cw_ms'), nycklar.map(k => [et(k), D(k).n ? Math.round(D(k).ms / D(k).n) : 0]), '#d97706', 'ms i snitt');
   staplar($('cw_fel'), nycklar.map(k => [et(k), D(k).fel + D(k).utloggad]), 'var(--rod)', 'fel och utloggningar');
   // per sida
