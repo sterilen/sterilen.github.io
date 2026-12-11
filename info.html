@@ -70,6 +70,7 @@ a.ruta.rod { border-top-color:var(--rod); } a.ruta.gron { border-top-color:var(-
     <div class="kort gron diagram"><h3>Etiketter utskrivna</h3><div class="under">senaste 12 veckorna, pågående vecka ljusare</div><div id="d_et" class="tom">Hämtar…</div></div>
     <div class="kort diagram"><h3>Beställningar hanterade</h3><div class="under">följesedlar med utskrivna etiketter</div><div id="d_so" class="tom">Hämtar…</div></div>
     <div class="kort lila diagram"><h3>Påfyllda artiklar</h3><div class="under">enligt Clockwork</div><div id="d_paf" class="tom">Hämtar…</div></div>
+    <div class="kort varn diagram"><h3>Levererade i tid</h3><div class="under">andel av veckans levererade beställningar (lager 3350) som kom senast förväntat datum</div><div id="d_itid" class="tom">Hämtar…</div></div>
   </div>
 
   <div class="kort" id="rapportkort">
@@ -159,6 +160,10 @@ async function las() {
   else $('d_mott').textContent = 'Läggs upp av programmet på en dator på sjukhuset.';
   if (paf && Object.keys(paf).length) staplar($('d_paf'), iVecka(0, v => Object.entries(paf).filter(([d]) => d >= v.fran && d <= v.till).reduce((a, [, x]) => a + (x.artiklar || 0), 0)), 'var(--lila)', 'artiklar');
   else $('d_paf').textContent = 'Ingen påfyllning från Clockwork än.';
+  if (lev) {
+    const itid = v => { const l = lev.order.filter(o => o[5] && o[5] >= v.fran && o[5] <= v.till && o[6] != null); return l.length ? Math.round(l.filter(o => !o[7]).length / l.length * 100) : 0; };
+    staplar($('d_itid'), iVecka(0, itid), '#d97706', '% i tid');
+  } else $('d_itid').textContent = 'Läggs upp av programmet på en dator på sjukhuset.';
 
   // ---- månadsrapport
   const sel = $('manad'), nu = new Date(), gammal = sel.value;
