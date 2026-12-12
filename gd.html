@@ -29,11 +29,11 @@
     <div class="kort gron diagram"><h3>GD per vecka</h3><div class="under">senaste 26 veckorna</div><div id="gd_vecka" class="tom">–</div></div>
     <div class="kort lila diagram"><h3>GD per månad</h3><div class="under">2026</div><div id="gd_manad" class="tom">–</div></div>
     <div class="kort varn diagram"><h3>Per veckodag</h3><div class="under">snitt per dag, senaste 12 veckorna</div><div id="gd_vd" class="tom">–</div></div>
-    <div class="kort diagram"><h3>Per avdelning</h3><div class="under">i år</div><div id="gd_avd" class="tom">–</div></div>
+    <div class="kort diagram"><h3>Per debiterad avdelning</h3><div class="under">i år</div><div id="gd_avd" class="tom">–</div></div>
   </div>
-  <div class="kort"><h2>Per avdelning</h2><div id="gd_avdtab" class="tom">–</div></div>
+  <div class="kort"><h2>Per debiterad avdelning</h2><div class="under">Avdelningen som debiteras, enligt GD-namnet (Kir, Uro, KK, DKC, ORT, Hand, Angio).</div><div id="gd_avdtab" class="tom">–</div></div>
   <div class="kort lila"><h2>Inläsningen bakåt</h2><div id="gd_bakat" class="tom">–</div></div>
-  <p class="dim" style="font-size:12px;margin:8px 0 0">En GD är en sammansättning av artiklar som debiteras på plocklistan, oftast en per operation. Siffran är antal plockade GD (en rad med antal 3 räknas som 3), inte antal operationer. Datumet är dagen GD:n debiterades. De senaste 7 dagarna läses med restorderhämtningen; äldre dagar läses kvällar, nätter och helger.</p>
+  <p class="dim" style="font-size:12px;margin:8px 0 0">En GD är en sammansättning av artiklar som debiteras på plocklistan. Siffran är antal plockade GD (en rad med antal 3 räknas som 3). Datumet är dagen GD:n debiterades. De senaste 7 dagarna läses med restorderhämtningen; äldre dagar läses kvällar, nätter och helger.</p>
 </div>
 <script src="admin.js?v=20261212"></script>
 <script>
@@ -100,7 +100,7 @@ async function lasGd() {
   }
   const al = Object.entries(avd).filter(([, x]) => x.ar).sort((a, b) => b[1].ar - a[1].ar), totAr = al.reduce((s, [, x]) => s + x.ar, 0);
   staplar($('gd_avd'), al.map(([n, x]) => [n.slice(0, 6), x.ar]), 'var(--bla)', 'GD i år', false);
-  $('gd_avdtab').className = ''; $('gd_avdtab').innerHTML = al.length ? '<div class="rull"><table><tr><th>Avdelning</th><th class="num">Denna månad</th><th class="num dolj-smal">Förra månaden</th><th class="num">I år</th><th class="dolj-smal" style="width:30%">Andel i år</th></tr>' +
+  $('gd_avdtab').className = ''; $('gd_avdtab').innerHTML = al.length ? '<div class="rull"><table><tr><th>Debiteras</th><th class="num">Denna månad</th><th class="num dolj-smal">Förra månaden</th><th class="num">I år</th><th class="dolj-smal" style="width:30%">Andel i år</th></tr>' +
     al.map(([n, x]) => `<tr><td>${esc(n)}</td><td class="num">${fmt(x.man)}</td><td class="num dolj-smal">${fmt(x.fm)}</td><td class="num"><b>${fmt(x.ar)}</b></td><td class="dolj-smal"><div class="stapel" style="width:${Math.round(x.ar / totAr * 100)}%"></div><span class="dim" style="font-size:12px">${Math.round(x.ar / totAr * 100)} %</span></td></tr>`).join('') + '</table></div>' : 'Inga GD än.';
   // inläsningen bakåt
   const tot = Math.round((new Date(Date.now() - 864e5) - new Date(g.fran + 'T00:00')) / 864e5) + 1, p = tot ? Math.round((tot - g.kvar) / tot * 100) : 100;
