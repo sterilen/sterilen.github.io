@@ -1,5 +1,5 @@
 // Skapad automatiskt av uppdatera_databas.py - ändra inte för hand.
-window.LAGER_UPPDATERAD = '2026-12-11 05:50';
+window.LAGER_UPPDATERAD = '2026-12-12 05:52';
 window.LAGER_CSV = `Artikelnummer;Leverantörsnummer;Produktnamn;Plats;Bulkplats;Bild;Alternativa
 100082;97122501-03;Röntgen Nefrostomi SÖS,ProcedurePak®;B-21-01-01;BPA-31
 100132;87470;Endotrakealtub SHILEY HI-LO ID 7.0mm;D-13-03-01
@@ -185,7 +185,7 @@ window.LAGER_CSV = `Artikelnummer;Leverantörsnummer;Produktnamn;Plats;Bulkplats
 107971;-;Injektionskanyl 22G 0,7x50mm svart;D-26-04-01;;;10027461
 107988;900284;Injektionskanyl KD-FINE 23G 0,6x25mm blå;D-26-04-02
 107992;-;Injektionskanyl KD-FINE 27G 0,4x20mm grå;D-24-07-01;;;900727
-108004;-;Uppdragningskanyl trubbig/tvärslipad uta;D-17-01-01;BD-02-04;;110023
+108004;110023;Uppdragningskanyl trubbig/tvärslipad uta;D-17-01-01;BD-02-04
 108017;-;Infusionskran 3-vägs evercare 100cm slan;D-27-03-01;BD-05-04;;71.4841|10625
 108031;-;Spruta injektion förfylld 20ml NaCl dubb;G-29-07-01;BG-06-01;;10040007|90325
 108043;-;Spruta injektion Luer Lock 3-komp Bluebi;G-11-05-02;;;792101|21IN-0103000012
@@ -648,7 +648,7 @@ window.LAGER_CSV = `Artikelnummer;Leverantörsnummer;Produktnamn;Plats;Bulkplats
 98546;IDE1000;Kantduk häftande 30x45cm m tejp transparent PE;E-15-02-01
 98569;10026808;Säkerhetsskalpell med handtag i plast rostfritt stål nr 15;G-29-05-02;;;PSF15
 98607;610900;Assistansbordspåse förstärkt 3-lagers 79x145cm;C-09-02-01;BF-04-04
-98719;-;Ultraljudsprobeskydd med klister på 18x3;D-04-06-01;;;ND-2502-SG
+98719;ND-2502-SG;Ultraljudsprobeskydd med klister på 18x3;D-04-06-01
 98748;3332-4G;Krok tvåfinger 14mm 4pk;G-03-01-01
 98771;9751002;Munstycke långt för koaxialkanal PulsedLavage längd 19cm;E-29-09-01
 98772;9750000;Nätdrift Pulsed Lavage;E-16-02-01;BD-08-02
