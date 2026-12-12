@@ -12,6 +12,13 @@
   .forlopp { height:10px; border-radius:5px; background:var(--kant); overflow:hidden; margin:6px 0 2px; }
   .forlopp > div { height:100%; border-radius:5px; background:var(--gron); }
   .cwbakat td { vertical-align:middle; } .cwbakat td:last-child { width:45%; }
+  .rull { overflow-x:auto; -webkit-overflow-scrolling:touch; }
+  .fel2 { display:block; font-size:12px; color:var(--dim); margin-top:2px; }
+  @media (max-width:640px) {
+    .dolj-smal { display:none; }
+    table { font-size:13px; } th, td { padding:6px 6px; }
+    .cwbakat td:last-child { width:40%; }
+  }
 </style>
 </head>
 <body>
@@ -44,21 +51,21 @@
     <div class="kort gron"><h2>Vad hämtningarna gav i dag</h2><div id="cw_nytta" class="tom">–</div></div>
   </div>
   <div class="kort lila"><h2>Schema</h2><div class="under">När programmet frågar Clockwork och laddar upp webben. Det mesta görs av huvuddatorn.</div>
-    <table>
-      <tr><th>När</th><th>Vad</th><th>Clockwork</th></tr>
-      <tr><td>Vardagar 07–16</td><td>Beställningar, restorder och varumottagningen var 15:e minut</td><td>ja</td></tr>
-      <tr><td>Vardagar 16–21</td><td>Samma, var 30:e minut</td><td>ja</td></tr>
-      <tr><td>Helger 07–21</td><td>Samma, varannan timme</td><td>ja</td></tr>
-      <tr><td>Nätter 21–07</td><td>Samma, en gång i timmen</td><td>ja</td></tr>
-      <tr><td>Vardagar efter 21</td><td>PCI/PACE: dagens beställningar och när de skickades</td><td>ja</td></tr>
-      <tr><td>Kvällar, nätter och helger</td><td>Arbetet bakåt (dagslistor, mottagna, PCI/PACE: 40 åt gången) och artikelhistorik (högst 150 åt gången)</td><td>ja</td></tr>
-      <tr><td>En gång per natt 01–05</td><td>Leveransbevakningens lager (3107, 3354, 3355, 3568) läses om</td><td>ja</td></tr>
-      <tr><td>06.30</td><td>Den dagliga databasuppdateringen (klockslaget ställs i programmet)</td><td>ja</td></tr>
-      <tr><td>Måndag morgon</td><td>Veckomejlet med leveransbevakningen</td><td>ja</td></tr>
-      <tr><td>07–21 var 15:e minut, annars varje timme</td><td>Webbsidorna laddas upp (bara det som ändrats)</td><td>nej</td></tr>
-      <tr><td>Natten 02–05</td><td>Byte till nytt bygge om ett finns i den gemensamma mappen</td><td>nej</td></tr>
-      <tr><td>Vardagar ca 04.40, söndagar ca 04.20</td><td>MediCarrier-följesedlar ur Gmail (och rensning)</td><td>nej</td></tr>
-    </table></div>
+    <div class="rull"><table>
+      <tr><th>När</th><th>Vad</th><th class="dolj-smal">Clockwork</th></tr>
+      <tr><td>Vardagar 07–16</td><td>Beställningar, restorder och varumottagningen var 15:e minut</td><td class="dolj-smal">ja</td></tr>
+      <tr><td>Vardagar 16–21</td><td>Samma, var 30:e minut</td><td class="dolj-smal">ja</td></tr>
+      <tr><td>Helger 07–21</td><td>Samma, varannan timme</td><td class="dolj-smal">ja</td></tr>
+      <tr><td>Nätter 21–07</td><td>Samma, en gång i timmen</td><td class="dolj-smal">ja</td></tr>
+      <tr><td>Vardagar efter 21</td><td>PCI/PACE: dagens beställningar och när de skickades</td><td class="dolj-smal">ja</td></tr>
+      <tr><td>Kvällar, nätter och helger</td><td>Arbetet bakåt (dagslistor, mottagna, PCI/PACE: 40 åt gången) och artikelhistorik (högst 150 åt gången)</td><td class="dolj-smal">ja</td></tr>
+      <tr><td>En gång per natt 01–05</td><td>Leveransbevakningens lager (3107, 3354, 3355, 3568) läses om</td><td class="dolj-smal">ja</td></tr>
+      <tr><td>06.30</td><td>Den dagliga databasuppdateringen (klockslaget ställs i programmet)</td><td class="dolj-smal">ja</td></tr>
+      <tr><td>Måndag morgon</td><td>Veckomejlet med leveransbevakningen</td><td class="dolj-smal">ja</td></tr>
+      <tr><td>07–21 var 15:e minut, annars varje timme</td><td>Webbsidorna laddas upp (bara det som ändrats)</td><td class="dolj-smal">nej</td></tr>
+      <tr><td>Natten 02–05</td><td>Byte till nytt bygge om ett finns i den gemensamma mappen</td><td class="dolj-smal">nej</td></tr>
+      <tr><td>Vardagar ca 04.40, söndagar ca 04.20</td><td>MediCarrier-följesedlar ur Gmail (och rensning)</td><td class="dolj-smal">nej</td></tr>
+    </table></div></div>
   <div class="kort"><h2>Byten av huvuddator</h2><div class="under">Den dator som hämtar från Clockwork. Byter om den stängs av eller inte når Clockwork.</div><div id="cw_huvud" class="tom">–</div></div>
   <p class="dim" style="font-size:12px;margin:8px 0 0">Räknas av Lagersök Admin på varje dator när den frågar Clockwork; inga extra frågor görs för statistiken. Programmet bara läser i Clockwork.</p>
 </div>
@@ -94,9 +101,9 @@ async function lasCw() {
   const nu = Date.now(), tim = t => t ? (nu - new Date(t).getTime()) / 36e5 : Infinity;
   const grans = { 'som beställningarna': [1, 6], 'var 15:e minut vardagar 07–16': [1, 6], 'en gång per natt och vid veckomejlet': [30, 72],
     'när fliken uppdateras': [30, 96], 'vardagar efter 21': [30, 80], 'kvällar och nätter': [30, 72], 'kvällar, nätter och helger': [72, 200] };
-  $('cw_jobb').className = ''; $('cw_jobb').innerHTML = '<table><tr><th>Jobb</th><th>Senast</th><th>Hur ofta</th></tr>' + (c.jobb || []).map(j => {
+  $('cw_jobb').className = ''; $('cw_jobb').innerHTML = '<div class="rull"><table><tr><th>Jobb</th><th>Senast</th><th class="dolj-smal">Hur ofta</th></tr>' + (c.jobb || []).map(j => {
     const [g, r] = grans[j.takt] || [24, 72], h = tim(j.senast), farg = h <= g ? 'var(--gron)' : h <= r ? 'var(--varn)' : 'var(--rod)';
-    return `<tr><td><span class="prick" style="background:${farg}"></span>${esc(j.namn)}</td><td>${j.senast ? esc(sedan(j.senast)) : '<span class="dim">aldrig</span>'}</td><td class="dim">${esc(j.takt)}</td></tr>`; }).join('') + '</table>';
+    return `<tr><td><span class="prick" style="background:${farg}"></span>${esc(j.namn)}</td><td>${j.senast ? esc(sedan(j.senast)) : '<span class="dim">aldrig</span>'}</td><td class="dim dolj-smal">${esc(j.takt)}</td></tr>`; }).join('') + '</table></div>';
   // diagram
   const et = k => k.slice(8) + '/' + String(+k.slice(5, 7));
   staplar($('cw_dag'), nycklar.map(k => [et(k), D(k).n]), 'var(--bla)', 'frågor');
@@ -111,20 +118,20 @@ async function lasCw() {
   nycklar.forEach(k => { const w = (new Date(k + 'T12:00').getDay() + 6) % 7; vdSum[w] += D(k).n; vdAnt[w]++; });
   staplar($('cw_vd'), vdNamn.map((n, w) => [n, vdAnt[w] ? Math.round(vdSum[w] / vdAnt[w]) : 0]), 'var(--bla)', 'frågor i snitt', false);
   const lang = (a, b) => { const m = Math.round((new Date(b) - new Date(a)) / 60000); return m < 1 ? 'under en minut' : m < 60 ? m + ' min' : Math.floor(m / 60) + ' h ' + (m % 60) + ' min'; };
-  $('cw_avbrott').className = ''; $('cw_avbrott').innerHTML = avb.length ? '<table><tr><th>Från</th><th>Till</th><th>Längd</th><th class="num">Misslyckade frågor</th><th>Dator</th></tr>' +
-    avb.map(a => `<tr><td>${esc(a[0].replace('T', ' ').slice(5, 16))}</td><td>${esc(a[1].replace('T', ' ').slice(5, 16))}</td><td>${lang(a[0], a[1])}</td><td class="num">${a[2]}</td><td>${esc(a[3])}</td></tr>`).join('') + '</table>'
+  $('cw_avbrott').className = ''; $('cw_avbrott').innerHTML = avb.length ? '<div class="rull"><table><tr><th>Från</th><th class="dolj-smal">Till</th><th>Längd</th><th class="num">Fel</th><th class="dolj-smal">Dator</th></tr>' +
+    avb.map(a => `<tr><td>${esc(a[0].replace('T', ' ').slice(5, 16))}</td><td class="dolj-smal">${esc(a[1].replace('T', ' ').slice(5, 16))}</td><td>${lang(a[0], a[1])}</td><td class="num">${a[2]}</td><td class="dolj-smal">${esc(a[3])}</td></tr>`).join('') + '</table></div>'
     : 'Inga avbrott: Clockwork har svarat på alla frågor.';
   // per sida
   const sidor = {}; vecka.forEach(k => Object.entries(D(k).sidor).forEach(([n, x]) => sidor[n] = (sidor[n] || 0) + x));
   const sIdag = D(idag).sidor;
   const sl = Object.entries(sidor).sort((a, b) => b[1] - a[1]);
   const sms = {}; vecka.forEach(k => Object.entries(D(k).sidms || {}).forEach(([n, x]) => sms[n] = (sms[n] || 0) + x));
-  $('cw_sidor').className = ''; $('cw_sidor').innerHTML = sl.length ? '<table><tr><th>Sida</th><th class="num">I dag</th><th class="num">7 dagar</th><th class="num">Andel</th><th class="num">Svarstid</th></tr>' +
-    sl.map(([n, x]) => `<tr><td>${esc(n)}</td><td class="num">${sIdag[n] || 0}</td><td class="num">${x}</td><td class="num">${Math.round(x / nV * 100)} %</td><td class="num">${sms[n] ? Math.round(sms[n] / x) + ' ms' : '–'}</td></tr>`).join('') + '</table>' +
-    '<p class="dim" style="font-size:12px;margin:8px 0 0">Svarstid: snitt senaste 7 dagarna.</p>' : 'Inga frågor senaste veckan.';
+  $('cw_sidor').className = ''; $('cw_sidor').innerHTML = sl.length ? '<div class="rull"><table><tr><th>Sida</th><th class="num">I dag</th><th class="num">7 d</th><th class="num dolj-smal">Andel</th><th class="num">Svar</th></tr>' +
+    sl.map(([n, x]) => `<tr><td>${esc(n)}</td><td class="num">${sIdag[n] || 0}</td><td class="num">${x}</td><td class="num dolj-smal">${Math.round(x / nV * 100)} %</td><td class="num">${sms[n] ? Math.round(sms[n] / x) + ' ms' : '–'}</td></tr>`).join('') + '</table></div>' +
+    '<p class="dim" style="font-size:12px;margin:8px 0 0">7 d: senaste 7 dagarna. Svar: svarstid i snitt senaste 7 dagarna.</p>' : 'Inga frågor senaste veckan.';
   const dl = (c.datorer || []).filter(d => d.vecka).sort((a, b) => b.vecka - a.vecka);
-  $('cw_datorer').className = ''; $('cw_datorer').innerHTML = dl.length ? '<table><tr><th>Dator</th><th class="num">I dag</th><th class="num">7 dagar</th><th>Senaste fel</th></tr>' +
-    dl.map(d => `<tr><td>${esc(d.dator)}</td><td class="num">${d.idag}</td><td class="num">${d.vecka}</td><td class="dim">${d.senast_fel ? esc(sedan(d.senast_fel[0]) + ': ' + d.senast_fel[1]) : '–'}</td></tr>`).join('') + '</table>' : 'Ingen dator har frågat Clockwork senaste veckan.';
+  $('cw_datorer').className = ''; $('cw_datorer').innerHTML = dl.length ? '<div class="rull"><table><tr><th>Dator</th><th class="num">I dag</th><th class="num">7 d</th></tr>' +
+    dl.map(d => `<tr><td>${esc(d.dator)}${d.senast_fel ? `<span class="fel2">Senaste fel ${esc(sedan(d.senast_fel[0]))}: ${esc(d.senast_fel[1])}</span>` : ''}</td><td class="num">${d.idag}</td><td class="num">${d.vecka}</td></tr>`).join('') + '</table></div>' : 'Ingen dator har frågat Clockwork senaste veckan.';
   // bakåt
   const b = c.bakat || {}, rad = (n, kvar, tot, enh) => {
     if (kvar == null || !tot) return `<tr><td>${n}</td><td class="dim">okänt</td><td></td></tr>`;
@@ -141,8 +148,8 @@ async function lasCw() {
     `<tr><td>Restade artiklar just nu</td><td class="num"><b>${i.restorder ?? '–'}</b></td></tr>` +
     `<tr><td>Inloggningar i Clockwork</td><td class="num"><b>${h.inlogg + h.utloggad}</b>${h.utloggad ? ` <span class="dim">(${h.utloggad} efter utloggning)</span>` : ''}</td></tr></table>`;
   const hv = (c.huvuddator || []).slice().reverse();
-  $('cw_huvud').className = ''; $('cw_huvud').innerHTML = hv.length ? '<table><tr><th>Tid</th><th>Dator</th><th>Vad hände</th></tr>' +
-    hv.map(x => `<tr><td class="num">${esc(x[0].slice(5))} ${esc(x[1].slice(0, 5))}</td><td>${esc(x[2])}</td><td>${esc(x[3])}</td></tr>`).join('') + '</table>' : 'Inga byten i loggen.';
+  $('cw_huvud').className = ''; $('cw_huvud').innerHTML = hv.length ? '<div class="rull"><table><tr><th>Tid</th><th>Dator</th><th class="dolj-smal">Vad hände</th></tr>' +
+    hv.map(x => `<tr><td class="num">${esc(x[0].slice(5))} ${esc(x[1].slice(0, 5))}</td><td>${esc(x[2])}</td><td class="dolj-smal">${esc(x[3])}</td></tr>`).join('') + '</table></div>' : 'Inga byten i loggen.';
   $('cw_status').textContent = c.skapad ? 'Clockwork-statistiken sammanställd ' + sedan(c.skapad) + '.' : '';
 }
 document.getElementById('uppd').onclick = lasCw;
