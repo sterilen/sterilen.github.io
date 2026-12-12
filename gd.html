@@ -39,7 +39,7 @@
 <script>
 testRad();
 document.querySelector('.tillbaka').href = lank('info.html');
-const AVD = [['Kir', 'Kirurgi'], ['Uro', 'Urologi'], ['KK', 'Kvinnokliniken'], ['DKC', 'DKC'], ['ORT', 'Ortopedi'], ['Hand', 'Handkirurgi'], ['Angio', 'Angio']];
+const AVD = [['Kir', 'Kirurgi'], ['Uro', 'Urologi'], ['KK', 'Gynekologi'], ['DKC', 'DKC'], ['ORT', 'Ortopedi'], ['Hand', 'Handkirurgi'], ['Angio', 'Angio']];
 function avdelning(namn) {
   const f = String(namn || '').trim().split(/\s+/)[0].toLowerCase();
   const a = AVD.find(([k]) => k.toLowerCase() === f);
