@@ -73,6 +73,7 @@ a.ruta.rod { border-top-color:var(--rod); } a.ruta.gron { border-top-color:var(-
     <div class="kort diagram"><h3>Beställningar hanterade</h3><div class="under">följesedlar med utskrivna etiketter</div><div id="d_so" class="tom">Hämtar…</div></div>
     <div class="kort lila diagram"><h3>Påfyllda artiklar</h3><div class="under">enligt Clockwork</div><div id="d_paf" class="tom">Hämtar…</div></div>
     <div class="kort varn diagram"><h3>Levererade i tid</h3><div class="under">andel av veckans levererade beställningar (lager 3350) som kom senast förväntat datum</div><div id="d_itid" class="tom">Hämtar…</div></div>
+    <div class="kort diagram" style="border-top-color:#be185d"><h3>Grunddukningar</h3><div class="under">plockade grunddukningar (GD) enligt plocklistorna</div><div id="d_gd" class="tom">Hämtar…</div></div>
   </div>
 
   <div class="kort" id="rapportkort">
@@ -98,7 +99,7 @@ function pil(nu, fore, battreUpp = true) {
 }
 const MAN = ['januari', 'februari', 'mars', 'april', 'maj', 'juni', 'juli', 'augusti', 'september', 'oktober', 'november', 'december'];
 let D = {};          // allt underlag
-// lagda/mottagna per dag räknas av programmet (samma som fliken STATISTIK, bakåt till 1 augusti); äldre underlag: orderna
+// lagda/mottagna per dag räknas av programmet (samma som fliken STATISTIK, bakåt till 1 januari); äldre underlag: orderna
 const summaDag = (m, f, t) => Object.entries(m).reduce((a, [d, n]) => a + (d >= f && d <= t ? n : 0), 0);
 function antalLagda(f, t) { const L = D.lev; if (!L) return 0; return L.lagda_dag ? summaDag(L.lagda_dag, f, t) : L.order.filter(o => o[2] === '3350' && o[3] && o[3] >= f && o[3] <= t).length; }
 function antalMott(f, t) { const L = D.lev; if (!L) return 0; return L.mottagna_dag ? summaDag(L.mottagna_dag, f, t) : L.order.filter(o => o[2] === '3350' && o[5] && o[5] >= f && o[5] <= t).length; }
@@ -175,6 +176,8 @@ async function las() {
     const itid = v => { const l = lev.order.filter(o => o[5] && o[5] >= v.fran && o[5] <= v.till && o[6] != null); return l.length ? Math.round(l.filter(o => !o[7]).length / l.length * 100) : 0; };
     staplar($('d_itid'), iVecka(0, itid), '#d97706', '% i tid');
   } else $('d_itid').textContent = 'Läggs upp av programmet på en dator på sjukhuset.';
+  if (gd && gd.dagar) staplar($('d_gd'), iVecka(0, v => Math.round(Object.entries(gd.dagar).filter(([d]) => d >= v.fran && d <= v.till).reduce((a, [, x]) => a + Object.values(x).reduce((b, c) => b + c, 0), 0))), '#be185d', 'grunddukningar');
+  else $('d_gd').textContent = 'Läggs upp av programmet på huvuddatorn.';
 
   // ---- månadsrapport
   const sel = $('manad'), nu = new Date(), gammal = sel.value;

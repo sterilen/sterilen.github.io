@@ -47,7 +47,7 @@
     <div class="kort"><h2>Frågor per dator</h2><div id="cw_datorer" class="tom">–</div></div>
   </div>
   <div class="rad k2">
-    <div class="kort lila"><h2>Arbetet bakåt till 1 augusti</h2><div id="cw_bakat" class="tom">–</div></div>
+    <div class="kort lila"><h2>Arbetet bakåt</h2><div id="cw_bakat" class="tom">–</div></div>
     <div class="kort gron"><h2>Vad hämtningarna gav i dag</h2><div id="cw_nytta" class="tom">–</div></div>
   </div>
   <div class="kort lila"><h2>Schema</h2><div class="under">När programmet frågar Clockwork och laddar upp webben. Det mesta görs av huvuddatorn.</div>
@@ -58,9 +58,9 @@
       <tr><td>Helger 07–21</td><td>Samma, varannan timme</td><td class="dolj-smal">ja</td></tr>
       <tr><td>Nätter 21–07</td><td>Samma, en gång i timmen</td><td class="dolj-smal">ja</td></tr>
       <tr><td>Vardagar efter 21</td><td>PCI/PACE: dagens beställningar och när de skickades</td><td class="dolj-smal">ja</td></tr>
-      <tr><td>Kvällar, nätter och helger</td><td>Arbetet bakåt (dagslistor, mottagna, PCI/PACE: 40 åt gången) och artikelhistorik (högst 150 åt gången)</td><td class="dolj-smal">ja</td></tr>
+      <tr><td>Kvällar, nätter och helger</td><td>Arbetet bakåt (dagslistor, mottagna, PCI/PACE: 40 åt gången, grunddukningar: 2 dagars plocklistor åt gången) och artikelhistorik (högst 150 åt gången)</td><td class="dolj-smal">ja</td></tr>
       <tr><td>En gång per natt 01–05</td><td>Leveransbevakningens lager (3107, 3354, 3355, 3568) läses om</td><td class="dolj-smal">ja</td></tr>
-      <tr><td>06.30</td><td>Den dagliga databasuppdateringen (klockslaget ställs i programmet)</td><td class="dolj-smal">ja</td></tr>
+      <tr><td>06.30</td><td>Den dagliga databasuppdateringen (klockslaget ställs i programmet). Artiklarnas platser läses om en gång i veckan, en sjundedel per dag</td><td class="dolj-smal">ja</td></tr>
       <tr><td>Måndag morgon</td><td>Veckomejlet med leveransbevakningen</td><td class="dolj-smal">ja</td></tr>
       <tr><td>07–21 var 15:e minut, annars varje timme</td><td>Webbsidorna laddas upp (bara det som ändrats)</td><td class="dolj-smal">nej</td></tr>
       <tr><td>Natten 02–05</td><td>Byte till nytt bygge om ett finns i den gemensamma mappen</td><td class="dolj-smal">nej</td></tr>
@@ -137,8 +137,8 @@ async function lasCw() {
     if (kvar == null || !tot) return `<tr><td>${n}</td><td class="dim">okänt</td><td></td></tr>`;
     const p = Math.round((tot - kvar) / tot * 100);
     return `<tr><td>${n}</td><td>${kvar ? kvar + ' ' + enh + ' kvar' : '<b>klart</b>'}</td><td><div class="forlopp"><div style="width:${p}%"></div></div><span class="dim" style="font-size:12px">${p} % av ${tot} ${enh}</span></td></tr>`; };
-  $('cw_bakat').className = ''; $('cw_bakat').innerHTML = '<table class="cwbakat">' + rad('Beställningar (dagslistor)', b.dagar_kvar, b.dagar_tot, 'dagar') +
-    rad('Mottagna (Spåra ankomst)', b.veckor_kvar, b.veckor_tot, 'veckor') + rad('PCI/PACE: sändningstid och inköpare', b.pci_kvar, b.pci_tot, 'beställningar') + '</table>' +
+  $('cw_bakat').className = ''; $('cw_bakat').innerHTML = '<table class="cwbakat">' + rad('Beställningar (dagslistor), från 1 januari', b.dagar_kvar, b.dagar_tot, 'dagar') +
+    rad('Mottagna (Spåra ankomst), från 1 januari', b.veckor_kvar, b.veckor_tot, 'veckor') + rad('PCI/PACE: sändningstid och inköpare, från 1 augusti', b.pci_kvar, b.pci_tot, 'beställningar') + rad('Grunddukningar (plocklistor), från 1 januari', b.gd_kvar, b.gd_tot, 'dagar') + '</table>' +
     '<p class="dim" style="font-size:12px;margin:8px 0 0">Görs kvällar, nätter och helger, lite i taget, så att Clockwork inte belastas på dagtid.</p>';
   const i = c.idag || {}, h = D(idag);
   $('cw_nytta').className = ''; $('cw_nytta').innerHTML = '<table>' +
