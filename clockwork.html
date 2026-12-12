@@ -55,8 +55,8 @@
       <tr><th>När</th><th>Vad</th><th class="dolj-smal">Clockwork</th></tr>
       <tr><td>Vardagar 07–16</td><td>Beställningar, restorder och varumottagningen var 15:e minut</td><td class="dolj-smal">ja</td></tr>
       <tr><td>Vardagar 16–21</td><td>Samma, var 30:e minut</td><td class="dolj-smal">ja</td></tr>
-      <tr><td>Helger 07–21</td><td>Samma, varannan timme</td><td class="dolj-smal">ja</td></tr>
-      <tr><td>Nätter 21–07</td><td>Samma, en gång i timmen</td><td class="dolj-smal">ja</td></tr>
+      <tr><td>Vardagsnätter 21–07</td><td>Samma, en gång i timmen</td><td class="dolj-smal">ja</td></tr>
+      <tr><td>Fredag 21 – måndag 06</td><td>Samma, var 4:e timme (inga beställningar, varumottagningen stängd); måndag 06 direkt</td><td class="dolj-smal">ja</td></tr>
       <tr><td>Vardagar efter 21</td><td>PCI/PACE: dagens beställningar och när de skickades</td><td class="dolj-smal">ja</td></tr>
       <tr><td>Kvällar, nätter och helger</td><td>Arbetet bakåt (dagslistor, mottagna, PCI/PACE: 40 åt gången, grunddukningar: 2 dagars plocklistor åt gången) och artikelhistorik (högst 150 åt gången)</td><td class="dolj-smal">ja</td></tr>
       <tr><td>En gång per natt 01–05</td><td>Leveransbevakningens lager (3107, 3354, 3355, 3568) läses om</td><td class="dolj-smal">ja</td></tr>
@@ -99,7 +99,8 @@ async function lasCw() {
     tal2('avbrott, 14 dagar', avb.length, avb.length ? 'senast ' + sedan(avb[0][0]) : 'Clockwork har svarat hela tiden', avb.length ? 'varn' : '');
   // hälsa per jobb
   const nu = Date.now(), tim = t => t ? (nu - new Date(t).getTime()) / 36e5 : Infinity;
-  const grans = { 'som beställningarna': [1, 6], 'var 15:e minut vardagar 07–16': [1, 6], 'en gång per natt och vid veckomejlet': [30, 72],
+  const ndag = new Date(), helg = (ndag.getDay() === 5 && ndag.getHours() >= 21) || ndag.getDay() === 6 || ndag.getDay() === 0 || (ndag.getDay() === 1 && ndag.getHours() < 7);
+  const grans = { 'som beställningarna': helg ? [4.5, 9] : [1, 6], 'var 15:e minut vardagar 07–16': [1, 6], 'en gång per natt och vid veckomejlet': [30, 72],
     'när fliken uppdateras': [30, 96], 'vardagar efter 21': [30, 80], 'kvällar och nätter': [30, 72], 'kvällar, nätter och helger': [72, 200] };
   $('cw_jobb').className = ''; $('cw_jobb').innerHTML = '<div class="rull"><table><tr><th>Jobb</th><th>Senast</th><th class="dolj-smal">Hur ofta</th></tr>' + (c.jobb || []).map(j => {
     const [g, r] = grans[j.takt] || [24, 72], h = tim(j.senast), farg = h <= g ? 'var(--gron)' : h <= r ? 'var(--varn)' : 'var(--rod)';
