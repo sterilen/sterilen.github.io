@@ -72,9 +72,27 @@ document.addEventListener('DOMContentLoaded', () => {
   const t = document.querySelector('.topp');
   if (t) t.insertAdjacentHTML('beforeend', '<button type="button" class="sek" onclick="lasIgen()" title="Glöm lösenordet i den här webbläsaren">🔒 Lås</button>');
 });
+// Fillistan i webbdata kommer från GitHubs API, som utan inloggning tillåter 60 frågor i timmen per adress (hela sjukhuset
+// delar troligen en). Svaret sparas därför i webbläsaren i 5 minuter, och nekar GitHub används det senaste sparade svaret.
+const TRAD_LAGER = 'lagersok_webbdata_trad', TRAD_MAX_MS = 5 * 60 * 1000;
+async function hamtaTrad() {
+  let sparad = null;
+  try { sparad = JSON.parse(localStorage.getItem(TRAD_LAGER) || 'null'); } catch (e) {}
+  if (sparad && sparad.tree && Date.now() - sparad.t < TRAD_MAX_MS) return sparad;
+  try {
+    const r = await fetch(API_TRAD, { headers: { Accept: 'application/vnd.github+json' } });
+    if (r.ok) {
+      const j = await r.json();
+      const ut = { t: Date.now(), tree: (j.tree || []).filter(x => x.path.endsWith('.json')).map(x => ({ path: x.path })) };
+      try { localStorage.setItem(TRAD_LAGER, JSON.stringify(ut)); } catch (e) {}
+      return ut;
+    }
+  } catch (e) {}
+  return sparad && sparad.tree ? sparad : { tree: [] };
+}
 // Senaste uppladdningen per fil (ur meta-filerna, en per dator)
 async function hamtaMeta() {
-  const t = await fetch(API_TRAD, { headers: { Accept: 'application/vnd.github+json' } }).then(r => r.ok ? r.json() : { tree: [] });
+  const t = await hamtaTrad();
   const pre = TEST ? 'testlage/meta_' : 'meta_';
   const filer = (t.tree || []).filter(x => x.path.startsWith(pre) && x.path.endsWith('.json')).map(x => x.path.slice(TEST ? 9 : 0));
   if (!NYCKEL) await hamtaData('restorder.json').catch(() => null);   // lösenordet prövas mot underlaget, inte mot en statusfil
