@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Lagersök Info – GD</title>
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="admin.css">
+<style>
+  .forlopp { height:10px; border-radius:5px; background:var(--kant); overflow:hidden; margin:6px 0 2px; }
+  .forlopp > div { height:100%; border-radius:5px; background:var(--gron); }
+  .rull { overflow-x:auto; -webkit-overflow-scrolling:touch; }
+  .andring { font-size:12px; } .upp { color:var(--gron); } .ner { color:var(--rod); }
+  .stapel { height:8px; border-radius:4px; background:var(--bla); }
+  @media (max-width:640px) { .dolj-smal { display:none; } table { font-size:13px; } th, td { padding:6px 6px; } }
+</style>
+</head>
+<body>
+<div class="sida">
+  <div class="topp">
+    <div class="rubrik"><a class="tillbaka" href="info.html">← Alla sidor</a><h1>GD</h1><small>Plockade GD från förrådet (lager 3350) enligt plocklistorna i Clockwork</small></div>
+    <button id="uppd" type="button" class="sek">↻ Uppdatera</button>
+  </div>
+  <div class="status" id="gd_status"></div>
+  <div class="rad k4" id="gd_tal" style="margin-bottom:12px"></div>
+  <div class="kort diagram"><h3>GD per dag</h3><div class="under">senaste 30 dagarna (i dag ljusare: dagen pågår)</div><div id="gd_dag" class="tom">Hämtar…</div></div>
+  <div class="rad k2">
+    <div class="kort gron diagram"><h3>GD per vecka</h3><div class="under">senaste 26 veckorna</div><div id="gd_vecka" class="tom">–</div></div>
+    <div class="kort lila diagram"><h3>GD per månad</h3><div class="under">2026</div><div id="gd_manad" class="tom">–</div></div>
+    <div class="kort varn diagram"><h3>Per veckodag</h3><div class="under">snitt per dag, senaste 12 veckorna</div><div id="gd_vd" class="tom">–</div></div>
+    <div class="kort diagram"><h3>Per avdelning</h3><div class="under">i år</div><div id="gd_avd" class="tom">–</div></div>
+  </div>
+  <div class="kort"><h2>Per avdelning</h2><div id="gd_avdtab" class="tom">–</div></div>
+  <div class="kort"><h2>Per sal (GD)</h2><div class="under">Sorterat på flest i år. Klicka på en rubrik för att sortera.</div><div id="gd_sal" class="tom">–</div></div>
+  <div class="kort lila"><h2>Inläsningen bakåt</h2><div id="gd_bakat" class="tom">–</div></div>
+  <p class="dim" style="font-size:12px;margin:8px 0 0">En GD är en sammansättning av artiklar som debiteras på plocklistan, oftast en per operation. Siffran är antal plockade GD (en rad med antal 3 räknas som 3), inte antal operationer. Datumet är dagen GD:n debiterades. De senaste 7 dagarna läses med restorderhämtningen; äldre dagar läses kvällar, nätter och helger.</p>
+</div>
+<script src="admin.js?v=20261212"></script>
+<script>
+testRad();
+document.querySelector('.tillbaka').href = lank('info.html');
+const AVD = [['Kir', 'Kirurgi'], ['Uro', 'Urologi'], ['KK', 'Kvinnokliniken'], ['DKC', 'DKC'], ['ORT', 'Ortopedi'], ['Hand', 'Handkirurgi'], ['Angio', 'Angio']];
+function avdelning(namn) {
+  const f = String(namn || '').trim().split(/\s+/)[0].toLowerCase();
+  const a = AVD.find(([k]) => k.toLowerCase() === f);
+  return a ? a[1] : 'Övrigt';
+}
+const mandag = d => { d = new Date(d); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return d; };
+const vnr = d => { d = new Date(d); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + 3 - (d.getDay() + 6) % 7); const f = new Date(d.getFullYear(), 0, 4); return 1 + Math.round(((d - f) / 864e5 - 3 + (f.getDay() + 6) % 7) / 7); };
+const fmt = x => (Math.round(x * 10) / 10).toLocaleString('sv-SE');
+async function lasGd() {
+  const $ = id => document.getElementById(id);
+  let g = null;
+  try { g = await hamtaData('gd.json'); } catch (e) { g = null; }
+  if (!g) { $('gd_status').textContent = 'GD-statistiken läggs upp av programmet på huvuddatorn (från nästa bygge).'; return; }
+  const dagar = g.dagar || {}, namn = g.namn || {};
+  const sum = k => Object.values(dagar[k] || {}).reduce((a, b) => a + b, 0);
+  const idag = new Date(), iNyckel = dagNyckel(idag);
+  const intervall = (fran, till) => { let s = 0; for (let d = new Date(fran); dagNyckel(d) <= dagNyckel(till); d.setDate(d.getDate() + 1)) s += sum(dagNyckel(d)); return s; };
+  const ig = new Date(Date.now() - 864e5), fg = new Date(Date.now() - 8 * 864e5);
+  const vStart = mandag(idag), fvStart = new Date(vStart.getTime() - 7 * 864e5), fvSlut = new Date(idag.getTime() - 7 * 864e5);
+  const mStart = new Date(idag.getFullYear(), idag.getMonth(), 1), fmStart = new Date(idag.getFullYear(), idag.getMonth() - 1, 1);
+  const fmSlut = new Date(idag.getFullYear(), idag.getMonth() - 1, Math.min(idag.getDate(), new Date(idag.getFullYear(), idag.getMonth(), 0).getDate()));
+  const aStart = new Date(idag.getFullYear(), 0, 1);
+  const jfr = (a, b, text) => { if (!b) return text; const p = Math.round((a - b) / b * 100); return `<span class="andring ${p >= 0 ? 'upp' : 'ner'}">${p >= 0 ? '+' : ''}${p} %</span> ${text}`; };
+  const tal = (r, v, u, k) => `<div class="kort ${k || ''}" style="margin:0"><div class="stor">${esc(String(v))}</div><div class="under">${esc(r)}</div>${u ? `<div class="under">${u}</div>` : ''}</div>`;
+  const vIdag = intervall(vStart, idag), mIdag = intervall(mStart, idag), aIdag = intervall(aStart, idag);
+  $('gd_tal').innerHTML = tal('GD i går', fmt(sum(dagNyckel(ig))), jfr(sum(dagNyckel(ig)), sum(dagNyckel(fg)), 'mot samma dag förra veckan')) +
+    tal('denna vecka (v. ' + vnr(idag) + ')', fmt(vIdag), jfr(vIdag, intervall(fvStart, fvSlut), 'mot samma dagar förra veckan'), 'gron') +
+    tal('denna månad', fmt(mIdag), jfr(mIdag, intervall(fmStart, fmSlut), 'mot samma dagar förra månaden'), 'lila') +
+    tal('i år', fmt(aIdag), g.kvar ? 'inläst bakåt: ' + g.kvar + ' dagar kvar' : 'hela året inläst', 'varn');
+  // per dag
+  const d30 = []; for (let i = 29; i >= 0; i--) { const d = new Date(Date.now() - i * 864e5); d30.push([d.getDate() + '/' + (d.getMonth() + 1), sum(dagNyckel(d))]); }
+  staplar($('gd_dag'), d30, 'var(--bla)', 'GD');
+  // per vecka
+  const v26 = []; for (let i = 25; i >= 0; i--) { const m = new Date(vStart.getTime() - i * 7 * 864e5), s = new Date(m.getTime() + 6 * 864e5); v26.push(['v' + vnr(m), intervall(m, s < idag ? s : idag)]); }
+  staplar($('gd_vecka'), v26, 'var(--gron)', 'GD');
+  // per månad
+  const mn = ['jan', 'feb', 'mar', 'apr', 'maj', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'], mlista = [];
+  for (let m = 0; m <= idag.getMonth(); m++) { const f = new Date(idag.getFullYear(), m, 1), t = new Date(idag.getFullYear(), m + 1, 0); mlista.push([mn[m], intervall(f, t < idag ? t : idag)]); }
+  staplar($('gd_manad'), mlista, 'var(--lila)', 'GD');
+  // veckodag
+  const vs = Array(7).fill(0), va = Array(7).fill(0);
+  for (let i = 1; i <= 84; i++) { const d = new Date(Date.now() - i * 864e5), k = dagNyckel(d); if (!(k in dagar)) continue; const w = (d.getDay() + 6) % 7; vs[w] += sum(k); va[w]++; }
+  staplar($('gd_vd'), ['mån', 'tis', 'ons', 'tor', 'fre', 'lör', 'sön'].map((n, w) => [n, va[w] ? Math.round(vs[w] / va[w] * 10) / 10 : 0]), 'var(--varn)', 'GD per dag', false);
+  // per avdelning och sal
+  const iAr = {}, iMan = {}, iFm = {};
+  for (const [k, rad] of Object.entries(dagar)) {
+    const d = new Date(k + 'T12:00');
+    for (const [gd, n] of Object.entries(rad)) {
+      if (d >= aStart) iAr[gd] = (iAr[gd] || 0) + n;
+      if (d >= mStart) iMan[gd] = (iMan[gd] || 0) + n;
+      if (d >= fmStart && d < mStart) iFm[gd] = (iFm[gd] || 0) + n;
+    }
+  }
+  const avd = {};
+  for (const gd of new Set([...Object.keys(iAr), ...Object.keys(namn)])) {
+    const a = avdelning(namn[gd]); avd[a] = avd[a] || { ar: 0, man: 0, fm: 0, salar: 0 };
+    avd[a].ar += iAr[gd] || 0; avd[a].man += iMan[gd] || 0; avd[a].fm += iFm[gd] || 0; if (iAr[gd]) avd[a].salar++;
+  }
+  const al = Object.entries(avd).filter(([, x]) => x.ar).sort((a, b) => b[1].ar - a[1].ar), totAr = al.reduce((s, [, x]) => s + x.ar, 0);
+  staplar($('gd_avd'), al.map(([n, x]) => [n.slice(0, 6), x.ar]), 'var(--bla)', 'GD i år', false);
+  $('gd_avdtab').className = ''; $('gd_avdtab').innerHTML = al.length ? '<div class="rull"><table><tr><th>Avdelning</th><th class="num">Denna månad</th><th class="num dolj-smal">Förra månaden</th><th class="num">I år</th><th class="dolj-smal" style="width:30%">Andel i år</th></tr>' +
+    al.map(([n, x]) => `<tr><td>${esc(n)}</td><td class="num">${fmt(x.man)}</td><td class="num dolj-smal">${fmt(x.fm)}</td><td class="num"><b>${fmt(x.ar)}</b></td><td class="dolj-smal"><div class="stapel" style="width:${Math.round(x.ar / totAr * 100)}%"></div><span class="dim" style="font-size:12px">${Math.round(x.ar / totAr * 100)} %</span></td></tr>`).join('') + '</table></div>' : 'Inga GD än.';
+  let sort = ['ar', true], allaSal = false;
+  const rita = () => {
+    const rader = Object.keys(iAr).map(gd => ({ gd, namn: namn[gd] || '', avd: avdelning(namn[gd]), man: iMan[gd] || 0, fm: iFm[gd] || 0, ar: iAr[gd] || 0 }));
+    const [k, ned] = sort;
+    rader.sort((a, b) => (typeof a[k] === 'string' ? a[k].localeCompare(b[k], 'sv', { numeric: true }) : a[k] - b[k]) * (ned ? -1 : 1));
+    const antal = rader.length, visa = allaSal ? rader : rader.slice(0, 25);
+    const th = (k2, t, c) => `<th data-k="${k2}" class="${c || ''}">${t}${sort[0] === k2 ? (sort[1] ? ' ▾' : ' ▴') : ''}</th>`;
+    $('gd_sal').className = ''; $('gd_sal').innerHTML = rader.length ? '<div class="rull"><table><tr>' + th('gd', 'GD') + th('namn', 'Sal') + th('avd', 'Avdelning', 'dolj-smal') + th('man', 'Månad', 'num') + th('fm', 'Förra', 'num dolj-smal') + th('ar', 'I år', 'num') + '</tr>' +
+      visa.map(r => `<tr><td>${esc(r.gd)}</td><td>${esc(r.namn)}</td><td class="dolj-smal">${esc(r.avd)}</td><td class="num">${fmt(r.man)}</td><td class="num dolj-smal">${fmt(r.fm)}</td><td class="num"><b>${fmt(r.ar)}</b></td></tr>`).join('') + '</table></div>' + (antal > 25 ? `<button type="button" class="sek" id="gd_alla" style="margin-top:8px">${allaSal ? 'Visa 25' : 'Visa alla ' + antal}</button>` : '') : 'Inga GD än.';
+    const ka = $('gd_alla'); if (ka) ka.onclick = () => { allaSal = !allaSal; rita(); };
+    $('gd_sal').querySelectorAll('th[data-k]').forEach(t => t.onclick = () => { sort = [t.dataset.k, sort[0] === t.dataset.k ? !sort[1] : t.dataset.k !== 'gd' && t.dataset.k !== 'namn' && t.dataset.k !== 'avd']; rita(); });
+  };
+  rita();
+  // inläsningen bakåt
+  const tot = Math.round((new Date(Date.now() - 864e5) - new Date(g.fran + 'T00:00')) / 864e5) + 1, p = tot ? Math.round((tot - g.kvar) / tot * 100) : 100;
+  const aldst = Object.keys(dagar).sort()[0];
+  $('gd_bakat').className = ''; $('gd_bakat').innerHTML = `<div>${g.kvar ? '<b>' + g.kvar + '</b> dagar kvar att läsa' : '<b>Klart</b>: alla dagar från ' + esc(g.fran) + ' är lästa'}${aldst ? ' · äldsta inlästa dagen ' + esc(aldst) : ''}</div>` +
+    `<div class="forlopp"><div style="width:${p}%"></div></div><span class="dim" style="font-size:12px">${p} % av ${tot} dagar från ${esc(g.fran)}. Två dagar per varv kvällar, nätter och helger (ca 40–80 dagar per natt).</span>`;
+  $('gd_status').textContent = g.skapad ? 'Uppdaterad ' + sedan(g.skapad) + '.' : '';
+}
+document.getElementById('uppd').onclick = lasGd;
+lasGd();
+</script>
+</body>
+</html>

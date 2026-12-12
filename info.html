@@ -59,6 +59,7 @@ a.ruta.rod { border-top-color:var(--rod); } a.ruta.gron { border-top-color:var(-
     <a class="ruta varn" id="s_rest" href="restorder.html"><div class="ik">📋</div><h2>Restorder</h2><p>Restade artiklar: vad, sedan när och på vilken order.</p><div class="info"></div></a>
     <a class="ruta lila" id="s_samir" href="samir.html"><div class="ik">📦</div><h2>SAMIR</h2><p>Beställningar för STC-lagren och övriga lager, med innehåll.</p><div class="info"></div></a>
     <a class="ruta gron" id="s_pci" href="pci.html"><div class="ik">✅</div><h2>PCI/PACE</h2><p>Vilka vardagar förrådet läst av hos PCI och PACE, och när.</p><div class="info"></div></a>
+    <a class="ruta" id="s_gd" href="gd.html"><div class="ik">🧰</div><h2>GD</h2><p>Plockade GD per dag, vecka, månad och år, per avdelning och sal.</p><div class="info"></div></a>
     <a class="ruta" id="s_cw" href="clockwork.html"><div class="ik">🔌</div><h2>Clockwork</h2><p>Frågor, svarstider, fel och hämtningar mot Clockwork.</p><div class="info"></div></a>
     <a class="ruta gron" id="s_status" href="status.html"><div class="ik">🩺</div><h2>Status</h2><p>Databasen, avvikelser, ändringar och datorerna som kör programmet.</p><div class="info"></div></a>
     <a class="ruta varn" id="s_logg" href="logg.html"><div class="ik">📝</div><h2>Logg</h2><p>Programmets logg från alla datorer.</p><div class="info"></div></a>
@@ -84,7 +85,7 @@ a.ruta.rod { border-top-color:var(--rod); } a.ruta.gron { border-top-color:var(-
 <script src="admin.js?v=20261212"></script>
 <script>
 testRad();
-for (const [id, s] of [['s_logg', 'logg.html'], ['s_status', 'status.html'], ['s_samir', 'samir.html'], ['s_bev', 'leveransbevakning.html'], ['s_lev', 'leverantorer.html'], ['s_rest', 'restorder.html'], ['s_pci', 'pci.html'], ['s_cw', 'clockwork.html']]) document.getElementById(id).href = lank(s);
+for (const [id, s] of [['s_logg', 'logg.html'], ['s_status', 'status.html'], ['s_samir', 'samir.html'], ['s_bev', 'leveransbevakning.html'], ['s_lev', 'leverantorer.html'], ['s_rest', 'restorder.html'], ['s_pci', 'pci.html'], ['s_cw', 'clockwork.html'], ['s_gd', 'gd.html']]) document.getElementById(id).href = lank(s);
 const $ = id => document.getElementById(id);
 function info(id, html) { document.querySelector('#' + id + ' .info').innerHTML = html; }
 function tile(id, stor, under) { $(id).querySelector('.stor').textContent = stor; $(id).querySelector('[data-u]').innerHTML = under || ''; }
@@ -107,11 +108,11 @@ async function las() {
   let meta = { per: {}, datorer: [] };
   try { meta = await hamtaMeta(); } catch (e) {}
   const t = f => meta.per[f] ? 'Uppdaterad ' + sedan(meta.per[f].tid) : 'Inte uppladdad än';
-  const [bev, rest, lev, samir, logg, status, et, paf, pci, cw] = await Promise.all([
+  const [bev, rest, lev, samir, logg, status, et, paf, pci, cw, gd] = await Promise.all([
     hamtaData('leveransbevakning.json').catch(() => null), hamtaData('restorder.json').catch(() => null), hamtaData('leverantorer.json').catch(() => null),
     hamtaData('samir.json').catch(() => null), hamtaData('logg.json').catch(() => null),
     fetch((TEST ? 'testlage/' : '') + 'status.json?t=' + Date.now()).then(r => r.ok ? r.json() : null).catch(() => null),
-    hamtaEtikettlogg(400).catch(() => null), hamtaPafyllning(400).catch(() => null), hamtaData('pci.json').catch(() => null), hamtaData('clockwork.json').catch(() => null)]);
+    hamtaEtikettlogg(400).catch(() => null), hamtaPafyllning(400).catch(() => null), hamtaData('pci.json').catch(() => null), hamtaData('clockwork.json').catch(() => null), hamtaData('gd.json').catch(() => null)]);
   D = { bev, rest, lev, et, paf, sok: null, sokDagar: 0 };
 
   // ---- läget just nu
@@ -144,6 +145,11 @@ async function las() {
     const d = (cw.dagar || {})[dagNyckel(new Date())] || { n: 0, fel: 0 };
     info('s_cw', t('clockwork.json') + ' · i dag <b>' + d.n + '</b> frågor' + (d.fel ? ', <b>' + d.fel + '</b> fel' : ''));
   } else info('s_cw', t('clockwork.json'));
+  if (gd) {
+    const sm = k => Object.values((gd.dagar || {})[k] || {}).reduce((a, b) => a + b, 0), ig = dagNyckel(new Date(Date.now() - 864e5));
+    let v = 0; for (let i = 0; i < 7; i++) v += sm(dagNyckel(new Date(Date.now() - i * 864e5)));
+    info('s_gd', t('gd.json') + ' · i går <b>' + Math.round(sm(ig)) + '</b> GD, senaste 7 dagarna <b>' + Math.round(v) + '</b>');
+  } else info('s_gd', t('gd.json'));
   info('s_status', status ? 'Databasen uppdaterad <b>' + esc(status.stampel) + '</b>' : '');
   if (logg) {
     const igar = new Date(Date.now() - 864e5).toISOString().slice(0, 10), r = logg.rader.filter(x => x[0] >= igar);
