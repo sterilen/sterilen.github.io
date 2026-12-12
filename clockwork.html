@@ -99,11 +99,21 @@ async function lasCw() {
     tal2('avbrott, 14 dagar', avb.length, avb.length ? 'senast ' + sedan(avb[0][0]) : 'Clockwork har svarat hela tiden', avb.length ? 'varn' : '');
   // hälsa per jobb
   const nu = Date.now(), tim = t => t ? (nu - new Date(t).getTime()) / 36e5 : Infinity;
+  const utanHelg = t => {      // timmar sedan t, utan timmarna fredag 21 – måndag 06
+    if (!t) return Infinity;
+    let h = 0;
+    for (let x = new Date(t).getTime(); x < nu; x += 36e5) {
+      const d = new Date(x), v = d.getDay(), k = d.getHours();
+      if (!((v === 5 && k >= 21) || v === 6 || v === 0 || (v === 1 && k < 6))) h += Math.min(1, (nu - x) / 36e5);
+    }
+    return h;
+  };
   const ndag = new Date(), helg = (ndag.getDay() === 5 && ndag.getHours() >= 21) || ndag.getDay() === 6 || ndag.getDay() === 0 || (ndag.getDay() === 1 && ndag.getHours() < 7);
   const grans = { 'som beställningarna': helg ? [4.5, 9] : [1, 6], 'var 15:e minut vardagar 07–16': [1, 6], 'en gång per natt och vid veckomejlet': [30, 72],
     'när fliken uppdateras': [30, 96], 'vardagar efter 21': [30, 80], 'kvällar och nätter': [30, 72], 'kvällar, nätter och helger': [72, 200] };
   $('cw_jobb').className = ''; $('cw_jobb').innerHTML = '<div class="rull"><table><tr><th>Jobb</th><th>Senast</th><th class="dolj-smal">Hur ofta</th></tr>' + (c.jobb || []).map(j => {
-    const [g, r] = grans[j.takt] || [24, 72], h = tim(j.senast), farg = h <= g ? 'var(--gron)' : h <= r ? 'var(--varn)' : 'var(--rod)';
+    // Jobb som hänger på att någon arbetar (fliken öppnas, vardagskvällar) räknar inte helgen fredag 21 – måndag 06.
+    const [g, r] = grans[j.takt] || [24, 72], h = ['när fliken uppdateras', 'vardagar efter 21'].includes(j.takt) ? utanHelg(j.senast) : tim(j.senast), farg = h <= g ? 'var(--gron)' : h <= r ? 'var(--varn)' : 'var(--rod)';
     return `<tr><td><span class="prick" style="background:${farg}"></span>${esc(j.namn)}</td><td>${j.senast ? esc(sedan(j.senast)) : '<span class="dim">aldrig</span>'}</td><td class="dim dolj-smal">${esc(j.takt)}</td></tr>`; }).join('') + '</table></div>';
   // diagram
   const et = k => k.slice(8) + '/' + String(+k.slice(5, 7));
