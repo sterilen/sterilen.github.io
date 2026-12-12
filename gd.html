@@ -32,7 +32,6 @@
     <div class="kort diagram"><h3>Per avdelning</h3><div class="under">i år</div><div id="gd_avd" class="tom">–</div></div>
   </div>
   <div class="kort"><h2>Per avdelning</h2><div id="gd_avdtab" class="tom">–</div></div>
-  <div class="kort"><h2>Per sal (GD)</h2><div class="under">Sorterat på flest i år. Klicka på en rubrik för att sortera.</div><div id="gd_sal" class="tom">–</div></div>
   <div class="kort lila"><h2>Inläsningen bakåt</h2><div id="gd_bakat" class="tom">–</div></div>
   <p class="dim" style="font-size:12px;margin:8px 0 0">En GD är en sammansättning av artiklar som debiteras på plocklistan, oftast en per operation. Siffran är antal plockade GD (en rad med antal 3 räknas som 3), inte antal operationer. Datumet är dagen GD:n debiterades. De senaste 7 dagarna läses med restorderhämtningen; äldre dagar läses kvällar, nätter och helger.</p>
 </div>
@@ -84,7 +83,7 @@ async function lasGd() {
   const vs = Array(7).fill(0), va = Array(7).fill(0);
   for (let i = 1; i <= 84; i++) { const d = new Date(Date.now() - i * 864e5), k = dagNyckel(d); if (!(k in dagar)) continue; const w = (d.getDay() + 6) % 7; vs[w] += sum(k); va[w]++; }
   staplar($('gd_vd'), ['mån', 'tis', 'ons', 'tor', 'fre', 'lör', 'sön'].map((n, w) => [n, va[w] ? Math.round(vs[w] / va[w] * 10) / 10 : 0]), 'var(--varn)', 'GD per dag', false);
-  // per avdelning och sal
+  // per avdelning
   const iAr = {}, iMan = {}, iFm = {};
   for (const [k, rad] of Object.entries(dagar)) {
     const d = new Date(k + 'T12:00');
@@ -103,19 +102,6 @@ async function lasGd() {
   staplar($('gd_avd'), al.map(([n, x]) => [n.slice(0, 6), x.ar]), 'var(--bla)', 'GD i år', false);
   $('gd_avdtab').className = ''; $('gd_avdtab').innerHTML = al.length ? '<div class="rull"><table><tr><th>Avdelning</th><th class="num">Denna månad</th><th class="num dolj-smal">Förra månaden</th><th class="num">I år</th><th class="dolj-smal" style="width:30%">Andel i år</th></tr>' +
     al.map(([n, x]) => `<tr><td>${esc(n)}</td><td class="num">${fmt(x.man)}</td><td class="num dolj-smal">${fmt(x.fm)}</td><td class="num"><b>${fmt(x.ar)}</b></td><td class="dolj-smal"><div class="stapel" style="width:${Math.round(x.ar / totAr * 100)}%"></div><span class="dim" style="font-size:12px">${Math.round(x.ar / totAr * 100)} %</span></td></tr>`).join('') + '</table></div>' : 'Inga GD än.';
-  let sort = ['ar', true], allaSal = false;
-  const rita = () => {
-    const rader = Object.keys(iAr).map(gd => ({ gd, namn: namn[gd] || '', avd: avdelning(namn[gd]), man: iMan[gd] || 0, fm: iFm[gd] || 0, ar: iAr[gd] || 0 }));
-    const [k, ned] = sort;
-    rader.sort((a, b) => (typeof a[k] === 'string' ? a[k].localeCompare(b[k], 'sv', { numeric: true }) : a[k] - b[k]) * (ned ? -1 : 1));
-    const antal = rader.length, visa = allaSal ? rader : rader.slice(0, 25);
-    const th = (k2, t, c) => `<th data-k="${k2}" class="${c || ''}">${t}${sort[0] === k2 ? (sort[1] ? ' ▾' : ' ▴') : ''}</th>`;
-    $('gd_sal').className = ''; $('gd_sal').innerHTML = rader.length ? '<div class="rull"><table><tr>' + th('gd', 'GD') + th('namn', 'Sal') + th('avd', 'Avdelning', 'dolj-smal') + th('man', 'Månad', 'num') + th('fm', 'Förra', 'num dolj-smal') + th('ar', 'I år', 'num') + '</tr>' +
-      visa.map(r => `<tr><td>${esc(r.gd)}</td><td>${esc(r.namn)}</td><td class="dolj-smal">${esc(r.avd)}</td><td class="num">${fmt(r.man)}</td><td class="num dolj-smal">${fmt(r.fm)}</td><td class="num"><b>${fmt(r.ar)}</b></td></tr>`).join('') + '</table></div>' + (antal > 25 ? `<button type="button" class="sek" id="gd_alla" style="margin-top:8px">${allaSal ? 'Visa 25' : 'Visa alla ' + antal}</button>` : '') : 'Inga GD än.';
-    const ka = $('gd_alla'); if (ka) ka.onclick = () => { allaSal = !allaSal; rita(); };
-    $('gd_sal').querySelectorAll('th[data-k]').forEach(t => t.onclick = () => { sort = [t.dataset.k, sort[0] === t.dataset.k ? !sort[1] : t.dataset.k !== 'gd' && t.dataset.k !== 'namn' && t.dataset.k !== 'avd']; rita(); });
-  };
-  rita();
   // inläsningen bakåt
   const tot = Math.round((new Date(Date.now() - 864e5) - new Date(g.fran + 'T00:00')) / 864e5) + 1, p = tot ? Math.round((tot - g.kvar) / tot * 100) : 100;
   const aldst = Object.keys(dagar).sort()[0];
