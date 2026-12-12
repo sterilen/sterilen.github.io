@@ -164,8 +164,9 @@ function isoVecka(d) {
 }
 // Enkelt stapeldiagram i SVG. varden: [[etikett, tal], ...]
 function staplar(el, varden, farg, enhet, ljusSista = true) {
-  const W = 520, H = 170, v = 22, n = varden.length, mx = Math.max(1, ...varden.map(x => x[1])), b = (W - v) / n;
+  const W = 520, H = 170, n = varden.length, mx = Math.max(1, ...varden.map(x => x[1]));
   const steg = Math.pow(10, Math.floor(Math.log10(mx))), topp = Math.ceil(mx / steg) * steg;
+  const v = Math.max(22, 10 + 6.5 * String(Math.round(topp)).length), b = (W - v) / n;   // plats för axelns siffror
   let s = `<svg viewBox="0 0 ${W} ${H + 24}" width="100%" role="img" style="display:block">`;
   for (let i = 0; i <= 2; i++) { const y = 6 + (H - 6) * i / 2; s += `<line x1="${v}" x2="${W}" y1="${y}" y2="${y}" stroke="var(--kant)"/><text x="${v - 4}" y="${y + 4}" text-anchor="end" font-size="10" fill="var(--dim)">${Math.round(topp * (1 - i / 2))}</text>`; }
   varden.forEach(([et, tal], i) => {

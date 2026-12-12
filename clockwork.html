@@ -69,7 +69,7 @@
   <div class="kort"><h2>Byten av huvuddator</h2><div class="under">Den dator som hämtar från Clockwork. Byter om den stängs av eller inte når Clockwork.</div><div id="cw_huvud" class="tom">–</div></div>
   <p class="dim" style="font-size:12px;margin:8px 0 0">Räknas av Lagersök Admin på varje dator när den frågar Clockwork; inga extra frågor görs för statistiken. Programmet bara läser i Clockwork.</p>
 </div>
-<script src="admin.js?v=20261211"></script>
+<script src="admin.js?v=20261212"></script>
 <script>
 testRad();
 document.querySelector('.tillbaka').href = lank('info.html');
@@ -149,7 +149,7 @@ async function lasCw() {
     `<tr><td>Inloggningar i Clockwork</td><td class="num"><b>${h.inlogg + h.utloggad}</b>${h.utloggad ? ` <span class="dim">(${h.utloggad} efter utloggning)</span>` : ''}</td></tr></table>`;
   const hv = (c.huvuddator || []).slice().reverse();
   $('cw_huvud').className = ''; $('cw_huvud').innerHTML = hv.length ? '<div class="rull"><table><tr><th>Tid</th><th>Dator</th><th class="dolj-smal">Vad hände</th></tr>' +
-    hv.map(x => `<tr><td class="num">${esc(x[0].slice(5))} ${esc(x[1].slice(0, 5))}</td><td>${esc(x[2])}</td><td class="dolj-smal">${esc(x[3])}</td></tr>`).join('') + '</table></div>' : 'Inga byten i loggen.';
+    hv.map(x => `<tr><td style="white-space:nowrap">${esc(x[0].slice(5))} ${esc(x[1].slice(0, 5))}</td><td>${esc(x[2])}</td><td class="dolj-smal">${esc(x[3])}</td></tr>`).join('') + '</table></div>' : 'Inga byten i loggen.';
   $('cw_status').textContent = c.skapad ? 'Clockwork-statistiken sammanställd ' + sedan(c.skapad) + '.' : '';
 }
 document.getElementById('uppd').onclick = lasCw;
