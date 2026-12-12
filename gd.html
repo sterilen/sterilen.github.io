@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Lagersök Info – GD</title>
+<title>Lagersök Info – Grunddukningar</title>
 <link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="admin.css">
 <style>
@@ -19,21 +19,21 @@
 <body>
 <div class="sida">
   <div class="topp">
-    <div class="rubrik"><a class="tillbaka" href="info.html">← Alla sidor</a><h1>GD</h1><small>Plockade GD från förrådet (lager 3350) enligt plocklistorna i Clockwork</small></div>
+    <div class="rubrik"><a class="tillbaka" href="info.html">← Alla sidor</a><h1>Grunddukningar</h1><small>Plockade grunddukningar (GD) från förrådet (lager 3350) enligt plocklistorna i Clockwork</small></div>
     <button id="uppd" type="button" class="sek">↻ Uppdatera</button>
   </div>
   <div class="status" id="gd_status"></div>
   <div class="rad k4" id="gd_tal" style="margin-bottom:12px"></div>
-  <div class="kort diagram"><h3>GD per dag</h3><div class="under">senaste 30 dagarna (i dag ljusare: dagen pågår)</div><div id="gd_dag" class="tom">Hämtar…</div></div>
+  <div class="kort diagram"><h3>Grunddukningar per dag</h3><div class="under">senaste 30 dagarna (i dag ljusare: dagen pågår)</div><div id="gd_dag" class="tom">Hämtar…</div></div>
   <div class="rad k2">
-    <div class="kort gron diagram"><h3>GD per vecka</h3><div class="under">senaste 26 veckorna</div><div id="gd_vecka" class="tom">–</div></div>
-    <div class="kort lila diagram"><h3>GD per månad</h3><div class="under">2026</div><div id="gd_manad" class="tom">–</div></div>
+    <div class="kort gron diagram"><h3>Grunddukningar per vecka</h3><div class="under">senaste 26 veckorna</div><div id="gd_vecka" class="tom">–</div></div>
+    <div class="kort lila diagram"><h3>Grunddukningar per månad</h3><div class="under">2026</div><div id="gd_manad" class="tom">–</div></div>
     <div class="kort varn diagram"><h3>Per veckodag</h3><div class="under">snitt per dag, senaste 12 veckorna</div><div id="gd_vd" class="tom">–</div></div>
     <div class="kort diagram"><h3>Per specialitet</h3><div class="under">i år</div><div id="gd_avd" class="tom">–</div></div>
   </div>
   <div class="kort"><h2>Per specialitet</h2><div class="under">Enligt GD-namnet (Kir, Uro, KK, DKC, ORT, Hand, Angio).</div><div id="gd_avdtab" class="tom">–</div></div>
   <div class="kort lila"><h2>Inläsningen bakåt</h2><div id="gd_bakat" class="tom">–</div></div>
-  <p class="dim" style="font-size:12px;margin:8px 0 0">En GD är en sammansättning av artiklar som debiteras på plocklistan. Siffran är antal plockade GD (en rad med antal 3 räknas som 3). Datumet är dagen GD:n debiterades. De senaste 7 dagarna läses med restorderhämtningen; äldre dagar läses kvällar, nätter och helger.</p>
+  <p class="dim" style="font-size:12px;margin:8px 0 0">En grunddukning (GD) är en sammansättning av artiklar som debiteras på plocklistan. Siffran är antal plockade grunddukningar (en rad med antal 3 räknas som 3). Datumet är dagen GD:n debiterades. De senaste 7 dagarna läses med restorderhämtningen; äldre dagar läses kvällar, nätter och helger.</p>
 </div>
 <script src="admin.js?v=20261212"></script>
 <script>
@@ -52,7 +52,7 @@ async function lasGd() {
   const $ = id => document.getElementById(id);
   let g = null;
   try { g = await hamtaData('gd.json'); } catch (e) { g = null; }
-  if (!g) { $('gd_status').textContent = 'GD-statistiken läggs upp av programmet på huvuddatorn (från nästa bygge).'; return; }
+  if (!g) { $('gd_status').textContent = 'Statistiken över grunddukningar läggs upp av programmet på huvuddatorn (från nästa bygge).'; return; }
   const dagar = g.dagar || {}, namn = g.namn || {};
   const sum = k => Object.values(dagar[k] || {}).reduce((a, b) => a + b, 0);
   const idag = new Date(), iNyckel = dagNyckel(idag);
@@ -65,7 +65,7 @@ async function lasGd() {
   const jfr = (a, b, text) => { if (!b) return text; const p = Math.round((a - b) / b * 100); return `<span class="andring ${p >= 0 ? 'upp' : 'ner'}">${p >= 0 ? '+' : ''}${p} %</span> ${text}`; };
   const tal = (r, v, u, k) => `<div class="kort ${k || ''}" style="margin:0"><div class="stor">${esc(String(v))}</div><div class="under">${esc(r)}</div>${u ? `<div class="under">${u}</div>` : ''}</div>`;
   const vIdag = intervall(vStart, idag), mIdag = intervall(mStart, idag), aIdag = intervall(aStart, idag);
-  $('gd_tal').innerHTML = tal('GD i går', fmt(sum(dagNyckel(ig))), jfr(sum(dagNyckel(ig)), sum(dagNyckel(fg)), 'mot samma dag förra veckan')) +
+  $('gd_tal').innerHTML = tal('grunddukningar i går', fmt(sum(dagNyckel(ig))), jfr(sum(dagNyckel(ig)), sum(dagNyckel(fg)), 'mot samma dag förra veckan')) +
     tal('denna vecka (v. ' + vnr(idag) + ')', fmt(vIdag), jfr(vIdag, intervall(fvStart, fvSlut), 'mot samma dagar förra veckan'), 'gron') +
     tal('denna månad', fmt(mIdag), jfr(mIdag, intervall(fmStart, fmSlut), 'mot samma dagar förra månaden'), 'lila') +
     tal('i år', fmt(aIdag), g.kvar ? 'inläst bakåt: ' + g.kvar + ' dagar kvar' : 'hela året inläst', 'varn');
