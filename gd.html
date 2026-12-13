@@ -128,7 +128,7 @@ async function lasGd() {
     avd[a].ar += iAr[gd] || 0; avd[a].man += iMan[gd] || 0; avd[a].fm += iFm[gd] || 0; if (iAr[gd]) avd[a].salar++;
   }
   const al = Object.entries(avd).filter(([, x]) => x.ar).sort((a, b) => b[1].ar - a[1].ar), totAr = al.reduce((s, [, x]) => s + x.ar, 0);
-  staplar($('gd_avd'), al.map(([n, x]) => [n.slice(0, 6), x.ar]), 'var(--bla)', 'GD ' + valtAr, false);
+  staplar($('gd_avd'), al.map(([n, x]) => [n === 'Handkirurgi' ? 'Handkir.' : n, x.ar]), 'var(--bla)', 'GD ' + valtAr, false);
   $('gd_avd_under').textContent = arNu ? 'i år' : valtAr;
   const arRub = arNu ? 'I år' : String(valtAr), fjolRub = arNu ? 'Samma period i fjol' : String(valtAr - 1);
   $('gd_avdtab').className = ''; $('gd_avdtab').innerHTML = al.length ? '<div class="rull"><table><tr><th>Specialitet</th>' + (arNu ? '<th class="num">Denna månad</th><th class="num dolj-smal">Förra månaden</th>' : '') + `<th class="num">${arRub}</th><th class="num">${fjolRub}</th><th class="dolj-smal" style="width:26%">Andel</th></tr>` +
