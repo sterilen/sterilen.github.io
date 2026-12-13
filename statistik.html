@@ -502,13 +502,25 @@ function ritaEtiketter(rader, P, jfr) {
   });
   stapelLista($('etLev'), raknaTopp(lev, 8).map(([n, v]) => [n, v, pct(v, tot)]));
   if (utan) $('etLev').appendChild(el('div', 'dim not', 'Utan leverantör: ' + utan + ' (' + [...utanK.entries()].sort((a, b) => b[1] - a[1]).map(e => e[0]).join(' och ') + ')'));
-  const kal = new Map(); rader.forEach(r => kal.set(r.kalla, (kal.get(r.kalla) || 0) + r.n));
+  // Källorna (tillsammans 100 %) och under en linje delmängderna av samma etiketter (räknas inte ihop med källorna)
+  const KALLNAMN = { Clockwork: 'SO (Clockwork)' };      // SO-numret inskrivet, beställningen hämtad ur Clockwork
+  const kal = new Map(); rader.forEach(r => { const k = KALLNAMN[r.kalla] || r.kalla; kal.set(k, (kal.get(k) || 0) + r.n); });
   const kr = raknaTopp(kal, 5).map(([n, v]) => [n, v, pct(v, tot)]);
-  if (bulk) kr.push(['Varav bulkplats', bulk, pct(bulk, tot)]);
+  const del = [];
+  if (bulk) del.push(['Bulkplats', bulk, pct(bulk, tot)]);
   const bortN = rader.reduce((a, r) => a + (r.bort || 0), 0), restN = rader.reduce((a, r) => a + (r.rest || 0), 0);
-  if (bortN) kr.push(['Bockades bort', bortN, pct(bortN, tot)]);
-  if (restN) kr.push(['Restorderrader', restN, pct(restN, tot)]);
-  stapelLista($('etKalla'), kr);
+  if (bortN) del.push(['Bockades bort', bortN, pct(bortN, tot)]);
+  if (restN) del.push(['Restorderrader', restN, pct(restN, tot)]);
+  tom($('etKalla'));
+  const kKallor = el('div'), kDel = el('div');
+  $('etKalla').appendChild(kKallor);
+  stapelLista(kKallor, kr);
+  if (del.length) {
+    const rub = el('div', 'dim', 'Av alla etiketter');
+    rub.style.cssText = 'font-size:12px;border-top:1px solid var(--kant);margin-top:8px;padding-top:6px;margin-bottom:4px';
+    $('etKalla').appendChild(rub); $('etKalla').appendChild(kDel);
+    stapelLista(kDel, del);
+  }
   const VD = ['Måndag', 'Tisdag', 'Onsdag', 'Torsdag', 'Fredag', 'Lördag', 'Söndag'];
   const perVd = [0, 0, 0, 0, 0, 0, 0];
   rader.forEach(r => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(r.datum || ''); if (m) perVd[(new Date(+m[1], +m[2] - 1, +m[3], 12).getDay() + 6) % 7] += r.n; });
