@@ -20,6 +20,7 @@
 <div class="sida">
   <div class="topp">
     <div class="rubrik"><a class="tillbaka" href="info.html">← Alla sidor</a><h1>Grunddukningar</h1><small>Plockade grunddukningar (GD) från förrådet (lager 3350) enligt plocklistorna i Clockwork</small></div>
+    <label class="dim">År <select id="gd_arval"></select></label>
     <button id="uppd" type="button" class="sek">↻ Uppdatera</button>
   </div>
   <div class="status" id="gd_status"></div>
@@ -27,10 +28,11 @@
   <div class="kort diagram"><h3>Grunddukningar per dag</h3><div class="under">senaste 30 dagarna (i dag ljusare: dagen pågår)</div><div id="gd_dag" class="tom">Hämtar…</div></div>
   <div class="rad k2">
     <div class="kort gron diagram"><h3>Grunddukningar per vecka</h3><div class="under">senaste 26 veckorna</div><div id="gd_vecka" class="tom">–</div></div>
-    <div class="kort lila diagram"><h3>Grunddukningar per månad</h3><div class="under">2026</div><div id="gd_manad" class="tom">–</div></div>
+    <div class="kort lila diagram"><h3>Grunddukningar per månad</h3><div class="under" id="gd_manad_under">–</div><div id="gd_manad" class="tom">–</div></div>
     <div class="kort varn diagram"><h3>Per veckodag</h3><div class="under">snitt per dag, senaste 12 veckorna</div><div id="gd_vd" class="tom">–</div></div>
-    <div class="kort diagram"><h3>Per specialitet</h3><div class="under">i år</div><div id="gd_avd" class="tom">–</div></div>
+    <div class="kort diagram"><h3>Per specialitet</h3><div class="under" id="gd_avd_under">i år</div><div id="gd_avd" class="tom">–</div></div>
   </div>
+  <div class="kort gron"><h2>År för år</h2><div class="under">Grunddukningar per månad och år. Ändringen jämför med samma månad året innan.</div><div id="gd_arfor" class="tom">–</div></div>
   <div class="kort"><h2>Per specialitet</h2><div class="under">Enligt GD-namnet (Kir, Uro, KK, DKC, ORT, Hand, Angio).</div><div id="gd_avdtab" class="tom">–</div></div>
   <div class="kort lila"><h2>Inläsningen bakåt</h2><div id="gd_bakat" class="tom">–</div></div>
   <p class="dim" style="font-size:12px;margin:8px 0 0">En grunddukning (GD) är en sammansättning av artiklar som debiteras på plocklistan. Siffran är antal plockade grunddukningar (en rad med antal 3 räknas som 3). Datumet är dagen GD:n debiterades. De senaste 7 dagarna läses med restorderhämtningen; äldre dagar läses kvällar, nätter och helger.</p>
@@ -62,13 +64,23 @@ async function lasGd() {
   const mStart = new Date(idag.getFullYear(), idag.getMonth(), 1), fmStart = new Date(idag.getFullYear(), idag.getMonth() - 1, 1);
   const fmSlut = new Date(idag.getFullYear(), idag.getMonth() - 1, Math.min(idag.getDate(), new Date(idag.getFullYear(), idag.getMonth(), 0).getDate()));
   const aStart = new Date(idag.getFullYear(), 0, 1);
+  // årsvalet: från det äldsta inlästa året till i år (det valda året gäller månadsgrafen och specialiteterna)
+  const forstaAr = Math.min(idag.getFullYear(), ...Object.keys(dagar).map(k => +k.slice(0, 4)).filter(Boolean)), sel = $('gd_arval');
+  if (!sel.options.length || +sel.options[0].value !== idag.getFullYear() || sel.options.length !== idag.getFullYear() - forstaAr + 1) {
+    const forr = sel.value; sel.innerHTML = '';
+    for (let a = idag.getFullYear(); a >= forstaAr; a--) { const o = document.createElement('option'); o.value = a; o.textContent = a; sel.appendChild(o); }
+    if (forr) sel.value = forr;
+  }
+  const valtAr = +sel.value || idag.getFullYear(), arNu = valtAr === idag.getFullYear();
+  const vStartAr = new Date(valtAr, 0, 1), vSlutAr = arNu ? idag : new Date(valtAr, 11, 31);
+  const fjol = d => { d = new Date(d); d.setFullYear(d.getFullYear() - 1); return d; };
   const jfr = (a, b, text) => { if (!b) return text; const p = Math.round((a - b) / b * 100); return `<span class="andring ${p >= 0 ? 'upp' : 'ner'}">${p >= 0 ? '+' : ''}${p} %</span> ${text}`; };
   const tal = (r, v, u, k) => `<div class="kort ${k || ''}" style="margin:0"><div class="stor">${esc(String(v))}</div><div class="under">${esc(r)}</div>${u ? `<div class="under">${u}</div>` : ''}</div>`;
   const vIdag = intervall(vStart, idag), mIdag = intervall(mStart, idag), aIdag = intervall(aStart, idag);
   $('gd_tal').innerHTML = tal('grunddukningar i går', fmt(sum(dagNyckel(ig))), jfr(sum(dagNyckel(ig)), sum(dagNyckel(fg)), 'mot samma dag förra veckan')) +
     tal('denna vecka (v. ' + vnr(idag) + ')', fmt(vIdag), jfr(vIdag, intervall(fvStart, fvSlut), 'mot samma dagar förra veckan'), 'gron') +
     tal('denna månad', fmt(mIdag), jfr(mIdag, intervall(fmStart, fmSlut), 'mot samma dagar förra månaden'), 'lila') +
-    tal('i år', fmt(aIdag), g.kvar ? 'inläst bakåt: ' + g.kvar + ' dagar kvar' : 'hela året inläst', 'varn');
+    tal('i år', fmt(aIdag), [intervall(fjol(aStart), fjol(idag))].map(f => f ? jfr(aIdag, f, 'mot samma period i fjol') : '')[0] + (g.kvar ? '<br>inläst bakåt: ' + g.kvar + ' dagar kvar' : ''), 'varn');
   // per dag
   const d30 = []; for (let i = 29; i >= 0; i--) { const d = new Date(Date.now() - i * 864e5); d30.push([d.getDate() + '/' + (d.getMonth() + 1), sum(dagNyckel(d))]); }
   staplar($('gd_dag'), d30, 'var(--bla)', 'GD');
@@ -77,31 +89,49 @@ async function lasGd() {
   staplar($('gd_vecka'), v26, 'var(--gron)', 'GD');
   // per månad
   const mn = ['jan', 'feb', 'mar', 'apr', 'maj', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'], mlista = [];
-  for (let m = 0; m <= idag.getMonth(); m++) { const f = new Date(idag.getFullYear(), m, 1), t = new Date(idag.getFullYear(), m + 1, 0); mlista.push([mn[m], intervall(f, t < idag ? t : idag)]); }
+  for (let m = 0; m <= (arNu ? idag.getMonth() : 11); m++) { const f = new Date(valtAr, m, 1), t = new Date(valtAr, m + 1, 0); mlista.push([mn[m], intervall(f, t < idag ? t : idag)]); }
   staplar($('gd_manad'), mlista, 'var(--lila)', 'GD');
+  const arTot = intervall(vStartAr, vSlutAr), arFjol = intervall(fjol(vStartAr), fjol(vSlutAr));
+  $('gd_manad_under').innerHTML = valtAr + ' · ' + fmt(arTot) + ' GD' + (arFjol ? ' · ' + jfr(arTot, arFjol, 'mot samma period ' + (valtAr - 1)) : '');
+  // år för år: månader × år
+  const ar = []; for (let a = forstaAr; a <= idag.getFullYear(); a++) ar.push(a);
+  const manadSum = (a, m) => { const f = new Date(a, m, 1), t = new Date(a, m + 1, 0); return f > idag ? null : intervall(f, t < idag ? t : idag); };
+  const pil = (nu, fore) => (nu == null || !fore) ? '' : ` <span class="andring ${nu >= fore ? 'upp' : 'ner'}">${nu >= fore ? '+' : ''}${Math.round((nu - fore) / fore * 100)} %</span>`;
+  let at = '<div class="rull"><table><tr><th>Månad</th>' + ar.map(a => `<th class="num">${a}</th>`).join('') + '</tr>';
+  for (let m = 0; m < 12; m++) {
+    at += `<tr><td>${mn[m]}</td>` + ar.map((a, i) => { const v = manadSum(a, m); return `<td class="num">${v == null ? '<span class="dim">–</span>' : fmt(v) + (i ? pil(v, manadSum(a - 1, m)) : '')}</td>`; }).join('') + '</tr>';
+  }
+  at += '<tr><td><b>Hela året</b></td>' + ar.map((a, i) => { const t = intervall(new Date(a, 0, 1), a === idag.getFullYear() ? idag : new Date(a, 11, 31)); return `<td class="num"><b>${fmt(t)}</b>${i ? pil(t, intervall(new Date(a - 1, 0, 1), a === idag.getFullYear() ? fjol(idag) : new Date(a - 1, 11, 31))) : ''}</td>`; }).join('') + '</tr></table></div>';
+  $('gd_arfor').className = ''; $('gd_arfor').innerHTML = at + (ar.length < 2 ? '<span class="dim" style="font-size:12px">Fler kolumner kommer när ett nytt år börjar.</span>' : '<span class="dim" style="font-size:12px">I år jämförs hela året med samma datum året innan.</span>');
   // veckodag
   const vs = Array(7).fill(0), va = Array(7).fill(0);
   for (let i = 1; i <= 84; i++) { const d = new Date(Date.now() - i * 864e5), k = dagNyckel(d); if (!(k in dagar)) continue; const w = (d.getDay() + 6) % 7; vs[w] += sum(k); va[w]++; }
   staplar($('gd_vd'), ['mån', 'tis', 'ons', 'tor', 'fre', 'lör', 'sön'].map((n, w) => [n, va[w] ? Math.round(vs[w] / va[w] * 10) / 10 : 0]), 'var(--varn)', 'GD per dag', false);
   // per specialitet
-  const iAr = {}, iMan = {}, iFm = {};
+  const iAr = {}, iMan = {}, iFm = {}, iFjol = {};
+  const fjolF = fjol(vStartAr), fjolT = fjol(vSlutAr); fjolT.setHours(23, 59);
+  const vSlut2 = new Date(vSlutAr); vSlut2.setHours(23, 59);
   for (const [k, rad] of Object.entries(dagar)) {
     const d = new Date(k + 'T12:00');
     for (const [gd, n] of Object.entries(rad)) {
-      if (d >= aStart) iAr[gd] = (iAr[gd] || 0) + n;
+      if (d >= vStartAr && d <= vSlut2) iAr[gd] = (iAr[gd] || 0) + n;
+      if (d >= fjolF && d <= fjolT) iFjol[gd] = (iFjol[gd] || 0) + n;
       if (d >= mStart) iMan[gd] = (iMan[gd] || 0) + n;
       if (d >= fmStart && d < mStart) iFm[gd] = (iFm[gd] || 0) + n;
     }
   }
   const avd = {};
-  for (const gd of new Set([...Object.keys(iAr), ...Object.keys(namn)])) {
-    const a = avdelning(namn[gd]); avd[a] = avd[a] || { ar: 0, man: 0, fm: 0, salar: 0 };
+  for (const gd of new Set([...Object.keys(iAr), ...Object.keys(iFjol), ...Object.keys(namn)])) {
+    const a = avdelning(namn[gd]); avd[a] = avd[a] || { ar: 0, man: 0, fm: 0, salar: 0, fjol: 0 };
+    avd[a].fjol += iFjol[gd] || 0;
     avd[a].ar += iAr[gd] || 0; avd[a].man += iMan[gd] || 0; avd[a].fm += iFm[gd] || 0; if (iAr[gd]) avd[a].salar++;
   }
   const al = Object.entries(avd).filter(([, x]) => x.ar).sort((a, b) => b[1].ar - a[1].ar), totAr = al.reduce((s, [, x]) => s + x.ar, 0);
-  staplar($('gd_avd'), al.map(([n, x]) => [n.slice(0, 6), x.ar]), 'var(--bla)', 'GD i år', false);
-  $('gd_avdtab').className = ''; $('gd_avdtab').innerHTML = al.length ? '<div class="rull"><table><tr><th>Specialitet</th><th class="num">Denna månad</th><th class="num dolj-smal">Förra månaden</th><th class="num">I år</th><th class="dolj-smal" style="width:30%">Andel i år</th></tr>' +
-    al.map(([n, x]) => `<tr><td>${esc(n)}</td><td class="num">${fmt(x.man)}</td><td class="num dolj-smal">${fmt(x.fm)}</td><td class="num"><b>${fmt(x.ar)}</b></td><td class="dolj-smal"><div class="stapel" style="width:${Math.round(x.ar / totAr * 100)}%"></div><span class="dim" style="font-size:12px">${Math.round(x.ar / totAr * 100)} %</span></td></tr>`).join('') + '</table></div>' : 'Inga GD än.';
+  staplar($('gd_avd'), al.map(([n, x]) => [n.slice(0, 6), x.ar]), 'var(--bla)', 'GD ' + valtAr, false);
+  $('gd_avd_under').textContent = arNu ? 'i år' : valtAr;
+  const arRub = arNu ? 'I år' : String(valtAr), fjolRub = arNu ? 'Samma period i fjol' : String(valtAr - 1);
+  $('gd_avdtab').className = ''; $('gd_avdtab').innerHTML = al.length ? '<div class="rull"><table><tr><th>Specialitet</th>' + (arNu ? '<th class="num">Denna månad</th><th class="num dolj-smal">Förra månaden</th>' : '') + `<th class="num">${arRub}</th><th class="num">${fjolRub}</th><th class="dolj-smal" style="width:26%">Andel</th></tr>` +
+    al.map(([n, x]) => `<tr><td>${esc(n)}</td>` + (arNu ? `<td class="num">${fmt(x.man)}</td><td class="num dolj-smal">${fmt(x.fm)}</td>` : '') + `<td class="num"><b>${fmt(x.ar)}</b></td><td class="num">${x.fjol ? fmt(x.fjol) + pil(x.ar, x.fjol) : '<span class="dim">–</span>'}</td><td class="dolj-smal"><div class="stapel" style="width:${Math.round(x.ar / totAr * 100)}%"></div><span class="dim" style="font-size:12px">${Math.round(x.ar / totAr * 100)} %</span></td></tr>`).join('') + '</table></div>' : 'Inga GD för året.';
   // inläsningen bakåt
   const tot = Math.round((new Date(Date.now() - 864e5) - new Date(g.fran + 'T00:00')) / 864e5) + 1, p = tot ? Math.round((tot - g.kvar) / tot * 100) : 100;
   const aldst = Object.keys(dagar).sort()[0];
@@ -110,6 +140,7 @@ async function lasGd() {
   $('gd_status').textContent = g.skapad ? 'Uppdaterad ' + sedan(g.skapad) + '.' : '';
 }
 document.getElementById('uppd').onclick = lasGd;
+document.getElementById('gd_arval').onchange = lasGd;
 lasGd();
 </script>
 </body>

@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Lagersök Info – Årsöversikt</title>
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="admin.css">
+<style>
+  .rull { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .andring { font-size: 12px; } .upp { color: var(--gron); } .ner { color: var(--rod); }
+  .bokslut { display: inline-block; font-size: 11px; padding: 1px 7px; border-radius: 10px; background: var(--kant); color: var(--dim); margin-left: 6px; vertical-align: middle; }
+  @media (max-width: 640px) { .dolj-smal { display: none; } table { font-size: 13px; } th, td { padding: 6px 6px; } #tal { grid-template-columns: repeat(2, 1fr) !important; gap: 8px; } #tal .stor { font-size: 24px; } }
+</style>
+</head>
+<body>
+<div class="sida">
+  <div class="topp">
+    <div class="rubrik"><a class="tillbaka" href="info.html">← Alla sidor</a><h1>Årsöversikt</h1><small>Året i siffror, månad för månad, och jämfört med året innan</small></div>
+    <label class="dim">År <select id="ar"></select></label>
+    <button id="uppd" type="button" class="sek">↻ Uppdatera</button>
+  </div>
+  <div class="status" id="status">Hämtar…</div>
+  <div class="rad k4" id="tal" style="margin-bottom:12px"></div>
+  <div class="kort"><h2 id="manRub">Månad för månad</h2><div class="under" id="manUnder"></div><div id="man" class="tom">–</div></div>
+  <div class="kort gron"><h2>År för år</h2><div class="under">Hela åren. Innevarande år jämförs med samma datum året innan.</div><div id="arfor" class="tom">–</div></div>
+  <p class="dim" style="font-size:12px;margin:8px 0 0">
+    Grunddukningar ur plocklistorna, lagda och mottagna beställningar för lager 3350 (samma räkning som fliken STATISTIK),
+    PCI/PACE-avläsningar (vardagar med beställning mellan 14 och 21), påfyllda artiklar enligt lagersaldots historik, utskrivna etiketter och sökningar i Lagersök.
+    Ett avslutat år får ett <span class="bokslut">bokslut</span> när allt för året är inläst: programmet sparar då årets siffror en gång för alla,
+    och sidan visar bokslutet i stället för att räkna om.
+  </p>
+</div>
+<script src="admin.js?v=20261212b"></script>
+<script>
+testRad();
+document.querySelector('.tillbaka').href = lank('info.html');
+const $ = id => document.getElementById(id);
+const FORSTA_AR = 2026;
+const MAN = ['jan', 'feb', 'mar', 'apr', 'maj', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'];
+const MATT = [
+  ['grunddukningar', 'Grunddukningar', 'gd.html'],
+  ['lagda', 'Lagda beställningar', 'leverantorer.html'],
+  ['mottagna', 'Mottagna beställningar', 'leverantorer.html'],
+  ['pci_avlasta', 'PCI/PACE avlästa dagar', 'pci.html'],
+  ['pafyllda_artiklar', 'Påfyllda artiklar', 'statistik.html'],
+  ['etiketter', 'Etiketter', 'statistik.html'],
+  ['sokningar', 'Sökningar i Lagersök', 'statistik.html'],
+];
+const fmt = x => Math.round(x).toLocaleString('sv-SE');
+(function fyllAr() { const s = $('ar'), nu = new Date().getFullYear(); for (let a = nu; a >= FORSTA_AR; a--) { const o = document.createElement('option'); o.value = a; o.textContent = a; s.appendChild(o); } })();
+
+let underlag = null;        // {matt: {'ÅÅÅÅ-MM-DD': antal}}, bokslut: {år: {...}}
+async function hamtaAllt() {
+  const fran = FORSTA_AR + '-01-01', dagar = Math.ceil((Date.now() - new Date(FORSTA_AR, 0, 1)) / 864e5) + 2;
+  const tom = () => null;
+  const [gd, lev, pci, bok, et, paf, sok] = await Promise.all([
+    hamtaData('gd.json').catch(tom), hamtaData('leverantorer.json').catch(tom), hamtaData('pci.json').catch(tom), hamtaData('arsbokslut.json').catch(tom),
+    fetch(STAT_URL + '/etikettlogg?fran=' + fran, { headers: { 'x-las-key': LAS_NYCKEL } }).then(r => r.ok ? r.json() : null).catch(tom),
+    fetch(STAT_URL + '/pafyllning?fran=' + fran, { headers: { 'x-las-key': LAS_NYCKEL } }).then(r => r.ok ? r.json() : null).catch(tom),
+    hamtaSokningar(dagar).catch(tom),
+  ]);
+  const u = {}, lagg = (m, d, n) => { if (!d) return; (u[m] = u[m] || {})[d] = (u[m][d] || 0) + n; };
+  for (const [d, rad] of Object.entries((gd && gd.dagar) || {})) lagg('grunddukningar', d, Object.values(rad).reduce((a, b) => a + b, 0));
+  for (const [d, n] of Object.entries((lev && lev.lagda_dag) || {})) lagg('lagda', d, n);
+  for (const [d, n] of Object.entries((lev && lev.mottagna_dag) || {})) lagg('mottagna', d, n);
+  for (const r of ((pci && pci.dagar) || [])) if (r[2] === 'a') lagg('pci_avlasta', r[0], 1);
+  for (const [d, v] of Object.entries((paf && paf.dagar) || {})) lagg('pafyllda_artiklar', d, v.artiklar || 0);
+  for (const r of ((et && et.rader) || [])) lagg('etiketter', r.datum, r.n || 0);
+  for (const e of (sok || [])) lagg('sokningar', dagNyckel(new Date(e[0])), 1);
+  const saknas = [];
+  if (!gd) saknas.push('grunddukningar'); if (!lev) saknas.push('beställningar'); if (!pci) saknas.push('PCI/PACE');
+  if (!et) saknas.push('etiketter'); if (!paf) saknas.push('påfyllning'); if (!sok) saknas.push('sökningar');
+  underlag = { u, bokslut: (bok && bok.bokslut) || {}, saknas };
+}
+
+// Summa för ett mått mellan två datum (ÅÅÅÅ-MM-DD, båda med). Avslutade år med bokslut tas ur bokslutet (per månad).
+function summa(matt, fran, till) {
+  const y = fran.slice(0, 4), bok = underlag.bokslut[y];
+  if (bok && till.slice(0, 4) === y && matt in (bok.totalt || {})) {      // bara mått som finns i bokslutet
+    if (fran.slice(5) === '01-01' && till.slice(5) === '12-31') return (bok.totalt || {})[matt] || 0;
+    const m = fran.slice(5, 7);
+    if (fran.slice(8) === '01' && till === manSlut(+y, +m - 1)) return ((bok.manader || {})[m] || {})[matt] || 0;
+  }
+  let s = 0;
+  for (const [d, n] of Object.entries(underlag.u[matt] || {})) if (d >= fran && d <= till) s += n;
+  return s;
+}
+const pil = (nu, fore) => !fore ? '' : ` <span class="andring ${nu >= fore ? 'upp' : 'ner'}">${nu >= fore ? '+' : ''}${Math.round((nu - fore) / fore * 100)} %</span>`;
+const iso = d => dagNyckel(d);
+const manSlut = (a, m) => iso(new Date(a, m + 1, 0));
+
+function rita() {
+  const ar = +$('ar').value, idag = new Date(), arNu = ar === idag.getFullYear();
+  const slut = arNu ? iso(idag) : ar + '-12-31', slutFjol = arNu ? (ar - 1) + slut.slice(4) : (ar - 1) + '-12-31';
+  const harBok = !!underlag.bokslut[ar];
+  // talen
+  $('tal').innerHTML = MATT.map(([k, namn, sida], i) => {
+    const nu = summa(k, ar + '-01-01', slut), f = ar - 1 >= FORSTA_AR || underlag.bokslut[ar - 1] ? summa(k, (ar - 1) + '-01-01', slutFjol) : 0;
+    const farg = ['', 'gron', 'lila', 'varn'][i % 4];
+    return `<a class="kort ${farg}" href="${lank(sida)}" style="margin:0;text-decoration:none;color:inherit"><div class="stor">${fmt(nu)}</div><div class="under">${esc(namn)}</div>` +
+      `<div class="under">${f ? pil(nu, f) + ' mot ' + (arNu ? 'samma period ' : '') + (ar - 1) : '&nbsp;'}</div></a>`;
+  }).join('');
+  // månad för månad
+  $('manRub').innerHTML = 'Månad för månad ' + ar + (harBok ? '<span class="bokslut">bokslut ' + esc(String(underlag.bokslut[ar].skapad || '').slice(0, 10)) + '</span>' : '');
+  $('manUnder').textContent = 'Ändringen jämför med samma månad ' + (ar - 1) + '.';
+  let h = '<div class="rull"><table><tr><th>Månad</th>' + MATT.map(([, n], i) => `<th class="num${i > 3 ? ' dolj-smal' : ''}">${esc(n)}</th>`).join('') + '</tr>';
+  const tot = {};
+  for (let m = 0; m < 12; m++) {
+    const f = ar + '-' + String(m + 1).padStart(2, '0') + '-01';
+    if (f > slut) break;
+    const t = manSlut(ar, m) < slut ? manSlut(ar, m) : slut;
+    h += `<tr><td>${MAN[m]}</td>` + MATT.map(([k], i) => {
+      const v = summa(k, f, t), ff = (ar - 1) + f.slice(4), ft = (ar - 1) + t.slice(4);
+      tot[k] = (tot[k] || 0) + v;
+      const fv = ar - 1 >= FORSTA_AR ? summa(k, ff, ft) : 0;
+      return `<td class="num${i > 3 ? ' dolj-smal' : ''}">${v ? fmt(v) : '<span class="dim">0</span>'}${pil(v, fv)}</td>`;
+    }).join('') + '</tr>';
+  }
+  h += '<tr><td><b>Året</b></td>' + MATT.map(([k], i) => `<td class="num${i > 3 ? ' dolj-smal' : ''}"><b>${fmt(summa(k, ar + '-01-01', slut))}</b></td>`).join('') + '</tr></table></div>';
+  $('man').className = ''; $('man').innerHTML = h + '<span class="dim" style="font-size:12px">På smal skärm visas de fyra första kolumnerna; vänd telefonen för alla.</span>';
+  // år för år
+  const aren = []; for (let a = FORSTA_AR; a <= idag.getFullYear(); a++) aren.push(a);
+  let a2 = '<div class="rull"><table><tr><th></th>' + aren.map(a => `<th class="num">${a}${underlag.bokslut[a] ? '<span class="bokslut">bokslut</span>' : ''}</th>`).join('') + '</tr>';
+  for (const [k, namn] of MATT) {
+    a2 += `<tr><td>${esc(namn)}</td>` + aren.map((a, i) => {
+      const s = a === idag.getFullYear() ? iso(idag) : a + '-12-31', v = summa(k, a + '-01-01', s);
+      const f = i ? summa(k, (a - 1) + '-01-01', a === idag.getFullYear() ? (a - 1) + iso(idag).slice(4) : (a - 1) + '-12-31') : 0;
+      return `<td class="num">${fmt(v)}${pil(v, f)}</td>`;
+    }).join('') + '</tr>';
+  }
+  $('arfor').className = ''; $('arfor').innerHTML = a2 + '</table></div>' + (aren.length < 2 ? '<span class="dim" style="font-size:12px">Fler kolumner kommer när ett nytt år börjar.</span>' : '');
+  const s = underlag.saknas;
+  $('status').textContent = s.length ? 'Kunde inte hämta: ' + s.join(', ') + '. De visas som 0.' : '';
+  $('status').className = s.length ? 'status varn' : 'status';
+}
+async function las() {
+  $('status').textContent = 'Hämtar…';
+  try { await hamtaAllt(); rita(); } catch (e) { $('status').textContent = 'Kunde inte hämta (' + e.message + ').'; }
+}
+$('ar').onchange = () => underlag && rita();
+$('uppd').onclick = las;
+las();
+</script>
+</body>
+</html>

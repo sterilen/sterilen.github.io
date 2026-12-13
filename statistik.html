@@ -132,7 +132,7 @@ button.sek { background: var(--kort); color: var(--text); border-color: var(--ka
   <div id="innehall" hidden>
     <div class="rad k4" id="toppkort"></div>
     <div class="rad k3">
-      <div class="kort"><h2>Sökningar per dag</h2><div id="gDag"></div></div>
+      <div class="kort"><h2>Sökningar <span class="perEnhet">per dag</span></h2><div id="gDag"></div></div>
       <div class="kort"><h2>Fördelning över dygnet</h2><div id="gTim"></div></div>
       <div class="kort"><h2>Veckodag</h2><div id="gVdag"></div></div>
     </div>
@@ -146,9 +146,9 @@ button.sek { background: var(--kort); color: var(--text); border-color: var(--ka
       <div id="etStatus" class="tom"></div>
       <div id="etInnehall" hidden>
         <div class="rad k4" id="etKort" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr))"></div>
-        <div id="etPaf" hidden style="margin-bottom:14px"><div class="dim" style="font-size:13px;font-weight:700;margin-bottom:6px">Artiklar från påfyllningslistan per dag</div><div id="etPafDag"></div><div class="under" id="etPafText"></div></div>
+        <div id="etPaf" hidden style="margin-bottom:14px"><div class="dim" style="font-size:13px;font-weight:700;margin-bottom:6px">Artiklar från påfyllningslistan <span class="perEnhet">per dag</span></div><div id="etPafDag"></div><div class="under" id="etPafText"></div></div>
         <div class="rad k3" style="margin:0">
-          <div><div class="dim" style="font-size:13px;font-weight:700;margin-bottom:6px">Etiketter per dag</div><div id="etDag"></div></div>
+          <div><div class="dim" style="font-size:13px;font-weight:700;margin-bottom:6px">Etiketter <span class="perEnhet">per dag</span></div><div id="etDag"></div></div>
           <div><div class="dim" style="font-size:13px;font-weight:700;margin-bottom:6px">Per leverantör</div><div id="etLev"></div></div>
           <div><div class="dim" style="font-size:13px;font-weight:700;margin-bottom:6px">Hur artiklarna lades till</div><div id="etKalla"></div>
             <div class="dim" style="font-size:13px;font-weight:700;margin:14px 0 6px">Etiketter per veckodag</div><div id="etSenaste"></div></div>
@@ -158,7 +158,7 @@ button.sek { background: var(--kort); color: var(--text); border-color: var(--ka
     <div class="kort sektion" style="margin-bottom:14px" id="pafKort" hidden><h2>🔄 Påfyllning enligt Clockwork</h2>
       <div style="font-weight:700;margin-bottom:4px" id="pafText"></div>
       <div class="under" style="margin:0 0 10px">Från lagersaldots historik (plusposten på förrådsplatsen). Läses vid programmets databasuppdatering på morgonen, så i dag syns först i morgon. Samma siffror som under STATISTIK i Lagersök Admin.</div>
-      <div class="dim" style="font-size:13px;font-weight:700;margin-bottom:6px">Påfyllda artiklar per dag</div><div id="pafDag"></div>
+      <div class="dim" style="font-size:13px;font-weight:700;margin-bottom:6px">Påfyllda artiklar <span class="perEnhet">per dag</span></div><div id="pafDag"></div>
       <div class="under" id="pafUppd"></div>
     </div>
     <div class="rad k3" id="enheter"></div>
@@ -205,6 +205,52 @@ const GH_REPO = "sterilen/sterilen.github.io";
 const tjanster = { stat: null, bild: null };   // true = svarar, false = fel, null = ej kollat
 
 const $ = (id) => document.getElementById(id);
+// ---- Perioden: N dagar bakåt, ett kalenderår (I år, 2026, 2027 …) eller allt från 1 januari 2026 ----
+const DAG_MS = 86400000, FORSTA_AR = 2026;
+const dk = (t) => { const d = new Date(t); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const ifjol = (t) => { const d = new Date(t); d.setFullYear(d.getFullYear() - 1); return d.getTime(); };
+(function fyllPerioder() {
+  const sel = $('period'), ar = new Date().getFullYear();
+  const lagg = (v, t) => { const o = document.createElement('option'); o.value = v; o.textContent = t; sel.appendChild(o); };
+  lagg('iar', 'I år (' + ar + ')');
+  for (let a = ar; a >= FORSTA_AR; a--) lagg('ar:' + a, 'Hela ' + a);
+  lagg('allt', 'Allt sedan ' + FORSTA_AR);
+})();
+function periodNu() {
+  const v = $('period').value, slut = Date.now(), P = { varde: v };
+  if (v === 'iar' || v.startsWith('ar:')) {
+    const ar = v === 'iar' ? new Date().getFullYear() : +v.slice(3);
+    P.fran = new Date(ar, 0, 1).getTime(); P.till = Math.min(new Date(ar + 1, 0, 1).getTime(), slut);
+    P.jfrFran = ifjol(P.fran); P.jfrTill = ifjol(P.till); P.jfrNamn = 'samma period året innan'; P.kalender = true;
+  } else if (v === 'allt') {
+    P.fran = new Date(FORSTA_AR, 0, 1).getTime(); P.till = slut; P.kalender = true;
+  } else {
+    const n = parseInt(v, 10) || 30;
+    P.till = slut; P.fran = slut - n * DAG_MS; P.jfrFran = P.fran - n * DAG_MS; P.jfrTill = P.fran; P.jfrNamn = 'föregående period';
+  }
+  P.dagar = Math.max(1, Math.round((P.till - P.fran) / DAG_MS));
+  P.franDag = dk(P.fran); P.tillDag = dk(P.till - 1);
+  return P;
+}
+// Tidsaxeln i diagrammen: dagar (högst 60, slutar i dag) för N dagar, dagar eller månader för kalenderår och allt.
+const MAN = ['jan', 'feb', 'mar', 'apr', 'maj', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'];
+function axel(P) {
+  const lab = [], nyck = new Map();
+  if (!P.kalender || P.dagar <= 62) {
+    const n = P.kalender ? P.dagar : Math.min(P.dagar, 60);
+    const base = new Date(P.till - 1); base.setHours(12, 0, 0, 0);
+    for (let i = n - 1; i >= 0; i--) { const d = new Date(base); d.setDate(d.getDate() - i); nyck.set(dk(d), lab.length); lab.push(String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0')); }
+    return { lab, index: (k) => nyck.has(k) ? nyck.get(k) : -1, steg: Math.ceil(lab.length / 6), manad: false };
+  }
+  const f = new Date(P.fran), t = new Date(P.till - 1), flerAr = f.getFullYear() !== t.getFullYear();
+  for (let d = new Date(f.getFullYear(), f.getMonth(), 1); d <= t; d.setMonth(d.getMonth() + 1)) {
+    nyck.set(d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'), lab.length);
+    lab.push(MAN[d.getMonth()] + (flerAr ? ' ' + String(d.getFullYear()).slice(2) : ''));
+  }
+  return { lab, index: (k) => nyck.has(k.slice(0, 7)) ? nyck.get(k.slice(0, 7)) : -1, steg: lab.length > 14 ? 2 : 1, manad: true };
+}
+const perAxel = (A, par) => { const v = new Array(A.lab.length).fill(0); par.forEach(([k, n]) => { const i = A.index(k); if (i >= 0) v[i] += n; }); return v; };
+const trendText = (nu, fore) => { const diff = Math.round((nu - fore) * 100 / fore); return (diff >= 0 ? '↗ +' : '↘ ') + diff + ' %'; };
 function lagra(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
 function las(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
@@ -320,15 +366,14 @@ function hittasNu(ordet) {
   return it || null;
 }
 
-function rita(data, dagar) {
-  const nu = Date.now();
-  const gr = nu - dagar * 86400000;
+function rita(data, P) {
+  const dagar = P.dagar, iPer = (t) => t >= P.fran && t < P.till;
   const alla = data.events || [];
-  const oppn = alla.filter(e => e[8] === 2 && e[0] >= gr).length;
+  const oppn = alla.filter(e => e[8] === 2 && iPer(e[0])).length;
   const evRa = alla.filter(e => e[8] !== 2);
   const evAlla = rensaSok(evRa);          // upprepade och halvskrivna sökningar räknas en gång
-  const ev = evAlla.filter(e => e[0] >= gr);
-  const fore = evAlla.length - ev.length;
+  const ev = evAlla.filter(e => iPer(e[0]));
+  const fore = P.jfrFran != null ? evAlla.filter(e => e[0] >= P.jfrFran && e[0] < P.jfrTill).length : 0;
   const total = ev.length;
   $('innehall').hidden = false;
   if (!total) { $('status').textContent = 'Inga sökningar för perioden.'; }
@@ -342,17 +387,16 @@ function rita(data, dagar) {
   // toppkort
   const tk = $('toppkort'); tom(tk);
   const kort = (stor, under, rod) => { const k = el('div', 'kort' + (rod ? ' rod' : '')); k.appendChild(el('div', 'stor', stor)); k.appendChild(el('div', 'under', under)); tk.appendChild(k); };
-  const rensadeNu = evRa.filter(e => e[0] >= gr).length - total;
+  const rensadeNu = evRa.filter(e => iPer(e[0])).length - total;
   kort(String(total), 'Totalt sökningar' + (rensadeNu > 0 ? ' (' + rensadeNu + ' upprepade eller halvskrivna räknas inte)' : ''));
   kort((total / Math.max(1, Math.min(dagar, aktiva))).toFixed(1).replace('.', ','), 'Snitt / dag');
   kort((total ? 100 - pct(utan.length, total) : 0) + ' %', 'Träffsäkerhet');
   kort(total ? utan.length + ' (' + pct(utan.length, total) + ' %)' : '–', 'Utan träff', true);
 
   // diagram
-  const dl = []; const base = new Date(); base.setHours(12, 0, 0, 0);
-  const antalDagar = Math.min(dagar, 60);
-  for (let i = antalDagar - 1; i >= 0; i--) { const d = new Date(base); d.setDate(d.getDate() - i); dl.push(d); }
-  kolumner($('gDag'), dl.map(d => String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0')), dl.map(d => perDag.get(dagKey(d.getTime())) || 0), false, Math.ceil(antalDagar / 6));
+  const A = axel(P);
+  kolumner($('gDag'), A.lab, perAxel(A, [...perDag.entries()]), false, A.steg);
+  document.querySelectorAll('.perEnhet').forEach(x => { x.textContent = A.manad ? 'per månad' : 'per dag'; });
   kolumner($('gTim'), Array.from({ length: 24 }, (_, h) => String(h).padStart(2, '0')), perTim, false, 3);
   kolumner($('gVdag'), ['Mån', 'Tis', 'Ons', 'Tors', 'Fre', 'Lör', 'Sön'], vd, true, 1);
 
@@ -364,7 +408,7 @@ function rita(data, dagar) {
     let nattText = 'Inga sökningar mellan 21 och 07.';
     if (natt.length) { const kh = new Array(24).fill(0); natt.forEach(e => kh[new Date(e[0]).getHours()]++); const tp = kh.indexOf(Math.max(...kh)); nattText = 'Flest kl ' + String(tp).padStart(2, '0') + ':00 (' + kh[tp] + ' sök).'; }
     i('Utanför arbetstid (21–07)', natt.length + ' sök (' + pct(natt.length, total) + '%)', nattText);
-    if (fore > 0) { const diff = Math.round((total - fore) * 100 / fore); i('Trend mot föregående period', (diff >= 0 ? '↗ +' : '↘ ') + diff + '%', total + ' nu mot ' + fore + ' innan.'); }
+    if (fore > 0) i('Trend mot ' + P.jfrNamn, trendText(total, fore), total + ' nu mot ' + fore + (P.jfrNamn === 'föregående period' ? ' innan.' : ' samma period året innan.'));
     const unika = new Set(ev.map(e => String(e[1]).trim().toLowerCase())).size;
     i('Återkommande sökningar', unika + ' unika av ' + total, 'Varje sökning upprepas i snitt ' + (total / Math.max(1, unika)).toFixed(1).replace('.', ',') + ' gånger.');
     const dagar2 = [...perDag.keys()].sort(); let bast = 1, svit = 1;
@@ -416,9 +460,9 @@ function rita(data, dagar) {
   stapelLista($('mest'), raknaTopp(mest, 10).map(([q, n]) => [q, n, pct(n, total)]));
 }
 
-function ritaEtiketter(rader, dagar) {
+function ritaEtiketter(rader, P, jfr) {
   const st = $('etStatus'), inn = $('etInnehall');
-  if (!rader.length) { inn.hidden = true; st.textContent = 'Inga utskrivna etiketter de senaste ' + dagar + ' dagarna.'; return; }
+  if (!rader.length) { inn.hidden = true; st.textContent = 'Inga utskrivna etiketter under perioden.'; return; }
   st.textContent = ''; inn.hidden = false;
   const tot = rader.reduce((a, r) => a + r.n, 0);
   const bulk = rader.reduce((a, r) => a + r.bulk, 0);
@@ -429,22 +473,20 @@ function ritaEtiketter(rader, dagar) {
   const kk = $('etKort'); tom(kk);
   const kort = (stor, under) => { const k = el('div', 'kort'); k.appendChild(el('div', 'stor', stor)); k.appendChild(el('div', 'under', under)); kk.appendChild(k); };
   kort(String(tot), 'etiketter utskrivna');
+  if (jfr) kort(trendText(tot, jfr), 'mot ' + P.jfrNamn + ' (' + jfr + ')');
   kort(String(ordrar.size), 'beställningar hanterade');
   kort(String(tillf), 'utskrifter');
   kort(String(manuella), 'enskilda artiklar (manuellt)');
   const pafyll = rader.filter(r => r.kalla === 'Påfyllningslista');
   if (pafyll.length) kort(String(pafyll.reduce((a, r) => a + r.n, 0)), 'etiketter från påfyllningslistan (' + new Set(pafyll.map(r => r.datum + ' ' + r.tid)).size + ' utskrifter)');
-  const dagKey = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-  const dl = []; const base = new Date(); base.setHours(12, 0, 0, 0);
-  const antal = Math.min(dagar, 60);
-  for (let i = antal - 1; i >= 0; i--) { const d = new Date(base); d.setDate(d.getDate() - i); dl.push(d); }
-  kolumner($('etDag'), dl.map(d => String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0')), dl.map(d => perDag.get(dagKey(d)) || 0), false, Math.ceil(antal / 6));
+  const A = axel(P);
+  kolumner($('etDag'), A.lab, perAxel(A, [...perDag.entries()]), false, A.steg);
   const paf = rader.filter(r => r.kalla === 'Påfyllningslista');
   $('etPaf').hidden = !paf.length || pafFinns;
   if (paf.length) {
     const pPerDag = new Map(); paf.forEach(r => pPerDag.set(r.datum, (pPerDag.get(r.datum) || 0) + r.n));
     const pTot = paf.reduce((a, r) => a + r.n, 0), pUt = new Set(paf.map(r => r.datum + ' ' + r.tid)).size;
-    kolumner($('etPafDag'), dl.map(d => String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0')), dl.map(d => pPerDag.get(dagKey(d)) || 0), false, Math.ceil(antal / 6));
+    kolumner($('etPafDag'), A.lab, perAxel(A, [...pPerDag.entries()]), false, A.steg);
     $('etPafText').textContent = pTot + ' artiklar under perioden, ' + pUt + ' utskrifter, i snitt ' + Math.round(pTot / Math.max(pUt, 1)) + ' artiklar per utskrift.';
   }
   // Bara riktiga leverantörer; påfyllningslista och manuellt tillagda har ingen leverantör och räknas för sig
@@ -473,30 +515,30 @@ function ritaEtiketter(rader, dagar) {
 
 // Påfyllning per dag ur Clockworks historik: programmet skickar samma siffror som visas under STATISTIK till bildtjänsten
 let pafFinns = false;
-async function hamtaPafyllning(dagar) {
+async function hamtaPafyllning(P) {
+  const dagar = P.dagar;
   const kortEl = $('pafKort');
   if (!LAS_NYCKEL) { kortEl.hidden = true; return; }
   try {
-    const r = await fetch(STAT_URL.replace(/\/$/, '') + '/pafyllning?dagar=' + (dagar + 1), { headers: { 'x-las-key': LAS_NYCKEL } });
+    const f = new Date(); f.setHours(12, 0, 0, 0); f.setDate(f.getDate() - (Math.max(dagar, 1) - 1));
+    const fran = P.kalender ? P.franDag : dk(f);             // som i programmet: i dag och dagarna innan, totalt 'dagar' dagar
+    const jfrFran = P.jfrFran != null ? (P.kalender ? dk(P.jfrFran) : dk(f.getTime() - dagar * DAG_MS)) : null;
+    const r = await fetch(STAT_URL.replace(/\/$/, '') + '/pafyllning?fran=' + (jfrFran || fran) + '&dagar=' + (dagar * 2 + 1), { headers: { 'x-las-key': LAS_NYCKEL } });
     if (!r.ok) throw new Error('svar ' + r.status);
     const d = await r.json();
-    const dagKey = (x) => x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0');
-    const f = new Date(); f.setHours(12, 0, 0, 0); f.setDate(f.getDate() - (Math.max(dagar, 1) - 1));
-    const fran = dagKey(f);                                   // som i programmet: i dag och dagarna innan, totalt 'dagar' dagar
-    const per = Object.entries(d.dagar || {}).filter(([k]) => k >= fran);
+    const per = Object.entries(d.dagar || {}).filter(([k]) => k >= fran && k <= P.tillDag);
+    const jfrArt = jfrFran ? Object.entries(d.dagar || {}).filter(([k]) => k >= jfrFran && k < fran && (!P.kalender || k <= dk(P.jfrTill - 1))).reduce((a, [, v]) => a + (v.artiklar || 0), 0) : 0;
     pafFinns = per.length > 0;
     if (!pafFinns) { kortEl.hidden = true; if ($('etPaf')) $('etPaf').dataset.cw = ''; return; }
     kortEl.hidden = false;
     const art = per.reduce((a, [, v]) => a + (v.artiklar || 0), 0);
     const dgr = per.length;
     $('pafText').textContent = 'Påfyllning enligt Clockwork: ' + art + ' artiklar under ' + dgr + ' dagar' +
-      (dgr ? ', i snitt ' + Math.round(art / dgr) + ' artiklar per dag' : '') + '.';
-    const karta = new Map(per.map(([k, v]) => [k, v.artiklar || 0]));
-    const antal = Math.min(dagar, 60), dl = [];
-    const base = new Date(); base.setHours(12, 0, 0, 0);
-    for (let i = antal - 1; i >= 0; i--) { const x = new Date(base); x.setDate(x.getDate() - i); dl.push(x); }
-    kolumner($('pafDag'), dl.map(x => String(x.getDate()).padStart(2, '0') + '/' + String(x.getMonth() + 1).padStart(2, '0')), dl.map(x => karta.get(dagKey(x)) || 0), false, Math.ceil(antal / 6));
-    $('pafUppd').textContent = d.uppdaterad ? 'Senast uppdaterad ' + new Date(d.uppdaterad).toLocaleString('sv-SE', { dateStyle: 'short', timeStyle: 'short' }) + (dagar > 60 ? '. Diagrammet visar de senaste 60 dagarna.' : '.') : '';
+      (dgr ? ', i snitt ' + Math.round(art / dgr) + ' artiklar per dag' : '') + '.' +
+      (jfrArt ? ' ' + trendText(art, jfrArt) + ' mot ' + P.jfrNamn + ' (' + jfrArt + ' artiklar).' : '');
+    const A = axel(P);
+    kolumner($('pafDag'), A.lab, perAxel(A, per.map(([k, v]) => [k, v.artiklar || 0])), false, A.steg);
+    $('pafUppd').textContent = d.uppdaterad ? 'Senast uppdaterad ' + new Date(d.uppdaterad).toLocaleString('sv-SE', { dateStyle: 'short', timeStyle: 'short' }) + (!P.kalender && dagar > 60 ? '. Diagrammet visar de senaste 60 dagarna.' : '.') : '';
     if ($('etPaf')) $('etPaf').hidden = true;             // som i programmet: Clockworks siffror ersätter påfyllningslistans etiketter
   } catch (e) { kortEl.hidden = true; }
 }
@@ -506,15 +548,17 @@ async function kollaBildtjanst() {
   ritaTjanster();
 }
 
-async function hamtaEtiketter(dagar) {
+async function hamtaEtiketter(P) {
   const st = $('etStatus'), inn = $('etInnehall');
   if (!LAS_NYCKEL) { inn.hidden = true; st.textContent = 'Etikettstatistiken är inte inkopplad än (läs-nyckeln saknas i filen).'; return; }
   try {
-    const r = await fetch(STAT_URL.replace(/\/$/, '') + '/etikettlogg?dagar=' + dagar, { headers: { 'x-las-key': LAS_NYCKEL } });
+    const r = await fetch(STAT_URL.replace(/\/$/, '') + '/etikettlogg?fran=' + dk(P.jfrFran != null ? P.jfrFran : P.fran), { headers: { 'x-las-key': LAS_NYCKEL } });
     if (!r.ok) throw new Error(r.status === 401 ? 'fel nyckel' : 'svar ' + r.status);
     const data = await r.json();
-    const rader = (data.rader || []).slice().sort((a, b) => (a.datum + a.tid < b.datum + b.tid ? -1 : 1));
-    ritaEtiketter(rader, dagar);
+    const alla = (data.rader || []).slice().sort((a, b) => (a.datum + a.tid < b.datum + b.tid ? -1 : 1));
+    const rader = alla.filter(x => x.datum >= P.franDag && x.datum <= P.tillDag);
+    const jfr = P.jfrFran != null ? alla.filter(x => x.datum >= dk(P.jfrFran) && x.datum <= dk(P.jfrTill - 1) && x.datum < P.franDag).reduce((a, x) => a + x.n, 0) : 0;
+    ritaEtiketter(rader, P, jfr);
   } catch (e) { inn.hidden = true; st.textContent = 'Kunde inte hämta etikettstatistiken (' + e.message + ').'; }
 }
 
@@ -620,14 +664,15 @@ async function hamta() {
   const nyckel = las('statnyckel') || STAT_NYCKEL;
   if (!nyckel) { visaNyckel(''); return; }
   if (pagar) return; pagar = true;
-  const dagar = parseInt($('period').value, 10) || 30;
+  const P = periodNu();
+  const dagar = Math.ceil((Date.now() - (P.jfrFran != null ? P.jfrFran : P.fran)) / DAG_MS) + 1;     // även jämförelseperioden
   $('hamta').disabled = true; $('status').className = 'status'; $('status').textContent = 'Hämtar…';
   try {
     // Sida för sida (högst 3000 sökningar per sida) så att långa perioder inte kapas
     const data = { events: [] };
     let fore = null, forerad = null;
     for (let varv = 0; varv < 200; varv++) {
-      let adr = STAT_URL.replace(/\/$/, '') + '/stats?dagar=' + (dagar * 2) + '&sida=1';
+      let adr = STAT_URL.replace(/\/$/, '') + '/stats?dagar=' + dagar + '&sida=1';
       if (fore !== null) adr += '&fore=' + fore + '&forerad=' + forerad;
       const r = await fetch(adr, { headers: { 'X-Admin-Key': nyckel } });
       if (r.status === 401) { lagra('statnyckel', null); visaNyckel('Nyckeln stämmer inte. Skriv in rätt nyckel.'); $('status').textContent = ''; return; }
@@ -641,9 +686,9 @@ async function hamta() {
     }
     tjanster.stat = true; ritaTjanster();
     await hamtaDbNu();
-    rita(data, dagar);
-    hamtaEtiketter(dagar);
-    hamtaPafyllning(dagar);
+    rita(data, P);
+    hamtaEtiketter(P);
+    hamtaPafyllning(P);
     kollaBildtjanst();
     hamtaDrift();
     hamtaLart(nyckel);
