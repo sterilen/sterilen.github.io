@@ -35,3 +35,24 @@ tr:nth-child(even) td { background:var(--rad); }
 .stor { font-size:32px; font-weight:700; color:var(--bla); line-height:1.1; } .kort.rod .stor { color:var(--rod); } .kort.gron .stor { color:var(--gron); } .kort.varn .stor { color:var(--varn); }
 .under { color:var(--dim); font-size:14px; margin-top:4px; }
 .mono { font-family:Consolas,"SFMono-Regular",Menlo,monospace; font-size:13px; }
+/* Utskrift och PDF (knappen 🖨 PDF, export.js): A4, ljusa färger, inga knappar, kort delas inte mellan sidor */
+.utskriftinfo { display:none; }
+@page { size: A4; margin: 12mm 10mm; }
+@media print {
+  :root { --bg:#fff; --kort:#fff; --kant:#d5dde6; --text:#0f172a; --dim:#55606e; --spar:#e8edf3; --rad:#f8fafc; }
+  html, body { background:#fff; }
+  body { padding:0; zoom:.78; }
+  * { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  .sida { max-width:none; }
+  .topp button, .topp label, .topp .tillbaka, .status, #status, .lager { display:none !important; }
+  .topp small { display:none; }
+  .utskriftinfo { display:block; flex:1 1 100%; color:var(--dim); font-size:13px; margin-top:-4px; }
+  .kort, .rad > *, .ruta { break-inside:avoid; page-break-inside:avoid; }
+  .rad, .kort { margin-bottom:10px; }
+  h2, h3 { break-after:avoid; }
+  .k4 { grid-template-columns:repeat(4, 1fr) !important; }
+  .k3 { grid-template-columns:repeat(3, 1fr) !important; }
+  .k2 { grid-template-columns:repeat(2, 1fr) !important; }
+  .dolj-smal { display:table-cell !important; }
+  .rull { overflow:visible !important; }
+}

@@ -70,7 +70,9 @@ async function hamtaData(fil, fraga = true) {
 function lasIgen() { try { sessionStorage.removeItem(NYCKEL_LAGER); localStorage.removeItem(NYCKEL_LAGER); } catch (e) {} location.reload(); }
 document.addEventListener('DOMContentLoaded', () => {
   const t = document.querySelector('.topp');
-  if (t) t.insertAdjacentHTML('beforeend', '<button type="button" class="sek" onclick="lasIgen()" title="Glöm lösenordet i den här webbläsaren">🔒 Lås</button>');
+  if (typeof exportKnappar === 'function') exportKnappar();          // Excel och PDF på statistiksidorna (export.js)
+  // Lås-knappen bara på startsidan (info.html): den glömmer lösenordet för alla sidor
+  if (t && /\/(info(\.html)?)?$/.test(location.pathname)) t.insertAdjacentHTML('beforeend', '<button type="button" class="sek" onclick="lasIgen()" title="Glöm lösenordet i den här webbläsaren">🔒 Lås</button>');
 });
 // Fillistan i webbdata kommer från GitHubs API, som utan inloggning tillåter 60 frågor i timmen per adress (hela sjukhuset
 // delar troligen en). Svaret sparas därför i webbläsaren i 5 minuter, och nekar GitHub används det senaste sparade svaret.
@@ -193,4 +195,5 @@ function staplar(el, varden, farg, enhet, ljusSista = true) {
     if (n <= 14 || i % 2 === 0) s += `<text x="${x + w / 2}" y="${H + 15}" text-anchor="middle" font-size="10" fill="var(--dim)">${esc(et)}</text>`;
   });
   el.innerHTML = s + '</svg>';
+  if (typeof exportRegistrera === 'function') exportRegistrera(el, varden, ['', enhet || 'Antal']);
 }

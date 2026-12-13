@@ -189,6 +189,7 @@ button.sek { background: var(--kort); color: var(--text); border-color: var(--ka
   </form>
 </div>
 
+<script src="export.js?v=20261213"></script>
 <script>
 // Adress och nyckel till statistik-tjänsten. Nyckeln ger bara läsrätt till statistiken (söktext, tid och enhet).
 // Den ligger i filen så att ingen behöver skriva in den. Byter du nyckel i Cloudflare ändrar du den även här.
@@ -259,6 +260,7 @@ function pct(a, b) { return b ? Math.floor(a * 100 / b) : 0; }
 
 function stapelLista(mal, rader, enhet) {
   tom(mal);
+  if (typeof exportRegistrera === 'function') exportRegistrera(mal, rader.map(r => [r[0], r[1]]));
   if (!rader.length) { mal.appendChild(el('div', 'tom', 'Inga data för perioden.')); return; }
   const max = Math.max(...rader.map(r => r[1])) || 1;
   const summa = rader.reduce((s, r) => s + r[1], 0) || 1;
@@ -273,6 +275,7 @@ function stapelLista(mal, rader, enhet) {
 
 function kolumner(mal, etiketter, varden, visaVarde, varannan) {
   tom(mal);
+  if (typeof exportRegistrera === 'function') exportRegistrera(mal, etiketter.map((e, i) => [e, varden[i]]));
   const toppV = Math.max(...varden, 1);
   // y-axelns gradering: runda steg (1, 2, 5 x 10^n), ungefär fyra intervall
   const rå = toppV / 4, pot = Math.pow(10, Math.floor(Math.log10(rå)));
@@ -716,6 +719,7 @@ function utskriftInfo() {
 }
 window.addEventListener('beforeprint', utskriftInfo);
 $('skrivUt').addEventListener('click', () => { utskriftInfo(); window.print(); });
+exportKnappar($('skrivUt'));
 </script>
 </body>
 </html>
