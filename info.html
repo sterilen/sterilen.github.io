@@ -57,7 +57,6 @@ a.ruta.rod { border-top-color:var(--rod); } a.ruta.gron { border-top-color:var(-
     <a class="ruta rod" id="s_bev" href="leveransbevakning.html"><div class="ik">⏰</div><h2>Leveransbevakning</h2><p>Beställningar där förväntat datum har passerat och något saknas.</p><div class="info"></div></a>
     <a class="ruta" id="s_lev" href="leverantorer.html"><div class="ik">🚚</div><h2>Leverantörer</h2><p>Leveranstider och förseningar per leverantör.</p><div class="info"></div></a>
     <a class="ruta varn" id="s_rest" href="restorder.html"><div class="ik">📋</div><h2>Restorder</h2><p>Restade artiklar: vad, sedan när och på vilken order.</p><div class="info"></div></a>
-    <a class="ruta lila" id="s_samir" href="samir.html"><div class="ik">📦</div><h2>SAMIR</h2><p>Beställningar för STC-lagren och övriga lager, med innehåll.</p><div class="info"></div></a>
     <a class="ruta gron" id="s_pci" href="pci.html"><div class="ik">✅</div><h2>PCI/PACE</h2><p>Vilka vardagar förrådet läst av hos PCI och PACE, och när.</p><div class="info"></div></a>
     <a class="ruta gron" id="s_vac" href="vac.html#3542"><div class="ik">🛒</div><h2>VAC-vagnen</h2><p>Vilka dagar VAC-vagnen (lager 3542) har fyllts på.</p><div class="info"></div></a>
     <a class="ruta gron" id="s_uro" href="vac.html#39024"><div class="ik">🛒</div><h2>URO-vagnen</h2><p>Vilka dagar URO-vagnen (lager 39024) har fyllts på.</p><div class="info"></div></a>
@@ -90,7 +89,7 @@ a.ruta.rod { border-top-color:var(--rod); } a.ruta.gron { border-top-color:var(-
 <script src="admin.js?v=20261214"></script>
 <script>
 testRad();
-for (const [id, s] of [['s_logg', 'logg.html'], ['s_status', 'status.html'], ['s_samir', 'samir.html'], ['s_bev', 'leveransbevakning.html'], ['s_lev', 'leverantorer.html'], ['s_rest', 'restorder.html'], ['s_pci', 'pci.html'], ['s_vac', 'vac.html#3542'], ['s_uro', 'vac.html#39024'], ['s_cw', 'clockwork.html'], ['s_gd', 'gd.html'], ['s_ar', 'arsoversikt.html']]) document.getElementById(id).href = lank(s);
+for (const [id, s] of [['s_logg', 'logg.html'], ['s_status', 'status.html'], ['s_bev', 'leveransbevakning.html'], ['s_lev', 'leverantorer.html'], ['s_rest', 'restorder.html'], ['s_pci', 'pci.html'], ['s_vac', 'vac.html#3542'], ['s_uro', 'vac.html#39024'], ['s_cw', 'clockwork.html'], ['s_gd', 'gd.html'], ['s_ar', 'arsoversikt.html']]) document.getElementById(id).href = lank(s);
 const $ = id => document.getElementById(id);
 function info(id, html) { document.querySelector('#' + id + ' .info').innerHTML = html; }
 function tile(id, stor, under) { $(id).querySelector('.stor').textContent = stor; $(id).querySelector('[data-u]').innerHTML = under || ''; }
@@ -113,9 +112,9 @@ async function las() {
   let meta = { per: {}, datorer: [] };
   try { meta = await hamtaMeta(); } catch (e) {}
   const t = f => meta.per[f] ? 'Uppdaterad ' + sedan(meta.per[f].tid) : 'Inte uppladdad än';
-  const [bev, rest, lev, samir, logg, status, et, paf, pci, cw, gd, vac] = await Promise.all([
+  const [bev, rest, lev, logg, status, et, paf, pci, cw, gd, vac] = await Promise.all([
     hamtaData('leveransbevakning.json').catch(() => null), hamtaData('restorder.json').catch(() => null), hamtaData('leverantorer.json').catch(() => null),
-    hamtaData('samir.json').catch(() => null), hamtaData('logg.json').catch(() => null),
+    hamtaData('logg.json').catch(() => null),
     fetch((TEST ? 'testlage/' : '') + 'status.json?t=' + Date.now()).then(r => r.ok ? r.json() : null).catch(() => null),
     hamtaEtikettlogg(400).catch(() => null), hamtaPafyllning(400).catch(() => null), hamtaData('pci.json').catch(() => null), hamtaData('clockwork.json').catch(() => null), hamtaData('gd.json').catch(() => null), hamtaData('vac.json').catch(() => null)]);
   D = { bev, rest, lev, et, paf, sok: null, sokDagar: 0 };
@@ -141,7 +140,6 @@ async function las() {
   info('s_bev', bev ? t('leveransbevakning.json') + ' · <b>' + bev.forsenade.length + '</b> försenade' : t('leveransbevakning.json'));
   info('s_rest', rest ? t('restorder.json') + ' · <b>' + rest.rader.length + '</b> restade artiklar' : t('restorder.json'));
   info('s_lev', lev ? t('leverantorer.json') + ' · <b>' + lev.leverantorer.filter(l => l.n >= lev.min_order).length + '</b> leverantörer med leveranstid' : t('leverantorer.json'));
-  info('s_samir', samir ? t('samir.json') + ' · <b>' + samir.bestallningar.length + '</b> beställningar, <b>' + samir.bestallningar.filter(b => b.sen > 0).length + '</b> försenade' : t('samir.json'));
   if (pci) {
     const r = pci.dagar.filter(x => x[2] === 'a' || x[2] === 'n').slice(-20), s = pci.dagar.slice().reverse().find(x => x[2] === 'a');
     info('s_pci', t('pci.json') + ' · <b>' + r.filter(x => x[2] === 'a').length + '</b> av ' + r.length + ' vardagar avlästa' + (s ? ' · senast ' + esc(s[0].slice(5)) + ' kl. ' + esc(s[1].replace(':', '.')) : ''));
