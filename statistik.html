@@ -25,6 +25,10 @@ h2 { font-size: 15px; margin: 0 0 10px; }
 .topp { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; background: var(--kort); border: 1px solid var(--kant); border-top: 3px solid var(--bla); border-radius: 12px; padding: 12px 16px; margin-bottom: 14px; }
 .topp .rubrik { flex: 1 1 200px; }
 .topp small { color: var(--dim); display: block; margin-top: 2px; }
+.tillbaka { display:inline-flex; align-items:center; gap:6px; text-decoration:none; font-size:14px; font-weight:600; color:var(--bla);
+  border:1px solid var(--bla); border-radius:8px; padding:5px 12px; margin-bottom:8px; background:var(--kort); }
+.tillbaka:hover { background:var(--bla); color:#fff; }
+@media print { .tillbaka { display:none !important; } }
 select, button, input { font: inherit; color: var(--text); background: var(--kort); border: 1px solid var(--kant); border-radius: 8px; padding: 8px 12px; }
 button { cursor: pointer; background: var(--bla); border-color: var(--bla); color: #fff; font-weight: 600; }
 button:disabled { opacity: .5; cursor: default; }
