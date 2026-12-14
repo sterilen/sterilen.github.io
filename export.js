@@ -156,3 +156,45 @@ function exportKnappar(efter) {
     '<div class="utskriftinfo" id="exportRad"></div>';
   if (efter) efter.insertAdjacentHTML('afterend', html); else t.insertAdjacentHTML('beforeend', html);
 }
+
+// ---- Tryck på en stapel (mobil): en liten bubbla visar värdet. På datorn syns samma text när musen hålls över stapeln.
+// Gäller staplar i SVG-diagram (<title> i stapeln, admin.js staplar) och kolumndiagram (.kol .c med title, statistik.html).
+(function () {
+  let bubbla = null, tid = null;
+  const gom = () => { if (bubbla) bubbla.style.display = 'none'; };
+  function textFor(el) {
+    for (let n = el, varv = 0; n && n !== document.body && varv < 5; n = n.parentNode, varv++) {
+      if (n.nodeType !== 1) continue;
+      const t = n.querySelector && n.querySelector(':scope > title');
+      if (t && t.textContent.trim()) return t.textContent.trim();
+      if (n.classList && n.classList.contains('c') && n.closest('.kol') && n.getAttribute('title')) return n.getAttribute('title');
+    }
+    return '';
+  }
+  document.addEventListener('click', e => {
+    if (!e.target.closest || !e.target.closest('svg, .kol')) { gom(); return; }
+    let txt = textFor(e.target);
+    if (!txt) {          // tryck bredvid en låg stapel: ta stapeln vars mitt ligger närmast i sidled i samma diagram
+      const svg = e.target.closest('svg');
+      let bast = null, avst = 1e9;
+      if (svg) svg.querySelectorAll('title').forEach(t => {
+        const r = t.parentNode.getBoundingClientRect(); const d = Math.abs(r.left + r.width / 2 - e.clientX);
+        if (d < avst && d <= Math.max(14, r.width)) { avst = d; bast = t; }
+      });
+      txt = bast ? bast.textContent.trim() : '';
+    }
+    if (!txt) { gom(); return; }
+    if (!bubbla) {
+      bubbla = document.createElement('div');
+      bubbla.style.cssText = 'position:fixed;z-index:50;background:#0f172a;color:#fff;font:600 13px system-ui,sans-serif;padding:6px 10px;' +
+        'border-radius:8px;pointer-events:none;box-shadow:0 4px 14px rgba(0,0,0,.25);max-width:70vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
+      document.body.appendChild(bubbla);
+      addEventListener('scroll', gom, { passive: true });
+    }
+    bubbla.textContent = txt; bubbla.style.display = 'block';
+    const r = bubbla.getBoundingClientRect();
+    bubbla.style.left = Math.max(6, Math.min(innerWidth - r.width - 6, e.clientX - r.width / 2)) + 'px';
+    bubbla.style.top = Math.max(6, e.clientY - r.height - 14) + 'px';
+    clearTimeout(tid); tid = setTimeout(gom, 4000);
+  });
+})();
