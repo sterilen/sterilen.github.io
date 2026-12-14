@@ -1389,6 +1389,15 @@
                     const bra = sokBasta(par);
                     if (bra.length && bra.length <= 80) { hittade = bra; liknande = 'delvis'; }
                 }
+                // Ett nummer med något extra före eller efter (0703-146-0004550590, 800106-00, K2CS120703P): visa artiklar
+                // vars art.nr, lev.nr eller alternativa nummer (minst 5 tecken, med siffror) står i det som skrevs. Högst 10 artiklar.
+                if (!hittade.length && ordLista.length === 1) {
+                    const qk = sokKompakt(ordLista[0]);
+                    if (qk.length >= 7 && /\d/.test(qk)) {
+                        const par = lagerData.filter(item => item._k.some(k => k.length >= 5 && k.length < qk.length && /\d/.test(k) && qk.includes(k)));
+                        if (par.length && par.length <= 10) { hittade = par; liknande = 'nummer'; }
+                    }
+                }
             }
 
             const fore = hittade.length;      // antal träffar innan valet under Visa (Fabrikssterilt/Instrumentgaller) tillämpas
@@ -1438,7 +1447,7 @@
                     tabellHtml += `<tr class="${typ}"><td><div class="prod-rad"><div class="prod-info"><span class="typ-etikett ${typ}">${typText}</span><div class="prod-namn">${esc(artikel.namn)}</div>${tvillingVarning}</div>${artInfo}</div></td><td class="plats-td med-bild"><span class="lagerplats-skylt ${typ}">${gallerPlats ? '<small>RAD:REOL</small>' : '<small>FÖRRÅD</small>'}${esc(artikel.plats)}</span>${artikel.bulk ? `<span class="lagerplats-skylt bulk"><small>BULK</small>${esc(artikel.bulk)}</span>` : ''}<img src="${thumbSrc}" data-full="${fullSrc}" data-namn="${namnAttr}" data-artnr="${esc(artId)}" alt="" class="prod-thumb" loading="lazy" width="56" height="56"></td></tr>`;
                 });
                 tabellHtml += `</tbody></table></div>`;
-                resultatOmråde.innerHTML = (platsLista ? `<div class="plats-info">Visar allt som står på hylla ${esc(sokPlatsVisa(platsFraga))}: ${hittade.length} ${hittade.length === 1 ? 'artikel' : 'artiklar'}.</div>` : '') + (liknande ? `<div class="likn-info">Inga exakta träffar för "${esc(document.getElementById('searchInput').value.trim())}". ${liknande === 'delvis' ? 'Visar artiklar som matchar de flesta av orden.' : 'Visar artiklar som liknar sökningen.'} Kontrollera att det är rätt produkt.</div>` : '') + tabellHtml;
+                resultatOmråde.innerHTML = (platsLista ? `<div class="plats-info">Visar allt som står på hylla ${esc(sokPlatsVisa(platsFraga))}: ${hittade.length} ${hittade.length === 1 ? 'artikel' : 'artiklar'}.</div>` : '') + (liknande ? `<div class="likn-info">Inga exakta träffar för "${esc(document.getElementById('searchInput').value.trim())}". ${liknande === 'delvis' ? 'Visar artiklar som matchar de flesta av orden.' : liknande === 'nummer' ? 'Visar artiklar vars nummer finns i det du skrev.' : 'Visar artiklar som liknar sökningen.'} Kontrollera att det är rätt produkt.</div>` : '') + tabellHtml;
             } else {
                 const kopplaNr = (ordLista.length === 1 && ordLista[0].length >= 4 && /\d/.test(ordLista[0])) ? ordLista[0] : '';
                 resultatOmråde.innerHTML = (fore > 0
