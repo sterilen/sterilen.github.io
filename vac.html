@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Lagersök Info – VAC-vagnen</title>
+<title>Lagersök Info – vagnarna</title>
 <link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="admin.css?v=20261214c">
 <style>
@@ -28,9 +28,10 @@
 <body>
 <div class="sida">
   <div class="topp">
-    <div class="rubrik"><a class="tillbaka" href="info.html">← Alla sidor</a><h1>VAC-vagnen – påfyllning</h1><small id="stamp">–</small></div>
+    <div class="rubrik"><a class="tillbaka" href="info.html">← Alla sidor</a><h1 id="rubrik">Vagnarna – påfyllning</h1><small id="stamp">–</small></div>
     <button id="uppd" type="button" class="sek">↻ Uppdatera</button>
   </div>
+  <div id="valj" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"></div>
   <div class="rad k4" id="tal" style="margin-bottom:14px"></div>
   <div class="status" id="status"></div>
   <div class="kort" style="margin-bottom:14px">
@@ -41,13 +42,13 @@
   <div class="kort"><h2>Påfyllda dagar per månad <span id="artitel" class="dim" style="font-weight:400"></span></h2><div class="ar" id="ar"></div></div>
 </div>
 <script src="export.js?v=20261214"></script>
-<script src="admin.js?v=20261213"></script>
+<script src="admin.js?v=20261214"></script>
 <script>
 testRad();
 document.querySelector('.tillbaka').href = lank('info.html');
 const MAN = ['Januari', 'Februari', 'Mars', 'April', 'Maj', 'Juni', 'Juli', 'Augusti', 'September', 'Oktober', 'November', 'December'];
 const VD = ['sön', 'mån', 'tis', 'ons', 'tors', 'fre', 'lör'];
-let P = null, AR = 0, MN = 0, START = '';
+let P = null, AR = 0, MN = 0, START = '', ALLA = null;
 const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 function vecka(d) { const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); const n = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - n); const y = new Date(Date.UTC(t.getUTCFullYear(), 0, 1)); return Math.ceil(((t - y) / 864e5 + 1) / 7); }
 function visa(k) { const o = P.dagar[k] || []; alert(k + ': ' + o.map(x => x[0] + ' (' + x[1] + ')').join(', ')); }
@@ -90,13 +91,20 @@ async function las() {
   const st = document.getElementById('status'); st.className = 'status'; st.textContent = 'Hämtar…';
   try {
     const [d, meta] = await Promise.all([hamtaData('vac.json'), hamtaMeta().catch(() => ({ per: {} }))]);
-    P = d; START = Object.keys(d.dagar).sort()[0] || d.fran;   // Clockwork har plocklistor från våren 2026
+    ALLA = d.vagnar || [{ lager: d.lager, namn: d.namn, dagar: d.dagar }];      // bygge 228 hade bara VAC-vagnen
+    const vald = decodeURIComponent(location.hash.slice(1)) || ALLA[0].lager;
+    const v = ALLA.find(x => x.lager === vald) || ALLA[0];
+    P = { fran: d.fran, lager: v.lager, namn: v.namn, dagar: v.dagar || {} };
+    START = Object.keys(P.dagar).sort()[0] || d.fran;   // dagarna före första plocklistan i Clockwork visas grå
+    document.getElementById('rubrik').textContent = v.namn + ' – påfyllning';
+    document.title = 'Lagersök Info – ' + v.namn;
+    document.getElementById('valj').innerHTML = ALLA.length > 1 ? ALLA.map(x => `<button type="button" class="${x.lager === v.lager ? '' : 'sek'}" onclick="location.hash='${esc(x.lager)}'">${esc(x.namn)} (${esc(x.lager)})</button>`).join('') : '';
     if (!AR) { const n = new Date(); AR = n.getFullYear(); MN = n.getMonth(); }
     const m = meta.per['vac.json'];
-    document.getElementById('stamp').textContent = 'Lager ' + d.lager + ' · läst ur Clockwork varje natt' + (m ? ' · uppladdad ' + sedan(m.tid) + ' från ' + m.dator : '');
-    document.getElementById('lager').textContent = d.lager;
+    document.getElementById('stamp').textContent = 'Lager ' + P.lager + ' · läst ur Clockwork varje natt' + (m ? ' · uppladdad ' + sedan(m.tid) + ' från ' + m.dator : '');
+    document.getElementById('lager').textContent = P.lager;
     testRad();
-    const dagar = Object.keys(d.dagar).sort(), s = dagar[dagar.length - 1], sd = s ? new Date(s + 'T12:00:00') : null;
+    const dagar = Object.keys(P.dagar).sort(), s = dagar[dagar.length - 1], sd = s ? new Date(s + 'T12:00:00') : null;
     const sedanDagar = sd ? Math.floor((new Date().setHours(12, 0, 0, 0) - sd) / 864e5) : null;
     document.getElementById('tal').innerHTML =
       tal('Senast påfylld', sd ? VD[sd.getDay()] + ' ' + sd.getDate() + '/' + (sd.getMonth() + 1) : '–', sedanDagar == null ? '' : sedanDagar === 0 ? 'i dag' : sedanDagar === 1 ? 'i går' : sedanDagar + ' dagar sedan', 'gron') +
@@ -109,6 +117,7 @@ async function las() {
 document.getElementById('bak').onclick = () => bladdra(-1);
 document.getElementById('fram').onclick = () => bladdra(1);
 document.getElementById('uppd').onclick = las;
+addEventListener('hashchange', () => { AR = 0; las(); });
 las();
 </script>
 </body>

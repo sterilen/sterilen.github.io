@@ -59,7 +59,8 @@ a.ruta.rod { border-top-color:var(--rod); } a.ruta.gron { border-top-color:var(-
     <a class="ruta varn" id="s_rest" href="restorder.html"><div class="ik">📋</div><h2>Restorder</h2><p>Restade artiklar: vad, sedan när och på vilken order.</p><div class="info"></div></a>
     <a class="ruta lila" id="s_samir" href="samir.html"><div class="ik">📦</div><h2>SAMIR</h2><p>Beställningar för STC-lagren och övriga lager, med innehåll.</p><div class="info"></div></a>
     <a class="ruta gron" id="s_pci" href="pci.html"><div class="ik">✅</div><h2>PCI/PACE</h2><p>Vilka vardagar förrådet läst av hos PCI och PACE, och när.</p><div class="info"></div></a>
-    <a class="ruta gron" id="s_vac" href="vac.html"><div class="ik">🛒</div><h2>VAC-vagnen</h2><p>Vilka dagar VAC-vagnen (lager 3542) har fyllts på.</p><div class="info"></div></a>
+    <a class="ruta gron" id="s_vac" href="vac.html#3542"><div class="ik">🛒</div><h2>VAC-vagnen</h2><p>Vilka dagar VAC-vagnen (lager 3542) har fyllts på.</p><div class="info"></div></a>
+    <a class="ruta gron" id="s_uro" href="vac.html#39024"><div class="ik">🛒</div><h2>URO-vagnen</h2><p>Vilka dagar URO-vagnen (lager 39024) har fyllts på.</p><div class="info"></div></a>
     <a class="ruta" id="s_gd" href="gd.html"><div class="ik">🧰</div><h2>Grunddukningar</h2><p>Plockade grunddukningar (GD) per dag, vecka, månad och år och per specialitet.</p><div class="info"></div></a>
     <a class="ruta" id="s_cw" href="clockwork.html"><div class="ik">🔌</div><h2>Clockwork</h2><p>Frågor, svarstider, fel och hämtningar mot Clockwork.</p><div class="info"></div></a>
     <a class="ruta gron" id="s_status" href="status.html"><div class="ik">🩺</div><h2>Status</h2><p>Databasen, avvikelser, ändringar och datorerna som kör programmet.</p><div class="info"></div></a>
@@ -86,10 +87,10 @@ a.ruta.rod { border-top-color:var(--rod); } a.ruta.gron { border-top-color:var(-
   <div class="status" id="status"></div>
 </div>
 <script src="export.js?v=20261214"></script>
-<script src="admin.js?v=20261213"></script>
+<script src="admin.js?v=20261214"></script>
 <script>
 testRad();
-for (const [id, s] of [['s_logg', 'logg.html'], ['s_status', 'status.html'], ['s_samir', 'samir.html'], ['s_bev', 'leveransbevakning.html'], ['s_lev', 'leverantorer.html'], ['s_rest', 'restorder.html'], ['s_pci', 'pci.html'], ['s_vac', 'vac.html'], ['s_cw', 'clockwork.html'], ['s_gd', 'gd.html'], ['s_ar', 'arsoversikt.html']]) document.getElementById(id).href = lank(s);
+for (const [id, s] of [['s_logg', 'logg.html'], ['s_status', 'status.html'], ['s_samir', 'samir.html'], ['s_bev', 'leveransbevakning.html'], ['s_lev', 'leverantorer.html'], ['s_rest', 'restorder.html'], ['s_pci', 'pci.html'], ['s_vac', 'vac.html#3542'], ['s_uro', 'vac.html#39024'], ['s_cw', 'clockwork.html'], ['s_gd', 'gd.html'], ['s_ar', 'arsoversikt.html']]) document.getElementById(id).href = lank(s);
 const $ = id => document.getElementById(id);
 function info(id, html) { document.querySelector('#' + id + ' .info').innerHTML = html; }
 function tile(id, stor, under) { $(id).querySelector('.stor').textContent = stor; $(id).querySelector('[data-u]').innerHTML = under || ''; }
@@ -145,10 +146,12 @@ async function las() {
     const r = pci.dagar.filter(x => x[2] === 'a' || x[2] === 'n').slice(-20), s = pci.dagar.slice().reverse().find(x => x[2] === 'a');
     info('s_pci', t('pci.json') + ' · <b>' + r.filter(x => x[2] === 'a').length + '</b> av ' + r.length + ' vardagar avlästa' + (s ? ' · senast ' + esc(s[0].slice(5)) + ' kl. ' + esc(s[1].replace(':', '.')) : ''));
   } else info('s_pci', t('pci.json'));
-  if (vac) {
-    const k = Object.keys(vac.dagar).sort(), g = dagNyckel(new Date(Date.now() - 29 * 864e5));
-    info('s_vac', t('vac.json') + ' · <b>' + k.filter(x => x >= g).length + '</b> dagar påfylld senaste 30 dagarna' + (k.length ? ' · senast ' + esc(k[k.length - 1].slice(5)) : ''));
-  } else info('s_vac', t('vac.json'));
+  for (const [id, lager] of [['s_vac', '3542'], ['s_uro', '39024']]) {
+    const v = vac ? (vac.vagnar || [{ lager: vac.lager, dagar: vac.dagar }]).find(x => x.lager === lager) : null;
+    if (!v) { info(id, t('vac.json')); continue; }
+    const k = Object.keys(v.dagar || {}).sort(), g = dagNyckel(new Date(Date.now() - 29 * 864e5));
+    info(id, t('vac.json') + ' · <b>' + k.filter(x => x >= g).length + '</b> dagar påfylld senaste 30 dagarna' + (k.length ? ' · senast ' + esc(k[k.length - 1].slice(5)) : ''));
+  }
   if (cw) {
     const d = (cw.dagar || {})[dagNyckel(new Date())] || { n: 0, fel: 0 };
     info('s_cw', t('clockwork.json') + ' · i dag <b>' + d.n + '</b> frågor' + (d.fel ? ', <b>' + d.fel + '</b> fel' : ''));

@@ -118,7 +118,7 @@ function sedan(iso) {
   return d.toLocaleDateString('sv-SE') + ' ' + kl;
 }
 function testRad() { if (TEST) document.querySelectorAll('.topp .rubrik small').forEach(e => e.insertAdjacentHTML('beforeend', ' · <b style="color:var(--rod)">TESTLÄGE</b>')); }
-function lank(sida) { return sida + (TEST ? '?test=1' : ''); }
+function lank(sida) { const [s, h] = sida.split('#'); return s + (TEST ? '?test=1' : '') + (h ? '#' + h : ''); }
 
 // ---------------------------------------------------------------- statistiktjänsten (samma läsnycklar som statistik.html)
 const STAT_URL = 'https://sterilsok-stat.pelle-holmstrom.workers.dev';
