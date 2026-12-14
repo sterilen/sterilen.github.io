@@ -6,13 +6,17 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Lagersök Info – leveransbevakning</title>
 <link rel="icon" href="icon-192.png">
-<link rel="stylesheet" href="admin.css?v=20261214">
+<link rel="stylesheet" href="admin.css?v=20261214b">
 <style>
 .filter { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:12px; }
 .saknas { margin:4px 0 0; padding-left:16px; font-size:13px; color:var(--dim); } .saknas b { color:var(--text); }
 details summary { cursor:pointer; color:var(--bla); font-size:13px; }
 .kom { color:var(--varn); font-size:13px; margin-top:3px; }
 .info { font-size:13px; padding:8px 12px; border-left:4px solid var(--varn); background:color-mix(in srgb, var(--varn) 10%, var(--kort)); border-radius:6px; margin-bottom:12px; }
+.lista { table-layout:fixed; }   /* samma kolumnbredder i alla lagrens tabeller */
+.lista td, .lista th { overflow-wrap:anywhere; }
+.dat { white-space:nowrap; font-variant-numeric:tabular-nums; }
+@media (max-width:760px) { .lista { table-layout:auto; } }
 </style>
 </head>
 <body>
@@ -43,10 +47,11 @@ function rita() {
   for (const lid of D.lager) {
     const rr = r.filter(b => b.lager === lid);
     if (!rr.length) continue;
-    ut.push(`<div class="kort rod"><h2>${esc(lid)}${rr[0].lagernamn ? ' – ' + esc(rr[0].lagernamn) : ''} <span class="pill rod">${rr.length}</span></h2><div class="tabell" style="max-height:none"><table>
+    ut.push(`<div class="kort rod"><h2>${esc(lid)}${rr[0].lagernamn ? ' – ' + esc(rr[0].lagernamn) : ''} <span class="pill rod">${rr.length}</span></h2><div class="tabell" style="max-height:none"><table class="lista">
+      <colgroup><col style="width:12%"><col style="width:21%"><col style="width:10%"><col style="width:10%"><col style="width:20%"><col style="width:12%"><col style="width:15%"></colgroup>
       <tr><th>Order</th><th>Leverantör</th><th>Beställd</th><th>Förväntat</th><th>Försenad</th><th>Status</th><th>Saknas</th></tr>` +
       rr.map(b => `<tr><td><a href="${esc(D.order_url.replace('{so}', encodeURIComponent(b.so)))}" target="_blank" rel="noopener"><b>${esc(b.so)}</b></a></td><td>${esc(b.lev)}</td>
-        <td class="num">${esc(b['beställd'])}</td><td class="num">${esc(b.forvantat)}</td>
+        <td class="dat">${esc(b['beställd'])}</td><td class="dat">${esc(b.forvantat)}</td>
         <td><span class="pill ${b.dagar >= 7 ? 'rod' : 'varn'}">${b.dagar} dag${b.dagar === 1 ? '' : 'ar'}</span>${b.brukar ? `<div class="dim" style="font-size:12px;margin-top:3px">Leverantören ${esc(b.brukar)} dagar</div>` : ''}</td>
         <td>${esc(b.status)}</td>
         <td><details><summary>${b.saknas.length} ${b.saknas.length === 1 ? 'artikel' : 'artiklar'} saknas</summary><ul class="saknas">${b.saknas.map(s => `<li><b>${esc(s.artnr)}</b> ${esc(s.namn)} – ${s.saknas} av ${s.antal} ${esc(s.enhet)}</li>`).join('')}</ul></details>${b.kommentar ? `<div class="kom">💬 ${esc(b.kommentar)}</div>` : ''}${b.varumottagning ? `<div class="kom" style="color:#1d4ed8">📦 Ett kolli från leverantören ligger i varumottagningen sedan ${esc(b.varumottagning)}</div>` : ''}</td></tr>`).join('') + '</table></div></div>');
@@ -54,8 +59,9 @@ function rita() {
   if (!ut.length) ut.push('<div class="kort gron"><div class="tom">Inga försenade beställningar.</div></div>');
   const vm = D.varumottagning || [];
   if (!vm.length && D.varumottagning) ut.unshift(`<div class="kort"><h2>📦 I varumottagningen just nu <span class="pill">0</span></h2><div class="tom">Inga kollin till ${esc(D.lager[0])} väntar i varumottagningen (enligt Clockwork, ${esc((D.varumottagning_hamtad || '').replace('T', ' ').slice(0, 16))}).</div></div>`);
-  else if (vm.length) ut.unshift(`<div class="kort"><h2>📦 I varumottagningen just nu <span class="pill varn">${vm.length}</span></h2><div class="dim" style="margin:-4px 0 8px">Kollin till ${esc(D.lager[0])} som kommit till SÖS varumottagning men inte körts ut till förrådet än (enligt Clockwork, ${esc((D.varumottagning_hamtad || '').replace('T', ' ').slice(0, 16))}).</div><div class="tabell" style="max-height:none"><table>
-      <tr><th>Ankomst</th><th>Leverantör</th><th>Beställning</th><th>Ankomstregistrerad</th></tr>` + vm.map(a => `<tr><td>${esc(a.an)}</td><td>${esc(a.levnamn || a.lev)}${/promeduc/i.test(a.levnamn || a.lev || '') ? ' 🍬' : ''}</td><td>${esc(a.so || '–')}</td><td class="num">${esc((a.tid || a.reg || '').slice(0, 16))}</td></tr>`).join('') + '</table></div></div>');
+  else if (vm.length) ut.unshift(`<div class="kort"><h2>📦 I varumottagningen just nu <span class="pill varn">${vm.length}</span></h2><div class="dim" style="margin:-4px 0 8px">Kollin till ${esc(D.lager[0])} som kommit till SÖS varumottagning men inte körts ut till förrådet än (enligt Clockwork, ${esc((D.varumottagning_hamtad || '').replace('T', ' ').slice(0, 16))}).</div><div class="tabell" style="max-height:none"><table class="lista">
+      <colgroup><col style="width:18%"><col style="width:36%"><col style="width:22%"><col style="width:24%"></colgroup>
+      <tr><th>Ankomst</th><th>Leverantör</th><th>Beställning</th><th>Ankomstregistrerad</th></tr>` + vm.map(a => `<tr><td>${esc(a.an)}</td><td>${esc(a.levnamn || a.lev)}${/promeduc/i.test(a.levnamn || a.lev || '') ? ' 🍬' : ''}</td><td>${esc(a.so || '–')}</td><td class="dat">${esc((a.tid || a.reg || '').slice(0, 16))}</td></tr>`).join('') + '</table></div></div>');
   document.getElementById('lista').innerHTML = ut.join('') || '<div class="kort gron"><div class="tom">Inga försenade beställningar.</div></div>';
   document.getElementById('antal').textContent = r.length + ' av ' + D.forsenade.length + ' försenade';
 }
