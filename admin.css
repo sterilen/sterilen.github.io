@@ -13,6 +13,7 @@ h1 { font-size:22px; margin:0; } h2 { font-size:15px; margin:0 0 10px; }
 .tillbaka:hover { background:var(--bla); color:#fff; }
 select, button, input { font:inherit; color:var(--text); background:var(--kort); border:1px solid var(--kant); border-radius:8px; padding:8px 12px; }
 button { cursor:pointer; background:var(--bla); border-color:var(--bla); color:#fff; font-weight:600; }
+button:disabled { opacity:.5; cursor:default; }
 button.sek { background:var(--kort); color:var(--text); border-color:var(--kant); font-weight:500; }
 .seg { display:inline-flex; flex-wrap:wrap; border:1px solid var(--kant); border-radius:8px; overflow:hidden; max-width:100%; }
 .seg button { border:0; border-radius:0; background:var(--kort); color:var(--text); font-weight:500; padding:7px 12px; }

@@ -5,54 +5,24 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Lagersök statistik</title>
+<link rel="stylesheet" href="admin.css?v=20261214c">
 <style>
-:root {
-  --bg: #f1f5f9; --kort: #ffffff; --kant: #e2e8f0; --text: #0f172a; --dim: #64748b; --spar: #e8edf3;
-  --bla: #4687b0; --rod: #c0392b; --gron: #2f7d32; --varn: #b45309;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-tema="ljus"]) {
-    --bg: #0f172a; --kort: #1e293b; --kant: #334155; --text: #e2e8f0; --dim: #94a3b8; --spar: #334155;
-    --bla: #6aa8d0; --rod: #ef6a5b; --gron: #6fcf75; --varn: #f0b45a;
-  }
-}
-* { box-sizing: border-box; }
-html, body { margin: 0; background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-body { padding: 16px; }
-.sida { max-width: 1180px; margin: 0 auto; }
-h1 { font-size: 22px; margin: 0; }
-h2 { font-size: 15px; margin: 0 0 10px; }
-.topp { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; background: var(--kort); border: 1px solid var(--kant); border-top: 3px solid var(--bla); border-radius: 12px; padding: 12px 16px; margin-bottom: 14px; }
+/* Gemensamt utseende i admin.css. Här bara det som är statistiksidans eget, eller avviker från de andra sidorna. */
+.sida { max-width: 1180px; }
 .topp .rubrik { flex: 1 1 200px; }
-.topp small { color: var(--dim); display: block; margin-top: 2px; }
-.tillbaka { display:inline-flex; align-items:center; gap:6px; text-decoration:none; font-size:14px; font-weight:600; color:var(--bla);
-  border:1px solid var(--bla); border-radius:8px; padding:5px 12px; margin-bottom:8px; background:var(--kort); }
-.tillbaka:hover { background:var(--bla); color:#fff; }
-@media print { .tillbaka { display:none !important; } }
-select, button, input { font: inherit; color: var(--text); background: var(--kort); border: 1px solid var(--kant); border-radius: 8px; padding: 8px 12px; }
-button { cursor: pointer; background: var(--bla); border-color: var(--bla); color: #fff; font-weight: 600; }
-button:disabled { opacity: .5; cursor: default; }
-button.sek { background: var(--kort); color: var(--text); border-color: var(--kant); font-weight: 500; }
-.rad { display: grid; gap: 12px; margin-bottom: 14px; }
-.k4 { grid-template-columns: repeat(4, 1fr); }
-.k3 { grid-template-columns: repeat(3, 1fr); }
-.k2 { grid-template-columns: repeat(2, 1fr); }
+.rad { margin-bottom: 14px; }
+.kort { margin-bottom: 0; }
+.stor { font-size: 34px; }
+.stor.liten { font-size: 22px; }
 @media (max-width: 860px) { .k4 { grid-template-columns: repeat(2, 1fr); } .k3, .k2 { grid-template-columns: 1fr; } }
+@media (max-width: 480px) { body { padding: 16px; } }
 @media (max-width: 420px) { .k4 { grid-template-columns: 1fr; } }
-.kort { background: var(--kort); border: 1px solid var(--kant); border-top: 3px solid var(--bla); border-radius: 12px; padding: 14px 16px; min-width: 0; }
-.kort.rod { border-top-color: var(--rod); }
-.stor { font-size: 34px; font-weight: 700; color: var(--bla); line-height: 1.1; }
-.kort.rod .stor { color: var(--rod); }
-.kort.gron { border-top-color: var(--gron); } .kort.gron .stor { color: var(--gron); }
-.kort.varn { border-top-color: var(--varn); } .kort.varn .stor { color: var(--varn); }
+@media (min-width: 861px) and (max-width: 900px) { .k4 { grid-template-columns: repeat(4, 1fr); } .k3 { grid-template-columns: repeat(3, 1fr); } .k2 { grid-template-columns: repeat(2, 1fr); } }
 .tj { font-size: 14px; margin-top: 6px; display: flex; align-items: center; gap: 8px; }
 .tj i { width: 10px; height: 10px; border-radius: 50%; background: var(--dim); flex: none; }
 .tj.ok i { background: var(--gron); } .tj.fel i { background: var(--rod); }
-.stor.liten { font-size: 22px; }
-.under { color: var(--dim); font-size: 14px; margin-top: 4px; }
-.dim { color: var(--dim); }
 .not { font-size: 13px; line-height: 1.45; margin-top: 6px; }
-.tom { color: var(--dim); font-size: 14px; padding: 8px 0; }
+.tom { padding: 8px 0; }
 /* kolumndiagram */
 .kol { display: flex; align-items: flex-end; gap: 2px; height: 150px; padding-top: 18px; }
 .kol .c { flex: 1 1 0; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; position: relative; }
@@ -84,42 +54,27 @@ button.sek { background: var(--kort); color: var(--text); border-color: var(--ka
 .insikt .i small { display: block; color: var(--dim); text-transform: uppercase; letter-spacing: .04em; font-size: 11px; font-weight: 700; }
 .insikt .i b { display: block; font-size: 18px; margin: 4px 0 2px; }
 .insikt .i span { color: var(--dim); font-size: 13px; }
-.status { color: var(--dim); font-size: 14px; margin: 0 2px 12px; min-height: 20px; }
-.status.fel { color: var(--rod); font-weight: 600; }
+.status { margin: 0 2px 12px; min-height: 20px; }
+.status.fel { font-weight: 600; }
 .lager { position: fixed; inset: 0; background: rgba(15,23,42,.6); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 10; }
 .lager[hidden] { display: none; }
 .ruta { background: var(--kort); border-radius: 14px; padding: 20px; width: 100%; max-width: 380px; }
 .ruta input { width: 100%; margin: 10px 0; }
 .ruta p { margin: 0 0 4px; color: var(--dim); font-size: 14px; }
 .fot { color: var(--dim); font-size: 12px; text-align: center; margin: 20px 0 8px; }
-.utskriftinfo { display: none; }
 .larttab { width: 100%; border-collapse: collapse; font-size: 14px; }
-.larttab th { text-align: left; color: var(--dim); font-size: 12px; font-weight: 700; padding: 4px 6px; border-bottom: 1px solid var(--kant); }
-.larttab td { padding: 6px; border-bottom: 1px solid var(--kant); font-variant-numeric: tabular-nums; }
+.larttab th { text-align: left; color: var(--dim); font-size: 12px; font-weight: 700; padding: 4px 6px; border-bottom: 1px solid var(--kant); background: none; position: static; }
+.larttab td { padding: 6px; border-bottom: 1px solid var(--kant); font-variant-numeric: tabular-nums; vertical-align: middle; }
+.larttab tr:nth-child(even) td { background: none; }
 .larttab .vantar td { color: var(--dim); }
 .larttab button { font: inherit; font-size: 12px; padding: 3px 10px; border-radius: 8px; border: 1px solid var(--kant); background: transparent; color: var(--rod); cursor: pointer; }
-/* Utskrift och PDF: A4, ljusa färger, inga knappar, inga kort som delas mellan två sidor */
-@page { size: A4; margin: 12mm 10mm; }
 @media print {
-  :root, :root:not([data-tema="ljus"]) {
-    --bg: #ffffff; --kort: #ffffff; --kant: #d5dde6; --text: #0f172a; --dim: #55606e; --spar: #e8edf3;
-    --bla: #3c7aa3; --rod: #b8352a; --gron: #2f7d32; --varn: #a54f0a;
-  }
-  html, body { background: #fff; }
-  body { padding: 0; zoom: .74; }
-  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  .sida { max-width: none; }
-  .topp button, .topp label, #status, .lager { display: none !important; }
-  .topp small { display: none; }
-  .utskriftinfo { display: block; flex: 1 1 100%; color: var(--dim); font-size: 13px; margin-top: -4px; }
+  :root { --bla: #3c7aa3; --rod: #b8352a; --gron: #2f7d32; --varn: #a54f0a; }
+  body { zoom: .74; }
   .kort, .rad > *, .insikt > *, .steg, #etPaf, #etInnehall > .rad > div, #driftBild { break-inside: avoid; page-break-inside: avoid; }
   .kort.sektion, #etInnehall, .kort.sektion > .rad { break-inside: auto; page-break-inside: auto; }
-  .rad, .kort { margin-bottom: 10px; }
-  h2 { break-after: avoid; }
-  .k4 { grid-template-columns: repeat(4, 1fr) !important; }
-  .k3 { grid-template-columns: repeat(3, 1fr) !important; }
-  .k2 { grid-template-columns: repeat(2, 1fr) !important; }
   .insikt, #etKort { grid-template-columns: repeat(5, 1fr) !important; }
+  .rad { margin-bottom: 10px; }
 }
 </style>
 </head>
