@@ -210,6 +210,8 @@ function axel(P) {
   return { lab, index: (k) => nyck.has(k.slice(0, 7)) ? nyck.get(k.slice(0, 7)) : -1, steg: lab.length > 14 ? 2 : 1, manad: true };
 }
 const perAxel = (A, par) => { const v = new Array(A.lab.length).fill(0); par.forEach(([k, n]) => { const i = A.index(k); if (i >= 0) v[i] += n; }); return v; };
+// Jämför bara när perioden före har hel data: första dagen med data får ligga högst 3 dagar efter periodens början (helger utan data)
+const helJfr = (forstaDag, jfrFranDag) => !!forstaDag && !!jfrFranDag && forstaDag <= dk(new Date(jfrFranDag + 'T12:00').getTime() + 3 * DAG_MS);
 const trendText = (nu, fore) => { const diff = Math.round((nu - fore) * 100 / fore); return (diff >= 0 ? '↗ +' : '↘ ') + diff + ' %'; };
 function lagra(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
 function las(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
@@ -335,7 +337,7 @@ function rita(data, P) {
   const evRa = alla.filter(e => e[8] !== 2);
   const evAlla = rensaSok(evRa);          // upprepade och halvskrivna sökningar räknas en gång
   const ev = evAlla.filter(e => iPer(e[0]));
-  const fore = P.jfrFran != null ? evAlla.filter(e => e[0] >= P.jfrFran && e[0] < P.jfrTill).length : 0;
+  const fore = P.jfrFran != null && helJfr(evAlla.length ? dk(evAlla.reduce((m, e) => Math.min(m, e[0]), Infinity)) : null, dk(P.jfrFran)) ? evAlla.filter(e => e[0] >= P.jfrFran && e[0] < P.jfrTill).length : 0;
   const total = ev.length;
   $('innehall').hidden = false;
   if (!total) { $('status').textContent = 'Inga sökningar för perioden.'; }
@@ -501,7 +503,7 @@ async function hamtaPafyllning(P) {
     if (!r.ok) throw new Error('svar ' + r.status);
     const d = await r.json();
     const per = Object.entries(d.dagar || {}).filter(([k]) => k >= fran && k <= P.tillDag);
-    const jfrArt = jfrFran ? Object.entries(d.dagar || {}).filter(([k]) => k >= jfrFran && k < fran && (!P.kalender || k <= dk(P.jfrTill - 1))).reduce((a, [, v]) => a + (v.artiklar || 0), 0) : 0;
+    const jfrArt = jfrFran && helJfr(Object.keys(d.dagar || {}).sort()[0], jfrFran) ? Object.entries(d.dagar || {}).filter(([k]) => k >= jfrFran && k < fran && (!P.kalender || k <= dk(P.jfrTill - 1))).reduce((a, [, v]) => a + (v.artiklar || 0), 0) : 0;
     pafFinns = per.length > 0;
     if (!pafFinns) { kortEl.hidden = true; if ($('etPaf')) $('etPaf').dataset.cw = ''; return; }
     kortEl.hidden = false;
@@ -531,7 +533,7 @@ async function hamtaEtiketter(P) {
     const data = await r.json();
     const alla = (data.rader || []).slice().sort((a, b) => (a.datum + a.tid < b.datum + b.tid ? -1 : 1));
     const rader = alla.filter(x => x.datum >= P.franDag && x.datum <= P.tillDag);
-    const jfr = P.jfrFran != null ? alla.filter(x => x.datum >= dk(P.jfrFran) && x.datum <= dk(P.jfrTill - 1) && x.datum < P.franDag).reduce((a, x) => a + x.n, 0) : 0;
+    const jfr = P.jfrFran != null && helJfr(alla.length ? alla[0].datum : null, dk(P.jfrFran)) ? alla.filter(x => x.datum >= dk(P.jfrFran) && x.datum <= dk(P.jfrTill - 1) && x.datum < P.franDag).reduce((a, x) => a + x.n, 0) : 0;
     ritaEtiketter(rader, P, jfr);
   } catch (e) { inn.hidden = true; st.textContent = 'Kunde inte hämta etikettstatistiken (' + e.message + ').'; }
 }
