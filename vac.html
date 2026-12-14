@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Lagersök Info – VAC-vagnen</title>
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="admin.css?v=20261214c">
+<style>
+  .manad { display:flex; align-items:center; gap:10px; margin-bottom:12px; }
+  .manad h2 { flex:1; text-align:center; margin:0; font-size:18px; }
+  .kal { display:grid; grid-template-columns:44px repeat(7, minmax(0, 1fr)); gap:6px; }
+  .kal .h { text-align:center; font-size:13px; font-weight:600; color:var(--dim); padding-bottom:2px; }
+  .kal .vnr { font-size:12px; color:var(--dim); display:flex; align-items:center; justify-content:center; }
+  .kal .d { border-radius:8px; padding:8px 10px; min-height:52px; font-size:13px; }
+  .kal .d b { display:block; font-size:15px; }
+  .d.p { background:#EAF3DE; color:#27500A; cursor:pointer; } .d.n { background:#FCEBEB; color:#791F1F; }
+  .d.h, .d.f { background:#f1f5f9; color:#94a3b8; } .d.tom { background:transparent; }
+  .forkl { font-size:13px; color:var(--dim); margin-top:10px; }
+  .ar { display:grid; grid-template-columns:repeat(12, minmax(0, 1fr)); gap:6px; margin-top:4px; }
+  .ar div { text-align:center; font-size:12px; color:var(--dim); }
+  .ar b { display:block; font-size:18px; color:var(--text); }
+  @media (max-width:600px) { .kal { grid-template-columns:22px repeat(7, minmax(0, 1fr)); gap:3px; } .kal .d { padding:5px; min-height:40px; font-size:10px; } .kal .d b { font-size:13px; }   .h span, .d .t { display:none; } .ar { grid-template-columns:repeat(6, 1fr); } }
+  @media print { #uppd, .manad button { display:none; } }
+</style>
+</head>
+<body>
+<div class="sida">
+  <div class="topp">
+    <div class="rubrik"><a class="tillbaka" href="info.html">← Alla sidor</a><h1>VAC-vagnen – påfyllning</h1><small id="stamp">–</small></div>
+    <button id="uppd" type="button" class="sek">↻ Uppdatera</button>
+  </div>
+  <div class="rad k4" id="tal" style="margin-bottom:14px"></div>
+  <div class="status" id="status"></div>
+  <div class="kort" style="margin-bottom:14px">
+    <div class="manad"><button type="button" class="sek" id="bak">‹ Föregående</button><h2 id="titel">–</h2><button type="button" class="sek" id="fram">Nästa ›</button></div>
+    <div class="kal" id="kal"></div>
+    <div class="forkl">Grönt = påfylld: en plocklista (internorder) från 3350 till lager <span id="lager">3542</span> registrerades den dagen. Rött = vardag utan påfyllning. Grått = helg utan påfyllning. Tryck på en grön dag för att se plocklistan.</div>
+  </div>
+  <div class="kort"><h2>Påfyllda dagar per månad <span id="artitel" class="dim" style="font-weight:400"></span></h2><div class="ar" id="ar"></div></div>
+</div>
+<script src="export.js?v=20261213"></script>
+<script src="admin.js?v=20261213"></script>
+<script>
+testRad();
+document.querySelector('.tillbaka').href = lank('info.html');
+const MAN = ['Januari', 'Februari', 'Mars', 'April', 'Maj', 'Juni', 'Juli', 'Augusti', 'September', 'Oktober', 'November', 'December'];
+const VD = ['sön', 'mån', 'tis', 'ons', 'tors', 'fre', 'lör'];
+let P = null, AR = 0, MN = 0, START = '';
+const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+function vecka(d) { const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); const n = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - n); const y = new Date(Date.UTC(t.getUTCFullYear(), 0, 1)); return Math.ceil(((t - y) / 864e5 + 1) / 7); }
+function visa(k) { const o = P.dagar[k] || []; alert(k + ': ' + o.map(x => x[0] + ' (' + x[1] + ')').join(', ')); }
+function rita() {
+  const forsta = new Date(AR, MN, 1), nasta = new Date(AR, MN + 1, 1), idag = iso(new Date());
+  const m = new Date(forsta); m.setDate(m.getDate() - ((m.getDay() + 6) % 7));
+  let html = '<div></div>' + ['Måndag', 'Tisdag', 'Onsdag', 'Torsdag', 'Fredag', 'Lördag', 'Söndag'].map(n => `<div class="h">${n.slice(0, 3)}<span>${n.slice(3)}</span></div>`).join('');
+  let pf = 0;
+  while (m < nasta) {
+    html += `<div class="vnr">${window.innerWidth > 600 ? 'v ' : ''}${vecka(m)}</div>`;
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(m); d.setDate(d.getDate() + i);
+      if (d.getMonth() !== MN) { html += '<div class="d tom"></div>'; continue; }
+      const k = iso(d), o = P.dagar[k];
+      const lage = o ? 'p' : (k >= idag || k < START ? 'f' : (i >= 5 ? 'h' : 'n'));      // i dag är inte slut än; före första plocklistan finns inget underlag
+      if (o) pf++;
+      const txt = o ? (o.length > 1 ? o.length + ' listor' : 'Påfylld') : (lage === 'n' ? 'Ej påfylld' : '');
+      html += `<div class="d ${lage}" ${o ? `title="${esc(o.map(x => x[0]).join(', '))}" onclick="visa('${k}')"` : ''}><b>${d.getDate()}</b><span class="t">${esc(txt)}</span></div>`;
+    }
+    m.setDate(m.getDate() + 7);
+  }
+  document.getElementById('kal').innerHTML = html;
+  document.getElementById('titel').textContent = `${MAN[MN]} ${AR} · ${pf} ${pf === 1 ? 'dag' : 'dagar'} påfylld`;
+  const f = START.split('-'), n = new Date();
+  document.getElementById('bak').disabled = AR * 12 + MN <= (+f[0]) * 12 + (+f[1] - 1);
+  document.getElementById('fram').disabled = AR * 12 + MN >= n.getFullYear() * 12 + n.getMonth();
+  ritaAr();
+}
+function ritaAr() {
+  const per = new Array(12).fill(0);
+  Object.keys(P.dagar).forEach(k => { if (+k.slice(0, 4) === AR) per[+k.slice(5, 7) - 1]++; });
+  document.getElementById('artitel').textContent = AR;
+  document.getElementById('ar').innerHTML = per.map((v, i) => `<div><b>${v}</b>${MAN[i].slice(0, 3).toLowerCase()}</div>`).join('');
+  exportRegistrera(document.getElementById('ar'), per.map((v, i) => [MAN[i] + ' ' + AR, v]), ['Månad', 'Påfyllda dagar']);
+}
+function bladdra(s) { MN += s; if (MN < 0) { MN = 11; AR--; } if (MN > 11) { MN = 0; AR++; } rita(); }
+function tal(r, v, u, k) { return `<div class="kort ${k || ''}" style="margin:0"><div class="stor">${esc(v)}</div><div class="under">${esc(r)}</div>${u ? `<div class="under">${esc(u)}</div>` : ''}</div>`; }
+function antal(dagar) { const g = new Date(); g.setDate(g.getDate() - (dagar - 1)); const gk = iso(g); return Object.keys(P.dagar).filter(k => k >= gk).length; }
+async function las() {
+  const st = document.getElementById('status'); st.className = 'status'; st.textContent = 'Hämtar…';
+  try {
+    const [d, meta] = await Promise.all([hamtaData('vac.json'), hamtaMeta().catch(() => ({ per: {} }))]);
+    P = d; START = Object.keys(d.dagar).sort()[0] || d.fran;   // Clockwork har plocklistor från våren 2026
+    if (!AR) { const n = new Date(); AR = n.getFullYear(); MN = n.getMonth(); }
+    const m = meta.per['vac.json'];
+    document.getElementById('stamp').textContent = 'Lager ' + d.lager + ' · läst ur Clockwork varje natt' + (m ? ' · uppladdad ' + sedan(m.tid) + ' från ' + m.dator : '');
+    document.getElementById('lager').textContent = d.lager;
+    testRad();
+    const dagar = Object.keys(d.dagar).sort(), s = dagar[dagar.length - 1], sd = s ? new Date(s + 'T12:00:00') : null;
+    const sedanDagar = sd ? Math.floor((new Date().setHours(12, 0, 0, 0) - sd) / 864e5) : null;
+    document.getElementById('tal').innerHTML =
+      tal('Senast påfylld', sd ? VD[sd.getDay()] + ' ' + sd.getDate() + '/' + (sd.getMonth() + 1) : '–', sedanDagar == null ? '' : sedanDagar === 0 ? 'i dag' : sedanDagar === 1 ? 'i går' : sedanDagar + ' dagar sedan', 'gron') +
+      tal('Senaste 30 dagarna', String(antal(30)), 'dagar påfylld', 'lila') +
+      tal('Senaste 90 dagarna', String(antal(90)), 'dagar påfylld') +
+      tal('I år', String(dagar.filter(k => +k.slice(0, 4) === new Date().getFullYear()).length), 'dagar påfylld');
+    st.textContent = ''; rita();
+  } catch (e) { st.className = 'status fel'; st.textContent = 'Kunde inte hämta VAC-vagnen (' + e.message + '). Den läggs upp av huvuddatorn efter nattens läsning ur Clockwork.'; }
+}
+document.getElementById('bak').onclick = () => bladdra(-1);
+document.getElementById('fram').onclick = () => bladdra(1);
+document.getElementById('uppd').onclick = las;
+las();
+</script>
+</body>
+</html>
