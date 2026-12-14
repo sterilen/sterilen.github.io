@@ -157,33 +157,38 @@ function exportKnappar(efter) {
   if (efter) efter.insertAdjacentHTML('afterend', html); else t.insertAdjacentHTML('beforeend', html);
 }
 
-// ---- Tryck på en stapel (mobil): en liten bubbla visar värdet. På datorn syns samma text när musen hålls över stapeln.
+// ---- Stapelvärden: håll musen över en stapel (dator) eller tryck på den (mobil), så visar en liten bubbla värdet direkt.
 // Gäller staplar i SVG-diagram (<title> i stapeln, admin.js staplar) och kolumndiagram (.kol .c med title, statistik.html).
+// Texten flyttas till data-tips första gången, så att webbläsarens egen (fördröjda) ruta inte visas ovanpå.
 (function () {
   let bubbla = null, tid = null;
   const gom = () => { if (bubbla) bubbla.style.display = 'none'; };
-  function textFor(el) {
-    for (let n = el, varv = 0; n && n !== document.body && varv < 5; n = n.parentNode, varv++) {
-      if (n.nodeType !== 1) continue;
-      const t = n.querySelector && n.querySelector(':scope > title');
-      if (t && t.textContent.trim()) return t.textContent.trim();
-      if (n.classList && n.classList.contains('c') && n.closest('.kol') && n.getAttribute('title')) return n.getAttribute('title');
+  function tips(n) {
+    if (n.dataset && n.dataset.tips) return n.dataset.tips;
+    const t = n.querySelector && n.querySelector(':scope > title');
+    if (t && t.textContent.trim()) { n.dataset.tips = t.textContent.trim(); t.remove(); return n.dataset.tips; }
+    if (n.classList && n.classList.contains('c') && n.closest('.kol') && n.getAttribute('title')) {
+      n.dataset.tips = n.getAttribute('title'); n.removeAttribute('title'); return n.dataset.tips;
     }
     return '';
   }
-  document.addEventListener('click', e => {
-    if (!e.target.closest || !e.target.closest('svg, .kol')) { gom(); return; }
-    let txt = textFor(e.target);
-    if (!txt) {          // tryck bredvid en låg stapel: ta stapeln vars mitt ligger närmast i sidled i samma diagram
-      const svg = e.target.closest('svg');
-      let bast = null, avst = 1e9;
-      if (svg) svg.querySelectorAll('title').forEach(t => {
-        const r = t.parentNode.getBoundingClientRect(); const d = Math.abs(r.left + r.width / 2 - e.clientX);
-        if (d < avst && d <= Math.max(14, r.width)) { avst = d; bast = t; }
-      });
-      txt = bast ? bast.textContent.trim() : '';
+  function textFor(el, x) {
+    for (let n = el, varv = 0; n && n !== document.body && varv < 5; n = n.parentNode, varv++) {
+      if (n.nodeType !== 1) continue;
+      const t = tips(n);
+      if (t) return t;
     }
-    if (!txt) { gom(); return; }
+    const svg = el.closest && el.closest('svg');          // bredvid en låg stapel: stapeln vars mitt ligger närmast i sidled
+    if (!svg) return '';
+    svg.querySelectorAll('title').forEach(t => tips(t.parentNode));
+    let bast = '', avst = 1e9;
+    svg.querySelectorAll('[data-tips]').forEach(n => {
+      const r = n.getBoundingClientRect(), d = Math.abs(r.left + r.width / 2 - x);
+      if (d < avst && d <= Math.max(14, r.width)) { avst = d; bast = n.dataset.tips; }
+    });
+    return bast;
+  }
+  function visa(txt, x, y, ms) {
     if (!bubbla) {
       bubbla = document.createElement('div');
       bubbla.style.cssText = 'position:fixed;z-index:50;background:#0f172a;color:#fff;font:600 13px system-ui,sans-serif;padding:6px 10px;' +
@@ -191,10 +196,20 @@ function exportKnappar(efter) {
       document.body.appendChild(bubbla);
       addEventListener('scroll', gom, { passive: true });
     }
-    bubbla.textContent = txt; bubbla.style.display = 'block';
+    if (bubbla.textContent !== txt) bubbla.textContent = txt;
+    bubbla.style.display = 'block';
     const r = bubbla.getBoundingClientRect();
-    bubbla.style.left = Math.max(6, Math.min(innerWidth - r.width - 6, e.clientX - r.width / 2)) + 'px';
-    bubbla.style.top = Math.max(6, e.clientY - r.height - 14) + 'px';
-    clearTimeout(tid); tid = setTimeout(gom, 4000);
+    bubbla.style.left = Math.max(6, Math.min(innerWidth - r.width - 6, x - r.width / 2)) + 'px';
+    bubbla.style.top = Math.max(6, y - r.height - 14) + 'px';
+    clearTimeout(tid); if (ms) tid = setTimeout(gom, ms);
+  }
+  document.addEventListener('click', e => {                 // tryck (mobil) eller klick
+    const txt = e.target.closest && e.target.closest('svg, .kol') ? textFor(e.target, e.clientX) : '';
+    txt ? visa(txt, e.clientX, e.clientY, 4000) : gom();
   });
+  document.addEventListener('mousemove', e => {             // hovring med mus
+    if (e.sourceCapabilities && e.sourceCapabilities.firesTouchEvents) return;
+    const txt = e.target.closest && e.target.closest('svg, .kol') ? textFor(e.target, e.clientX) : '';
+    txt ? visa(txt, e.clientX, e.clientY, 0) : gom();
+  }, { passive: true });
 })();
