@@ -16,7 +16,23 @@ details summary { cursor:pointer; color:var(--bla); font-size:13px; }
 .lista { table-layout:fixed; }   /* samma kolumnbredder i alla lagrens tabeller */
 .lista td, .lista th { overflow-wrap:anywhere; }
 .dat { white-space:nowrap; font-variant-numeric:tabular-nums; }
-@media (max-width:760px) { .lista { table-layout:auto; } }
+@media (max-width:760px) {          /* telefon: varje beställning som ett eget litet kort i stället för en bred tabell */
+  .lista, .lista tbody, .lista tr, .lista td { display:block; width:auto !important; }
+  .lista colgroup, .lista tr:first-child { display:none; }
+  .lista tr { border-bottom:1px solid var(--kant); padding:10px 12px; display:grid; grid-template-columns:auto 1fr; column-gap:12px; row-gap:4px; }
+  .lista tr:nth-child(even) td { background:none; }
+  .lista td { padding:0; border:0; overflow-wrap:normal; }
+  .lista td::before { color:var(--dim); font-size:12px; font-weight:600; display:block; }
+  .lista.bev td:nth-child(1) { grid-column:1; font-size:15px; } .lista.bev td:nth-child(2) { grid-column:2; text-align:right; font-weight:600; }
+  .lista.bev td:nth-child(3)::before { content:'Beställd'; } .lista.bev td:nth-child(4)::before { content:'Förväntat'; }
+  .lista.bev td:nth-child(4) { text-align:right; } .lista.bev td:nth-child(4)::before { text-align:right; }
+  .lista.bev td:nth-child(5) { grid-column:1; } .lista.bev td:nth-child(6) { grid-column:2; text-align:right; align-self:center; }
+  .lista.bev td:nth-child(7) { grid-column:1 / -1; }
+  .lista.vm td:nth-child(1) { grid-column:1; font-weight:600; } .lista.vm td:nth-child(2) { grid-column:2; text-align:right; font-weight:600; }
+  .lista.vm td:nth-child(3)::before { content:'Beställning'; } .lista.vm td:nth-child(4)::before { content:'Ankomstregistrerad'; }
+  .lista.vm td:nth-child(4) { text-align:right; }
+  ul.saknas { padding-left:18px; margin:6px 0 0; } ul.saknas li { overflow-wrap:anywhere; }
+}
 </style>
 </head>
 <body>
@@ -47,7 +63,7 @@ function rita() {
   for (const lid of D.lager) {
     const rr = r.filter(b => b.lager === lid);
     if (!rr.length) continue;
-    ut.push(`<div class="kort rod"><h2>${esc(lid)}${rr[0].lagernamn ? ' – ' + esc(rr[0].lagernamn) : ''} <span class="pill rod">${rr.length}</span></h2><div class="tabell" style="max-height:none"><table class="lista">
+    ut.push(`<div class="kort rod"><h2>${esc(lid)}${rr[0].lagernamn ? ' – ' + esc(rr[0].lagernamn) : ''} <span class="pill rod">${rr.length}</span></h2><div class="tabell" style="max-height:none"><table class="lista bev">
       <colgroup><col style="width:12%"><col style="width:21%"><col style="width:10%"><col style="width:10%"><col style="width:20%"><col style="width:12%"><col style="width:15%"></colgroup>
       <tr><th>Order</th><th>Leverantör</th><th>Beställd</th><th>Förväntat</th><th>Försenad</th><th>Status</th><th>Saknas</th></tr>` +
       rr.map(b => `<tr><td><a href="${esc(D.order_url.replace('{so}', encodeURIComponent(b.so)))}" target="_blank" rel="noopener"><b>${esc(b.so)}</b></a></td><td>${esc(b.lev)}</td>
@@ -59,7 +75,7 @@ function rita() {
   if (!ut.length) ut.push('<div class="kort gron"><div class="tom">Inga försenade beställningar.</div></div>');
   const vm = D.varumottagning || [];
   if (!vm.length && D.varumottagning) ut.unshift(`<div class="kort"><h2>📦 I varumottagningen just nu <span class="pill">0</span></h2><div class="tom">Inga kollin till ${esc(D.lager[0])} väntar i varumottagningen (enligt Clockwork, ${esc((D.varumottagning_hamtad || '').replace('T', ' ').slice(0, 16))}).</div></div>`);
-  else if (vm.length) ut.unshift(`<div class="kort"><h2>📦 I varumottagningen just nu <span class="pill varn">${vm.length}</span></h2><div class="dim" style="margin:-4px 0 8px">Kollin till ${esc(D.lager[0])} som kommit till SÖS varumottagning men inte körts ut till förrådet än (enligt Clockwork, ${esc((D.varumottagning_hamtad || '').replace('T', ' ').slice(0, 16))}).</div><div class="tabell" style="max-height:none"><table class="lista">
+  else if (vm.length) ut.unshift(`<div class="kort"><h2>📦 I varumottagningen just nu <span class="pill varn">${vm.length}</span></h2><div class="dim" style="margin:-4px 0 8px">Kollin till ${esc(D.lager[0])} som kommit till SÖS varumottagning men inte körts ut till förrådet än (enligt Clockwork, ${esc((D.varumottagning_hamtad || '').replace('T', ' ').slice(0, 16))}).</div><div class="tabell" style="max-height:none"><table class="lista vm">
       <colgroup><col style="width:18%"><col style="width:36%"><col style="width:22%"><col style="width:24%"></colgroup>
       <tr><th>Ankomst</th><th>Leverantör</th><th>Beställning</th><th>Ankomstregistrerad</th></tr>` + vm.map(a => `<tr><td>${esc(a.an)}</td><td>${esc(a.levnamn || a.lev)}${/promeduc/i.test(a.levnamn || a.lev || '') ? ' 🍬' : ''}</td><td>${esc(a.so || '–')}</td><td class="dat">${esc((a.tid || a.reg || '').slice(0, 16))}</td></tr>`).join('') + '</table></div></div>');
   document.getElementById('lista').innerHTML = ut.join('') || '<div class="kort gron"><div class="tom">Inga försenade beställningar.</div></div>';
