@@ -54,5 +54,13 @@ tr:nth-child(even) td { background:var(--rad); }
   .k3 { grid-template-columns:repeat(3, 1fr) !important; }
   .k2 { grid-template-columns:repeat(2, 1fr) !important; }
   .dolj-smal { display:table-cell !important; }
-  .rull { overflow:visible !important; }
+  .rull, .tabell { overflow:visible !important; max-height:none !important; border-radius:0; }
+  th { position:static !important; white-space:normal; }
+  td, th { padding:4px 6px; }
+  table { width:100%; }
+  tr { break-inside:avoid; page-break-inside:avoid; }
+  thead { display:table-header-group; }
+  input[type=search], input[type=text], .bock, .filter, .verktyg, select { display:none !important; }
+  .kort .tabell, .kort .rull { break-inside:auto; page-break-inside:auto; }
+  .kort:has(table) { break-inside:auto; page-break-inside:auto; }
 }
