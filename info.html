@@ -41,6 +41,7 @@ a.ruta.rod { border-top-color:var(--rod); } a.ruta.gron { border-top-color:var(-
     <div class="rubrik"><h1>Lagersök Info</h1><small>Läget på Sterilcentrum. Underlaget läggs upp av programmet var 15:e minut när något har ändrats.</small></div>
     <button id="uppd" type="button" class="sek">↻ Uppdatera</button>
   </div>
+  <div id="drift" class="kort" style="display:flex;align-items:center;gap:10px;padding:10px 14px;margin-bottom:14px;font-size:14px"><span class="prick" id="drift_p" style="width:12px;height:12px;border-radius:50%;background:var(--dim);flex:none"></span><span id="drift_t" class="dim">Hämtar driftläget…</span></div>
 
   <h2 class="avsnitt">Läget just nu</h2>
   <div class="lage">
@@ -107,6 +108,33 @@ const summaDag = (m, f, t) => Object.entries(m).reduce((a, [d, n]) => a + (d >= 
 function antalLagda(f, t) { const L = D.lev; if (!L) return 0; return L.lagda_dag ? summaDag(L.lagda_dag, f, t) : L.order.filter(o => o[2] === '3350' && o[3] && o[3] >= f && o[3] <= t).length; }
 function antalMott(f, t) { const L = D.lev; if (!L) return 0; return L.mottagna_dag ? summaDag(L.mottagna_dag, f, t) : L.order.filter(o => o[2] === '3350' && o[5] && o[5] >= f && o[5] <= t).length; }
 
+// Driftläget överst: vilken dator som är huvuddator, vilket bygge den kör och när beställningarna senast hämtades ur Clockwork.
+// Grön/gul/röd efter hur gammal hämtningen är jämfört med schemat (var 15:e min vardagar 07–16, 30 min 16–21, 1 h nätter, 4 h helger).
+function schemaMin(d) {
+  const v = d.getDay(), h = d.getHours();
+  if ((v === 5 && h >= 21) || v === 6 || v === 0 || (v === 1 && h < 6)) return 240;
+  if (h >= 7 && h < 16) return 15;
+  if (h >= 16 && h < 21) return 30;
+  return 60;
+}
+function drift(cw, meta) {
+  const p = $('drift_p'), t = $('drift_t');
+  if (!cw) { t.textContent = 'Driftläget saknas (clockwork.json är inte uppladdad).'; return; }
+  const hv = (cw.huvuddator || []).filter(x => /^Den här datorn sköter/.test(x[3] || ''));
+  const dator = hv.length ? hv[hv.length - 1][2] : (meta.datorer[0] || {}).dator;
+  const m = meta.datorer.find(x => x.dator === dator) || {};
+  const bygge = m.bygge || (String(m.version || '').match(/bygge\s*(\d+)/i) || [])[1];   // versionen i bygget innehåller 'bygge N'
+  const best = (cw.jobb || [])[0] || {};
+  const min = best.senast ? (Date.now() - new Date(best.senast)) / 60000 : 1e9, takt = schemaMin(new Date());
+  const farg = min <= 2 * takt + 10 ? 'var(--gron)' : min <= 4 * takt + 20 ? 'var(--varn)' : 'var(--rod)';
+  p.style.background = farg;
+  t.className = '';
+  t.innerHTML = 'Huvuddator <b>' + esc(dator || '?') + '</b>' + (bygge ? ' · bygge <b>' + esc(bygge) + '</b>' : '') +
+    ' · beställningar hämtade ur Clockwork <b>' + esc(best.senast ? sedan(best.senast) : 'aldrig') + '</b>' +
+    (meta.datorer[0] ? ' <span class="dim">· webben uppdaterad ' + esc(sedan(meta.datorer[0].tid)) + '</span>' : '') +
+    (farg === 'var(--rod)' ? ' <b style="color:var(--rod)">– hämtningen har stannat, kolla huvuddatorn</b>' : '');
+}
+
 async function las() {
   $('status').textContent = '';
   let meta = { per: {}, datorer: [] };
@@ -150,6 +178,7 @@ async function las() {
     const k = Object.keys(v.dagar || {}).sort(), g = dagNyckel(new Date(Date.now() - 29 * 864e5));
     info(id, t('vac.json') + ' · <b>' + k.filter(x => x >= g).length + '</b> dagar påfylld senaste 30 dagarna' + (k.length ? ' · senast ' + esc(k[k.length - 1].slice(5)) : ''));
   }
+  drift(cw, meta);
   if (cw) {
     const d = (cw.dagar || {})[dagNyckel(new Date())] || { n: 0, fel: 0 };
     info('s_cw', t('clockwork.json') + ' · i dag <b>' + d.n + '</b> frågor' + (d.fel ? ', <b>' + d.fel + '</b> fel' : ''));
