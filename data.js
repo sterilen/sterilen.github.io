@@ -1,5 +1,5 @@
 // Skapad automatiskt av uppdatera_databas.py - ändra inte för hand.
-window.LAGER_UPPDATERAD = '2026-12-12 05:52';
+window.LAGER_UPPDATERAD = '2026-12-15 05:50';
 window.LAGER_CSV = `Artikelnummer;Leverantörsnummer;Produktnamn;Plats;Bulkplats;Bild;Alternativa
 100082;97122501-03;Röntgen Nefrostomi SÖS,ProcedurePak®;B-21-01-01;BPA-31
 100132;87470;Endotrakealtub SHILEY HI-LO ID 7.0mm;D-13-03-01
@@ -182,7 +182,7 @@ window.LAGER_CSV = `Artikelnummer;Leverantörsnummer;Produktnamn;Plats;Bulkplats
 107737;97124863-02;Dukningsset för CVK vuxen;B-29-01-01
 107927;60SRL03508057CS;Blandningsaggregat 180cm, injektionsmemb;G-12-03-01
 107930;60SRL60500162AG;Infusionsaggregat 320cm luftat Air-Guard;H-15-01-01
-107971;-;Injektionskanyl 22G 0,7x50mm svart;D-26-04-01;;;10027461
+107971;10027461;Injektionskanyl 22G 0,7x50mm svart;D-26-04-01
 107988;900284;Injektionskanyl KD-FINE 23G 0,6x25mm blå;D-26-04-02
 107992;-;Injektionskanyl KD-FINE 27G 0,4x20mm grå;D-24-07-01;;;900727
 108004;110023;Uppdragningskanyl trubbig/tvärslipad uta;D-17-01-01;BD-02-04
@@ -1319,7 +1319,6 @@ A550666;EN2006015;Snara av fleröglemodell. 9-15mm. 6F, 120cm.,EN Snare®;H-30-0
 A550667;EN2006020;Snara av fleröglemodell. 12-20mm. 6F, 120cm.,EN Snare®;H-30-03-01
 A550753;S-MAK401N;Mikropunktionsset för kärlaccess styvt 4F 10cm ,,Merit S-MAK™;H-05-02-01;;;85818
 A550967;AB46;Ballongkateter, OTW, 10-46mm, Reliant;H-08-08-01
-A576654;G11637;Introducer Flexor Raabe 8Fr 70cm Rak Ejhydrofil;Z-03-01-03
 A576705;G49043;Introducer, 7FR, armerad, röntg, 035", 55cm, böjd.,High-Flex Ansel;Z-05-01-07
 A576706;G49045;Introducer, 8FR, armerad, röntg, 035", 55cm, böjd.,High-Flex Ansel;Z-05-01-09
 A576718;G47701;Introducer, 12FR, armerad, röntg, 035",45cm, böjd.,High-Flex Ansel;Z-05-01-08
