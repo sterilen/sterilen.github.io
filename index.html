@@ -648,7 +648,7 @@
         
         <div class="search-box">
             <div class="input-wrapper">
-                <input type="text" id="searchInput" placeholder="Sök produkt, art.nr, hylla..." autofocus oninput="toggleClearButton()">
+                <input type="text" id="searchInput" placeholder="Namn, nr, hylla" autofocus oninput="toggleClearButton()">
                 <button type="button" id="clearBtn" class="clear-btn" onclick="clearSearch()">✕</button>
             </div>
             <button type="button" id="kameraKnapp" class="kamera-knapp" onclick="oppnaKamera()" aria-label="Läs av REF-numret med kameran" title="Läs av REF-numret med kameran">📷</button>
@@ -1225,7 +1225,9 @@
         function taBortHistItem(ts){
           try{
             let h = getHist();
-            h = h.filter(x=> x.t !== ts);
+            const bort = h.find(x=> x.t === ts);                                   // samma sökning visas bara en gång, så alla förekomster tas bort
+            const k = bort ? String(bort.q||'').toLowerCase() : null;
+            h = h.filter(x=> x.t !== ts && (k === null || String(x.q||'').toLowerCase() !== k));
             saveHist(h);
             renderHist();
           }catch(e){}
@@ -1237,7 +1239,9 @@
         function renderHist(){
           const box = document.getElementById('histBox');
           if(!box) return;
-          const h = getHist();
+          // Samma sökning visas bara en gång (den senaste); historiken i sig ändras inte
+          const sett = new Set();
+          let h = getHist().filter(x=>{ const k = String(x.q||'').toLowerCase(); if(sett.has(k)) return false; sett.add(k); return true; });
           if(!h.length){ box.hidden=true; return; }
           box.hidden=false;
           const chips = document.getElementById('histChips');
@@ -1262,6 +1266,8 @@
           const now = new Date(); now.setHours(0,0,0,0);
           const igarStart = new Date(now); igarStart.setDate(now.getDate()-1);
           const veckaStart = new Date(now); veckaStart.setDate(now.getDate()-6);
+          const fem = new Set(h.slice(0,5).map(x=> x.t));                       // de senaste 5 står redan överst
+          h = h.filter(x=> !fem.has(x.t));
           const idag = h.filter(x=> x.t >= now.getTime());
           const igar = h.filter(x=> x.t >= igarStart.getTime() && x.t < now.getTime());
           const vecka = h.filter(x=> x.t >= veckaStart.getTime() && x.t < igarStart.getTime());
@@ -1271,7 +1277,8 @@
             if(!list) return;
             list.innerHTML='';
             if(cnt) cnt.textContent = '';
-            if(!arr.length){ list.innerHTML='<div class="hist-tom">Inga sökningar</div>'; return; }
+            if(list.parentElement) list.parentElement.hidden = !arr.length;      // tomma grupper (t.ex. Igår) visas inte
+            if(!arr.length) return;
             arr.slice(0,10).forEach(item=>{
               const el = document.createElement('div');
               el.className='hist-chip';
@@ -1335,6 +1342,15 @@
             
             if (!sökord) { document.getElementById('söktid').textContent = ''; return; }
             try { if (kamEfterMiss) kamEfterSokning(loggQ); } catch (e) {}
+            // Telefon: efter sökningen flyttas sidan så att sökfältet hamnar överst och träffarna syns direkt under (loggan och rubriken scrollas bort)
+            if (window.innerWidth < 700) setTimeout(() => {
+                try {
+                    const inp = document.getElementById('searchInput');
+                    if (document.activeElement === inp) inp.blur();
+                    const y = inp.getBoundingClientRect().top + window.scrollY - 12;
+                    if (resultatOmråde.firstElementChild && window.scrollY < y) window.scrollTo({ top: y, behavior: 'smooth' });
+                } catch (e) {}
+            }, 60);
 
             lagerData.forEach(sokForbered);
             const platsFraga = sokPlatsFraga(document.getElementById('searchInput').value);
@@ -2677,7 +2693,7 @@
                   <li>Under träfflistan står hur snabbt svaret kom.</li>
                 </ul>`;
             h += `<h3>Sökhistorik</h3>
-                <p>Under sökfältet finns rutan <b>Sökhistorik</b>. Den visar dina <b>senaste 5</b> sökningar som knappar: tryck på en för att söka igen, eller på ✕ för att ta bort den. Tryck på rubriken för att fälla ut rutan och se sökningarna sorterade på <b>Idag</b>, <b>Igår</b> och <b>Senaste 7 dagarna</b> (högst 10 i varje grupp). Knappen <b>Rensa</b> uppe till höger i rutan tar bort hela historiken efter en kontrollfråga. Historiken sparas bara på den här ${telefon ? 'telefonen' : 'datorn'} och skickas ingenstans.</p>`;
+                <p>Under sökfältet finns rutan <b>Sökhistorik</b>. Den visar dina <b>senaste 5</b> sökningar som knappar: tryck på en för att söka igen, eller på ✕ för att ta bort den. Tryck på rubriken för att fälla ut rutan och se äldre sökningar sorterade på <b>Idag</b>, <b>Igår</b> och <b>Senaste 7 dagarna</b> (högst 10 i varje grupp; samma sökning visas bara en gång). Knappen <b>Rensa</b> uppe till höger i rutan tar bort hela historiken efter en kontrollfråga. Historiken sparas bara på den här ${telefon ? 'telefonen' : 'datorn'} och skickas ingenstans.</p>`;
             h += `<h3>Visa och sortera</h3>
                 <p><b>Visa</b> väljer om du vill se Fabrikssterilt, Instrumentgaller eller båda. Minst en måste vara vald. <b>Sortera</b> ordnar träffarna efter plats, namn, artikelnummer eller leverantörens nummer.</p>`;
             h += `<h3>Bilder på artiklar</h3>
