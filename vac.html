@@ -31,7 +31,6 @@
     <div class="rubrik"><a class="tillbaka" href="info.html">← Alla sidor</a><h1 id="rubrik">Vagnarna – påfyllning</h1><small id="stamp">–</small></div>
     <button id="uppd" type="button" class="sek">↻ Uppdatera</button>
   </div>
-  <div id="valj" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"></div>
   <div class="rad k4" id="tal" style="margin-bottom:14px"></div>
   <div class="status" id="status"></div>
   <div class="kort" style="margin-bottom:14px">
@@ -98,7 +97,6 @@ async function las() {
     START = Object.keys(P.dagar).sort()[0] || d.fran;   // dagarna före första plocklistan i Clockwork visas grå
     document.getElementById('rubrik').textContent = v.namn + ' – påfyllning';
     document.title = 'Lagersök Info – ' + v.namn;
-    document.getElementById('valj').innerHTML = ALLA.length > 1 ? ALLA.map(x => `<button type="button" class="${x.lager === v.lager ? '' : 'sek'}" onclick="location.hash='${esc(x.lager)}'">${esc(x.namn)} (${esc(x.lager)})</button>`).join('') : '';
     if (!AR) { const n = new Date(); AR = n.getFullYear(); MN = n.getMonth(); }
     const m = meta.per['vac.json'];
     document.getElementById('stamp').textContent = 'Lager ' + P.lager + ' · läst ur Clockwork varje natt' + (m ? ' · uppladdad ' + sedan(m.tid) + ' från ' + m.dator : '');
