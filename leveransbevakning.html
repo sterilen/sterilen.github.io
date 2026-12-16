@@ -50,7 +50,7 @@ details summary { cursor:pointer; color:var(--bla); font-size:13px; }
   <div class="status" id="status"></div>
   <div id="lista"></div>
 </div>
-<script src="admin.js?v=20261216"></script>
+<script src="admin.js?v=20261216b"></script>
 <script>
 testRad();
 document.querySelector('.tillbaka').href = lank('info.html');
@@ -77,7 +77,7 @@ function rita() {
   if (!vm.length && D.varumottagning) ut.unshift(`<div class="kort"><h2>📦 I varumottagningen just nu <span class="pill">0</span></h2><div class="tom">Inga kollin till ${esc(D.lager[0])} väntar i varumottagningen (enligt Clockwork, ${esc((D.varumottagning_hamtad || '').replace('T', ' ').slice(0, 16))}).</div></div>`);
   else if (vm.length) ut.unshift(`<div class="kort"><h2>📦 I varumottagningen just nu <span class="pill varn">${vm.length}</span></h2><div class="dim" style="margin:-4px 0 8px">Kollin till ${esc(D.lager[0])} som kommit till SÖS varumottagning men inte körts ut till förrådet än (enligt Clockwork, ${esc((D.varumottagning_hamtad || '').replace('T', ' ').slice(0, 16))}).</div><div class="tabell" style="max-height:none"><table class="lista vm">
       <colgroup><col style="width:18%"><col style="width:36%"><col style="width:22%"><col style="width:24%"></colgroup>
-      <tr><th>Ankomst</th><th>Leverantör</th><th>Beställning</th><th>Ankomstregistrerad</th></tr>` + vm.map(a => `<tr><td>${esc(a.an)}</td><td>${esc(a.levnamn || a.lev)}${/promeduc/i.test(a.levnamn || a.lev || '') ? ' 🍬' : ''}</td><td>${esc(a.so || '–')}</td><td class="dat">${esc((a.tid || a.reg || '').slice(0, 16))}</td></tr>`).join('') + '</table></div></div>');
+      <tr><th>Ankomst</th><th>Leverantör</th><th>Beställning</th><th>Ankomstregistrerad</th></tr>` + vm.map(a => `<tr><td>${esc(a.an)}</td><td>${esc(a.levnamn || a.lev)}</td><td>${esc(a.so || '–')}</td><td class="dat">${esc((a.tid || a.reg || '').slice(0, 16))}</td></tr>`).join('') + '</table></div></div>');
   document.getElementById('lista').innerHTML = ut.join('') || '<div class="kort gron"><div class="tom">Inga försenade beställningar.</div></div>';
   document.getElementById('antal').textContent = r.length + ' av ' + D.forsenade.length + ' försenade';
 }

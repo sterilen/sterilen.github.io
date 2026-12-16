@@ -197,3 +197,20 @@ function staplar(el, varden, farg, enhet, ljusSista = true) {
   el.innerHTML = s + '</svg>';
   if (typeof exportRegistrera === 'function') exportRegistrera(el, varden, ['', enhet || 'Antal']);
 }
+
+// En liten karamell efter Promeduc, var namnet än står på sidorna (tabeller, listor, diagram). Pelle 2026-12-16.
+(function () {
+  const KARAMELL = ' 🍬';
+  function strossla(rot) {
+    const w = document.createTreeWalker(rot, NodeFilter.SHOW_TEXT, { acceptNode: n =>
+      /promeduc/i.test(n.nodeValue) && !n.nodeValue.includes('🍬') && n.parentNode && !/^(SCRIPT|STYLE|TEXTAREA|OPTION|TITLE)$/.test(n.parentNode.nodeName)
+        ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT });
+    const noder = [];
+    while (w.nextNode()) noder.push(w.currentNode);
+    noder.forEach(n => { n.nodeValue = n.nodeValue.replace(/promeduc(?:\s+(?:ab|sverige|sweden|scandinavia|nordic))*/gi, m => m + KARAMELL); });
+  }
+  let vantar = false;
+  new MutationObserver(() => { if (!vantar) { vantar = true; requestAnimationFrame(() => { vantar = false; strossla(document.body); }); } })
+    .observe(document.documentElement, { childList: true, subtree: true, characterData: true });
+  document.addEventListener('DOMContentLoaded', () => strossla(document.body));
+})();
