@@ -1,5 +1,5 @@
 // Skapad automatiskt av uppdatera_databas.py - ändra inte för hand.
-window.LAGER_UPPDATERAD = '2026-12-15 05:50';
+window.LAGER_UPPDATERAD = '2026-12-16 05:51';
 window.LAGER_CSV = `Artikelnummer;Leverantörsnummer;Produktnamn;Plats;Bulkplats;Bild;Alternativa
 100082;97122501-03;Röntgen Nefrostomi SÖS,ProcedurePak®;B-21-01-01;BPA-31
 100132;87470;Endotrakealtub SHILEY HI-LO ID 7.0mm;D-13-03-01
@@ -753,7 +753,6 @@ A116586162;MECRP45;Magasin, Linjär endoskopisk stapler, medium Tissue 45mm Lila
 A116586262;800106;Insufflationskanyl Verresnål K-Line 150mm;G-01-01-02
 A116586329;0301-10XL;Plastclips ClickáV Plus guld XL;F-18-04-01
 A116586330;0301-10XXL04;Plastclips ClickáV Plus röd XXL;F-18-04-02
-A116592566;97142531-02;Operationsset Uro mini set Modul 1 SÖS;B-10-03-01
 A116594592;PDP513H;Sutur resorberbar monofil PDS plus triklosan 4-0 ps-2s 45cm vio;Z-08-05-01
 A116594738;MCP3488G;Sutur resorberbar monofil Monocryl plustriklosan 2-0 v-34 70cm lila;Z-13-03-01
 A116609628;G47325;Embolisering coil med fibrer, 018", L:14cm, D:10mm;H-13-08-02
@@ -788,6 +787,8 @@ A116622201;100.50n;Clips OTS för fixering av stent;F-22-01-01
 A116622734;711652;Cytologiborste gall-och pancreasgång ERCP 9Fr Kort långt system;F-24-01-01
 A116637400;PDP602H;Sutur resorberbar monofil PDS plus triklosan 2-0 UR-6 70cm lila;Z-08-07-01
 A116643198;97096174-03;Operationsset Incisionsset SÖS;B-14-04-01
+A116674061;-;Sutur resorberbar monofil PDS plus 2-0 C;Z-08-06-02
+A116676029;-;Operationsset Uro mini set Modul 1 SÖS;B-10-03-01
 A1178866;60WK544240;Clips plast, L, flergångstång;G-07-04-01;;;544240
 A1178867;60WK544250;Clips plast, XL, flergångstång;G-07-04-02;;;544250
 A1184149;M00556251;Ledare med böjd spets SS 0.035 260cm 5-pack NaviPro Wire;F-16-06-01
@@ -1271,7 +1272,6 @@ A448236;B12LT;Troakar med arbetshylsa endopath/x/nbo/wstb/100/12;F-09-02-01
 A448239;B15LT;Troakar med arbetshylsa xcel/bldless/stabslv/100/15;F-03-01-01
 A448241;B5LT;Troakar med arbetshylsa endopath/x/nbo/wstab/100/5;F-03-05-01
 A461633;X1295H;Sutur ej resorberbar monofil Prolene 3-0120cm blå 2xMH-1 31mm;Z-10-01-02
-A463131;Z1927G;Sutur resorberbar monofil PDS 2-0 150cmlila OTHER CT-1 36mm;Z-08-06-02
 A468823696;F47507NG/S;Introducer Enkel 13,5cm 7F Peel away;X-05-07-01
 A493842;B1095048;Loop kirurgisk silikon VIT 1.5MM 2X45CM2-pack;F-08-06-01
 A493846;B1095137;Loop kirurgisk silikon GUL 2.5MM 2X45CM2-pack;F-02-02-01
