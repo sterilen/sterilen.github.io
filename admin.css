@@ -67,3 +67,14 @@ tr:nth-child(even) td { background:var(--rad); }
   .kort .tabell, .kort .rull { break-inside:auto; page-break-inside:auto; }
   .kort:has(table) { break-inside:auto; page-break-inside:auto; }
 }
+
+/* Staplarna: skiftar färg och växer lite när musen är över (eller vid tryck på telefonen) */
+rect.stapel { transition: filter .18s ease, transform .18s ease; transform-box: fill-box; transform-origin: 50% 100%; cursor: pointer; }
+rect.stapel:hover { filter: brightness(1.2) saturate(1.2); transform: scale(1.12, 1.04); }
+.kol .c .s { transition: filter .18s ease, transform .18s ease, opacity .18s ease; transform-origin: 50% 100%; }
+.kol .c { cursor: pointer; }
+.kol .c:hover .s { filter: brightness(1.2) saturate(1.2); transform: scale(1.15, 1.04); opacity: 1; }
+.kol .c:hover .v { color: var(--bla); }
+.sl .fyll { transition: filter .18s ease, transform .18s ease; transform-origin: 0 50%; }
+.sl .spar:hover .fyll { filter: brightness(1.2) saturate(1.2); transform: scaleY(1.35); }
+@media (prefers-reduced-motion: reduce) { rect.stapel, .kol .c .s, .sl .fyll { transition: none; } rect.stapel:hover, .kol .c:hover .s, .sl .spar:hover .fyll { transform: none; } }

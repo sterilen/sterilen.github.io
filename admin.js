@@ -191,7 +191,7 @@ function staplar(el, varden, farg, enhet, ljusSista = true) {
   for (let i = 0; i <= 2; i++) { const y = 6 + (H - 6) * i / 2; s += `<line x1="${v}" x2="${W}" y1="${y}" y2="${y}" stroke="var(--kant)"/><text x="${v - 4}" y="${y + 4}" text-anchor="end" font-size="10" fill="var(--dim)">${Math.round(topp * (1 - i / 2))}</text>`; }
   varden.forEach(([et, tal], i) => {
     const h = (H - 6) * tal / topp, x = v + i * b + b * .18, w = b * .64;
-    s += `<rect x="${x}" y="${H - h}" width="${w}" height="${h}" rx="3" fill="${farg}" opacity="${ljusSista && i === n - 1 ? .55 : 1}"><title>${esc(et)}: ${tal} ${esc(enhet || '')}</title></rect>`;
+    s += `<rect class="stapel" x="${x}" y="${H - h}" width="${w}" height="${h}" rx="3" fill="${farg}" opacity="${ljusSista && i === n - 1 ? .55 : 1}"><title>${esc(et)}: ${tal} ${esc(enhet || '')}</title></rect>`;
     if (n <= 14 || i % 2 === 0) s += `<text x="${x + w / 2}" y="${H + 15}" text-anchor="middle" font-size="10" fill="var(--dim)">${esc(et)}</text>`;
   });
   el.innerHTML = s + '</svg>';
