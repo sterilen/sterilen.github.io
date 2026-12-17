@@ -1,5 +1,5 @@
 // Skapad automatiskt av uppdatera_databas.py - ändra inte för hand.
-window.LAGER_UPPDATERAD = '2026-12-16 05:51';
+window.LAGER_UPPDATERAD = '2026-12-17 05:51';
 window.LAGER_CSV = `Artikelnummer;Leverantörsnummer;Produktnamn;Plats;Bulkplats;Bild;Alternativa
 100082;97122501-03;Röntgen Nefrostomi SÖS,ProcedurePak®;B-21-01-01;BPA-31
 100132;87470;Endotrakealtub SHILEY HI-LO ID 7.0mm;D-13-03-01
@@ -787,7 +787,7 @@ A116622201;100.50n;Clips OTS för fixering av stent;F-22-01-01
 A116622734;711652;Cytologiborste gall-och pancreasgång ERCP 9Fr Kort långt system;F-24-01-01
 A116637400;PDP602H;Sutur resorberbar monofil PDS plus triklosan 2-0 UR-6 70cm lila;Z-08-07-01
 A116643198;97096174-03;Operationsset Incisionsset SÖS;B-14-04-01
-A116674061;-;Sutur resorberbar monofil PDS plus 2-0 C;Z-08-06-02
+A116674061;PDP1927T;Sutur resorberbar monofil PDS plus 2-0 C;Z-08-06-02
 A116676029;-;Operationsset Uro mini set Modul 1 SÖS;B-10-03-01
 A1178866;60WK544240;Clips plast, L, flergångstång;G-07-04-01;;;544240
 A1178867;60WK544250;Clips plast, XL, flergångstång;G-07-04-02;;;544250
