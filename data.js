@@ -1,5 +1,5 @@
 // Skapad automatiskt av uppdatera_databas.py - ändra inte för hand.
-window.LAGER_UPPDATERAD = '2026-12-17 05:51';
+window.LAGER_UPPDATERAD = '2026-12-18 05:50';
 window.LAGER_CSV = `Artikelnummer;Leverantörsnummer;Produktnamn;Plats;Bulkplats;Bild;Alternativa
 100082;97122501-03;Röntgen Nefrostomi SÖS,ProcedurePak®;B-21-01-01;BPA-31
 100132;87470;Endotrakealtub SHILEY HI-LO ID 7.0mm;D-13-03-01
@@ -186,7 +186,7 @@ window.LAGER_CSV = `Artikelnummer;Leverantörsnummer;Produktnamn;Plats;Bulkplats
 107988;900284;Injektionskanyl KD-FINE 23G 0,6x25mm blå;D-26-04-02
 107992;-;Injektionskanyl KD-FINE 27G 0,4x20mm grå;D-24-07-01;;;900727
 108004;110023;Uppdragningskanyl trubbig/tvärslipad uta;D-17-01-01;BD-02-04
-108017;-;Infusionskran 3-vägs evercare 100cm slan;D-27-03-01;BD-05-04;;71.4841|10625
+108017;10625;Infusionskran 3-vägs evercare 100cm slan;D-27-03-01;BD-05-04;;71.4841
 108031;-;Spruta injektion förfylld 20ml NaCl dubb;G-29-07-01;BG-06-01;;10040007|90325
 108043;-;Spruta injektion Luer Lock 3-komp Bluebi;G-11-05-02;;;792101|21IN-0103000012
 1089;6066500208;Öronsugkanyl metall engångs 14G, 2,0x70mm grön;E-26-08-02
