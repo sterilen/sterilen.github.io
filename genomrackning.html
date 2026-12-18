@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Lagersök Info – genomräckningsskåpen</title>
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="admin.css?v=20261216b">
+<style>
+  .dagnav { display:flex; align-items:center; gap:10px; margin-bottom:14px; }
+  .dagnav div { flex:1; text-align:center; } .dagnav h2 { margin:0; font-size:18px; } .dagnav small { color:var(--dim); }
+  .plan { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:18px; }
+  .plan h3 { margin:0 0 6px; font-size:15px; }
+  .salar { width:100%; border-collapse:collapse; font-size:14px; }
+  .salar th { position:static !important; top:auto !important; text-align:left; font-size:12px; color:var(--dim); font-weight:600; padding:4px 6px; }
+  .salar td { padding:5px 6px; border-top:1px solid #e2e8f0; }
+  .salar td:last-child, .salar th:last-child { text-align:center; width:90px; }
+  .salar tr { cursor:pointer; } .salar tr:hover td { background:#f8fafc; } .salar tr.vald td { background:#eff6ff; }
+  .ruta2 { display:inline-block; width:46px; height:18px; border-radius:5px; vertical-align:middle; }
+  .ruta2.g { background:#639922; } .ruta2.r { background:#E24B4A; } .ruta2.x { background:#e2e8f0; }
+  .kal { display:grid; grid-template-columns:repeat(12, minmax(0, 1fr)); gap:10px; }
+  .man h4 { margin:0 0 4px; font-size:13px; } .man .dd { display:grid; grid-template-columns:repeat(5, 1fr); gap:2px; }
+  .man .dd span { height:14px; border-radius:2px; background:#f1f5f9; } .man .dd span.g { background:#97C459; } .man .dd span.r { background:#F09595; }
+  .man .dd span.tom { background:transparent; }
+  .forkl { font-size:13px; color:var(--dim); margin-top:10px; }
+  @media (max-width:760px) { .plan { grid-template-columns:1fr; } .dagnav button { padding:6px 10px; } .dagnav .lang { display:none; } .dagnav h2 { font-size:16px; } .kal { grid-template-columns:repeat(4, minmax(0, 1fr)); } }
+  @media print { #uppd, .dagnav button { display:none; } }
+</style>
+</head>
+<body>
+<div class="sida">
+  <div class="topp">
+    <div class="rubrik"><a class="tillbaka" href="info.html">← Alla sidor</a><h1>Genomräckningsskåpen – avläsning</h1><small id="stamp">–</small></div>
+    <button id="uppd" type="button" class="sek">↻ Uppdatera</button>
+  </div>
+  <div class="status" id="status"></div>
+  <div class="kort" style="margin-bottom:14px">
+    <div class="dagnav"><button type="button" class="sek" id="bak">‹<span class="lang"> Föregående</span></button><div><h2 id="dag">–</h2><small id="summa"></small></div><button type="button" class="sek" id="fram"><span class="lang">Nästa </span>›</button></div>
+    <div class="plan" id="plan"></div>
+    <div class="forkl">Grönt = avläst: en plocklista (internorder) från 3350 till salens op-lager, anestesilager eller båda registrerades den dagen. Rött = inte avläst. Grått = läses fortfarande in. Klicka på en sal för hela året.</div>
+  </div>
+  <div class="kort" id="arkort" style="display:none"><h2 id="artitel">–</h2><div class="kal" id="kal"></div>
+    <div class="forkl">En ruta per vardag, måndag till fredag. Grönt = avläst, rött = inte avläst.</div></div>
+</div>
+<script src="export.js?v=20261214b"></script>
+<script src="admin.js?v=20261218c"></script>
+<script>
+testRad();
+document.querySelector('.tillbaka').href = lank('info.html');
+const MAN = ['Januari', 'Februari', 'Mars', 'April', 'Maj', 'Juni', 'Juli', 'Augusti', 'September', 'Oktober', 'November', 'December'];
+const VD = ['Söndag', 'Måndag', 'Tisdag', 'Onsdag', 'Torsdag', 'Fredag', 'Lördag'];
+let D = null, DAG = null, VALD = null;
+const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+function vardag(d, steg) { const x = new Date(d); do { x.setDate(x.getDate() + steg); } while (x.getDay() === 0 || x.getDay() === 6); return x; }
+function senasteVardag() { const x = new Date(); x.setHours(12, 0, 0, 0); x.setDate(x.getDate() - 1); while (x.getDay() === 0 || x.getDay() === 6) x.setDate(x.getDate() - 1); return x; }   // senaste hela vardagen (i dag pågår)
+function rita() {
+  const k = iso(DAG), idag = iso(new Date());
+  let avl = 0, tot = 0;
+  const tab = plan => {
+    let h = `<div><h3>Plan ${plan}</h3><table class="salar"><tr><th>Sal</th><th>Avläst</th></tr>`;
+    for (const s of D.salar.filter(x => x.plan === plan)) {
+      const ok = s.set.has(k), klar = s.klar;
+      if (klar) { tot++; if (ok) avl++; }
+      const cls = ok ? 'g' : (klar ? 'r' : 'x');
+      h += `<tr data-sal="${esc(s.sal)}" class="${VALD === s.sal ? 'vald' : ''}" title="Op ${esc(s.op)} · anestesi ${esc(s.ane)}"><td>${esc(s.sal)}</td><td><span class="ruta2 ${cls}"></span></td></tr>`;
+    }
+    return h + '</table></div>';
+  };
+  document.getElementById('plan').innerHTML = tab(2) + tab(4);
+  document.getElementById('dag').textContent = VD[DAG.getDay()] + ' ' + DAG.getDate() + ' ' + MAN[DAG.getMonth()].toLowerCase() + ' ' + DAG.getFullYear();
+  document.getElementById('summa').textContent = (k === idag ? 'I dag (pågår) · ' : '') + avl + ' av ' + tot + ' salar avlästa';
+  document.getElementById('bak').disabled = iso(vardag(DAG, -1)) < D.fran;
+  document.getElementById('fram').disabled = iso(vardag(DAG, 1)) > idag;
+  document.querySelectorAll('#plan tr[data-sal]').forEach(tr => tr.onclick = () => { VALD = tr.dataset.sal; rita(); ritaAr(); });
+  exportRegistrera(document.getElementById('plan'), D.salar.map(s => ['Sal ' + s.sal, s.set.has(k) ? 'Avläst' : (s.klar ? 'Inte avläst' : 'Läses in')]), ['Sal', 'Avläst ' + k]);
+}
+function ritaAr() {
+  const s = D.salar.find(x => x.sal === VALD), kort = document.getElementById('arkort');
+  if (!s) { kort.style.display = 'none'; return; }
+  kort.style.display = '';
+  const ar = DAG.getFullYear(), idag = iso(new Date());
+  let html = '', avl = 0, alla = 0;
+  for (let m = 0; m < 12; m++) {
+    let dd = '';
+    const f = new Date(ar, m, 1);
+    const tomma = (f.getDay() + 6) % 7; for (let i = 0; i < Math.min(tomma, 5); i++) dd += '<span class="tom"></span>';
+    for (let d = new Date(f); d.getMonth() === m; d.setDate(d.getDate() + 1)) {
+      if (d.getDay() === 0 || d.getDay() === 6) continue;
+      const k = iso(d);
+      if (k < D.fran || k > idag) { dd += '<span></span>'; continue; }
+      const ok = s.set.has(k); alla++; if (ok) avl++;
+      dd += `<span class="${ok ? 'g' : 'r'}" title="${k}${ok ? ' avläst' : ' inte avläst'}"></span>`;
+    }
+    html += `<div class="man"><h4>${MAN[m].slice(0, 3)}</h4><div class="dd">${dd}</div></div>`;
+  }
+  document.getElementById('kal').innerHTML = html;
+  document.getElementById('artitel').textContent = `Sal ${s.sal} ${ar} · ${avl} av ${alla} vardagar avlästa`;
+  kort.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+async function las() {
+  const st = document.getElementById('status'); st.className = 'status'; st.textContent = 'Hämtar…';
+  try {
+    const [d, meta] = await Promise.all([hamtaData('genomrackning.json'), hamtaMeta().catch(() => ({ per: {} }))]);
+    d.salar.forEach(s => s.set = new Set(s.dagar || []));
+    D = d;
+    if (!DAG) { DAG = senasteVardag(); if (iso(DAG) < D.fran) DAG = new Date(D.fran + 'T12:00:00'); }
+    const m = meta.per['genomrackning.json'];
+    const ej = D.salar.filter(s => !s.klar).length;
+    document.getElementById('stamp').textContent = 'Läst ur Clockwork varje natt' + (m ? ' · uppladdad ' + sedan(m.tid) + ' från ' + m.dator : '') + (ej ? ' · ' + ej + ' salar läses fortfarande in' : '');
+    testRad();
+    st.textContent = ''; rita(); if (VALD) ritaAr();
+  } catch (e) { st.className = 'status fel'; st.textContent = 'Kunde inte hämta genomräckningsskåpen (' + e.message + '). De läggs upp av huvuddatorn efter nattens läsning ur Clockwork.'; }
+}
+document.getElementById('bak').onclick = () => { DAG = vardag(DAG, -1); rita(); if (VALD) ritaAr(); };
+document.getElementById('fram').onclick = () => { DAG = vardag(DAG, 1); rita(); if (VALD) ritaAr(); };
+document.getElementById('uppd').onclick = las;
+las();
+</script>
+</body>
+</html>
