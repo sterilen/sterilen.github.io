@@ -63,8 +63,7 @@ function rita() {
       const lage = r ? r[2] : (k > idag ? 'f' : 'x');
       if (lage === 'a') avl++;
       if (lage === 'a' || lage === 'n' || lage === 'k') rakn++;
-      const tips = lage === 'a' && r[3] ? `Första beställningen kl. ${r[1].replace(':', '.')}: ${r[3]} till lager ${r[4]}` : '';
-      html += `<div class="d ${lage}" title="${esc(tips)}" ${tips ? `onclick="alert(this.title)"` : ''}><b>${d.getDate()}</b>${lage === 'a' ? 'kl. ' + esc(r[1].replace(':', '.')) : esc(TXT[lage])}</div>`;
+      html += `<div class="d ${lage}"><b>${d.getDate()}</b>${lage === 'a' ? 'kl. ' + esc(r[1].replace(':', '.')) : esc(TXT[lage])}</div>`;
     }
     m.setDate(m.getDate() + 7);
   }
