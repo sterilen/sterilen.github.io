@@ -72,6 +72,14 @@ function rita() {
         <td>${esc(b.status)}</td>
         <td><details><summary>${b.saknas.length} ${b.saknas.length === 1 ? 'artikel' : 'artiklar'} saknas</summary><ul class="saknas">${b.saknas.map(s => `<li><b>${esc(s.artnr)}</b> ${esc(s.namn)} – ${s.saknas} av ${s.antal} ${esc(s.enhet)}${s.besked ? ` <span style="color:#6d28d9">⏳ ${esc(s.besked)}</span>` : ''}</li>`).join('')}</ul></details>${b.kommentar ? `<div class="kom">💬 ${esc(b.kommentar)}</div>` : ''}${b.besked ? `<div class="kom" style="color:#6d28d9">⏳ Leverantörens restnotering: ${esc(b.besked)}</div>` : ''}${b.varumottagning ? `<div class="kom" style="color:#1d4ed8">📦 Ett kolli från leverantören ligger i varumottagningen sedan ${esc(b.varumottagning)}</div>` : ''}</td></tr>`).join('') + '</table></div></div>');
   }
+  const rn = D.restnoterade || [];
+  if (rn.length) ut.push(`<div class="kort"><h2>⏳ Restnoterat hos leverantören, inte försenat än <span class="pill varn">${rn.length}</span></h2>
+    <div class="dim" style="margin:-4px 0 8px">Enligt leverantörernas restnoteringsrapporter (MediCarrier, Medtronic, Johnson &amp; Johnson).</div>
+    <div class="tabell" style="max-height:none"><table class="lista">
+    <colgroup><col style="width:12%"><col style="width:8%"><col style="width:20%"><col style="width:10%"><col style="width:10%"><col style="width:40%"></colgroup>
+    <tr><th>Order</th><th>Lager</th><th>Leverantör</th><th>Beställd</th><th>Förväntat</th><th>Leverantörens besked</th></tr>` +
+    rn.map(b => `<tr><td><a href="${esc(D.order_url.replace('{so}', encodeURIComponent(b.so)))}" target="_blank" rel="noopener"><b>${esc(b.so)}</b></a></td><td>${esc(b.lager)}</td><td>${esc(b.lev)}</td>
+      <td class="dat">${esc(b['beställd'])}</td><td class="dat">${esc(b.forvantat)}</td><td style="color:#6d28d9">${esc(b.besked)}${b.saknas && b.saknas.length ? `<details><summary>${b.saknas.length} ${b.saknas.length === 1 ? 'artikel' : 'artiklar'}</summary><ul class="saknas">${b.saknas.map(s => `<li><b>${esc(s.artnr)}</b> ${esc(s.namn)} – ${s.saknas} av ${s.antal} ${esc(s.enhet)}${s.besked ? ` · ${esc(s.besked)}` : ''}</li>`).join('')}</ul></details>` : ''}</td></tr>`).join('') + '</table></div></div>');
   if (!ut.length) ut.push('<div class="kort gron"><div class="tom">Inga försenade beställningar.</div></div>');
   const vm = D.varumottagning || [];
   if (!vm.length && D.varumottagning) ut.unshift(`<div class="kort"><h2>📦 I varumottagningen just nu <span class="pill">0</span></h2><div class="tom">Inga kollin till ${esc(D.lager[0])} väntar i varumottagningen (enligt Clockwork, ${esc((D.varumottagning_hamtad || '').replace('T', ' ').slice(0, 16))}).</div></div>`);
