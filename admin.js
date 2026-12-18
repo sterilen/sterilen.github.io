@@ -207,7 +207,7 @@ function staplar(el, varden, farg, enhet, ljusSista = true) {
         ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT });
     const noder = [];
     while (w.nextNode()) noder.push(w.currentNode);
-    noder.forEach(n => { n.nodeValue = n.nodeValue.replace(/promeduc(?:\s+(?:medical|ab|sverige|sweden|scandinavia|nordic))*/gi, m => m + KARAMELL); });
+    noder.forEach(n => { n.nodeValue = n.nodeValue.replace(/promeduc(?:\s+(?:medical|surgical|ab|sverige|sweden|scandinavia|nordic))*/gi, m => m + KARAMELL); });
   }
   let vantar = false;
   new MutationObserver(() => { if (!vantar) { vantar = true; requestAnimationFrame(() => { vantar = false; strossla(document.body); }); } })
