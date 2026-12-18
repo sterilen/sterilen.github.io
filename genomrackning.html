@@ -16,15 +16,10 @@
   .salar th { position:static !important; top:auto !important; text-align:left; font-size:12px; color:var(--dim); font-weight:600; padding:4px 6px; }
   .salar td { padding:5px 6px; border-top:1px solid #e2e8f0; }
   .salar td:last-child, .salar th:last-child { text-align:center; width:90px; }
-  .salar tr { cursor:pointer; } .salar tr:hover td { background:#f8fafc; } .salar tr.vald td { background:#eff6ff; }
   .ruta2 { display:inline-block; width:46px; height:18px; border-radius:5px; vertical-align:middle; }
   .ruta2.g { background:#639922; } .ruta2.r { background:#E24B4A; } .ruta2.x { background:#e2e8f0; }
-  .kal { display:grid; grid-template-columns:repeat(12, minmax(0, 1fr)); gap:10px; }
-  .man h4 { margin:0 0 4px; font-size:13px; } .man .dd { display:grid; grid-template-columns:repeat(5, 1fr); gap:2px; }
-  .man .dd span { height:14px; border-radius:2px; background:#f1f5f9; } .man .dd span.g { background:#97C459; } .man .dd span.r { background:#F09595; }
-  .man .dd span.tom { background:transparent; }
   .forkl { font-size:13px; color:var(--dim); margin-top:10px; }
-  @media (max-width:760px) { .plan { grid-template-columns:1fr; } .dagnav button { padding:6px 10px; } .dagnav .lang { display:none; } .dagnav h2 { font-size:16px; } .kal { grid-template-columns:repeat(4, minmax(0, 1fr)); } }
+  @media (max-width:760px) { .plan { grid-template-columns:1fr; } .dagnav button { padding:6px 10px; } .dagnav .lang { display:none; } .dagnav h2 { font-size:16px; } }
   @media print { #uppd, .dagnav button { display:none; } }
 </style>
 </head>
@@ -38,10 +33,8 @@
   <div class="kort" style="margin-bottom:14px">
     <div class="dagnav"><button type="button" class="sek" id="bak">‹<span class="lang"> Föregående</span></button><div><h2 id="dag">–</h2><small id="summa"></small></div><button type="button" class="sek" id="fram"><span class="lang">Nästa </span>›</button></div>
     <div class="plan" id="plan"></div>
-    <div class="forkl">Grönt = avläst: en plocklista (internorder) från 3350 till salens op-lager, anestesilager eller båda (övriga rader: något av lagren som står efter namnet) registrerades den dagen. Rött = inte avläst. Grått = läses fortfarande in. Klicka på en rad för hela året.</div>
+    <div class="forkl">Grönt = avläst: en plocklista (internorder) från 3350 till salens op-lager, anestesilager eller båda (övriga rader: något av lagren som står efter namnet) registrerades den dagen. Rött = inte avläst. Grått = läses fortfarande in.</div>
   </div>
-  <div class="kort" id="arkort" style="display:none"><h2 id="artitel">–</h2><div class="kal" id="kal"></div>
-    <div class="forkl">En ruta per vardag, måndag till fredag. Grönt = avläst, rött = inte avläst.</div></div>
 </div>
 <script src="export.js?v=20261214b"></script>
 <script src="admin.js?v=20261218c"></script>
@@ -50,7 +43,7 @@ testRad();
 document.querySelector('.tillbaka').href = lank('info.html');
 const MAN = ['Januari', 'Februari', 'Mars', 'April', 'Maj', 'Juni', 'Juli', 'Augusti', 'September', 'Oktober', 'November', 'December'];
 const VD = ['Söndag', 'Måndag', 'Tisdag', 'Onsdag', 'Torsdag', 'Fredag', 'Lördag'];
-let D = null, DAG = null, VALD = null;
+let D = null, DAG = null;
 const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 function vardag(d, steg) { const x = new Date(d); do { x.setDate(x.getDate() + steg); } while (x.getDay() === 0 || x.getDay() === 6); return x; }
 function senasteVardag() { const x = new Date(); x.setHours(12, 0, 0, 0); x.setDate(x.getDate() - 1); while (x.getDay() === 0 || x.getDay() === 6) x.setDate(x.getDate() - 1); return x; }   // senaste hela vardagen (i dag pågår)
@@ -66,7 +59,7 @@ function rita() {
       const cls = ok ? 'g' : (klar ? 'r' : 'x');
       const lager = s.lager || [s.op, s.ane];
       const tips = s.op ? `Op ${s.op} · anestesi ${s.ane}` : 'Lager ' + lager.join(' + ');
-      h += `<tr data-sal="${esc(s.sal)}" class="${VALD === s.sal ? 'vald' : ''}" title="${esc(tips)}"><td>${esc(s.sal)}${s.op ? '' : ' <small style="color:var(--dim)">' + esc(lager.join(' + ')) + '</small>'}</td><td><span class="ruta2 ${cls}"></span></td></tr>`;
+      h += `<tr data-sal="${esc(s.sal)}" title="${esc(tips)}"><td>${esc(s.sal)}${s.op ? '' : ' <small style="color:var(--dim)">' + esc(lager.join(' + ')) + '</small>'}</td><td><span class="ruta2 ${cls}"></span></td></tr>`;
     }
     return h + '</table></div>';
   };
@@ -75,31 +68,7 @@ function rita() {
   document.getElementById('summa').textContent = (k === idag ? 'I dag (pågår) · ' : '') + avl + ' av ' + tot + ' avlästa';
   document.getElementById('bak').disabled = iso(vardag(DAG, -1)) < D.fran;
   document.getElementById('fram').disabled = iso(vardag(DAG, 1)) > idag;
-  document.querySelectorAll('#plan tr[data-sal]').forEach(tr => tr.onclick = () => { VALD = tr.dataset.sal; rita(); ritaAr(); });
   exportRegistrera(document.getElementById('plan'), D.salar.map(s => [(s.op ? 'Sal ' : '') + s.sal, s.set.has(k) ? 'Avläst' : (s.klar ? 'Inte avläst' : 'Läses in')]), ['Sal', 'Avläst ' + k]);
-}
-function ritaAr() {
-  const s = D.salar.find(x => x.sal === VALD), kort = document.getElementById('arkort');
-  if (!s) { kort.style.display = 'none'; return; }
-  kort.style.display = '';
-  const ar = DAG.getFullYear(), idag = iso(new Date());
-  let html = '', avl = 0, alla = 0;
-  for (let m = 0; m < 12; m++) {
-    let dd = '';
-    const f = new Date(ar, m, 1);
-    const tomma = (f.getDay() + 6) % 7; for (let i = 0; i < Math.min(tomma, 5); i++) dd += '<span class="tom"></span>';
-    for (let d = new Date(f); d.getMonth() === m; d.setDate(d.getDate() + 1)) {
-      if (d.getDay() === 0 || d.getDay() === 6) continue;
-      const k = iso(d);
-      if (k < D.fran || k > idag) { dd += '<span></span>'; continue; }
-      const ok = s.set.has(k); alla++; if (ok) avl++;
-      dd += `<span class="${ok ? 'g' : 'r'}" title="${k}${ok ? ' avläst' : ' inte avläst'}"></span>`;
-    }
-    html += `<div class="man"><h4>${MAN[m].slice(0, 3)}</h4><div class="dd">${dd}</div></div>`;
-  }
-  document.getElementById('kal').innerHTML = html;
-  document.getElementById('artitel').textContent = `${s.op ? 'Sal ' : ''}${s.sal} ${ar} · ${avl} av ${alla} vardagar avlästa`;
-  kort.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 async function las() {
   const st = document.getElementById('status'); st.className = 'status'; st.textContent = 'Hämtar…';
@@ -112,11 +81,11 @@ async function las() {
     const ej = D.salar.filter(s => !s.klar).length;
     document.getElementById('stamp').textContent = 'Läst ur Clockwork varje natt' + (m ? ' · uppladdad ' + sedan(m.tid) + ' från ' + m.dator : '') + (ej ? ' · ' + ej + ' rader läses fortfarande in' : '');
     testRad();
-    st.textContent = ''; rita(); if (VALD) ritaAr();
+    st.textContent = ''; rita();
   } catch (e) { st.className = 'status fel'; st.textContent = 'Kunde inte hämta genomräckningsskåpen (' + e.message + '). De läggs upp av huvuddatorn efter nattens läsning ur Clockwork.'; }
 }
-document.getElementById('bak').onclick = () => { DAG = vardag(DAG, -1); rita(); if (VALD) ritaAr(); };
-document.getElementById('fram').onclick = () => { DAG = vardag(DAG, 1); rita(); if (VALD) ritaAr(); };
+document.getElementById('bak').onclick = () => { DAG = vardag(DAG, -1); rita(); };
+document.getElementById('fram').onclick = () => { DAG = vardag(DAG, 1); rita(); };
 document.getElementById('uppd').onclick = las;
 las();
 </script>
