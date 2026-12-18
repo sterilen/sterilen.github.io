@@ -31,14 +31,14 @@
 <body>
 <div class="sida">
   <div class="topp">
-    <div class="rubrik"><a class="tillbaka" href="info.html">← Alla sidor</a><h1>Genomräckningsskåpen – avläsning</h1><small id="stamp">–</small></div>
+    <div class="rubrik"><a class="tillbaka" href="info.html">← Alla sidor</a><h1>Genomräckningsskåpen och gynop – avläsning</h1><small id="stamp">–</small></div>
     <button id="uppd" type="button" class="sek">↻ Uppdatera</button>
   </div>
   <div class="status" id="status"></div>
   <div class="kort" style="margin-bottom:14px">
     <div class="dagnav"><button type="button" class="sek" id="bak">‹<span class="lang"> Föregående</span></button><div><h2 id="dag">–</h2><small id="summa"></small></div><button type="button" class="sek" id="fram"><span class="lang">Nästa </span>›</button></div>
     <div class="plan" id="plan"></div>
-    <div class="forkl">Grönt = avläst: en plocklista (internorder) från 3350 till salens op-lager, anestesilager eller båda registrerades den dagen. Rött = inte avläst. Grått = läses fortfarande in. Klicka på en sal för hela året.</div>
+    <div class="forkl">Grönt = avläst: en plocklista (internorder) från 3350 till salens op-lager, anestesilager eller båda (gynop: 3520 eller 3512) registrerades den dagen. Rött = inte avläst. Grått = läses fortfarande in. Klicka på en rad för hela året.</div>
   </div>
   <div class="kort" id="arkort" style="display:none"><h2 id="artitel">–</h2><div class="kal" id="kal"></div>
     <div class="forkl">En ruta per vardag, måndag till fredag. Grönt = avläst, rött = inte avläst.</div></div>
@@ -57,23 +57,26 @@ function senasteVardag() { const x = new Date(); x.setHours(12, 0, 0, 0); x.setD
 function rita() {
   const k = iso(DAG), idag = iso(new Date());
   let avl = 0, tot = 0;
-  const tab = plan => {
-    let h = `<div><h3>Plan ${plan}</h3><table class="salar"><tr><th>Sal</th><th>Avläst</th></tr>`;
-    for (const s of D.salar.filter(x => x.plan === plan)) {
+  const grupp = s => s.grupp || ('Plan ' + s.plan);
+  const tab = g => {
+    let h = `<div><h3>${esc(g)}</h3><table class="salar"><tr><th>${g.startsWith('Plan') ? 'Sal' : 'Lager'}</th><th>Avläst</th></tr>`;
+    for (const s of D.salar.filter(x => grupp(x) === g)) {
       const ok = s.set.has(k), klar = s.klar;
       if (klar) { tot++; if (ok) avl++; }
       const cls = ok ? 'g' : (klar ? 'r' : 'x');
-      h += `<tr data-sal="${esc(s.sal)}" class="${VALD === s.sal ? 'vald' : ''}" title="Op ${esc(s.op)} · anestesi ${esc(s.ane)}"><td>${esc(s.sal)}</td><td><span class="ruta2 ${cls}"></span></td></tr>`;
+      const lager = s.lager || [s.op, s.ane];
+      const tips = s.op ? `Op ${s.op} · anestesi ${s.ane}` : 'Lager ' + lager.join(' + ');
+      h += `<tr data-sal="${esc(s.sal)}" class="${VALD === s.sal ? 'vald' : ''}" title="${esc(tips)}"><td>${esc(s.sal)}${s.op ? '' : ' <small style="color:var(--dim)">' + esc(lager.join(' + ')) + '</small>'}</td><td><span class="ruta2 ${cls}"></span></td></tr>`;
     }
     return h + '</table></div>';
   };
-  document.getElementById('plan').innerHTML = tab(2) + tab(4);
+  document.getElementById('plan').innerHTML = [...new Set(D.salar.map(grupp))].map(tab).join('');
   document.getElementById('dag').textContent = VD[DAG.getDay()] + ' ' + DAG.getDate() + ' ' + MAN[DAG.getMonth()].toLowerCase() + ' ' + DAG.getFullYear();
-  document.getElementById('summa').textContent = (k === idag ? 'I dag (pågår) · ' : '') + avl + ' av ' + tot + ' salar avlästa';
+  document.getElementById('summa').textContent = (k === idag ? 'I dag (pågår) · ' : '') + avl + ' av ' + tot + ' avlästa';
   document.getElementById('bak').disabled = iso(vardag(DAG, -1)) < D.fran;
   document.getElementById('fram').disabled = iso(vardag(DAG, 1)) > idag;
   document.querySelectorAll('#plan tr[data-sal]').forEach(tr => tr.onclick = () => { VALD = tr.dataset.sal; rita(); ritaAr(); });
-  exportRegistrera(document.getElementById('plan'), D.salar.map(s => ['Sal ' + s.sal, s.set.has(k) ? 'Avläst' : (s.klar ? 'Inte avläst' : 'Läses in')]), ['Sal', 'Avläst ' + k]);
+  exportRegistrera(document.getElementById('plan'), D.salar.map(s => [(s.op ? 'Sal ' : '') + s.sal, s.set.has(k) ? 'Avläst' : (s.klar ? 'Inte avläst' : 'Läses in')]), ['Sal', 'Avläst ' + k]);
 }
 function ritaAr() {
   const s = D.salar.find(x => x.sal === VALD), kort = document.getElementById('arkort');
@@ -95,7 +98,7 @@ function ritaAr() {
     html += `<div class="man"><h4>${MAN[m].slice(0, 3)}</h4><div class="dd">${dd}</div></div>`;
   }
   document.getElementById('kal').innerHTML = html;
-  document.getElementById('artitel').textContent = `Sal ${s.sal} ${ar} · ${avl} av ${alla} vardagar avlästa`;
+  document.getElementById('artitel').textContent = `${s.op ? 'Sal ' : ''}${s.sal} ${ar} · ${avl} av ${alla} vardagar avlästa`;
   kort.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 async function las() {
@@ -107,7 +110,7 @@ async function las() {
     if (!DAG) { DAG = senasteVardag(); if (iso(DAG) < D.fran) DAG = new Date(D.fran + 'T12:00:00'); }
     const m = meta.per['genomrackning.json'];
     const ej = D.salar.filter(s => !s.klar).length;
-    document.getElementById('stamp').textContent = 'Läst ur Clockwork varje natt' + (m ? ' · uppladdad ' + sedan(m.tid) + ' från ' + m.dator : '') + (ej ? ' · ' + ej + ' salar läses fortfarande in' : '');
+    document.getElementById('stamp').textContent = 'Läst ur Clockwork varje natt' + (m ? ' · uppladdad ' + sedan(m.tid) + ' från ' + m.dator : '') + (ej ? ' · ' + ej + ' rader läses fortfarande in' : '');
     testRad();
     st.textContent = ''; rita(); if (VALD) ritaAr();
   } catch (e) { st.className = 'status fel'; st.textContent = 'Kunde inte hämta genomräckningsskåpen (' + e.message + '). De läggs upp av huvuddatorn efter nattens läsning ur Clockwork.'; }
