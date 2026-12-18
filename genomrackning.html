@@ -11,7 +11,7 @@
   .dagnav { display:flex; align-items:center; gap:10px; margin-bottom:14px; }
   .dagnav div { flex:1; text-align:center; } .dagnav h2 { margin:0; font-size:18px; } .dagnav small { color:var(--dim); }
   .plan { display:flex; flex-wrap:wrap; gap:18px 48px; }
-  .plan h3 { margin:0 0 6px; font-size:15px; }
+  .plan h3 { margin:0 0 6px; font-size:15px; } .kolumner { display:flex; gap:16px; align-items:flex-start; }
   .salar { width:auto; border-collapse:collapse; font-size:14px; } .salar td:first-child, .salar th:first-child { min-width:60px; padding-right:18px; }
   .salar th { position:static !important; top:auto !important; text-align:left; font-size:12px; color:var(--dim); font-weight:600; padding:4px 6px; }
   .salar td { padding:5px 6px; border-top:1px solid #e2e8f0; }
@@ -51,17 +51,19 @@ function rita() {
   const k = iso(DAG), idag = iso(new Date());
   let avl = 0, tot = 0;
   const grupp = s => s.grupp || ('Plan ' + s.plan);
+  const rad = s => {
+    const ok = s.set.has(k), klar = s.klar;
+    if (klar) { tot++; if (ok) avl++; }
+    const cls = ok ? 'g' : (klar ? 'r' : 'x');
+    const lager = s.lager || [s.op, s.ane];
+    const tips = s.op ? `Op ${s.op} · anestesi ${s.ane}` : 'Lager ' + lager.join(' + ');
+    return `<tr data-sal="${esc(s.sal)}" title="${esc(tips)}"><td>${esc(s.sal)}${s.op ? '' : ' <small style="color:var(--dim)">' + esc(lager.join(' + ')) + '</small>'}</td><td><span class="ruta2 ${cls}"></span></td></tr>`;
+  };
   const tab = g => {
-    let h = `<div><h3>${esc(g)}</h3><table class="salar"><tr><th>${g.startsWith('Plan') ? 'Sal' : 'Lager'}</th><th>Avläst</th></tr>`;
-    for (const s of D.salar.filter(x => grupp(x) === g)) {
-      const ok = s.set.has(k), klar = s.klar;
-      if (klar) { tot++; if (ok) avl++; }
-      const cls = ok ? 'g' : (klar ? 'r' : 'x');
-      const lager = s.lager || [s.op, s.ane];
-      const tips = s.op ? `Op ${s.op} · anestesi ${s.ane}` : 'Lager ' + lager.join(' + ');
-      h += `<tr data-sal="${esc(s.sal)}" title="${esc(tips)}"><td>${esc(s.sal)}${s.op ? '' : ' <small style="color:var(--dim)">' + esc(lager.join(' + ')) + '</small>'}</td><td><span class="ruta2 ${cls}"></span></td></tr>`;
-    }
-    return h + '</table></div>';
+    const rader = D.salar.filter(x => grupp(x) === g), sal = g.startsWith('Plan');
+    const delar = sal ? [rader.slice(0, 6), rader.slice(6)].filter(d => d.length) : [rader];   // salarna i två kolumner om 6
+    return `<div><h3>${esc(g)}</h3><div class="kolumner">` + delar.map(d =>
+      `<table class="salar"><tr><th>${sal ? 'Sal' : 'Lager'}</th><th>Avläst</th></tr>${d.map(rad).join('')}</table>`).join('') + '</div></div>';
   };
   document.getElementById('plan').innerHTML = [...new Set(D.salar.map(grupp))].map(tab).join('');
   document.getElementById('dag').textContent = VD[DAG.getDay()] + ' ' + DAG.getDate() + ' ' + MAN[DAG.getMonth()].toLowerCase() + ' ' + DAG.getFullYear();
