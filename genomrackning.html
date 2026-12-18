@@ -33,7 +33,7 @@
   <div class="kort" style="margin-bottom:14px">
     <div class="dagnav"><button type="button" class="sek" id="bak">‹<span class="lang"> Föregående</span></button><div><h2 id="dag">–</h2><small id="summa"></small></div><button type="button" class="sek" id="fram"><span class="lang">Nästa </span>›</button></div>
     <div class="plan" id="plan"></div>
-    <div class="forkl">Grönt = avläst: en plocklista (internorder) från 3350 till salens op-lager, anestesilager eller båda (övriga rader: något av lagren som står efter namnet) registrerades den dagen. Pre/Post-op och IVA blir gröna först när plocklistan är godkänd i Clockwork. Rött = inte avläst. Grått = läses fortfarande in.</div>
+    <div class="forkl">Grönt = avläst: en plocklista (internorder) från 3350 till salens op-lager, anestesilager eller båda (övriga rader: något av deras lager) registrerades den dagen. Pre/Post-op och IVA blir gröna först när plocklistan är godkänd i Clockwork. Rött = inte avläst. Grått = läses fortfarande in.</div>
   </div>
 </div>
 <script src="export.js?v=20261214b"></script>
@@ -55,15 +55,13 @@ function rita() {
     const ok = s.set.has(k), klar = s.klar;
     if (klar) { tot++; if (ok) avl++; }
     const cls = ok ? 'g' : (klar ? 'r' : 'x');
-    const lager = s.lager || [s.op, s.ane];
-    const tips = s.op ? `Op ${s.op} · anestesi ${s.ane}` : 'Lager ' + lager.join(' + ');
-    return `<tr data-sal="${esc(s.sal)}" title="${esc(tips)}"><td>${esc(s.sal)}${s.op ? '' : ' <small style="color:var(--dim)">' + esc(lager.join(' + ')) + '</small>'}</td><td><span class="ruta2 ${cls}"></span></td></tr>`;
+    return `<tr data-sal="${esc(s.sal)}"><td>${esc(s.sal)}</td><td><span class="ruta2 ${cls}"></span></td></tr>`;
   };
   const tab = g => {
     const rader = D.salar.filter(x => grupp(x) === g), sal = g.startsWith('Plan');
     const delar = sal ? [rader.slice(0, 6), rader.slice(6)].filter(d => d.length) : [rader];   // salarna i två kolumner om 6
     return `<div><h3>${esc(g)}</h3><div class="kolumner">` + delar.map(d =>
-      `<table class="salar"><tr><th>${sal ? 'Sal' : 'Lager'}</th><th>Avläst</th></tr>${d.map(rad).join('')}</table>`).join('') + '</div></div>';
+      `<table class="salar"><tr><th>${sal ? 'Sal' : ''}</th><th>Avläst</th></tr>${d.map(rad).join('')}</table>`).join('') + '</div></div>';
   };
   document.getElementById('plan').innerHTML = [...new Set(D.salar.map(grupp))].map(tab).join('');
   document.getElementById('dag').textContent = VD[DAG.getDay()] + ' ' + DAG.getDate() + ' ' + MAN[DAG.getMonth()].toLowerCase() + ' ' + DAG.getFullYear();
