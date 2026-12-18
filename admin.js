@@ -183,16 +183,30 @@ function isoVecka(d) {
   const ar = d.getUTCFullYear(); return [ar, Math.ceil(((d - Date.UTC(ar, 0, 1)) / 864e5 + 1) / 7)];
 }
 // Enkelt stapeldiagram i SVG. varden: [[etikett, tal], ...]
+// Diagrammet ritas i rutans verkliga bredd (inte uppskalat), så att text och staplar behåller sin storlek på stora skärmar.
+// Ritas om när fönstrets bredd ändras. Pelle 2026-12-18: 'lite stort och klumpigt'.
+const _staplarRitade = new Set();
+let _staplarVantar = null;
+window.addEventListener('resize', () => {
+  clearTimeout(_staplarVantar);
+  _staplarVantar = setTimeout(() => _staplarRitade.forEach(el => {
+    if (!el.isConnected) { _staplarRitade.delete(el); return; }
+    if (el._staplar && Math.abs((el.clientWidth || 0) - el._staplar.bredd) > 20) staplar(el, ...el._staplar.arg);
+  }), 200);
+});
 function staplar(el, varden, farg, enhet, ljusSista = true) {
-  const W = 520, H = 170, n = varden.length, mx = Math.max(1, ...varden.map(x => x[1]));
+  const bredd = el.clientWidth || 520;
+  el._staplar = { arg: [varden, farg, enhet, ljusSista], bredd };
+  _staplarRitade.add(el);
+  const W = Math.max(300, Math.min(bredd, 1400)), H = 140, n = varden.length, mx = Math.max(1, ...varden.map(x => x[1]));
   const steg = Math.pow(10, Math.floor(Math.log10(mx))), topp = Math.ceil(mx / steg) * steg;
-  const v = Math.max(22, 10 + 6.5 * String(Math.round(topp)).length), b = (W - v) / n;   // plats för axelns siffror
-  let s = `<svg viewBox="0 0 ${W} ${H + 24}" width="100%" role="img" style="display:block">`;
-  for (let i = 0; i <= 2; i++) { const y = 6 + (H - 6) * i / 2; s += `<line x1="${v}" x2="${W}" y1="${y}" y2="${y}" stroke="var(--kant)"/><text x="${v - 4}" y="${y + 4}" text-anchor="end" font-size="10" fill="var(--dim)">${Math.round(topp * (1 - i / 2))}</text>`; }
+  const v = Math.max(22, 10 + 6.5 * String(Math.round(topp)).length), b = (W - v - 10) / n;   // plats för axelns siffror
+  let s = `<svg viewBox="0 0 ${W} ${H + 24}" width="${W}" height="${H + 24}" role="img" style="display:block;max-width:100%">`;
+  for (let i = 0; i <= 2; i++) { const y = 6 + (H - 6) * i / 2; s += `<line x1="${v}" x2="${W}" y1="${y}" y2="${y}" stroke="var(--kant)"/><text x="${v - 4}" y="${y + 4}" text-anchor="end" font-size="11" fill="var(--dim)">${Math.round(topp * (1 - i / 2))}</text>`; }
   varden.forEach(([et, tal], i) => {
-    const h = (H - 6) * tal / topp, x = v + i * b + b * .18, w = b * .64;
+    const w = Math.min(b * .64, 22), x = v + i * b + (b - w) / 2, h = (H - 6) * tal / topp;
     s += `<rect class="stapel" x="${x}" y="${H - h}" width="${w}" height="${h}" rx="3" fill="${farg}" opacity="${ljusSista && i === n - 1 ? .55 : 1}"><title>${esc(et)}: ${tal} ${esc(enhet || '')}</title></rect>`;
-    if (n <= 14 || i % 2 === 0) s += `<text x="${x + w / 2}" y="${H + 15}" text-anchor="middle" font-size="10" fill="var(--dim)">${esc(et)}</text>`;
+    if ((n - 1 - i) % Math.max(1, Math.ceil(36 / b)) === 0) s += `<text x="${x + w / 2}" y="${H + 15}" text-anchor="middle" font-size="11" fill="var(--dim)">${esc(et)}</text>`;
   });
   el.innerHTML = s + '</svg>';
   if (typeof exportRegistrera === 'function') exportRegistrera(el, varden, ['', enhet || 'Antal']);
