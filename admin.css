@@ -106,8 +106,8 @@ circle.dg-punkt { transition: r .15s; cursor: pointer; } circle.dg-punkt.dg-vald
 @media (prefers-reduced-motion: reduce) { path.stapel, path.dg-linje, .dg-yta-fyll { animation: none; stroke-dashoffset: 0; } rect.stapel, .kol .c .s, .sl .fyll { transition: none; } rect.stapel:hover, .kol .c:hover .s, .sl .spar:hover .fyll { transform: none; } }
 
 /* ---- Kalendrarna (kalender() i diagram.js, 2026-12-19) ---- */
-.kalv { --ok:#2f7d32; --okbg:#eaf5e7; --nej:#c0392b; --nejbg:#fbeceb; --gul:#b45309; --gulbg:#fdf3e1; }
-@media (prefers-color-scheme: dark) { .kalv { --okbg:#1c3324; --nejbg:#3a1f1e; --gulbg:#3a2c12; --ok:#7fd38a; --nej:#f2948a; --gul:#f0b45a; } }
+.kalv { --ok:#2f7d32; --okbg:#eaf5e7; --nej:#c0392b; --nejbg:#fbeceb; --gul:#ca8a04; --gulbg:#fef9c3; }
+@media (prefers-color-scheme: dark) { .kalv { --okbg:#1c3324; --nejbg:#3a1f1e; --gulbg:#3a3410; --ok:#7fd38a; --nej:#f2948a; --gul:#facc15; } }
 .kalv .kh { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:4px; }
 .kalv .kh h2 { margin:0; font-size:17px; flex:1; min-width:160px; }
 .kalv .nav { display:flex; gap:6px; } .kalv .nav button { width:36px; height:36px; padding:0; border-radius:999px; font-size:18px; line-height:1; }
