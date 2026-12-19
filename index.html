@@ -565,6 +565,34 @@
         
         /* ===== Bildfunktion ===== */
 
+        /* ===== Utan nät och plocklista (2026-12-19) ===== */
+        .nat-banner { background:var(--warn-bg,#fff6ce); color:var(--warn-text,#654b13); border-bottom:2px solid var(--warn-border,#e8d988); padding:9px 14px; text-align:center; font:600 14px/1.4 system-ui,sans-serif; }
+        .plock-plus { margin-top:8px; display:inline-flex; align-items:center; gap:6px; font:600 13px system-ui,sans-serif; padding:6px 12px; border-radius:999px; border:1px solid var(--kant,#d8e3e6); background:var(--yta,#fff); color:var(--accent,#226f71); cursor:pointer; -webkit-tap-highlight-color:transparent; touch-action:manipulation; }
+        .plock-plus.vald { background:var(--accent,#226f71); color:var(--accent-text,#fff); border-color:var(--accent,#226f71); }
+        .plock-rad { position:fixed; left:50%; transform:translateX(-50%); bottom:14px; z-index:50; display:flex; gap:8px; align-items:center; background:var(--accent,#226f71); color:var(--accent-text,#fff); border:0; border-radius:999px; padding:12px 20px; font:700 15px system-ui,sans-serif; box-shadow:0 6px 18px rgba(0,0,0,.22); cursor:pointer; }
+        .plock-lager { position:fixed; inset:0; z-index:60; background:rgba(15,23,42,.5); display:flex; align-items:flex-end; justify-content:center; }
+        .plock-lager[hidden] { display:none; }
+        .plock-ruta { background:var(--yta,#fff); color:var(--text,#14272e); width:100%; max-width:640px; max-height:88vh; overflow:auto; border-radius:18px 18px 0 0; padding:18px 18px 24px; }
+        .plock-ruta h2 { margin:0 0 4px; font-size:20px; }
+        .plock-ruta .plock-under { font-size:13px; color:var(--text-dim,#5c727c); margin-bottom:12px; }
+        .plock-lista { list-style:none; margin:0; padding:0; }
+        .plock-lista li { display:flex; gap:12px; align-items:center; padding:10px 0; border-top:1px solid var(--kant,#d8e3e6); }
+        .plock-lista li.klar .plock-text { text-decoration:line-through; opacity:.55; }
+        .plock-lista input { width:24px; height:24px; flex:0 0 24px; accent-color:var(--accent,#226f71); }
+        .plock-plats { font:800 17px system-ui,sans-serif; min-width:104px; }
+        .plock-plats small { display:block; font:600 12px system-ui,sans-serif; color:var(--bulk,#983d62); }
+        .plock-text { flex:1; min-width:0; font-size:14px; }
+        .plock-text small { display:block; color:var(--text-dim,#5c727c); font-size:12px; }
+        .plock-bort { border:0; background:none; font-size:20px; color:var(--text-dim,#5c727c); cursor:pointer; padding:4px 8px; }
+        .plock-knappar { display:flex; gap:10px; margin-top:14px; flex-wrap:wrap; }
+        .plock-knappar button { flex:1; min-width:110px; padding:11px; border-radius:12px; font:700 14px system-ui,sans-serif; border:1px solid var(--kant,#d8e3e6); background:var(--yta-dim,#edf3f4); color:var(--text,#14272e); cursor:pointer; }
+        .plock-knappar button.huvud { background:var(--accent,#226f71); color:var(--accent-text,#fff); border-color:var(--accent,#226f71); }
+        @media print {
+            body.skriv-plock > *:not(#plockLager) { display:none !important; }
+            body.skriv-plock #plockLager { position:static; background:none; display:block; }
+            body.skriv-plock .plock-ruta { max-height:none; overflow:visible; border-radius:0; max-width:none; padding:0; color:#000; background:#fff; }
+            body.skriv-plock .plock-bort, body.skriv-plock .plock-knappar { display:none; }
+        }
         </style>
 </head>
 <body>
@@ -730,6 +758,19 @@
     </div>
 
     
+    <button type="button" id="plockRad" class="plock-rad" hidden onclick="visaPlock()">📋 <span id="plockAntal">Plocklista</span></button>
+    <div id="plockLager" class="plock-lager" hidden onclick="if(event.target===this) stangPlock()">
+        <div class="plock-ruta" role="dialog" aria-modal="true" aria-labelledby="plockRubrik">
+            <h2 id="plockRubrik">Plocklista</h2>
+            <div class="plock-under" id="plockUnder"></div>
+            <ul class="plock-lista" id="plockLista"></ul>
+            <div class="plock-knappar">
+                <button type="button" class="huvud" onclick="skrivPlock()">🖨 Skriv ut</button>
+                <button type="button" onclick="tomPlock()">Töm listan</button>
+                <button type="button" onclick="stangPlock()">Stäng</button>
+            </div>
+        </div>
+    </div>
     <div id="bildLager" class="bild-lager" hidden onclick="if(event.target===this) stangBild()">
         <div class="bild-ruta" role="dialog" aria-modal="true">
             <div class="bild-topp"><div id="bildTitel" class="bild-titel"></div><button type="button" class="bild-stang" onclick="stangBild()" aria-label="Stäng bild">✕</button></div>
@@ -1461,7 +1502,7 @@
                     const fullSrc = artikel.bild ? esc(artikel.bild) : `bilder/${esc(artId)}.webp`;
                     const namnAttr = esc(artikel.namn).replace(/"/g, '&quot;');
                     const bild = artikel.bild ? null : bildIListan(artId);
-                    tabellHtml += `<tr class="${typ}"><td><div class="prod-rad"><div class="prod-info"><span class="typ-etikett ${typ}">${typText}</span><div class="prod-namn">${esc(artikel.namn)}</div>${tvillingVarning}</div>${artInfo}</div></td><td class="plats-td${bild === 'ingen' && !BILD_URL ? '' : ' med-bild'}"><span class="lagerplats-skylt ${typ}">${gallerPlats ? '<small>RAD:REOL</small>' : '<small>FÖRRÅD</small>'}${esc(artikel.plats)}</span>${artikel.bulk ? `<span class="lagerplats-skylt bulk"><small>BULK</small>${esc(artikel.bulk)}</span>` : ''}${bild === 'ingen' ? (BILD_URL ? bildPlusHtml(artId, namnAttr) : '') : `<img src="${bild === 'stor' ? fullSrc : thumbSrc}" data-full="${fullSrc}" data-namn="${namnAttr}" data-artnr="${esc(artId)}" alt="" class="prod-thumb" loading="${radNr < 8 ? 'eager' : 'lazy'}" width="56" height="56">`}</td></tr>`;
+                    tabellHtml += `<tr class="${typ}"><td><div class="prod-rad"><div class="prod-info"><span class="typ-etikett ${typ}">${typText}</span><div class="prod-namn">${esc(artikel.namn)}</div>${tvillingVarning}${plockKnapp(artikel)}</div>${artInfo}</div></td><td class="plats-td${bild === 'ingen' && !BILD_URL ? '' : ' med-bild'}"><span class="lagerplats-skylt ${typ}">${gallerPlats ? '<small>RAD:REOL</small>' : '<small>FÖRRÅD</small>'}${esc(artikel.plats)}</span>${artikel.bulk ? `<span class="lagerplats-skylt bulk"><small>BULK</small>${esc(artikel.bulk)}</span>` : ''}${bild === 'ingen' ? (BILD_URL ? bildPlusHtml(artId, namnAttr) : '') : `<img src="${bild === 'stor' ? fullSrc : thumbSrc}" data-full="${fullSrc}" data-namn="${namnAttr}" data-artnr="${esc(artId)}" alt="" class="prod-thumb" loading="${radNr < 8 ? 'eager' : 'lazy'}" width="56" height="56">`}</td></tr>`;
                 });
                 tabellHtml += `</tbody></table></div>`;
                 resultatOmråde.innerHTML = (platsLista ? `<div class="plats-info">Visar allt som står på hylla ${esc(sokPlatsVisa(platsFraga))}: ${hittade.length} ${hittade.length === 1 ? 'artikel' : 'artiklar'}.</div>` : '') + (liknande ? `<div class="likn-info">Inga exakta träffar för "${esc(document.getElementById('searchInput').value.trim())}". ${liknande === 'delvis' ? 'Visar artiklar som matchar de flesta av orden.' : liknande === 'nummer' ? 'Visar artiklar vars nummer finns i det du skrev.' : 'Visar artiklar som liknar sökningen.'} Kontrollera att det är rätt produkt.</div>` : '') + tabellHtml;
@@ -2316,6 +2357,100 @@
         // ======================= HJÄLP =======================
         // Visar hjälp som passar enheten: telefon/platta (pekskärm) eller dator.
 
+        // ---- Plocklista (2026-12-19): artiklar läggs till från träffarna och visas i platsordning. Sparas bara i den här webbläsaren. ----
+        var PLOCK_NYCKEL = 'plocklista';
+        var plockKand = {};
+        function plockLas() { try { var v = JSON.parse(localStorage.getItem(PLOCK_NYCKEL) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
+        function plockSpara(l) { try { localStorage.setItem(PLOCK_NYCKEL, JSON.stringify(l)); } catch (e) {} plockVisaRad(); }
+        function plockId(a) { return (a.artnr && a.artnr !== '-') ? 'a:' + a.artnr : 'g:' + (a.namn || '') + '|' + (a.plats || ''); }
+        function plockKnapp(a) {
+            var k = plockId(a); plockKand[k] = { k: k, artnr: a.artnr || '', lev: a.lev_artnr || '', namn: a.namn || '', plats: a.plats || '', bulk: a.bulk || '' };
+            var vald = plockLas().some(function (x) { return x.k === k; });
+            return '<button type="button" class="plock-plus' + (vald ? ' vald' : '') + '" data-plock="' + esc(k).replace(/"/g, '&quot;') + '">' + (vald ? '✓ I plocklistan' : '＋ Plocklista') + '</button>';
+        }
+        function plockVisaRad() {
+            var n = plockLas().length, r = document.getElementById('plockRad');
+            if (!r) return;
+            r.hidden = !n;
+            document.getElementById('plockAntal').textContent = 'Plocklista (' + n + ')';
+        }
+        function plockSortera(l) {
+            var grp = function (p) { return ärRiktigPlats(p) ? 0 : (ärGaller(p) ? 1 : 2); };
+            return l.slice().sort(function (a, b) {
+                var ga = grp(a.plats), gb = grp(b.plats);
+                if (ga !== gb) return ga - gb;
+                if (ga === 1) { var x = a.plats.split(':').map(Number), y = b.plats.split(':').map(Number); return (x[0] - y[0]) || (x[1] - y[1]); }
+                return a.plats.localeCompare(b.plats, 'sv', { numeric: true }) || a.namn.localeCompare(b.namn, 'sv');
+            });
+        }
+        function visaPlock() {
+            var l = plockSortera(plockLas()), ul = document.getElementById('plockLista');
+            ul.innerHTML = l.map(function (x) {
+                return '<li' + (x.klar ? ' class="klar"' : '') + '><input type="checkbox" aria-label="Plockad" data-plock-klar="' + esc(x.k).replace(/"/g, '&quot;') + '"' + (x.klar ? ' checked' : '') + '>' +
+                    '<div class="plock-plats">' + esc(x.plats || '–') + (x.bulk ? '<small>Bulk ' + esc(x.bulk) + '</small>' : '') + '</div>' +
+                    '<div class="plock-text">' + esc(x.namn) + (x.artnr && x.artnr !== '-' ? '<small>Art. ' + esc(x.artnr) + (x.lev ? ' · Lev. ' + esc(x.lev) : '') + '</small>' : '') + '</div>' +
+                    '<button type="button" class="plock-bort" aria-label="Ta bort" data-plock-bort="' + esc(x.k).replace(/"/g, '&quot;') + '">✕</button></li>';
+            }).join('');
+            var klara = l.filter(function (x) { return x.klar; }).length;
+            document.getElementById('plockUnder').textContent = l.length + (l.length === 1 ? ' artikel' : ' artiklar') + ' i platsordning' + (klara ? ', ' + klara + ' plockade' : '') + '. Listan sparas i den här telefonen eller datorn.';
+            document.getElementById('plockLager').hidden = !l.length;
+        }
+        function stangPlock() { document.getElementById('plockLager').hidden = true; }
+        function tomPlock() {
+            if (!confirm('Töm plocklistan?')) return;
+            plockSpara([]); stangPlock(); plockUppdateraKnappar();
+        }
+        function skrivPlock() {
+            document.body.classList.add('skriv-plock');
+            setTimeout(function () { window.print(); document.body.classList.remove('skriv-plock'); }, 50);
+        }
+        function plockUppdateraKnappar() {
+            var valda = {}; plockLas().forEach(function (x) { valda[x.k] = 1; });
+            document.querySelectorAll('button.plock-plus').forEach(function (b) {
+                var v = !!valda[b.getAttribute('data-plock')];
+                b.classList.toggle('vald', v); b.textContent = v ? '✓ I plocklistan' : '＋ Plocklista';
+            });
+        }
+        document.addEventListener('click', function (e) {
+            var t = e.target && e.target.closest ? e.target : null; if (!t) return;
+            var b = t.closest('button.plock-plus');
+            if (b) {
+                e.preventDefault();
+                var k = b.getAttribute('data-plock'), l = plockLas(), i = l.findIndex(function (x) { return x.k === k; });
+                if (i >= 0) l.splice(i, 1); else if (plockKand[k]) l.push(plockKand[k]);
+                plockSpara(l); plockUppdateraKnappar();
+                return;
+            }
+            var bort = t.closest('[data-plock-bort]');
+            if (bort) {
+                var kb = bort.getAttribute('data-plock-bort');
+                plockSpara(plockLas().filter(function (x) { return x.k !== kb; })); plockUppdateraKnappar(); visaPlock();
+            }
+        });
+        document.addEventListener('change', function (e) {
+            var c = e.target;
+            if (!c || !c.hasAttribute || !c.hasAttribute('data-plock-klar')) return;
+            var k = c.getAttribute('data-plock-klar'), l = plockLas();
+            l.forEach(function (x) { if (x.k === k) x.klar = c.checked; });
+            plockSpara(l); visaPlock();
+        });
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { var p = document.getElementById('plockLager'); if (p && !p.hidden) stangPlock(); } });
+        window.addEventListener('DOMContentLoaded', plockVisaRad);
+
+        // ---- Utan nät (2026-12-19): en rad överst när telefonen eller datorn saknar anslutning ----
+        function natVisa() {
+            var b = document.getElementById('natBanner');
+            if (navigator.onLine !== false) { if (b) b.remove(); return; }
+            if (!b) {
+                b = document.createElement('div'); b.id = 'natBanner'; b.className = 'nat-banner'; b.setAttribute('role', 'status');
+                document.body.insertBefore(b, document.body.firstChild);
+            }
+            b.textContent = 'Ingen anslutning – visar sparade uppgifter' + (window.LAGER_UPPDATERAD ? ' (databasen från ' + window.LAGER_UPPDATERAD + ')' : '') + '. Bilder som inte visats förut kan saknas.';
+        }
+        window.addEventListener('online', natVisa);
+        window.addEventListener('offline', natVisa);
+        window.addEventListener('DOMContentLoaded', natVisa);
+
         // ---- Bildlistan (bilder/lista.json, skrivs av flödet Bildlista): vilka artiklar som har bild ----
         // Utan listan (inte hämtad än, eller fel) provas miniatyren som förut.
         var BILDLISTA = null;
@@ -2742,6 +2877,11 @@
                   <li>${dot('#7fb046')}<b>Grön</b>: fabrikssterilt, med hyllplats som <b>E-05-04-01</b>.</li>
                   <li>${dot('#4687b0')}<b>Blå</b>: instrumentgaller, med plats som <b>12:3</b> (rad:reol – första siffran är raden, andra är reolen).</li>
                   <li>${dot('#b04671')}<b>Rosa, märkt BULK</b>: bulkplats. Den visas alltid bredvid hyllplatsen när artikeln också finns i bulk.</li>
+                </ul>
+                <h3>Plocklista</h3>
+                <ul>
+                  <li>Ska du hämta flera saker trycker du <b>＋ Plocklista</b> på varje träff. Knappen <b>📋 Plocklista</b> längst ner visar dem i platsordning, så att du kan gå hyllorna i tur och ordning.</li>
+                  <li>Bocka av det du har plockat. Listan går att skriva ut och sparas i ${telefon ? 'telefonen' : 'datorn'} tills du tömmer den.</li>
                 </ul>`;
             if (harKamera) {
                 h += `<h3>Läsa av en förpackning med kameran</h3>
