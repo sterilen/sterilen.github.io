@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Lagersök statistik</title>
-<link rel="stylesheet" href="admin.css?v=20261219d">
+<link rel="stylesheet" href="admin.css?v=20261219e">
 <style>
 /* Gemensamt utseende i admin.css. Här bara det som är statistiksidans eget, eller avviker från de andra sidorna. */
 .sida { max-width: 1180px; }
@@ -151,7 +151,7 @@
   </form>
 </div>
 
-<script src="export.js?v=20261214b"></script>
+<script src="export.js?v=20261219e"></script>
 <script src="diagram.js?v=20261219c"></script>
 <script>
 // Adress och nyckel till statistik-tjänsten. Nyckeln ger bara läsrätt till statistiken (söktext, tid och enhet).
@@ -662,7 +662,7 @@ function utskriftInfo() {
   const nu = new Date(), tvaS = n => String(n).padStart(2, '0');
   const datum = nu.getFullYear() + '-' + tvaS(nu.getMonth() + 1) + '-' + tvaS(nu.getDate()) + ' kl ' + tvaS(nu.getHours()) + ':' + tvaS(nu.getMinutes());
   const stamp = $('stamp') ? $('stamp').textContent.replace(/·.*$/, '').replace(/^Läget\s*/, '').trim() : '';
-  $('utskriftInfo').textContent = 'Period: ' + val + (stamp ? ' · data från ' + stamp : '') + ' · utskriven ' + datum;
+  $('utskriftInfo').textContent = 'Period: ' + val + (stamp ? ' · hämtad ' + stamp : '') + ' · utskriven ' + datum;
 }
 window.addEventListener('beforeprint', utskriftInfo);
 $('skrivUt').addEventListener('click', () => { utskriftInfo(); window.print(); });

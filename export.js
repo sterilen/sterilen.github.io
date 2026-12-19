@@ -140,6 +140,13 @@ async function exportExcel() {
 
 function _exportRadFyll() {
   const r = document.getElementById('exportRad');
+  // Tabellernas rubrikrad upprepas överst på varje utskriven sida (den måste ligga i thead).
+  document.querySelectorAll('table').forEach(t => {
+    if (t.tHead) return;
+    const f = t.rows[0];
+    if (f && f.cells.length && [...f.cells].every(c => c.tagName === 'TH')) t.createTHead().appendChild(f);
+  });
+  if (r && document.getElementById('utskriftInfo')) { r.textContent = ''; return; }   // sidan har en egen rad (statistiken)
   if (r) {
     const period = document.querySelector('.topp select');
     r.textContent = (period && period.selectedIndex >= 0 ? 'Val: ' + period.options[period.selectedIndex].text + ' · ' : '') + 'utskriven ' + new Date().toLocaleString('sv-SE');

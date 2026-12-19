@@ -41,6 +41,12 @@ tr:nth-child(even) td { background:var(--rad); }
 /* Utskrift och PDF (knappen 🖨 PDF, export.js): A4, ljusa färger, inga knappar, kort delas inte mellan sidor */
 .utskriftinfo { display:none; }
 @page { size: A4; margin: 12mm 10mm; }
+/* Sidfot på varje utskriven sida: avsändare och sidnummer (Pelle 2026-12-19) */
+@page {
+  margin: 12mm 11mm 14mm;
+  @bottom-left { content: "Lagersök · Sterilcentrum, Södersjukhuset"; font: 8pt system-ui, sans-serif; color: #6b7280; }
+  @bottom-right { content: "Sida " counter(page) " av " counter(pages); font: 8pt system-ui, sans-serif; color: #6b7280; }
+}
 @media print {
   :root { --bg:#fff; --kort:#fff; --kant:#d5dde6; --text:#0f172a; --dim:#55606e; --spar:#e8edf3; --rad:#f8fafc; }
   html, body { background:#fff; }
