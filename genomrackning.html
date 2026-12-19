@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Lagersök Info – genomräckningsskåpen</title>
 <link rel="icon" href="icon-192.png">
-<link rel="stylesheet" href="admin.css?v=20261219e">
+<link rel="stylesheet" href="admin.css?v=20261220a">
 <style>
   .dagnav { display:flex; align-items:center; gap:10px; margin-bottom:14px; }
   .dagnav div { flex:1; text-align:center; } .dagnav h2 { margin:0; font-size:18px; } .dagnav small { color:var(--dim); }
@@ -20,6 +20,7 @@
   .ruta2.g { background:#639922; } .ruta2.r { background:#E24B4A; } .ruta2.x { background:#e2e8f0; }
   @media (prefers-color-scheme: dark) { .ruta2.x { background:#334155; } }
   .forkl { font-size:13px; color:var(--dim); margin-top:10px; }
+  .salar tr[data-sal] { cursor:pointer; } .salar tr[data-sal]:hover td { background:var(--rad); } .salar tr.vald td { background:var(--spar); }
   @media (max-width:760px) { .plan { gap:18px 28px; } .dagnav button { padding:6px 10px; } .dagnav .lang { display:none; } .dagnav h2 { font-size:16px; } }
   @media print { #uppd, .dagnav button { display:none; } }
 </style>
@@ -34,11 +35,15 @@
   <div class="kort" style="margin-bottom:14px">
     <div class="dagnav"><button type="button" class="sek" id="bak">‹<span class="lang"> Föregående</span></button><div><h2 id="dag">–</h2><small id="summa"></small></div><button type="button" class="sek" id="fram"><span class="lang">Nästa </span>›</button></div>
     <div class="plan" id="plan"></div>
-    <div class="forkl">Grönt = avläst: en plocklista (internorder) från 3350 till salens op-lager, anestesilager eller båda (övriga rader: något av deras lager) registrerades den dagen. Pre/Post-op och IVA blir gröna först när plocklistan är godkänd i Clockwork. Renförråd: en beställning hos MediCarrier till något av lagren registrerades den dagen; Sterilcentrum läses av måndag, onsdag och torsdag, modulerna måndag–fredag. Rött = inte avläst. Grått = ingen avläsningsdag eller läses fortfarande in.</div>
+    <div class="forkl">Grönt = avläst: en plocklista (internorder) från 3350 till salens op-lager, anestesilager eller båda (övriga rader: något av deras lager) registrerades den dagen. Pre/Post-op och IVA blir gröna först när plocklistan är godkänd i Clockwork. Renförråd: en beställning hos MediCarrier till något av lagren registrerades den dagen; Sterilcentrum läses av måndag, onsdag och torsdag, modulerna måndag–fredag. Rött = inte avläst. Grått = ingen avläsningsdag eller läses fortfarande in. Tryck på en sal eller rad för att se hela månaden.</div>
+  </div>
+  <div class="kort" id="salkort" hidden>
+    <div id="salkal"></div>
+    <div class="forkl">Grönt = avläst den dagen, rött = vardag utan avläsning, grått = helg, ingen avläsningsdag, i dag eller innan uppgifterna finns. <button type="button" class="sek" id="salstang" style="margin-left:6px">Stäng</button></div>
   </div>
 </div>
 <script src="export.js?v=20261219e"></script>
-<script src="diagram.js?v=20261219d"></script>
+<script src="diagram.js?v=20261220a"></script>
 <script src="admin.js?v=20261219b"></script>
 <script>
 testRad();
@@ -73,7 +78,27 @@ function rita() {
   document.getElementById('summa').textContent = (k === idag ? 'I dag (pågår) · ' : '') + avl + ' av ' + tot + ' avlästa';
   document.getElementById('bak').disabled = iso(vardag(DAG, -1)) < D.fran;
   document.getElementById('fram').disabled = iso(vardag(DAG, 1)) > idag;
+  document.querySelectorAll('#plan tr[data-sal]').forEach(tr => tr.onclick = () => visaSal(tr.dataset.sal));
+  if (VALD) markeraSal();
   exportRegistrera(document.getElementById('plan'), D.salar.map(s => [(s.op ? 'Sal ' : '') + s.sal, s.set.has(k) ? 'Avläst' : (s.klar ? 'Inte avläst' : 'Läses in')]), ['Sal', 'Avläst ' + k]);
+}
+// En sal eller rad: månadskalender i samma stil som PCI/PACE och vagnarna (2026-12-19)
+let VALD = null, SAR = 0, SMN = 0;
+function markeraSal() { document.querySelectorAll('#plan tr[data-sal]').forEach(tr => tr.classList.toggle('vald', tr.dataset.sal === VALD)); }
+function visaSal(sal) {
+  const s = D.salar.find(x => x.sal === sal); if (!s) return;
+  if (VALD !== sal) { SAR = DAG.getFullYear(); SMN = DAG.getMonth(); }
+  VALD = sal; markeraSal();
+  const idag = iso(new Date()), kort = document.getElementById('salkort'); kort.hidden = false;
+  kalender(document.getElementById('salkal'), { titel: (s.op ? 'Sal ' : '') + s.sal, ar: SAR, man: SMN, kolumner: 5, enhet: 'avlästa', fran: D.fran,
+    forklaring: [['ok', 'avläst'], ['nej', 'inte avläst'], ['gra', 'ingen avläsningsdag eller kommande']],
+    byt: (a, m) => { SAR = a; SMN = m; },
+    status: (k, d) => {
+      if (s.set.has(k)) return { k: 'ok', t: 'avläst' };
+      if (k >= idag || !s.klar || (s.fran && k < s.fran) || (s.veckodagar && !s.veckodagar.includes(d.getDay()))) return { k: 'gra' };
+      return { k: 'nej', t: 'inte avläst' };
+    } });
+  kort.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
 async function las() {
   const st = document.getElementById('status'); st.className = 'status'; st.textContent = 'Hämtar…';
@@ -92,6 +117,7 @@ async function las() {
 document.getElementById('bak').onclick = () => { DAG = vardag(DAG, -1); rita(); };
 document.getElementById('fram').onclick = () => { DAG = vardag(DAG, 1); rita(); };
 document.getElementById('uppd').onclick = las;
+document.getElementById('salstang').onclick = () => { document.getElementById('salkort').hidden = true; VALD = null; markeraSal(); };
 las();
 </script>
 </body>

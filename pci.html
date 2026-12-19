@@ -6,20 +6,11 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Lagersök Info – PCI/PACE</title>
 <link rel="icon" href="icon-192.png">
-<link rel="stylesheet" href="admin.css?v=20261219e">
+<link rel="stylesheet" href="admin.css?v=20261220a">
 <style>
   .manad { display:flex; align-items:center; gap:10px; margin-bottom:12px; }
   .manad h2 { flex:1; text-align:center; margin:0; font-size:18px; }
-  .kal { display:grid; grid-template-columns:44px repeat(5, minmax(0, 1fr)); gap:6px; }
-  .kal .h { text-align:center; font-size:13px; font-weight:600; color:var(--dim); padding-bottom:2px; }
-  .kal .vnr { font-size:12px; color:var(--dim); display:flex; align-items:center; justify-content:center; }
-  .kal .d { border-radius:8px; padding:8px 10px; min-height:58px; font-size:13px; }
-  .kal .d b { display:block; font-size:15px; }
-  .d.a { background:#EAF3DE; color:#27500A; } .d.n { background:#FCEBEB; color:#791F1F; } .d.k { background:#FAEEDA; color:#633806; }
-  .d.v, .d.f, .d.x { background:#f1f5f9; color:#94a3b8; } .d.tom { background:transparent; }
-  @media (prefers-color-scheme: dark) { .d.a { background:#1f3a24; color:#b6e3a8; } .d.n { background:#46201f; color:#f6b4ad; } .d.k { background:#43320f; color:#f3cd8a; } .d.v, .d.f, .d.x { background:#172033; color:#64748b; } }
   .forkl { font-size:13px; color:var(--dim); margin-top:10px; }
-  @media (max-width:600px) { .kal { grid-template-columns:28px repeat(5, minmax(0, 1fr)); gap:4px; } .kal .d { padding:6px; min-height:50px; font-size:11px; } .kal .d b { font-size:13px; } .h span { display:none; } }
   @media print { #uppd, .tillbaka, .manad button { display:none; } }
 </style>
 </head>
@@ -32,13 +23,12 @@
   <div class="rad k4" id="tal" style="margin-bottom:14px"></div>
   <div class="status" id="status"></div>
   <div class="kort">
-    <div class="manad"><button type="button" class="sek" id="bak">‹ Föregående</button><h2 id="titel">–</h2><button type="button" class="sek" id="fram">Nästa ›</button></div>
-    <div class="kal" id="kal"></div>
-    <div class="forkl">Grönt = avläst: klockslaget då den första beställningen till PCI/PACE-lagren skickades iväg i Clockwork mellan kl. <span id="f1">14</span> och <span id="f2">21</span>. Rött = ingen avläsning. Gult = sändningstiden hämtas ännu. Peka eller tryck på en dag för att se beställningen. Lager: <span id="lager"></span>.</div>
+    <div id="kal"></div>
+    <div class="forkl">Grönt = avläst: klockslaget då den första beställningen till PCI/PACE-lagren skickades iväg i Clockwork mellan kl. <span id="f1">14</span> och <span id="f2">21</span>. Rött = ingen avläsning. Gult = sändningstiden hämtas ännu. Tryck på en dag för att se beställningen. Lager: <span id="lager"></span>.</div>
   </div>
 </div>
 <script src="export.js?v=20261219e"></script>
-<script src="diagram.js?v=20261219d"></script>
+<script src="diagram.js?v=20261220a"></script>
 <script src="admin.js?v=20261219b"></script>
 <script>
 testRad();
@@ -50,32 +40,19 @@ let P = null, DAG = {}, AR = 0, MN = 0;
 const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 function vecka(d) { const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); const n = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - n); const y = new Date(Date.UTC(t.getUTCFullYear(), 0, 1)); return Math.ceil(((t - y) / 864e5 + 1) / 7); }
 function rita() {
-  const forsta = new Date(AR, MN, 1), nasta = new Date(AR, MN + 1, 1), idag = iso(new Date());
-  const m = new Date(forsta); m.setDate(m.getDate() - ((m.getDay() + 6) % 7));
-  let html = '<div></div>' + ['Måndag', 'Tisdag', 'Onsdag', 'Torsdag', 'Fredag'].map(n => `<div class="h">${n.slice(0, 3)}<span>${n.slice(3)}</span></div>`).join('');
-  let avl = 0, rakn = 0;
-  while (m < nasta) {
-    const fre = new Date(m); fre.setDate(fre.getDate() + 4);
-    if (fre < forsta) { m.setDate(m.getDate() + 7); continue; }      // veckan har inga vardagar i månaden
-    html += `<div class="vnr">v ${vecka(m)}</div>`;
-    for (let i = 0; i < 5; i++) {
-      const d = new Date(m); d.setDate(d.getDate() + i);
-      if (d.getMonth() !== MN) { html += '<div class="d tom"></div>'; continue; }
-      const k = iso(d), r = DAG[k];
-      const lage = r ? r[2] : (k > idag ? 'f' : 'x');
-      if (lage === 'a') avl++;
-      if (lage === 'a' || lage === 'n' || lage === 'k') rakn++;
-      html += `<div class="d ${lage}"><b>${d.getDate()}</b>${lage === 'a' ? 'kl. ' + esc(r[1].replace(':', '.')) : esc(TXT[lage])}</div>`;
-    }
-    m.setDate(m.getDate() + 7);
-  }
-  document.getElementById('kal').innerHTML = html;
-  document.getElementById('titel').textContent = `${MAN[MN]} ${AR} · ${avl} av ${rakn} vardagar avlästa`;
-  const f = P.fran.split('-'), n = new Date();
-  document.getElementById('bak').disabled = AR * 12 + MN <= (+f[0]) * 12 + (+f[1] - 1);
-  document.getElementById('fram').disabled = AR * 12 + MN >= n.getFullYear() * 12 + n.getMonth();
+  const idag = iso(new Date());
+  kalender(document.getElementById('kal'), { titel: 'Avläsningar', ar: AR, man: MN, kolumner: 5, enhet: 'vardagar avlästa', fran: P.fran,
+    forklaring: [['ok', 'avläst'], ['nej', 'ingen avläsning'], ['gul', 'hämtas'], ['gra', 'helg eller kommande']],
+    byt: (a, m) => { AR = a; MN = m; },
+    status: k => {
+      const r = DAG[k];
+      if (!r) return { k: 'gra' };
+      if (r[2] === 'a') return { k: 'ok', t: 'kl. ' + r[1].replace(':', '.'), tips: 'skickad kl. ' + r[1].replace(':', '.') + (r[3] ? ', ' + r[3] : '') + (r[4] ? ' till lager ' + r[4] : '') };
+      if (r[2] === 'n') return { k: 'nej', t: 'ingen avläsning', tips: 'ingen beställning till PCI/PACE-lagren skickades mellan kl. ' + P.fonster[0].slice(0, 2) + ' och ' + P.fonster[1].slice(0, 2) };
+      if (r[2] === 'k' || r[2] === 'v') return { k: 'gul', t: r[2] === 'k' ? 'kontrolleras' : 'väntar' };
+      return { k: 'gra' };
+    } });
 }
-function bladdra(s) { MN += s; if (MN < 0) { MN = 11; AR--; } if (MN > 11) { MN = 0; AR++; } rita(); }
 function tal(r, v, u, k) { return `<div class="kort ${k || ''}" style="margin:0"><div class="stor">${esc(v)}</div><div class="under">${esc(r)}</div>${u ? `<div class="under">${esc(u)}</div>` : ''}</div>`; }
 function andel(dagar) {
   const g = new Date(); g.setHours(0, 0, 0, 0); g.setDate(g.getDate() - (dagar - 1));
@@ -96,12 +73,10 @@ async function las() {
     const s = d.dagar.slice().reverse().find(x => x[2] === 'a'), v30 = andel(30), alla = andel(0);
     const sd = s ? new Date(s[0] + 'T12:00:00') : null;
     document.getElementById('tal').innerHTML = tal('Senaste avläsning', s ? s[1].replace(':', '.') : '–', s ? VD[sd.getDay()] + ' ' + sd.getDate() + '/' + (sd.getMonth() + 1) : '', 'gron') +
-      tal('Senaste 30 dagarna', v30[0], v30[1], 'lila') + tal('Från 1 augusti', alla[0], alla[1]);
+      tal('Senaste 30 dagarna', v30[0], v30[1], 'lila') + tal('Sedan ' + new Date(d.fran + 'T12:00:00').toLocaleDateString('sv-SE', { day: 'numeric', month: 'long' }), alla[0], alla[1]);
     st.textContent = ''; rita();
   } catch (e) { st.className = 'status fel'; st.textContent = 'Kunde inte hämta avläsningarna (' + e.message + '). De läggs upp av huvuddatorn när PCI/PACE-listan har hämtats på sjukhuset.'; }
 }
-document.getElementById('bak').onclick = () => bladdra(-1);
-document.getElementById('fram').onclick = () => bladdra(1);
 document.getElementById('uppd').onclick = las;
 las();
 </script>

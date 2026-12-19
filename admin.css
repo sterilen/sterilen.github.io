@@ -104,3 +104,36 @@ circle.dg-punkt { transition: r .15s; cursor: pointer; } circle.dg-punkt.dg-vald
 .sl .fyll { transition: filter .18s ease, transform .18s ease; transform-origin: 0 50%; }
 .sl .spar:hover .fyll { filter: brightness(1.2) saturate(1.2); transform: scaleY(1.35); }
 @media (prefers-reduced-motion: reduce) { path.stapel, path.dg-linje, .dg-yta-fyll { animation: none; stroke-dashoffset: 0; } rect.stapel, .kol .c .s, .sl .fyll { transition: none; } rect.stapel:hover, .kol .c:hover .s, .sl .spar:hover .fyll { transform: none; } }
+
+/* ---- Kalendrarna (kalender() i diagram.js, 2026-12-19) ---- */
+.kalv { --ok:#2f7d32; --okbg:#eaf5e7; --nej:#c0392b; --nejbg:#fbeceb; --gul:#b45309; --gulbg:#fdf3e1; }
+@media (prefers-color-scheme: dark) { .kalv { --okbg:#1c3324; --nejbg:#3a1f1e; --gulbg:#3a2c12; --ok:#7fd38a; --nej:#f2948a; --gul:#f0b45a; } }
+.kalv .kh { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:4px; }
+.kalv .kh h2 { margin:0; font-size:17px; flex:1; min-width:160px; }
+.kalv .nav { display:flex; gap:6px; } .kalv .nav button { width:36px; height:36px; padding:0; border-radius:999px; font-size:18px; line-height:1; }
+.kalv .nav button:disabled { opacity:.35; cursor:default; }
+.kalv .chip { display:inline-flex; align-items:center; gap:6px; background:var(--spar); border-radius:999px; padding:4px 12px; font-size:13px; }
+.kalv .chip b { font-size:15px; }
+.kalv .kmanad { font-size:13px; color:var(--dim); margin:0 0 8px; }
+.kalv .leg { display:flex; gap:14px; flex-wrap:wrap; font-size:12px; color:var(--dim); margin:0 0 10px; }
+.kalv .leg i { display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:5px; vertical-align:-1px; background:var(--kant); }
+.kalv .leg i.ok { background:var(--ok); } .kalv .leg i.nej { background:var(--nej); } .kalv .leg i.gul { background:var(--gul); }
+.kalv .leg i.idag { background:none; outline:2px solid var(--bla); outline-offset:-2px; }
+.kalv .kgrid { display:grid; gap:5px; } .kalv .kgrid .h { text-align:center; font-size:12px; font-weight:600; color:var(--dim); }
+.kalv .kgrid .v { font-size:11px; color:var(--dim); display:flex; align-items:center; justify-content:center; }
+.kalv .c { border-radius:9px; min-height:54px; padding:6px 8px; font-size:12px; background:var(--rad); border:1px solid var(--kant); min-width:0; }
+.kalv .c b { font-size:14px; font-weight:600; } .kalv .c small { display:block; margin-top:3px; color:var(--dim); font-size:11px; overflow:hidden; text-overflow:ellipsis; }
+.kalv .c.ok { background:var(--okbg); border-color:transparent; box-shadow:inset 3px 0 0 var(--ok); } .kalv .c.ok small { color:var(--ok); font-weight:600; }
+.kalv .c.nej { background:var(--nejbg); border-color:transparent; box-shadow:inset 3px 0 0 var(--nej); } .kalv .c.nej small { color:var(--nej); font-weight:600; }
+.kalv .c.gul { background:var(--gulbg); border-color:transparent; box-shadow:inset 3px 0 0 var(--gul); } .kalv .c.gul small { color:var(--gul); font-weight:600; }
+.kalv .c.gra b { opacity:.55; } .kalv .c.tom { background:none; border:0; }
+.kalv .c.idag { outline:2px solid var(--bla); outline-offset:1px; } .kalv .c[title] { cursor:pointer; } .kalv .c.vald { outline:2px solid var(--text); outline-offset:1px; }
+.kalv .kdetalj { margin:10px 0 0; font-size:13px; background:var(--spar); border-radius:8px; padding:8px 12px; }
+.kalv .remsa { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:6px; margin-top:14px; }
+.kalv .remsa button { all:unset; cursor:pointer; text-align:center; font-size:11px; color:var(--dim); }
+.kalv .remsa .s { height:36px; background:var(--spar); border-radius:6px; position:relative; overflow:hidden; margin-bottom:3px; }
+.kalv .remsa .s i { position:absolute; left:0; right:0; bottom:0; background:var(--ok); }
+.kalv .remsa b { display:block; color:var(--text); font-size:12px; }
+.kalv .remsa .vald .s { outline:2px solid var(--bla); outline-offset:-2px; }
+@media (max-width:600px) { .kalv .k7 .c small { display:none; } .kalv .k7 .c { min-height:38px; } .kalv .c { min-height:44px; padding:4px 5px; } .kalv .c small { font-size:10px; } .kalv .kgrid { gap:3px; } .kalv .remsa { gap:3px; } }
+@media print { .kalv .nav, .kalv .kdetalj { display:none !important; } }
