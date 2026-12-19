@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Lagersök Info – artiklar utan bild</title>
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="admin.css?v=20261216b">
+<style>
+  .dt { width:100%; border-collapse:collapse; font-size:14px; }
+  .dt th { position:static !important; text-align:left; font-size:12px; color:var(--dim); font-weight:600; padding:6px 8px; }
+  .dt th.n, .dt td.n { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .dt td { padding:7px 8px; border-top:1px solid #e2e8f0; vertical-align:top; }
+  .dt td small { color:var(--dim); }
+  .dt td.plats { font-weight:600; white-space:nowrap; }
+  .forkl { font-size:13px; color:var(--dim); margin-top:10px; line-height:1.5; }
+  .fler { margin-top:12px; }
+  @media (max-width:760px) { .dt .dolj { display:none; } .dt { font-size:13px; } .dt td, .dt th { padding:6px 4px; } .dt td.plats { white-space:normal; } }
+  @media print { #uppd, .fler { display:none; } }
+</style>
+</head>
+<body>
+<div class="sida">
+  <div class="topp">
+    <div class="rubrik"><a class="tillbaka" href="info.html">← Alla sidor</a><h1>Artiklar utan bild</h1><small id="stamp">–</small></div>
+    <button id="uppd" type="button" class="sek">↻ Uppdatera</button>
+  </div>
+  <div class="status" id="status"></div>
+  <div class="kort" id="sum"></div>
+  <div class="kort">
+    <table class="dt" id="tab"></table>
+    <button type="button" class="sek fler" id="fler" hidden></button>
+    <div class="forkl" id="forkl"></div>
+  </div>
+</div>
+<script src="export.js?v=20261214b"></script>
+<script src="admin.js?v=20261218c"></script>
+<script>
+testRad();
+document.querySelector('.tillbaka').href = lank('info.html');
+let visaAlla = false, senast = null;
+const nyckel = s => String(s || '').replace(/[^A-Za-z0-9]/g, '');
+
+function lasDatabas(txt) {
+  const m = /window\.LAGER_CSV\s*=\s*(`|")((?:\\.|(?!\1)[^\\])*)\1/s.exec(txt);
+  if (!m) throw new Error('hittade ingen artikeldata');
+  let csv = m[2]; if (m[1] === '"') csv = csv.replace(/\\n/g, '\n');
+  csv = csv.replace(/\\([\s\S])/g, '$1');
+  const rader = [];
+  csv.split(/\r?\n/).forEach((rad, i) => {
+    const d = rad.split(';');
+    if (i === 0 && ['artikelnummer', 'artnr'].includes(d[0].trim().toLowerCase())) return;
+    const artnr = (d[0] || '').trim();
+    if (!artnr || artnr === '-') return;                      // instrumentgaller har ingen bild
+    rader.push({ artnr, lev: (d[1] || '').trim(), namn: (d[2] || '').trim(), plats: (d[3] || '').trim(), bulk: (d[4] || '').trim() });
+  });
+  return rader;
+}
+
+function rita() {
+  const { db, har, B } = senast;
+  const art = B.art || {};
+  const utan = db.filter(a => !har.has(nyckel(a.artnr)))
+    .map(a => { const v = art[a.artnr] || [0, 0]; return Object.assign({ paf: v[0] || 0, inl: v[1] || 0 }, a); })
+    .sort((a, b) => (b.paf + b.inl) - (a.paf + a.inl) || b.paf - a.paf || a.namn.localeCompare(b.namn, 'sv'));
+  const rorliga = utan.filter(a => a.paf + a.inl > 0);
+  const visas = visaAlla ? utan : rorliga;
+  const dgr = B.dagar || 90;
+  document.getElementById('sum').innerHTML =
+    `<b>${utan.length}</b> av ${db.length} fabrikssterila artiklar saknar bild. <b>${rorliga.length}</b> av dem har fyllts på eller tagits emot de senaste ${dgr} dagarna och står först, flest först.`;
+  let h = '<tr><th class="n">#</th><th>Artikel</th><th>Plats</th><th class="n" title="Påfyllningar från bulkplatsen">Påfyllda</th><th class="n" title="Inleveranser (beställningar som tagits emot)">Mottagna</th></tr>';
+  visas.forEach((a, i) => {
+    h += `<tr><td class="n">${i + 1}</td><td><b>${esc(a.namn)}</b><br><small>Art. ${esc(a.artnr)}${a.lev ? ' · Lev. ' + esc(a.lev) : ''}</small></td>` +
+         `<td class="plats">${esc(a.plats || '–')}${a.bulk ? '<br><small>Bulk ' + esc(a.bulk) + '</small>' : ''}</td>` +
+         `<td class="n">${a.paf || '–'}</td><td class="n">${a.inl || '–'}</td></tr>`;
+  });
+  document.getElementById('tab').innerHTML = h;
+  const fler = document.getElementById('fler'), ovriga = utan.length - rorliga.length;
+  fler.hidden = !ovriga;
+  fler.textContent = visaAlla ? 'Visa bara de som rört sig' : `Visa även de ${ovriga} som inte rört sig`;
+  document.getElementById('forkl').textContent =
+    `Påfyllda = gånger artikeln fyllts på från bulkplatsen (bara artiklar med bulkplats har det), Mottagna = beställningar som tagits emot, båda de senaste ${dgr} dagarna enligt Clockwork (från ${B.fran || '–'}). ` +
+    'En bild som läggs upp försvinner från listan när bildlistan uppdaterats, efter någon minut. Bilder tas med kameraknappen på söksidan (Lägg till bild) och godkänns i programmet.';
+  exportRegistrera(document.getElementById('tab'), visas.map((a, i) => [i + 1, a.namn, a.artnr, a.lev, a.plats, a.bulk, a.paf, a.inl]),
+    ['#', 'Namn', 'Art.nr', 'Lev.nr', 'Plats', 'Bulkplats', 'Påfyllda', 'Mottagna']);
+}
+
+async function las() {
+  const st = document.getElementById('status'); st.className = 'status'; st.textContent = 'Hämtar…';
+  try {
+    const [B, meta, dbTxt, lista] = await Promise.all([
+      hamtaData('bildbehov.json'), hamtaMeta().catch(() => ({ per: {} })),
+      fetch('data.js?t=' + Date.now(), { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error('data.js ' + r.status); return r.text(); }),
+      fetch('bilder/lista.json?t=' + Date.now(), { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error('bildlistan ' + r.status); return r.json(); })]);
+    const m = meta.per['bildbehov.json'];
+    document.getElementById('stamp').textContent = 'Ur påfyllningen i Clockwork' + (m ? ' · uppladdad ' + sedan(m.tid) + ' från ' + m.dator : '');
+    testRad();
+    senast = { B, db: lasDatabas(dbTxt), har: new Set([].concat(lista.t || [], lista.s || [])) };
+    st.textContent = ''; rita();
+  } catch (e) { st.className = 'status fel'; st.textContent = 'Kunde inte hämta listan (' + e.message + '). Den läggs upp av huvuddatorn från nästa bygge.'; }
+}
+document.getElementById('fler').onclick = () => { visaAlla = !visaAlla; rita(); };
+document.getElementById('uppd').onclick = las;
+las();
+</script>
+</body>
+</html>

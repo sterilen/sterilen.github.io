@@ -28,6 +28,7 @@
     <button id="uppd" type="button" class="sek">↻ Uppdatera</button>
   </div>
   <div class="status" id="status"></div>
+  <div class="kort" id="vantar" hidden style="border-left:4px solid #a32d2d;border-radius:0"></div>
   <div class="kort">
     <table class="dt" id="tab"></table>
     <div class="forkl" id="forkl"></div>
@@ -58,6 +59,11 @@ function rita(D) {
          `<td class="n dolj">${esc(tid(r.startad))}</td><td class="n">${esc(tid(r.sist))}${d !== null && d > 0 ? ' <small style="color:var(--dim)">(' + d + ' d)</small>' : ''}</td></tr>`;
   }
   document.getElementById('tab').innerHTML = h;
+  const misstankt = rader.filter(r => r.bygge && r.bygge < las && dagarSedan(r.sist) !== null && dagarSedan(r.sist) <= 3).map(r => r.dator);
+  const vb = document.getElementById('vantar');
+  vb.hidden = !D.vantar;
+  if (D.vantar) vb.innerHTML = '<b>Exe-filen i G: är låst.</b> Bygge ' + D.vantar + ' väntar bredvid och tar över när låset släpper. ' +
+    (misstankt.length ? 'Troligen låst av: <b>' + misstankt.map(esc).join(', ') + '</b> (gammalt bygge, hörd de senaste 3 dagarna).' : 'Ingen dator med gammalt bygge har hörts av de senaste 3 dagarna.');
   document.getElementById('forkl').innerHTML =
     'Bygget är det senaste som datorn startade enligt loggen. Röd (Låser G:): byggen före ' + las + ' kör exe-filen i G: direkt, så den kan inte bytas mot ett nytt bygge medan programmet är igång där' +
     (laser ? ' – stäng programmet på de röda datorerna (ikonen vid klockan → Avsluta) eller logga ut dem' : '') + '. ' +
