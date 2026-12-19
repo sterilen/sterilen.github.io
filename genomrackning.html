@@ -33,7 +33,7 @@
   <div class="kort" style="margin-bottom:14px">
     <div class="dagnav"><button type="button" class="sek" id="bak">‹<span class="lang"> Föregående</span></button><div><h2 id="dag">–</h2><small id="summa"></small></div><button type="button" class="sek" id="fram"><span class="lang">Nästa </span>›</button></div>
     <div class="plan" id="plan"></div>
-    <div class="forkl">Grönt = avläst: en plocklista (internorder) från 3350 till salens op-lager, anestesilager eller båda (övriga rader: något av deras lager) registrerades den dagen. Pre/Post-op och IVA blir gröna först när plocklistan är godkänd i Clockwork. Rött = inte avläst. Grått = läses fortfarande in.</div>
+    <div class="forkl">Grönt = avläst: en plocklista (internorder) från 3350 till salens op-lager, anestesilager eller båda (övriga rader: något av deras lager) registrerades den dagen. Pre/Post-op och IVA blir gröna först när plocklistan är godkänd i Clockwork. Sterilcentrum: en beställning till lagret registrerades den dagen; läses av måndag, onsdag och torsdag. Rött = inte avläst. Grått = ingen avläsningsdag eller läses fortfarande in.</div>
   </div>
 </div>
 <script src="export.js?v=20261214b"></script>
@@ -52,10 +52,13 @@ function rita() {
   let avl = 0, tot = 0;
   const grupp = s => s.grupp || ('Plan ' + s.plan);
   const rad = s => {
-    const ok = s.set.has(k), klar = s.klar;
+    const ok = s.set.has(k);
+    const ingenDag = s.veckodagar && !s.veckodagar.includes(DAG.getDay());   // läses inte av den här veckodagen (t.ex. Sterilcentrum)
+    const klar = s.klar && !ingenDag && !(s.fran && k < s.fran);
     if (klar) { tot++; if (ok) avl++; }
     const cls = ok ? 'g' : (klar ? 'r' : 'x');
-    return `<tr data-sal="${esc(s.sal)}"><td>${esc(s.sal)}</td><td><span class="ruta2 ${cls}"></span></td></tr>`;
+    const tips = ingenDag ? ' title="Ingen avläsningsdag"' : '';
+    return `<tr data-sal="${esc(s.sal)}"${tips}><td>${esc(s.sal)}</td><td><span class="ruta2 ${cls}"></span></td></tr>`;
   };
   const tab = g => {
     const rader = D.salar.filter(x => grupp(x) === g), sal = g.startsWith('Plan');
