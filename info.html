@@ -277,7 +277,8 @@ async function rapport() {
   const KNAMN = { et: 'etiketter', paf: 'påfyllning', sok: 'sökningar', lagda: 'lagda beställningar', mott: 'mottagna beställningar', lev: 'leveranser', gd: 'grunddukningar', pci: 'PCI/PACE', vac: 'vagnarna' };
   const saknas = new Set();
   const uppg = (k, f, t, fn) => { const fo = FORST[k]; if (!fo || t < fo) { saknas.add(k); return null; } return fn(f, t); };
-  const lagg = (mat, a, b, battreUpp = true, fmt = x => x, andel = false) => rader.push(`<tr><td>${mat}</td><td><b>${a == null ? '–' : fmt(a)}</b></td><td>${b == null ? '–' : fmt(b)}</td><td>${a == null || b == null ? '' : andel ? pe(a, b) : pil(a, b, battreUpp)}</td></tr>`);
+  const pd = (a, b) => { const d = a - b; return d === 0 ? '<span class="pil lika">± 0</span>' : `<span class="pil ${d > 0 ? 'upp' : 'ner'}">${d > 0 ? '▲ +' : '▼ '}${d} ${Math.abs(d) === 1 ? 'dag' : 'dagar'}</span>`; };
+  const lagg = (mat, a, b, battreUpp = true, fmt = x => x, andel = false) => rader.push(`<tr><td>${mat}</td><td><b>${a == null ? '–' : fmt(a)}</b></td><td>${b == null ? '–' : fmt(b)}</td><td>${a == null || b == null ? '' : andel === 'dagar' ? pd(a, b) : andel ? pe(a, b) : pil(a, b, battreUpp)}</td></tr>`);
   if (D.et) {
     const sum = (f, t) => D.et.filter(r => r.datum >= f && r.datum <= t).reduce((x, r) => x + r.n, 0);
     const so = (f, t) => new Set(D.et.filter(r => r.datum >= f && r.datum <= t && r.so !== 'MANUELL').map(r => r.so)).size;
@@ -305,12 +306,13 @@ async function rapport() {
     lagg('Grunddukningar (GD)', uppg('gd', F, T, g), uppg('gd', FF, FT, g));
   }
   if (D.pci && D.pci.dagar) {
-    const pa = (f, t) => { const l = D.pci.dagar.filter(x => x[0] >= f && x[0] <= t && (x[2] === 'a' || x[2] === 'n')); return l.length ? Math.round(l.filter(x => x[2] === 'a').length / l.length * 100) : null; };
-    lagg('PCI/PACE avlästa vardagar', uppg('pci', F, T, pa), uppg('pci', FF, FT, pa), true, x => x + ' %', true);
+    // antal avlästa vardagar av månadens vardagar (inte procent: en dag utan något att läsa av räknas inte som glömd; Pelle 2026-12-19)
+    const pa = (f, t) => { const l = D.pci.dagar.filter(x => x[0] >= f && x[0] <= t && (x[2] === 'a' || x[2] === 'n')); return l.length ? { n: l.filter(x => x[2] === 'a').length, av: l.length, valueOf() { return this.n; } } : null; };
+    lagg('PCI/PACE avlästa vardagar', uppg('pci', F, T, pa), uppg('pci', FF, FT, pa), true, x => x.n + ' av ' + x.av, 'dagar');
   }
   if (D.vac && D.vac.vagnar) for (const v of D.vac.vagnar) {
     const vd = (f, t) => (Array.isArray(v.dagar) ? v.dagar : Object.keys(v.dagar || {})).filter(d => d >= f && d <= t).length;
-    lagg(esc(v.namn || ('Vagn ' + v.lager)) + ', påfyllda dagar', uppg('vac', F, T, vd), uppg('vac', FF, FT, vd));
+    lagg(esc(v.namn || ('Vagn ' + v.lager)) + ', påfyllda dagar', uppg('vac', F, T, vd), uppg('vac', FF, FT, vd), true, x => x, 'dagar');
   }
   let levTab = '';
   if (D.lev) {
