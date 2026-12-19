@@ -1,0 +1,39 @@
+name: Kolla sidor
+
+# Laddar alla webbsidor i Chrome när sidorna ändras (Pelle 2026-12-19). Fel i skript, saknade filer eller döda länkar
+# ger röd körning och mejl från GitHub. Skriptet: .github/skript/kolla_sidor.py.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '*.html'
+      - '*.js'
+      - '*.css'
+      - '.github/skript/kolla_sidor.py'
+      - '.github/workflows/kolla-sidor.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kolla-sidor
+  cancel-in-progress: true
+
+jobs:
+  kolla:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Skript utan syntaxfel
+        run: for f in *.js; do node --check "$f"; done
+      - name: Förbered Chrome
+        run: |
+          pip install --quiet playwright
+          if [ ! -x /usr/bin/google-chrome ]; then python -m playwright install --with-deps chromium; fi
+      - name: Ladda alla sidor
+        run: |
+          python -m http.server 8765 >/dev/null 2>&1 &
+          sleep 2
+          python .github/skript/kolla_sidor.py

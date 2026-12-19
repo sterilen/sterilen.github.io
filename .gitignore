@@ -7,3 +7,4 @@ installningar.txt
 dist/
 build/
 *.spec
+!.github/skript/*.py
