@@ -33,6 +33,7 @@ a.ruta.rod { border-top-color:var(--rod); } a.ruta.gron { border-top-color:var(-
   #rapportkort button, #rapportkort select { display:none; } .utskrift { display:block; }
   tr { break-inside:avoid; } th { position:static; }
 }
+@media (max-width: 640px) { #rapport > .tabell table { font-size: 13px; } #rapport > .tabell th:nth-child(4), #rapport > .tabell td:nth-child(4) { display: none; } #rapport > .tabell td, #rapport > .tabell th { padding: 6px 6px; } }
 </style>
 </head>
 <body>
@@ -156,7 +157,7 @@ async function las() {
     hamtaData('logg.json').catch(() => null),
     fetch((TEST ? 'testlage/' : '') + 'status.json?t=' + Date.now()).then(r => r.ok ? r.json() : null).catch(() => null),
     hamtaEtikettlogg(400).catch(() => null), hamtaPafyllning(400).catch(() => null), hamtaData('pci.json').catch(() => null), hamtaData('clockwork.json').catch(() => null), hamtaData('gd.json').catch(() => null), hamtaData('vac.json').catch(() => null), hamtaData('genomrackning.json').catch(() => null), hamtaData('datorer.json').catch(() => null)]);
-  D = { bev, rest, lev, et, paf, sok: null, sokDagar: 0 };
+  D = { bev, rest, lev, et, paf, sok: null, sokDagar: 0, gd, pci, vac };
 
   // ---- läget just nu
   if (bev) { const v = bev.forsenade.filter(b => b.dagar >= 7).length; tile('t_sen', bev.forsenade.length, v ? v + ' av dem minst en vecka' : 'ingen över en vecka'); } else tile('t_sen', '–', 'inte uppladdat än');
@@ -260,28 +261,56 @@ async function rapport() {
   if (!D.sok || D.sokDagar < behov) { try { D.sok = await hamtaSokningar(behov); D.sokDagar = behov; } catch (e) { D.sok = null; } }
   const rader = [];
   const pe = (a, b) => { const d = a - b; return d === 0 ? '<span class="pil lika">± 0</span>' : `<span class="pil ${d > 0 ? 'upp' : 'ner'}">${d > 0 ? '▲ +' : '▼ '}${d} procentenheter</span>`; };
+  // Första dagen varje uppgift finns (2026-12-19): före den visas – i stället för 0, och källorna listas under tabellen.
+  const minst = l => l.filter(Boolean).sort()[0] || null;
+  const FORST = {
+    et: D.et && D.et.length ? minst(D.et.map(r => r.datum)) : null,
+    paf: D.paf ? minst(Object.keys(D.paf)) : null,
+    sok: D.sok && D.sok.length ? dagNyckel(Math.min(...D.sok.map(e => e[0]))) : null,
+    lagda: D.lev ? (D.lev.lagda_dag ? minst(Object.keys(D.lev.lagda_dag).filter(k => D.lev.lagda_dag[k])) : minst(D.lev.order.map(o => o[3]))) : null,
+    mott: D.lev ? (D.lev.mottagna_dag ? minst(Object.keys(D.lev.mottagna_dag)) : minst(D.lev.order.map(o => o[5]))) : null,
+    lev: D.lev ? minst(D.lev.order.map(o => o[5])) : null,
+    gd: D.gd && D.gd.dagar ? minst(Object.keys(D.gd.dagar)) : null,
+    pci: D.pci ? (D.pci.fran || minst(D.pci.dagar.map(x => x[0]))) : null,
+    vac: D.vac && D.vac.vagnar ? (D.vac.fran || minst(D.vac.vagnar.flatMap(v => Array.isArray(v.dagar) ? v.dagar : Object.keys(v.dagar || {})))) : null,
+  };
+  const KNAMN = { et: 'etiketter', paf: 'påfyllning', sok: 'sökningar', lagda: 'lagda beställningar', mott: 'mottagna beställningar', lev: 'leveranser', gd: 'grunddukningar', pci: 'PCI/PACE', vac: 'vagnarna' };
+  const saknas = new Set();
+  const uppg = (k, f, t, fn) => { const fo = FORST[k]; if (!fo || t < fo) { saknas.add(k); return null; } return fn(f, t); };
   const lagg = (mat, a, b, battreUpp = true, fmt = x => x, andel = false) => rader.push(`<tr><td>${mat}</td><td><b>${a == null ? '–' : fmt(a)}</b></td><td>${b == null ? '–' : fmt(b)}</td><td>${a == null || b == null ? '' : andel ? pe(a, b) : pil(a, b, battreUpp)}</td></tr>`);
   if (D.et) {
     const sum = (f, t) => D.et.filter(r => r.datum >= f && r.datum <= t).reduce((x, r) => x + r.n, 0);
     const so = (f, t) => new Set(D.et.filter(r => r.datum >= f && r.datum <= t && r.so !== 'MANUELL').map(r => r.so)).size;
-    lagg('Etiketter utskrivna', sum(F, T), sum(FF, FT)); lagg('Beställningar hanterade (etiketter utskrivna)', so(F, T), so(FF, FT));
+    lagg('Etiketter utskrivna', uppg('et', F, T, sum), uppg('et', FF, FT, sum)); lagg('Beställningar hanterade (etiketter utskrivna)', uppg('et', F, T, so), uppg('et', FF, FT, so));
   }
   if (D.lev) {
-    lagg('Lagda beställningar (Clockwork)', antalLagda(F, T), antalLagda(FF, FT));
+    lagg('Lagda beställningar (Clockwork)', uppg('lagda', F, T, antalLagda), uppg('lagda', FF, FT, antalLagda));
     const mt = (f, t) => D.lev.order.filter(o => o[2] === '3350' && o[5] && o[5] >= f && o[5] <= t);
     const a = mt(F, T), b = mt(FF, FT);
-    lagg('Mottagna beställningar (Clockwork)', antalMott(F, T), antalMott(FF, FT));
+    lagg('Mottagna beställningar (Clockwork)', uppg('mott', F, T, antalMott), uppg('mott', FF, FT, antalMott));
     if (D.et) {
       const soEt = new Set(D.et.map(r => r.so));
       const andel = l => l.length ? Math.round(l.filter(o => soEt.has(o[1])).length / l.length * 100) : null;
-      lagg('Mottagna som fick etiketter utskrivna', andel(a), andel(b), true, x => x + ' %', true);
+      lagg('Mottagna som fick etiketter utskrivna', uppg('et', F, T, () => uppg('lev', F, T, () => andel(a))), uppg('et', FF, FT, () => uppg('lev', FF, FT, () => andel(b))), true, x => x + ' %', true);
     }
   }
-  if (D.paf) { const p = (f, t) => Object.entries(D.paf).filter(([d]) => d >= f && d <= t).reduce((x, [, v]) => x + (v.artiklar || 0), 0); lagg('Påfyllda artiklar (Clockwork)', p(F, T), p(FF, FT)); }
+  if (D.paf) { const p = (f, t) => Object.entries(D.paf).filter(([d]) => d >= f && d <= t).reduce((x, [, v]) => x + (v.artiklar || 0), 0); lagg('Påfyllda artiklar (Clockwork)', uppg('paf', F, T, p), uppg('paf', FF, FT, p)); }
   if (D.sok) {
     const s = (f, t) => D.sok.filter(e => { const d = dagNyckel(e[0]); return d >= f && d <= t; });
     const a = s(F, T), b = s(FF, FT), pr = l => l.length ? Math.round(l.filter(e => e[2]).length / l.length * 100) : null;
-    lagg('Sökningar i Lagersök', a.length, b.length); lagg('Hittar rätt i Lagersök', pr(a), pr(b), true, x => x + ' %', true);
+    lagg('Sökningar i Lagersök', uppg('sok', F, T, () => a.length), uppg('sok', FF, FT, () => b.length)); lagg('Hittar rätt i Lagersök', uppg('sok', F, T, () => pr(a)), uppg('sok', FF, FT, () => pr(b)), true, x => x + ' %', true);
+  }
+  if (D.gd && D.gd.dagar) {
+    const g = (f, t) => Math.round(Object.entries(D.gd.dagar).filter(([d]) => d >= f && d <= t).reduce((x, [, v]) => x + Object.values(v).reduce((a, b) => a + b, 0), 0));
+    lagg('Grunddukningar (GD)', uppg('gd', F, T, g), uppg('gd', FF, FT, g));
+  }
+  if (D.pci && D.pci.dagar) {
+    const pa = (f, t) => { const l = D.pci.dagar.filter(x => x[0] >= f && x[0] <= t && (x[2] === 'a' || x[2] === 'n')); return l.length ? Math.round(l.filter(x => x[2] === 'a').length / l.length * 100) : null; };
+    lagg('PCI/PACE avlästa vardagar', uppg('pci', F, T, pa), uppg('pci', FF, FT, pa), true, x => x + ' %', true);
+  }
+  if (D.vac && D.vac.vagnar) for (const v of D.vac.vagnar) {
+    const vd = (f, t) => (Array.isArray(v.dagar) ? v.dagar : Object.keys(v.dagar || {})).filter(d => d >= f && d <= t).length;
+    lagg(esc(v.namn || ('Vagn ' + v.lager)) + ', påfyllda dagar', uppg('vac', F, T, vd), uppg('vac', FF, FT, vd));
   }
   let levTab = '';
   if (D.lev) {
@@ -289,8 +318,8 @@ async function rapport() {
     const a = lv(F, T), b = lv(FF, FT);
     const itid = l => l.length ? Math.round(l.filter(o => !o[7]).length / l.length * 100) : null;
     const med = l => { if (!l.length) return null; const s = l.map(o => o[6]).sort((x, y) => x - y); return s[Math.floor(s.length / 2)]; };
-    lagg('Levererade beställningar (alla bevakade lager)', a.length, b.length); lagg('Levererade i tid', itid(a), itid(b), true, x => x + ' %', true);
-    lagg('Leveranstid, median', med(a), med(b), false, x => x + ' dagar');
+    lagg('Levererade beställningar (alla bevakade lager)', uppg('lev', F, T, () => a.length), uppg('lev', FF, FT, () => b.length)); lagg('Levererade i tid', uppg('lev', F, T, () => itid(a)), uppg('lev', FF, FT, () => itid(b)), true, x => x + ' %', true);
+    lagg('Leveranstid, median', uppg('lev', F, T, () => med(a)), uppg('lev', FF, FT, () => med(b)), false, x => x + ' dagar');
     const per = {}; for (const o of a) { const p = per[o[0]] = per[o[0]] || { n: 0, sena: 0 }; p.n++; p.sena += o[7]; }
     const topp = Object.entries(per).filter(([, p]) => p.sena).sort((x, y) => y[1].sena - x[1].sena).slice(0, 6);
     if (topp.length) levTab = `<h3 style="font-size:14px;margin:16px 0 6px">Flest sena leveranser i ${namn}</h3><table><tr><th>Leverantör</th><th>Sena</th><th>Levererade</th><th>Andel sena</th></tr>` +
@@ -301,6 +330,7 @@ async function rapport() {
   if (D.rest) lage.push(`<b>${D.rest.rader.length}</b> restade artiklar`);
   $('rapport').className = '';
   $('rapport').innerHTML = (rader.length ? `<div class="tabell" style="max-height:none"><table><tr><th>Mått</th><th>${esc(namn)}</th><th>${esc(fnamn)}</th><th>Förändring</th></tr>${rader.join('')}</table></div>` : '<div class="tom">Inget underlag för månaden.</div>') +
+    (saknas.size ? `<p class="dim" style="font-size:12px;margin:10px 0 0">– = uppgiften finns inte så långt bakåt: ${[...saknas].map(k => KNAMN[k] + (FORST[k] ? ' från ' + new Date(FORST[k] + 'T12:00').toLocaleDateString('sv-SE', { day: 'numeric', month: 'short', year: 'numeric' }) : ' saknas')).join(', ')}. Den månad en uppgift börjar kan vara ofullständig.</p>` : '') +
     levTab + (lage.length ? `<p class="dim" style="font-size:14px;margin:14px 0 0">Just nu (${new Date().toLocaleDateString('sv-SE')}): ${lage.join(', ')}.</p>` : '') +
     `<p class="dim" style="font-size:12px;margin:8px 0 0">Etiketter, beställningar och sökningar från statistiktjänsten. Påfyllning och leveranser från Clockwork via Lagersök Admin. Lagda = registrerade i Clockwork av lager 3350. Mottagna = registrerade som mottagna i Clockwork (lager 3350), delleveranser på sista dagen. Sena leveranser = levererade efter förväntat datum.</p>`;
 }
