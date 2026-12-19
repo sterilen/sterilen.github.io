@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Lagersök Info – datorer och byggen</title>
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="admin.css?v=20261216b">
+<style>
+  .dt { width:100%; border-collapse:collapse; font-size:14px; }
+  .dt th { position:static !important; text-align:left; font-size:12px; color:var(--dim); font-weight:600; padding:6px 8px; }
+  .dt td { padding:7px 8px; border-top:1px solid #e2e8f0; vertical-align:top; }
+  .dt td.n { font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .lapp { display:inline-block; font-size:12px; font-weight:600; padding:2px 8px; border-radius:10px; white-space:nowrap; }
+  .lapp.ok { background:#eaf3de; color:#3b6d11; } .lapp.gul { background:#faeeda; color:#854f0b; } .lapp.rod { background:#fcebeb; color:#a32d2d; }
+  .lapp.huvud { background:#e6f1fb; color:#185fa5; margin-left:6px; }
+  .forkl { font-size:13px; color:var(--dim); margin-top:10px; line-height:1.5; }
+  .gammal td { color:var(--dim); }
+  @media (max-width:760px) { .dt .dolj { display:none; } .dt { font-size:13px; } .dt td, .dt th { padding:6px 4px; } .dt small { display:block; } .lapp.huvud { margin-left:0; } }
+  @media print { #uppd { display:none; } }
+</style>
+</head>
+<body>
+<div class="sida">
+  <div class="topp">
+    <div class="rubrik"><a class="tillbaka" href="info.html">← Alla sidor</a><h1>Datorer och byggen</h1><small id="stamp">–</small></div>
+    <button id="uppd" type="button" class="sek">↻ Uppdatera</button>
+  </div>
+  <div class="status" id="status"></div>
+  <div class="kort">
+    <table class="dt" id="tab"></table>
+    <div class="forkl" id="forkl"></div>
+  </div>
+</div>
+<script src="export.js?v=20261214b"></script>
+<script src="admin.js?v=20261218c"></script>
+<script>
+testRad();
+document.querySelector('.tillbaka').href = lank('info.html');
+const tid = s => { if (!s) return '–'; const t = s.slice(0, 16).replace('T', ' '); return t.startsWith(String(new Date().getFullYear()) + '-') ? t.slice(5) : t; };   // årtalet bara om det är ett annat år
+function dagarSedan(s) { if (!s) return null; return Math.floor((Date.now() - new Date(s.replace(' ', 'T'))) / 86400000); }
+function rita(D) {
+  const las = D.las_fran || 192, mappen = D.mappen;
+  const rader = (D.datorer || []).slice().sort((a, b) => (b.sist || '').localeCompare(a.sist || ''));
+  const huvud = rader.filter(r => r.huvud).sort((a, b) => b.huvud.localeCompare(a.huvud))[0];
+  let h = '<tr><th>Dator</th><th>Bygge</th><th>Status</th><th class="dolj">Startad</th><th>Senast hörd</th></tr>';
+  let laser = 0;
+  for (const r of rader) {
+    const b = r.bygge, d = dagarSedan(r.sist);
+    let lapp;
+    if (!b) lapp = '<span class="lapp gul">Okänt bygge</span>';
+    else if (b < las) { lapp = '<span class="lapp rod">Låser G:</span>'; laser++; }
+    else if (mappen && b < mappen) lapp = '<span class="lapp gul">Äldre än ' + mappen + '</span>';
+    else lapp = '<span class="lapp ok">Uppdaterar sig</span>';
+    const ar = huvud && huvud.dator === r.dator ? '<span class="lapp huvud">Huvuddator</span>' : '';
+    h += `<tr class="${d !== null && d > 14 ? 'gammal' : ''}"><td><b>${esc(r.dator)}</b>${ar}</td><td class="n">${b || '–'}</td><td>${lapp}</td>` +
+         `<td class="n dolj">${esc(tid(r.startad))}</td><td class="n">${esc(tid(r.sist))}${d !== null && d > 0 ? ' <small style="color:var(--dim)">(' + d + ' d)</small>' : ''}</td></tr>`;
+  }
+  document.getElementById('tab').innerHTML = h;
+  document.getElementById('forkl').innerHTML =
+    'Bygget är det senaste som datorn startade enligt loggen. Röd (Låser G:): byggen före ' + las + ' kör exe-filen i G: direkt, så den kan inte bytas mot ett nytt bygge medan programmet är igång där' +
+    (laser ? ' – stäng programmet på de röda datorerna (ikonen vid klockan → Avsluta) eller logga ut dem' : '') + '. ' +
+    'Senast hörd = senaste raden i loggen; en dator kan vara avstängd även om den står kvar här. Grått = inte hörd på över två veckor.' +
+    (mappen ? ' Exe-filen i G: är bygge ' + mappen + '.' : '');
+  exportRegistrera(document.getElementById('tab'), rader.map(r => [r.dator, r.bygge || '', (r.startad || '').slice(0, 16), (r.sist || '').slice(0, 16)]), ['Dator', 'Bygge', 'Startad', 'Senast hörd']);
+}
+async function las() {
+  const st = document.getElementById('status'); st.className = 'status'; st.textContent = 'Hämtar…';
+  try {
+    const [d, meta] = await Promise.all([hamtaData('datorer.json'), hamtaMeta().catch(() => ({ per: {} }))]);
+    const m = meta.per['datorer.json'];
+    document.getElementById('stamp').textContent = 'Ur programmets logg' + (m ? ' · uppladdad ' + sedan(m.tid) + ' från ' + m.dator : '');
+    testRad();
+    st.textContent = ''; rita(d);
+  } catch (e) { st.className = 'status fel'; st.textContent = 'Kunde inte hämta listan (' + e.message + '). Den läggs upp av huvuddatorn från bygget efter 248.'; }
+}
+document.getElementById('uppd').onclick = las;
+las();
+</script>
+</body>
+</html>

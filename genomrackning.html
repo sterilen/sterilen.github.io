@@ -79,10 +79,10 @@ async function las() {
     if (!DAG) { DAG = senasteVardag(); if (iso(DAG) < D.fran) DAG = new Date(D.fran + 'T12:00:00'); }
     const m = meta.per['genomrackning.json'];
     const ej = D.salar.filter(s => !s.klar).length;
-    document.getElementById('stamp').textContent = 'Läst ur Clockwork varje natt' + (m ? ' · uppladdad ' + sedan(m.tid) + ' från ' + m.dator : '') + (ej ? ' · ' + ej + ' rader läses fortfarande in' : '');
+    document.getElementById('stamp').textContent = 'Läst ur Clockwork vardagar från kl. 14' + (m ? ' · uppladdad ' + sedan(m.tid) + ' från ' + m.dator : '') + (ej ? ' · ' + ej + ' rader läses fortfarande in' : '');
     testRad();
     st.textContent = ''; rita();
-  } catch (e) { st.className = 'status fel'; st.textContent = 'Kunde inte hämta genomräckningsskåpen (' + e.message + '). De läggs upp av huvuddatorn efter nattens läsning ur Clockwork.'; }
+  } catch (e) { st.className = 'status fel'; st.textContent = 'Kunde inte hämta genomräckningsskåpen (' + e.message + '). De läggs upp av huvuddatorn när den läst Clockwork.'; }
 }
 document.getElementById('bak').onclick = () => { DAG = vardag(DAG, -1); rita(); };
 document.getElementById('fram').onclick = () => { DAG = vardag(DAG, 1); rita(); };
