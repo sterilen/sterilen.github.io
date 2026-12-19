@@ -13,6 +13,12 @@ tr.b { cursor:pointer; } tr.b:hover td { background:var(--spar); }
 .inne td { background:var(--kort) !important; padding:4px 10px 12px 26px; } .inne table { font-size:13px; } .inne th { position:static; background:transparent; border-bottom:1px solid var(--kant); }
 .andel { display:inline-block; width:60px; height:8px; border-radius:4px; background:var(--spar); vertical-align:middle; margin-left:6px; overflow:hidden; } .andel i { display:block; height:100%; background:var(--rod); }
 @media print { @page { size: A4 landscape; } }   /* bred tabell: liggande vid utskrift */
+.bara-smal { display:none; }
+@media (max-width: 640px) {   /* mobil: leverantör, levererade, brukar ta och försenade (de andra syns på datorn eller liggande) */
+  #tab > tbody > tr > :is(th, td):nth-child(4), #tab > tbody > tr > :is(th, td):nth-child(5),
+  #tab > tbody > tr > :is(th, td):nth-child(6), #tab > tbody > tr > :is(th, td):nth-child(7) { display:none; }
+  #tab > tbody > tr > th { white-space:normal; font-size:12px; } #tab { font-size:13px; } .bara-smal { display:inline; }
+}
 </style>
 </head>
 <body>
@@ -29,7 +35,7 @@ tr.b { cursor:pointer; } tr.b:hover td { background:var(--spar); }
   </div>
   <div class="status" id="status"></div>
   <div class="tabell"><table id="tab"></table></div>
-  <p class="dim" style="font-size:13px">Leveranstid = dagar från beställning till leverans, för färdiglevererade order. Sen = levererad efter Clockworks förväntade datum. Ovanligt sena = öppna order som redan tagit längre tid än leverantörens "9 av 10 inom". Försenade nu kommer från leveransbevakningen. Klicka på en leverantör för att se dess order.</p>
+  <p class="dim" style="font-size:13px"><span class="bara-smal">På smal skärm visas leverantör, levererade, brukar ta och försenade nu; vänd telefonen eller öppna på datorn för alla kolumner. </span>Leveranstid = dagar från beställning till leverans, för färdiglevererade order. Sen = levererad efter Clockworks förväntade datum. Ovanligt sena = öppna order som redan tagit längre tid än leverantörens "9 av 10 inom". Försenade nu kommer från leveransbevakningen. Klicka på en leverantör för att se dess order.</p>
 </div>
 <script src="export.js?v=20261214b"></script>
 <script src="admin.js?v=20261218c"></script>

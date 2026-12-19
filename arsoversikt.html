@@ -11,7 +11,7 @@
   .rull { overflow-x: auto; -webkit-overflow-scrolling: touch; }
   .andring { font-size: 12px; } .upp { color: var(--gron); } .ner { color: var(--rod); }
   .bokslut { display: inline-block; font-size: 11px; padding: 1px 7px; border-radius: 10px; background: var(--kant); color: var(--dim); margin-left: 6px; vertical-align: middle; }
-  @media (max-width: 640px) { .dolj-smal { display: none; } table { font-size: 13px; } th, td { padding: 6px 6px; } #tal { grid-template-columns: repeat(2, 1fr) !important; gap: 8px; } #tal .stor { font-size: 24px; } }
+  @media (max-width: 640px) { .dolj-smal { display: none; } table { font-size: 12px; } th, td { padding: 5px 4px; } th, th.num { white-space: normal; vertical-align: bottom; } #tal { grid-template-columns: repeat(2, 1fr) !important; gap: 8px; } #tal .stor { font-size: 24px; } }
 </style>
 </head>
 <body>
@@ -106,7 +106,7 @@ function rita() {
   // månad för månad
   $('manRub').innerHTML = 'Månad för månad ' + ar + (harBok ? '<span class="bokslut">bokslut ' + esc(String(underlag.bokslut[ar].skapad || '').slice(0, 10)) + '</span>' : '');
   $('manUnder').textContent = 'Ändringen jämför med samma månad ' + (ar - 1) + '.';
-  let h = '<div class="rull"><table><tr><th>Månad</th>' + MATT.map(([, n], i) => `<th class="num${i > 3 ? ' dolj-smal' : ''}">${esc(n)}</th>`).join('') + '</tr>';
+  let h = '<div class="rull"><table><tr><th>Månad</th>' + MATT.map(([, n], i) => `<th class="num${i > 2 ? ' dolj-smal' : ''}">${esc(n)}</th>`).join('') + '</tr>';
   const tot = {};
   for (let m = 0; m < 12; m++) {
     const f = ar + '-' + String(m + 1).padStart(2, '0') + '-01';
@@ -116,11 +116,11 @@ function rita() {
       const v = summa(k, f, t), ff = (ar - 1) + f.slice(4), ft = (ar - 1) + t.slice(4);
       tot[k] = (tot[k] || 0) + v;
       const fv = ar - 1 >= FORSTA_AR ? summa(k, ff, ft) : 0;
-      return `<td class="num${i > 3 ? ' dolj-smal' : ''}">${v ? fmt(v) : '<span class="dim">0</span>'}${pil(v, fv)}</td>`;
+      return `<td class="num${i > 2 ? ' dolj-smal' : ''}">${v ? fmt(v) : '<span class="dim">0</span>'}${pil(v, fv)}</td>`;
     }).join('') + '</tr>';
   }
-  h += '<tr><td><b>Året</b></td>' + MATT.map(([k], i) => `<td class="num${i > 3 ? ' dolj-smal' : ''}"><b>${fmt(summa(k, ar + '-01-01', slut))}</b></td>`).join('') + '</tr></table></div>';
-  $('man').className = ''; $('man').innerHTML = h + '<span class="dim" style="font-size:12px">På smal skärm visas de fyra första kolumnerna; vänd telefonen för alla.</span>';
+  h += '<tr><td><b>Året</b></td>' + MATT.map(([k], i) => `<td class="num${i > 2 ? ' dolj-smal' : ''}"><b>${fmt(summa(k, ar + '-01-01', slut))}</b></td>`).join('') + '</tr></table></div>';
+  $('man').className = ''; $('man').innerHTML = h + '<span class="dim" style="font-size:12px">På smal skärm visas de tre första måtten; vänd telefonen för alla.</span>';
   // år för år
   const aren = []; for (let a = FORSTA_AR; a <= idag.getFullYear(); a++) aren.push(a);
   let a2 = '<div class="rull"><table><tr><th></th>' + aren.map(a => `<th class="num">${a}${underlag.bokslut[a] ? '<span class="bokslut">bokslut</span>' : ''}</th>`).join('') + '</tr>';

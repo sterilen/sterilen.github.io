@@ -16,7 +16,9 @@
   .dt td.plats { font-weight:600; white-space:nowrap; }
   .forkl { font-size:13px; color:var(--dim); margin-top:10px; line-height:1.5; }
   .fler { margin-top:12px; }
-  @media (max-width:760px) { .dt .dolj { display:none; } .dt { font-size:13px; } .dt td, .dt th { padding:6px 4px; } .dt td.plats { white-space:normal; } }
+  .dt td b { overflow-wrap:anywhere; }
+  @media (max-width:760px) { .dt { font-size:13px; table-layout:fixed; } .dt td, .dt th { padding:6px 4px; } .dt td.plats { white-space:normal; overflow-wrap:anywhere; }
+    .dt th:nth-child(1) { width:26px; } .dt th:nth-child(3) { width:82px; } .dt th:nth-child(4), .dt th:nth-child(5) { width:44px; font-size:10px; } }
   @media print { #uppd, .fler { display:none; } }
 </style>
 </head>
