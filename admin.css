@@ -46,6 +46,7 @@ tr:nth-child(even) td { background:var(--rad); }
   html, body { background:#fff; }
   body { padding:0; zoom:.78; }
   * { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  path.stapel, path.dg-linje, .dg-yta-fyll { animation:none !important; stroke-dashoffset:0 !important; } .dg-tips, .dg-lod { display:none !important; }
   .sida { max-width:none; }
   .topp button, .topp label, .topp .tillbaka, .status, #status, .lager { display:none !important; }
   .topp small { display:none; }
@@ -69,12 +70,27 @@ tr:nth-child(even) td { background:var(--rad); }
 }
 
 /* Staplarna: skiftar färg och växer lite när musen är över (eller vid tryck på telefonen) */
-rect.stapel { transition: filter .18s ease, transform .18s ease; transform-box: fill-box; transform-origin: 50% 100%; cursor: pointer; }
-rect.stapel:hover { filter: brightness(1.2) saturate(1.2); transform: scale(1.12, 1.04); }
+rect.stapel, path.stapel { transition: filter .18s ease, opacity .18s ease; transform-box: fill-box; transform-origin: 50% 100%; cursor: pointer; }
+path.stapel { animation: dgVax .55s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes dgVax { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+rect.stapel:hover, path.stapel.dg-vald { filter: brightness(1.15) saturate(1.2); }
+.dg:hover path.stapel:not(.dg-vald) { opacity: .55; }
+.dg-ram { position: relative; }
+.dg-rad { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 12px; color: var(--dim); margin: 0 0 6px; }
+.dg-rad b { color: var(--text); font-size: 14px; } .dg-rad small { font-size: 11px; }
+.dg-medel { display: inline-block; width: 16px; border-top: 2.5px solid var(--varn); border-radius: 2px; vertical-align: middle; margin-right: 5px; }
+path.dg-linje { stroke-dasharray: 2000; stroke-dashoffset: 2000; animation: dgRita 1s ease-out .15s forwards; }
+@keyframes dgRita { to { stroke-dashoffset: 0; } }
+.dg-yta-fyll { animation: dgTona .8s ease-out both; } @keyframes dgTona { from { opacity: 0; } }
+circle.dg-punkt { transition: r .15s; cursor: pointer; } circle.dg-punkt.dg-vald { r: 6; }
+.dg-snitt { display: inline-block; width: 16px; border-top: 2px dashed var(--text); opacity: .45; vertical-align: middle; margin-right: 5px; }
+.dg-tips { position: absolute; pointer-events: none; background: var(--text); color: var(--kort); border-radius: 8px; padding: 5px 9px; font-size: 12px; white-space: nowrap; box-shadow: 0 4px 14px rgba(0,0,0,.18); z-index: 3; }
+.dg-tips small { display: block; opacity: .75; font-size: 11px; } .dg-tips b { font-size: 15px; }
+.md { display: block; margin-top: 8px; overflow: visible; }
 .kol .c .s { transition: filter .18s ease, transform .18s ease, opacity .18s ease; transform-origin: 50% 100%; }
 .kol .c { cursor: pointer; }
 .kol .c:hover .s { filter: brightness(1.2) saturate(1.2); transform: scale(1.15, 1.04); opacity: 1; }
 .kol .c:hover .v { color: var(--bla); }
 .sl .fyll { transition: filter .18s ease, transform .18s ease; transform-origin: 0 50%; }
 .sl .spar:hover .fyll { filter: brightness(1.2) saturate(1.2); transform: scaleY(1.35); }
-@media (prefers-reduced-motion: reduce) { rect.stapel, .kol .c .s, .sl .fyll { transition: none; } rect.stapel:hover, .kol .c:hover .s, .sl .spar:hover .fyll { transform: none; } }
+@media (prefers-reduced-motion: reduce) { path.stapel, path.dg-linje, .dg-yta-fyll { animation: none; stroke-dashoffset: 0; } rect.stapel, .kol .c .s, .sl .fyll { transition: none; } rect.stapel:hover, .kol .c:hover .s, .sl .spar:hover .fyll { transform: none; } }

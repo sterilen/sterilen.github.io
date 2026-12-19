@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Lagersök Info – Clockwork</title>
 <link rel="icon" href="icon-192.png">
-<link rel="stylesheet" href="admin.css?v=20261216b">
+<link rel="stylesheet" href="admin.css?v=20261219a">
 <style>
   .prick { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:8px; vertical-align:-1px; }
   .forlopp { height:10px; border-radius:5px; background:var(--kant); overflow:hidden; margin:6px 0 2px; }
@@ -70,7 +70,7 @@
   <p class="dim" style="font-size:12px;margin:8px 0 0">Räknas av Lagersök Admin på varje dator när den frågar Clockwork; inga extra frågor görs för statistiken. Programmet bara läser i Clockwork.</p>
 </div>
 <script src="export.js?v=20261214b"></script>
-<script src="admin.js?v=20261218c"></script>
+<script src="admin.js?v=20261219a"></script>
 <script>
 testRad();
 document.querySelector('.tillbaka').href = lank('info.html');
@@ -118,7 +118,7 @@ async function lasCw() {
     return `<tr><td><span class="prick" style="background:${farg}"></span>${esc(j.namn)}</td><td>${j.senast ? esc(sedan(j.senast)) : '<span class="dim">aldrig</span>'}</td><td class="dim dolj-smal">${esc(j.takt)}</td></tr>`; }).join('') + '</table></div>';
   // diagram
   const et = k => k.slice(8) + '/' + String(+k.slice(5, 7));
-  staplar($('cw_dag'), nycklar.map(k => [et(k), D(k).n]), 'var(--bla)', 'frågor');
+  staplar($('cw_dag'), nycklar.map(k => [et(k), D(k).n]), 'var(--bla)', 'frågor', true, { medel: 7 });
   const timmar = Array(24).fill(0); vecka.forEach(k => D(k).timmar.forEach((x, i) => timmar[i] += x));
   staplar($('cw_timme'), timmar.map((x, i) => [String(i).padStart(2, '0'), Math.round(x / 7 * 10) / 10]), '#0e7490', 'frågor per dag', false);
   staplar($('cw_ms'), nycklar.map(k => [et(k), D(k).n ? Math.round(D(k).ms / D(k).n) : 0]), '#d97706', 'ms i snitt');

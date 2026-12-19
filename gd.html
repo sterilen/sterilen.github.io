@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Lagersök Info – Grunddukningar</title>
 <link rel="icon" href="icon-192.png">
-<link rel="stylesheet" href="admin.css?v=20261216b">
+<link rel="stylesheet" href="admin.css?v=20261219a">
 <style>
   .forlopp { height:10px; border-radius:5px; background:var(--kant); overflow:hidden; margin:6px 0 2px; }
   .forlopp > div { height:100%; border-radius:5px; background:var(--gron); }
@@ -38,7 +38,7 @@
   <p class="dim" style="font-size:12px;margin:8px 0 0">En grunddukning (GD) är en sammansättning av artiklar som debiteras på plocklistan. Siffran är antal plockade grunddukningar (en rad med antal 3 räknas som 3). Datumet är dagen GD:n debiterades. De senaste 7 dagarna läses med restorderhämtningen; äldre dagar läses kvällar, nätter och helger.</p>
 </div>
 <script src="export.js?v=20261214b"></script>
-<script src="admin.js?v=20261218c"></script>
+<script src="admin.js?v=20261219a"></script>
 <script>
 testRad();
 document.querySelector('.tillbaka').href = lank('info.html');
@@ -84,14 +84,14 @@ async function lasGd() {
     tal('i år', fmt(aIdag), [intervall(fjol(aStart), fjol(idag))].map(f => f ? jfr(aIdag, f, 'mot samma period i fjol') : '')[0] + (g.kvar ? '<br>inläst bakåt: ' + g.kvar + ' dagar kvar' : ''), 'varn');
   // per dag
   const d30 = []; for (let i = 29; i >= 0; i--) { const d = new Date(Date.now() - i * 864e5); d30.push([d.getDate() + '/' + (d.getMonth() + 1), sum(dagNyckel(d))]); }
-  staplar($('gd_dag'), d30, 'var(--bla)', 'GD');
+  staplar($('gd_dag'), d30, 'var(--bla)', 'GD', true, { medel: 7 });
   // per vecka
   const v26 = []; for (let i = 25; i >= 0; i--) { const m = new Date(vStart.getTime() - i * 7 * 864e5), s = new Date(m.getTime() + 6 * 864e5); v26.push(['v' + vnr(m), intervall(m, s < idag ? s : idag)]); }
-  staplar($('gd_vecka'), v26, 'var(--gron)', 'GD');
+  staplar($('gd_vecka'), v26, 'var(--gron)', 'GD', true, { medel: 4, medelNamn: 'veckor' });
   // per månad
   const mn = ['jan', 'feb', 'mar', 'apr', 'maj', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'], mlista = [];
   for (let m = 0; m <= (arNu ? idag.getMonth() : 11); m++) { const f = new Date(valtAr, m, 1), t = new Date(valtAr, m + 1, 0); mlista.push([mn[m], intervall(f, t < idag ? t : idag)]); }
-  staplar($('gd_manad'), mlista, 'var(--lila)', 'GD');
+  ytdiagram($('gd_manad'), mlista, 'var(--lila)', 'GD', arNu);
   const arTot = intervall(vStartAr, vSlutAr), arFjol = intervall(fjol(vStartAr), fjol(vSlutAr));
   $('gd_manad_under').innerHTML = valtAr + ' · ' + fmt(arTot) + ' GD' + (arFjol ? ' · ' + jfr(arTot, arFjol, 'mot samma period ' + (valtAr - 1)) : '');
   // år för år: månader × år

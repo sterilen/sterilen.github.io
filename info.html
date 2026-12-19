@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Lagersök Info</title>
 <link rel="icon" href="icon-192.png">
-<link rel="stylesheet" href="admin.css?v=20261216b">
+<link rel="stylesheet" href="admin.css?v=20261219a">
 <style>
 h2.avsnitt { font-size:16px; margin:18px 0 10px; }
 .lage { display:grid; grid-template-columns:repeat(5,1fr); gap:12px; margin-bottom:6px; }
@@ -90,12 +90,19 @@ a.ruta.rod { border-top-color:var(--rod); } a.ruta.gron { border-top-color:var(-
   <div class="status" id="status"></div>
 </div>
 <script src="export.js?v=20261214b"></script>
-<script src="admin.js?v=20261218c"></script>
+<script src="admin.js?v=20261219a"></script>
 <script>
 testRad();
 for (const [id, s] of [['s_logg', 'logg.html'], ['s_status', 'status.html'], ['s_bev', 'leveransbevakning.html'], ['s_lev', 'leverantorer.html'], ['s_rest', 'restorder.html'], ['s_pci', 'pci.html'], ['s_vac', 'vac.html#3542'], ['s_uro', 'vac.html#39024'], ['s_gr', 'genomrackning.html'], ['s_cw', 'clockwork.html'], ['s_dat', 'datorer.html'], ['s_bild', 'bildbehov.html'], ['s_gd', 'gd.html'], ['s_ar', 'arsoversikt.html']]) document.getElementById(id).href = lank(s);
 const $ = id => document.getElementById(id);
 function info(id, html) { document.querySelector('#' + id + ' .info').innerHTML = html; }
+// Minidiagram under texten i en ruta (2026-12-19): trenden i en blick.
+function mini(id, tal, farg, titel) {
+  const ruta = document.getElementById(id); if (!ruta || typeof minidiagram !== 'function') return;
+  let m = ruta.querySelector('.md-plats'); if (!m) { m = document.createElement('div'); m.className = 'md-plats'; ruta.appendChild(m); }
+  minidiagram(m, tal, farg, titel);
+}
+function dagarBakat(n) { const ut = []; for (let i = n - 1; i >= 0; i--) ut.push(dagNyckel(new Date(Date.now() - i * 864e5))); return ut; }
 function tile(id, stor, under) { $(id).querySelector('.stor').textContent = stor; $(id).querySelector('[data-u]').innerHTML = under || ''; }
 function pil(nu, fore, battreUpp = true) {
   if (!fore && !nu) return '';
@@ -171,6 +178,7 @@ async function las() {
   info('s_bev', bev ? t('leveransbevakning.json') + ' · <b>' + bev.forsenade.length + '</b> försenade' : t('leveransbevakning.json'));
   info('s_rest', rest ? t('restorder.json') + ' · <b>' + rest.rader.length + '</b> restade artiklar' : t('restorder.json'));
   info('s_lev', lev ? t('leverantorer.json') + ' · <b>' + lev.leverantorer.filter(l => l.n >= lev.min_order).length + '</b> leverantörer med leveranstid' : t('leverantorer.json'));
+  if (lev) mini('s_lev', Array.from({ length: 12 }, (_, i) => { const t0 = new Date(Date.now() - (11 - i) * 7 * 864e5); const f = dagNyckel(new Date(t0 - 6 * 864e5)), tt = dagNyckel(t0); return antalMott(f, tt); }), 'var(--rod)', 'Mottagna beställningar per vecka, senaste 12 veckorna');
   if (pci) {
     const r = pci.dagar.filter(x => x[2] === 'a' || x[2] === 'n').slice(-20), s = pci.dagar.slice().reverse().find(x => x[2] === 'a');
     info('s_pci', t('pci.json') + ' · <b>' + r.filter(x => x[2] === 'a').length + '</b> av ' + r.length + ' vardagar avlästa' + (s ? ' · senast ' + esc(s[0].slice(5)) + ' kl. ' + esc(s[1].replace(':', '.')) : ''));
@@ -195,11 +203,13 @@ async function las() {
   if (cw) {
     const d = (cw.dagar || {})[dagNyckel(new Date())] || { n: 0, fel: 0 };
     info('s_cw', t('clockwork.json') + ' · i dag <b>' + d.n + '</b> frågor' + (d.fel ? ', <b>' + d.fel + '</b> fel' : ''));
+    mini('s_cw', dagarBakat(14).map(k => ((cw.dagar || {})[k] || {}).n || 0), 'var(--bla)', 'Clockwork-frågor per dag, senaste 14 dagarna');
   } else info('s_cw', t('clockwork.json'));
   if (gd) {
     const sm = k => Object.values((gd.dagar || {})[k] || {}).reduce((a, b) => a + b, 0), ig = dagNyckel(new Date(Date.now() - 864e5));
     let v = 0; for (let i = 0; i < 7; i++) v += sm(dagNyckel(new Date(Date.now() - i * 864e5)));
     info('s_gd', t('gd.json') + ' · i går <b>' + Math.round(sm(ig)) + '</b> GD, senaste 7 dagarna <b>' + Math.round(v) + '</b>');
+    mini('s_gd', dagarBakat(30).filter(k => { const w = new Date(k + 'T12:00').getDay(); return w > 0 && w < 6; }).map(k => Math.round(sm(k))), 'var(--gron)', 'Grunddukningar per vardag, senaste 30 dagarna');
   } else info('s_gd', t('gd.json'));
   info('s_status', status ? 'Databasen uppdaterad <b>' + esc(status.stampel) + '</b>' : '');
   if (logg) {
