@@ -1,4 +1,4 @@
-// sw.js v8 – räknarna längst ner
+// sw.js v9 – räknarna längst ner
 const CACHE = 'sterilsok-v23';
 const ASSETS = ['./', './index.html', './data.js', './manifest.webmanifest'];
 // Textläsaren för kameran (tesseract/ och tesseract-snabb/): sparas i telefonen första gången den används och hämtas sedan därifrån.
@@ -6,7 +6,7 @@ const ASSETS = ['./', './index.html', './data.js', './manifest.webmanifest'];
 const TEXTLASARE = 'textlasare-v1';
 // Produktbilderna (bilder/): visas direkt från telefonen och hämtas samtidigt på nytt i bakgrunden, så att en utbytt bild syns nästa gång.
 const BILDER = 'bilder-v1';
-const BILDER_MAX = 1500;            // ungefär 1500 bilder (miniatyrer är 5–15 kB, stora bilder 50–150 kB); de äldsta tas bort först
+const BILDER_MAX = 3000;            // ungefär 3000 bilder (alla miniatyrer sparas i förväg, se 'tummar') (miniatyrer är 5–15 kB, stora bilder 50–150 kB); de äldsta tas bort först
 const BEHALL = [CACHE, TEXTLASARE, BILDER];
 
 self.addEventListener('install', e => {
@@ -72,4 +72,24 @@ self.addEventListener('fetch', e => {
 
 self.addEventListener('message', e => {
   if (e.data === 'skipWaiting') self.skipWaiting();
+  if (e.data && e.data.typ === 'tummar' && Array.isArray(e.data.urler)) e.waitUntil(sparaTummar(e.data.urler));
 });
+
+// Miniatyrerna i förväg (index.html skickar listan ur bilder/lista.json): bara de som saknas, fyra åt gången.
+let tummarPagar = false;
+async function sparaTummar(urler) {
+  if (tummarPagar) return;
+  tummarPagar = true;
+  try {
+    const c = await caches.open(BILDER);
+    const har = new Set((await c.keys()).map(r => r.url.split('?')[0]));
+    const kvar = urler.filter(u => u.startsWith(self.location.origin + '/') && /\/bilder\/[^/]+_thumb\.webp$/.test(u) && !har.has(u));
+    const arbetare = Array.from({ length: 4 }, async () => {
+      while (kvar.length) {
+        const u = kvar.shift();
+        try { const r = await fetch(u); if (r.ok) await c.put(u, r); } catch (err) {}
+      }
+    });
+    await Promise.all(arbetare);
+  } finally { tummarPagar = false; }
+}

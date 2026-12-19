@@ -1449,7 +1449,7 @@
 
             if (hittade.length > 0) {
                 let tabellHtml = `<div class="table-responsive"><table class="result-table"><thead><tr><th>Produktinformation</th><th style="text-align: center; padding: 0 12px 4px 4px;">Plats</th></tr></thead><tbody>`;
-                hittade.forEach(artikel => {
+                hittade.forEach((artikel, radNr) => {
                     const gallerPlats = /^\d+:\d+$/.test(artikel.plats);
                     const tvilling = gallerPlats ? 0 : sammaNamnAntal(artikel);          // andra artiklar med exakt samma namn
                     const artInfo = gallerPlats ? '' : `<div class="art-info-block"><span class="art-no-wrap">Art. Nr: ${esc(artikel.artnr)}</span><span class="art-no-wrap${tvilling ? ' lev-viktig' : ''}">Lev. Art Nr: ${esc(artikel.lev_artnr)}</span>${artikel.alt ? `<span class="art-no-wrap">Även: ${esc(artikel.alt.split('|').join(' · '))}</span>` : ''}</div>`;
@@ -1460,7 +1460,8 @@
                     const thumbSrc = artikel.bild ? esc(artikel.bild) : `bilder/${esc(artId)}_thumb.webp`;
                     const fullSrc = artikel.bild ? esc(artikel.bild) : `bilder/${esc(artId)}.webp`;
                     const namnAttr = esc(artikel.namn).replace(/"/g, '&quot;');
-                    tabellHtml += `<tr class="${typ}"><td><div class="prod-rad"><div class="prod-info"><span class="typ-etikett ${typ}">${typText}</span><div class="prod-namn">${esc(artikel.namn)}</div>${tvillingVarning}</div>${artInfo}</div></td><td class="plats-td med-bild"><span class="lagerplats-skylt ${typ}">${gallerPlats ? '<small>RAD:REOL</small>' : '<small>FÖRRÅD</small>'}${esc(artikel.plats)}</span>${artikel.bulk ? `<span class="lagerplats-skylt bulk"><small>BULK</small>${esc(artikel.bulk)}</span>` : ''}<img src="${thumbSrc}" data-full="${fullSrc}" data-namn="${namnAttr}" data-artnr="${esc(artId)}" alt="" class="prod-thumb" loading="lazy" width="56" height="56"></td></tr>`;
+                    const bild = artikel.bild ? null : bildIListan(artId);
+                    tabellHtml += `<tr class="${typ}"><td><div class="prod-rad"><div class="prod-info"><span class="typ-etikett ${typ}">${typText}</span><div class="prod-namn">${esc(artikel.namn)}</div>${tvillingVarning}</div>${artInfo}</div></td><td class="plats-td${bild === 'ingen' && !BILD_URL ? '' : ' med-bild'}"><span class="lagerplats-skylt ${typ}">${gallerPlats ? '<small>RAD:REOL</small>' : '<small>FÖRRÅD</small>'}${esc(artikel.plats)}</span>${artikel.bulk ? `<span class="lagerplats-skylt bulk"><small>BULK</small>${esc(artikel.bulk)}</span>` : ''}${bild === 'ingen' ? (BILD_URL ? bildPlusHtml(artId, namnAttr) : '') : `<img src="${bild === 'stor' ? fullSrc : thumbSrc}" data-full="${fullSrc}" data-namn="${namnAttr}" data-artnr="${esc(artId)}" alt="" class="prod-thumb" loading="${radNr < 8 ? 'eager' : 'lazy'}" width="56" height="56">`}</td></tr>`;
                 });
                 tabellHtml += `</tbody></table></div>`;
                 resultatOmråde.innerHTML = (platsLista ? `<div class="plats-info">Visar allt som står på hylla ${esc(sokPlatsVisa(platsFraga))}: ${hittade.length} ${hittade.length === 1 ? 'artikel' : 'artiklar'}.</div>` : '') + (liknande ? `<div class="likn-info">Inga exakta träffar för "${esc(document.getElementById('searchInput').value.trim())}". ${liknande === 'delvis' ? 'Visar artiklar som matchar de flesta av orden.' : liknande === 'nummer' ? 'Visar artiklar vars nummer finns i det du skrev.' : 'Visar artiklar som liknar sökningen.'} Kontrollera att det är rätt produkt.</div>` : '') + tabellHtml;
@@ -2315,6 +2316,34 @@
         // ======================= HJÄLP =======================
         // Visar hjälp som passar enheten: telefon/platta (pekskärm) eller dator.
 
+        // ---- Bildlistan (bilder/lista.json, skrivs av flödet Bildlista): vilka artiklar som har bild ----
+        // Utan listan (inte hämtad än, eller fel) provas miniatyren som förut.
+        var BILDLISTA = null;
+        function bildIListan(id) {
+            if (!BILDLISTA || !id) return null;
+            if (BILDLISTA.t.has(id)) return 'tumme';
+            if (BILDLISTA.s.has(id)) return 'stor';
+            return 'ingen';
+        }
+        function bildPlusHtml(id, namnAttr) {
+            return `<button type="button" class="bild-plus" data-artnr="${esc(id)}" data-namn="${namnAttr}" aria-label="Lägg till bild"><span>📷</span><small>Lägg till bild</small></button>`;
+        }
+        // Miniatyrerna sparas i förväg i datorn/telefonen (sw.js), en gång, inte på mobildata.
+        function forhandsladdaTummar() {
+            try {
+                var c = navigator.connection || {};
+                if (c.saveData || c.type === 'cellular' || /(^|-)2g$/.test(c.effectiveType || '')) return;
+                if (!BILDLISTA || !navigator.serviceWorker) return;
+                var urler = Array.from(BILDLISTA.t, function (id) { return new URL('bilder/' + id + '_thumb.webp', location.href).href; });
+                navigator.serviceWorker.ready.then(function (reg) { if (reg.active) reg.active.postMessage({ typ: 'tummar', urler: urler }); });
+            } catch (e) {}
+        }
+        fetch('bilder/lista.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+            if (!j || !Array.isArray(j.t)) return;
+            BILDLISTA = { t: new Set(j.t), s: new Set(j.s || []) };
+            setTimeout(forhandsladdaTummar, 3000);
+        }).catch(function () {});
+
         // ---- Artikelbilder: miniatyr (_thumb.webp) -> stor bild (.webp) ----
         function visaBild(src, titel, artnr) {
             var lager = document.getElementById('bildLager');
@@ -2754,7 +2783,7 @@
     <script>
         // Offline-stöd: sparar sidan och databasen i telefonen/datorn.
         if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-            window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js?v=8').catch(() => {}); });
+            window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js?v=9').catch(() => {}); });
             // Appen startar direkt från sparad kopia; när en nyare version hämtats laddas sidan om om man inte håller på att söka.
             navigator.serviceWorker.addEventListener('message', e => {
                 if (e.data !== 'ny-version') return;

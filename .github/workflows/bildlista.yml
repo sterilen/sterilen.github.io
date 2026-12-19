@@ -1,0 +1,52 @@
+name: Bildlista
+
+# Skriver bilder/lista.json när bilder läggs till eller tas bort: vilka artiklar som har miniatyr (t) och vilka
+# som bara har stor bild (s). Söksidan frågar då bara efter bilder som finns (Pelle 2026-12-19).
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'bilder/**'
+      - '!bilder/lista.json'
+      - '.github/workflows/bildlista.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: bildlista
+  cancel-in-progress: false
+
+jobs:
+  lista:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Skriv listan och spara den
+        run: |
+          for forsok in 1 2 3 4 5; do
+            git pull -q --rebase origin main || true
+            python3 - <<'PY'
+          import json, os
+          filer = os.listdir('bilder')
+          t = sorted(f[:-11] for f in filer if f.endswith('_thumb.webp'))
+          tm = set(t)
+          s = sorted(f[:-5] for f in filer if f.endswith('.webp') and not f.endswith('_thumb.webp') and f[:-5] not in tm)
+          ny = json.dumps({'t': t, 's': s}, separators=(',', ':'))
+          gammal = open('bilder/lista.json', encoding='utf-8').read() if os.path.exists('bilder/lista.json') else ''
+          if ny != gammal:
+              open('bilder/lista.json', 'w', encoding='utf-8').write(ny)
+          print(len(t), 'med miniatyr,', len(s), 'bara stor bild')
+          PY
+            git diff --quiet -- bilder/lista.json && exit 0
+            git config user.name "github-actions[bot]"
+            git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+            git add bilder/lista.json
+            git commit -qm "Bildlista uppdaterad"
+            git push -q origin HEAD:main && exit 0
+            git reset -q --hard HEAD~1
+            sleep 5
+          done
+          exit 1
