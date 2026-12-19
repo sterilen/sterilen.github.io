@@ -38,7 +38,7 @@
   <p class="dim" style="font-size:12px;margin:8px 0 0">En grunddukning (GD) är en sammansättning av artiklar som debiteras på plocklistan. Siffran är antal plockade grunddukningar (en rad med antal 3 räknas som 3). Datumet är dagen GD:n debiterades. De senaste 7 dagarna läses med restorderhämtningen; äldre dagar läses kvällar, nätter och helger.</p>
 </div>
 <script src="export.js?v=20261219e"></script>
-<script src="diagram.js?v=20261219c"></script>
+<script src="diagram.js?v=20261219d"></script>
 <script src="admin.js?v=20261219b"></script>
 <script>
 testRad();
@@ -56,7 +56,7 @@ async function lasGd() {
   const $ = id => document.getElementById(id);
   let g = null;
   try { g = await hamtaData('gd.json'); } catch (e) { g = null; }
-  if (!g) { $('gd_status').textContent = 'Statistiken över grunddukningar läggs upp av programmet på huvuddatorn (från nästa bygge).'; return; }
+  if (!g) { $('gd_status').textContent = 'Statistiken över grunddukningar har inte lagts upp än. Den läggs upp av huvuddatorn när den har läst plocklistorna.'; return; }
   const dagar = g.dagar || {}, namn = g.namn || {};
   const sum = k => Object.values(dagar[k] || {}).reduce((a, b) => a + b, 0);
   const idag = new Date(), iNyckel = dagNyckel(idag);

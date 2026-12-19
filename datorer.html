@@ -10,7 +10,7 @@
 <style>
   .dt { width:100%; border-collapse:collapse; font-size:14px; }
   .dt th { position:static !important; text-align:left; font-size:12px; color:var(--dim); font-weight:600; padding:6px 8px; }
-  .dt td { padding:7px 8px; border-top:1px solid #e2e8f0; vertical-align:top; }
+  .dt td { padding:7px 8px; border-top:1px solid var(--kant); vertical-align:top; }
   .dt td.n { font-variant-numeric:tabular-nums; white-space:nowrap; }
   .lapp { display:inline-block; font-size:12px; font-weight:600; padding:2px 8px; border-radius:10px; white-space:nowrap; }
   .lapp.ok { background:#eaf3de; color:#3b6d11; } .lapp.gul { background:#faeeda; color:#854f0b; } .lapp.rod { background:#fcebeb; color:#a32d2d; }
@@ -35,7 +35,7 @@
   </div>
 </div>
 <script src="export.js?v=20261219e"></script>
-<script src="diagram.js?v=20261219c"></script>
+<script src="diagram.js?v=20261219d"></script>
 <script src="admin.js?v=20261219b"></script>
 <script>
 testRad();
@@ -80,7 +80,7 @@ async function las() {
     document.getElementById('stamp').textContent = 'Ur programmets logg' + (m ? ' · uppladdad ' + sedan(m.tid) + ' från ' + m.dator : '');
     testRad();
     st.textContent = ''; rita(d);
-  } catch (e) { st.className = 'status fel'; st.textContent = 'Kunde inte hämta listan (' + e.message + '). Den läggs upp av huvuddatorn från bygget efter 248.'; }
+  } catch (e) { st.className = 'status fel'; st.textContent = 'Kunde inte hämta listan (' + e.message + '). Den läggs upp av huvuddatorn ur programmets logg.'; }
 }
 document.getElementById('uppd').onclick = las;
 las();

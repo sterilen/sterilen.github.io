@@ -1,6 +1,6 @@
-// sw.js v9 – räknarna längst ner
-const CACHE = 'sterilsok-v23';
-const ASSETS = ['./', './index.html', './data.js', './manifest.webmanifest'];
+// sw.js v10 – räknarna längst ner
+const CACHE = 'sterilsok-v24';
+const ASSETS = ['./', './index.html', './data.js', './manifest.webmanifest', './sok.css', './sok.js', './sok-kamera.js', './sok-stad.js', './sok-ovrigt.js'];
 // Textläsaren för kameran (tesseract/ och tesseract-snabb/): sparas i telefonen första gången den används och hämtas sedan därifrån.
 // Byts versionen av textläsaren ändras namnet här, så att den gamla rensas bort.
 const TEXTLASARE = 'textlasare-v1';
@@ -43,7 +43,7 @@ self.addEventListener('fetch', e => {
       const clone = r.clone();
       caches.open(CACHE).then(c => c.put(e.request, clone)).catch(()=>{});
       return r;
-    }).catch(()=> caches.match(e.request)));
+    }).catch(()=> caches.match(e.request, { ignoreSearch: true })));
     return;
   }
   // Textläsaren: från telefonen om den finns där, annars från nätet (och sparas)
@@ -65,6 +65,14 @@ self.addEventListener('fetch', e => {
       if (sparad) { e.waitUntil(natet.catch(()=>{})); return sparad; }
       return natet;
     })));
+    return;
+  }
+  // Söksidans egna filer (sok.css, sok*.js, 2026-12-19): färska från nätet, sparad kopia utan nät
+  if (egen && /\/sok[^/]*\.(js|css)$/.test(url.pathname)) {
+    e.respondWith(fetch(e.request).then(r => {
+      if (r.ok) { const k = r.clone(); caches.open(CACHE).then(c => c.put(new Request(url.pathname), k)).catch(()=>{}); }
+      return r;
+    }).catch(() => caches.match(new Request(url.pathname)).then(r => r || caches.match('.' + url.pathname.slice(url.pathname.lastIndexOf('/'))))));
     return;
   }
   e.respondWith(caches.match(e.request).then(r => r || fetch(e.request).catch(()=> caches.match('./index.html'))));

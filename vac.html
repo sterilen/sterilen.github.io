@@ -17,6 +17,7 @@
   .kal .d b { display:block; font-size:15px; }
   .d.p { background:#EAF3DE; color:#27500A; cursor:pointer; } .d.n { background:#FCEBEB; color:#791F1F; }
   .d.h, .d.f { background:#f1f5f9; color:#94a3b8; } .d.tom { background:transparent; }
+  @media (prefers-color-scheme: dark) { .d.p { background:#1f3a24; color:#b6e3a8; } .d.n { background:#46201f; color:#f6b4ad; } .d.h, .d.f { background:#172033; color:#64748b; } }
   .forkl { font-size:13px; color:var(--dim); margin-top:10px; }
   .ar { display:grid; grid-template-columns:repeat(12, minmax(0, 1fr)); gap:6px; margin-top:4px; }
   .ar div { text-align:center; font-size:12px; color:var(--dim); }
@@ -41,7 +42,7 @@
   <div class="kort"><h2>Påfyllda dagar per månad <span id="artitel" class="dim" style="font-weight:400"></span></h2><div class="ar" id="ar"></div></div>
 </div>
 <script src="export.js?v=20261219e"></script>
-<script src="diagram.js?v=20261219c"></script>
+<script src="diagram.js?v=20261219d"></script>
 <script src="admin.js?v=20261219b"></script>
 <script>
 testRad();

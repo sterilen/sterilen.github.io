@@ -14,10 +14,11 @@
   .plan h3 { margin:0 0 6px; font-size:15px; } .kolumner { display:flex; gap:16px; align-items:flex-start; }
   .salar { width:auto; border-collapse:collapse; font-size:14px; } .salar td:first-child, .salar th:first-child { min-width:60px; padding-right:18px; }
   .salar th { position:static !important; top:auto !important; text-align:left; font-size:12px; color:var(--dim); font-weight:600; padding:4px 6px; }
-  .salar td { padding:5px 6px; border-top:1px solid #e2e8f0; }
+  .salar td { padding:5px 6px; border-top:1px solid var(--kant); }
   .salar td:last-child, .salar th:last-child { text-align:center; width:60px; }
   .ruta2 { display:inline-block; width:46px; height:18px; border-radius:5px; vertical-align:middle; }
   .ruta2.g { background:#639922; } .ruta2.r { background:#E24B4A; } .ruta2.x { background:#e2e8f0; }
+  @media (prefers-color-scheme: dark) { .ruta2.x { background:#334155; } }
   .forkl { font-size:13px; color:var(--dim); margin-top:10px; }
   @media (max-width:760px) { .plan { gap:18px 28px; } .dagnav button { padding:6px 10px; } .dagnav .lang { display:none; } .dagnav h2 { font-size:16px; } }
   @media print { #uppd, .dagnav button { display:none; } }
@@ -37,7 +38,7 @@
   </div>
 </div>
 <script src="export.js?v=20261219e"></script>
-<script src="diagram.js?v=20261219c"></script>
+<script src="diagram.js?v=20261219d"></script>
 <script src="admin.js?v=20261219b"></script>
 <script>
 testRad();

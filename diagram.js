@@ -2,6 +2,14 @@
 // staplar(el, [[etikett, tal], …], färg, enhet, ljusSista = true, { medel: n, medelNamn })
 // ytdiagram(el, [[etikett, tal], …], färg, enhet, ljusSista = true)
 // minidiagram(el, [tal, …], färg, titel)
+// Text för skärmläsare: rubriken på kortet och en sammanfattning av värdena (2026-12-19).
+function _dgEtikett(el, varden, enhet, mx, imx, snitt) {
+  const k = el.closest && el.closest('.kort, .ruta, section, div');
+  const rub = (k && k.querySelector('h2, h3') && k.querySelector('h2, h3').textContent.trim()) || 'Diagram';
+  if (!varden.length) return rub + ': inga värden';
+  return `${rub}: ${varden.length} värden från ${varden[0][0]} till ${varden[varden.length - 1][0]}` +
+    (mx > 0 ? `, högst ${_dgTal(mx)} ${enhet || ''} (${varden[imx][0]})` : '') + (snitt > 0 ? `, snitt ${_dgTal(snitt)}` : '') + '.';
+}
 function _dgEsc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 const _staplarRitade = new Set();
 let _staplarVantar = null;
@@ -34,7 +42,7 @@ function staplar(el, varden, farg, enhet, ljusSista = true, val = {}) {
   const hela = ljusSista && tal.length > 1 ? tal.slice(0, -1) : tal;             // pågående dag/vecka räknas inte in i snittet
   const snitt = hela.length ? hela.reduce((a, x) => a + x, 0) / hela.length : 0;
   const imx = tal.indexOf(mx);
-  let s = `<svg viewBox="0 0 ${W} ${H + 24}" width="${W}" height="${H + 24}" role="img" class="dg" style="display:block;max-width:100%;overflow:visible">` +
+  let s = `<svg viewBox="0 0 ${W} ${H + 24}" width="${W}" height="${H + 24}" role="img" aria-label="${_dgEsc(_dgEtikett(el, varden, enhet, mx, imx, snitt))}" class="dg" style="display:block;max-width:100%;overflow:visible">` +
     `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${farg}"/><stop offset="1" stop-color="${farg}" stop-opacity=".72"/></linearGradient></defs>`;
   for (let y = 0; y <= topp + 1e-9; y += steg) {
     const yy = yv(y);
@@ -136,7 +144,7 @@ function ytdiagram(el, varden, farg, enhet, ljusSista = true) {
   const xv = i => v + kant + i * b, yv = t => TOP + (H - TOP) * (1 - t / topp);
   const hela = ljusSista && n > 1 ? tal.slice(0, -1) : tal, snitt = hela.length ? hela.reduce((a, x) => a + x, 0) / hela.length : 0, imx = tal.indexOf(mx);
   const pk = tal.map((t, i) => [xv(i), yv(t)]), linje = _dgMjuk(pk);
-  let s = `<svg viewBox="0 0 ${W} ${H + 24}" width="${W}" height="${H + 24}" role="img" class="dg" style="display:block;max-width:100%;overflow:visible">` +
+  let s = `<svg viewBox="0 0 ${W} ${H + 24}" width="${W}" height="${H + 24}" role="img" aria-label="${_dgEsc(_dgEtikett(el, varden, enhet, mx, imx, snitt))}" class="dg" style="display:block;max-width:100%;overflow:visible">` +
     `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${farg}" stop-opacity=".26"/><stop offset="1" stop-color="${farg}" stop-opacity=".02"/></linearGradient></defs>`;
   for (let y = 0; y <= topp + 1e-9; y += steg) { const yy = yv(y);
     s += `<line x1="${v}" x2="${W}" y1="${yy}" y2="${yy}" stroke="var(--kant)" ${y ? 'stroke-dasharray="3 4"' : ''}/><text x="${v - 6}" y="${yy + 4}" text-anchor="end" font-size="11" fill="var(--dim)">${_dgTal(y)}</text>`; }

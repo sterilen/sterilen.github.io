@@ -11,7 +11,7 @@
   .dt { width:100%; border-collapse:collapse; font-size:14px; }
   .dt th { position:static !important; text-align:left; font-size:12px; color:var(--dim); font-weight:600; padding:6px 8px; }
   .dt th.n, .dt td.n { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
-  .dt td { padding:7px 8px; border-top:1px solid #e2e8f0; vertical-align:top; }
+  .dt td { padding:7px 8px; border-top:1px solid var(--kant); vertical-align:top; }
   .dt td small { color:var(--dim); }
   .dt td.plats { font-weight:600; white-space:nowrap; }
   .forkl { font-size:13px; color:var(--dim); margin-top:10px; line-height:1.5; }
@@ -37,7 +37,7 @@
   </div>
 </div>
 <script src="export.js?v=20261219e"></script>
-<script src="diagram.js?v=20261219c"></script>
+<script src="diagram.js?v=20261219d"></script>
 <script src="admin.js?v=20261219b"></script>
 <script>
 testRad();
@@ -101,7 +101,7 @@ async function las() {
     testRad();
     senast = { B, db: lasDatabas(dbTxt), har: new Set([].concat(lista.t || [], lista.s || [])) };
     st.textContent = ''; rita();
-  } catch (e) { st.className = 'status fel'; st.textContent = 'Kunde inte hämta listan (' + e.message + '). Den läggs upp av huvuddatorn från nästa bygge.'; }
+  } catch (e) { st.className = 'status fel'; st.textContent = 'Kunde inte hämta listan (' + e.message + '). Den läggs upp av huvuddatorn när den har räknat påfyllningen.'; }
 }
 document.getElementById('fler').onclick = () => { visaAlla = !visaAlla; rita(); };
 document.getElementById('uppd').onclick = las;
