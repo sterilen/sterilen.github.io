@@ -197,7 +197,7 @@ function minidiagram(el, tal, farg, titel) {
 // kalender(el, o): o = { titel, ar, man, kolumner (5 = mån–fre, 7 = hela veckan), enhet ('vardagar avlästa'),
 //   status(iso, Date) -> { k: 'ok' | 'nej' | 'gul' | 'gra', t: kort text i rutan, tips: text när man trycker },
 //   forklaring: [[k, text], …], fran: 'ÅÅÅÅ-MM-DD' (första månaden man kan bläddra till), byt(ar, man) (anropas vid bläddring) }
-// Rutorna: grönt/rött/gult med färgad vänsterkant, grått dämpat; i dag har blå ram. Under: årsremsa med en stapel per månad.
+// Rutorna: grönt/rött/gult med färgad vänsterkant, grått dämpat; i dag har blå ram. (Årsremsan borttagen 2026-12-20, Pelle.)
 const _KAL_MAN = ['januari', 'februari', 'mars', 'april', 'maj', 'juni', 'juli', 'augusti', 'september', 'oktober', 'november', 'december'];
 const _KAL_VD = ['söndag', 'måndag', 'tisdag', 'onsdag', 'torsdag', 'fredag', 'lördag'];
 function _kalIso(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
@@ -231,27 +231,23 @@ function kalender(el, o) {
   }
   g += '</div>';
   const [ok, tot] = _kalRakna(o, o.ar, o.man, idag);
-  const per = [];
-  let r = '<div class="remsa">';
-  for (let i = 0; i < 12; i++) {
-    const [a, t] = _kalRakna(o, o.ar, i, idag); per.push([_KAL_MAN[i] + ' ' + o.ar, a]);
-    r += `<button type="button" class="${i === o.man ? 'vald' : ''}" data-man="${i}" aria-label="${_KAL_MAN[i]}: ${a} av ${t}"><div class="s"><i style="height:${t ? Math.round(a / t * 100) : 0}%"></i></div><b>${t ? a : '–'}</b>${_KAL_MAN[i].slice(0, 3)}</button>`;
-  }
-  r += '</div>';
   const fm = o.fran ? (+o.fran.slice(0, 4)) * 12 + (+o.fran.slice(5, 7) - 1) : 0, n = new Date(), nu = o.ar * 12 + o.man;
   el.innerHTML = `<div class="kh"><h2>${_dgEsc(o.titel || '')}</h2><span class="chip"><b>${ok}</b> av ${tot} ${_dgEsc(o.enhet || '')}</span>` +
     `<div class="nav"><button type="button" class="sek" data-steg="-1" aria-label="Föregående månad"${nu <= fm ? ' disabled' : ''}>‹</button>` +
     `<button type="button" class="sek" data-steg="1" aria-label="Nästa månad"${nu >= n.getFullYear() * 12 + n.getMonth() ? ' disabled' : ''}>›</button></div></div>` +
     `<div class="kmanad">${_KAL_MAN[o.man]} ${o.ar}</div>` +
     `<div class="leg">${(o.forklaring || []).map(([k, t]) => `<span><i class="${k}"></i>${_dgEsc(t)}</span>`).join('')}<span><i class="idag"></i>i dag</span></div>` +
-    g + `<div class="kdetalj" hidden></div>` + r;
+    g + `<div class="kdetalj" hidden></div>`;
   const byt = (ar, man) => { o.ar = ar; o.man = man; if (o.byt) o.byt(ar, man); kalender(el, o); };
   el.querySelectorAll('.nav button').forEach(b => b.onclick = () => { let mm = o.man + (+b.dataset.steg), aa = o.ar; if (mm < 0) { mm = 11; aa--; } if (mm > 11) { mm = 0; aa++; } byt(aa, mm); });
-  el.querySelectorAll('.remsa button').forEach(b => b.onclick = () => byt(o.ar, +b.dataset.man));
   const det = el.querySelector('.kdetalj');
   el.querySelectorAll('.c[title]').forEach(c => { const visa = () => { const d = new Date(c.dataset.k + 'T12:00:00');
     det.textContent = _KAL_VD[d.getDay()] + ' ' + d.getDate() + ' ' + _KAL_MAN[d.getMonth()] + ': ' + c.getAttribute('title'); det.hidden = false;
     el.querySelectorAll('.c.vald').forEach(x => x.classList.remove('vald')); c.classList.add('vald'); };
     c.onclick = visa; c.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); visa(); } }; });
-  if (typeof exportRegistrera === 'function') exportRegistrera(el.querySelector('.remsa'), per, ['Månad', o.enhet || 'Dagar']);
+  if (typeof exportRegistrera === 'function') {          // månadens dagar till Excel
+    const rader = []; const d = new Date(o.ar, o.man, 1, 12);
+    while (d.getMonth() === o.man) { const k = _kalIso(d), st = o.status(k, d) || {}; if (st.k !== 'gra') rader.push([k, st.t || '', st.tips || '']); d.setDate(d.getDate() + 1); }
+    exportRegistrera(el.querySelector('.kgrid'), rader, ['Datum', 'Läge', 'Detaljer']);
+  }
 }

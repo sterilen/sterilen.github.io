@@ -129,11 +129,4 @@ circle.dg-punkt { transition: r .15s; cursor: pointer; } circle.dg-punkt.dg-vald
 .kalv .c.gra b { opacity:.55; } .kalv .c.tom { background:none; border:0; }
 .kalv .c.idag { outline:2px solid var(--bla); outline-offset:1px; } .kalv .c[title] { cursor:pointer; } .kalv .c.vald { outline:2px solid var(--text); outline-offset:1px; }
 .kalv .kdetalj { margin:10px 0 0; font-size:13px; background:var(--spar); border-radius:8px; padding:8px 12px; }
-.kalv .remsa { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:6px; margin-top:14px; }
-.kalv .remsa button { all:unset; cursor:pointer; text-align:center; font-size:11px; color:var(--dim); }
-.kalv .remsa .s { height:36px; background:var(--spar); border-radius:6px; position:relative; overflow:hidden; margin-bottom:3px; }
-.kalv .remsa .s i { position:absolute; left:0; right:0; bottom:0; background:var(--ok); }
-.kalv .remsa b { display:block; color:var(--text); font-size:12px; }
-.kalv .remsa .vald .s { outline:2px solid var(--bla); outline-offset:-2px; }
-@media (max-width:600px) { .kalv .k7 .c small { display:none; } .kalv .k7 .c { min-height:38px; } .kalv .c { min-height:44px; padding:4px 5px; } .kalv .c small { font-size:10px; } .kalv .kgrid { gap:3px; } .kalv .remsa { gap:3px; } }
-@media print { .kalv .nav, .kalv .kdetalj { display:none !important; } }
+@media (max-width:600px) { .kalv .k7 .c small { display:none; } .kalv .k7 .c { min-height:38px; } .kalv .c { min-height:44px; padding:4px 5px; } .kalv .c small { font-size:10px; } .kalv .kgrid { gap:3px; } @media print { .kalv .nav, .kalv .kdetalj { display:none !important; } }
