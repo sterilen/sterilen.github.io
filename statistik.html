@@ -38,8 +38,11 @@
 /* stapellistor */
 .sl { display: grid; grid-template-columns: minmax(70px, 34%) 1fr auto; gap: 6px 10px; align-items: center; font-size: 14px; }
 .sl .n { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sl .spar { background: var(--spar); border-radius: 6px; height: 12px; overflow: hidden; }
-.sl .fyll { height: 100%; background: var(--bla); border-radius: 6px; }
+.sl .spar { background: var(--spar); border-radius: 999px; height: 10px; overflow: hidden; }
+.sl .fyll { height: 100%; background: linear-gradient(90deg, color-mix(in srgb, var(--bla) 70%, transparent), var(--bla)); border-radius: 999px; animation: slVax .6s cubic-bezier(.2,.8,.2,1) both; transform-origin: 0 50%; }
+@keyframes slVax { from { transform: scaleX(0); } }
+@media (prefers-reduced-motion: reduce) { .sl .fyll { animation: none; } }
+@media print { .sl .fyll { animation: none !important; } }
 .rod .sl .fyll { background: var(--rod); }
 .sl .t { font-variant-numeric: tabular-nums; font-weight: 600; text-align: right; white-space: nowrap; }
 .sl .t i { font-style: normal; font-weight: 400; color: var(--dim); }
@@ -149,6 +152,7 @@
 </div>
 
 <script src="export.js?v=20261214b"></script>
+<script src="diagram.js?v=20261219b"></script>
 <script>
 // Adress och nyckel till statistik-tjänsten. Nyckeln ger bara läsrätt till statistiken (söktext, tid och enhet).
 // Den ligger i filen så att ingen behöver skriva in den. Byter du nyckel i Cloudflare ändrar du den även här.
@@ -234,46 +238,16 @@ function stapelLista(mal, rader, enhet) {
   mal.appendChild(g);
 }
 
-function kolumner(mal, etiketter, varden, visaVarde, varannan) {
+// Kolumndiagram: ritas med staplar() i diagram.js (samma utseende som på adminsidorna, 2026-12-19).
+// opt: farg, enhet, ljus (sista stapeln pågår), medel (glidande medel över n staplar).
+function kolumner(mal, etiketter, varden, visaVarde, varannan, opt = {}) {
   tom(mal);
-  if (typeof exportRegistrera === 'function') exportRegistrera(mal, etiketter.map((e, i) => [e, varden[i]]));
-  const toppV = Math.max(...varden, 1);
-  // y-axelns gradering: runda steg (1, 2, 5 x 10^n), ungefär fyra intervall
-  const rå = toppV / 4, pot = Math.pow(10, Math.floor(Math.log10(rå)));
-  const steg = [1, 2, 5, 10].map(f => f * pot).find(x => x >= rå);
-  const max = steg * Math.ceil(toppV / steg);
-  const graf = el('div', 'graf'), rutnat = el('div', 'rutnat');
-  for (let y = 0; y <= max + 1e-9; y += steg) {
-    const p = (y * 100 / max) + '%';
-    const t = el('div', 't', String(Math.round(y))); t.style.bottom = p; rutnat.appendChild(t);
-    if (y > 0) { const l = el('div', 'l'); l.style.bottom = p; rutnat.appendChild(l); }
-  }
-  graf.appendChild(rutnat);
-  const k = el('div', 'kol');
-  const plats = ((mal.clientWidth || mal.parentElement && mal.parentElement.clientWidth || 320) - 32) / Math.max(varden.length, 1);   // bredd per stapel
-  let sistI = -99, sistB = 0;                                          // senast visade siffra: håller undan så att siffror inte hamnar över varandra
-  varden.forEach((v, i) => {
-    const c = el('div', 'c'); c.title = etiketter[i] + ': ' + v;
-    if (visaVarde && v) {
-      const n = String(v).length;
-      let storlek = 0;
-      if (plats >= n * 6.6 + 2) storlek = 11;                           // ryms med normal text
-      else if (plats >= n * 5.4 + 1) storlek = 9;                       // ryms med liten text
-      if (!storlek && (v === toppV || i % varannan === 0)) storlek = 10;  // tätt: bara toppen och axelns etiketter
-      const bredd = n * (storlek >= 11 ? 6.6 : 5.6);
-      if (storlek && (i - sistI) * plats >= (bredd + sistB) / 2 + 2) {
-        const t = el('div', 'v', String(v)); if (storlek !== 11) t.style.fontSize = storlek + 'px'; c.appendChild(t);
-        sistI = i; sistB = bredd;
-      }
-    }
-    const s = el('div', 's'); s.style.height = (v ? Math.max(2, Math.round(v * 100 / max)) : 0) + '%'; c.appendChild(s);
-    k.appendChild(c);
-  });
-  graf.appendChild(k);
-  const e = el('div', 'etiketter');
-  etiketter.forEach((t, i) => e.appendChild(el('span', null, (i % varannan === 0) ? t : '')));
-  graf.appendChild(e);
-  mal.appendChild(graf);
+  staplar(mal, etiketter.map((e, i) => [e, +varden[i] || 0]), opt.farg || 'var(--bla)', opt.enhet || '', !!opt.ljus, opt.medel ? { medel: opt.medel } : {});
+}
+// Pågår sista stapeln (perioden slutar i dag eller i den här månaden)? Glidande medel 7 dagar för dagaxlar med minst 14 dagar.
+function kolOpt(A, P, farg, enhet) {
+  const idag = dk(new Date());
+  return { farg, enhet, ljus: P.tillDag >= idag, medel: !A.manad && A.lab.length >= 14 ? 7 : 0 };
 }
 
 function raknaTopp(map, n) {
@@ -359,10 +333,10 @@ function rita(data, P) {
 
   // diagram
   const A = axel(P);
-  kolumner($('gDag'), A.lab, perAxel(A, [...perDag.entries()]), false, A.steg);
+  kolumner($('gDag'), A.lab, perAxel(A, [...perDag.entries()]), false, A.steg, kolOpt(A, P, 'var(--bla)', 'sökningar'));
   document.querySelectorAll('.perEnhet').forEach(x => { x.textContent = A.manad ? 'per månad' : 'per dag'; });
-  kolumner($('gTim'), Array.from({ length: 24 }, (_, h) => String(h).padStart(2, '0')), perTim, false, 3);
-  kolumner($('gVdag'), ['Mån', 'Tis', 'Ons', 'Tors', 'Fre', 'Lör', 'Sön'], vd, true, 1);
+  kolumner($('gTim'), Array.from({ length: 24 }, (_, h) => String(h).padStart(2, '0')), perTim, false, 3, { farg: '#0e7490', enhet: 'sökningar' });
+  kolumner($('gVdag'), ['Mån', 'Tis', 'Ons', 'Tors', 'Fre', 'Lör', 'Sön'], vd, true, 1, { farg: 'var(--lila)', enhet: 'sökningar' });
 
   // insikt
   const ins = $('insikt'); tom(ins);
@@ -444,13 +418,13 @@ function ritaEtiketter(rader, P, jfr) {
   const pafyll = rader.filter(r => r.kalla === 'Påfyllningslista');
   if (pafyll.length) kort(String(pafyll.reduce((a, r) => a + r.n, 0)), 'etiketter från påfyllningslistan (' + new Set(pafyll.map(r => r.datum + ' ' + r.tid)).size + ' utskrifter)');
   const A = axel(P);
-  kolumner($('etDag'), A.lab, perAxel(A, [...perDag.entries()]), false, A.steg);
+  kolumner($('etDag'), A.lab, perAxel(A, [...perDag.entries()]), false, A.steg, kolOpt(A, P, 'var(--gron)', 'etiketter'));
   const paf = rader.filter(r => r.kalla === 'Påfyllningslista');
   $('etPaf').hidden = !paf.length || pafFinns;
   if (paf.length) {
     const pPerDag = new Map(); paf.forEach(r => pPerDag.set(r.datum, (pPerDag.get(r.datum) || 0) + r.n));
     const pTot = paf.reduce((a, r) => a + r.n, 0), pUt = new Set(paf.map(r => r.datum + ' ' + r.tid)).size;
-    kolumner($('etPafDag'), A.lab, perAxel(A, [...pPerDag.entries()]), false, A.steg);
+    kolumner($('etPafDag'), A.lab, perAxel(A, [...pPerDag.entries()]), false, A.steg, kolOpt(A, P, 'var(--varn)', 'påfyllningsetiketter'));
     $('etPafText').textContent = pTot + ' artiklar under perioden, ' + pUt + ' utskrifter, i snitt ' + Math.round(pTot / Math.max(pUt, 1)) + ' artiklar per utskrift.';
   }
   // Bara riktiga leverantörer; påfyllningslista och manuellt tillagda har ingen leverantör och räknas för sig
@@ -513,7 +487,7 @@ async function hamtaPafyllning(P) {
       (dgr ? ', i snitt ' + Math.round(art / dgr) + ' artiklar per dag' : '') + '.' +
       (jfrArt ? ' ' + trendText(art, jfrArt) + ' mot ' + P.jfrNamn + ' (' + jfrArt + ' artiklar).' : '');
     const A = axel(P);
-    kolumner($('pafDag'), A.lab, perAxel(A, per.map(([k, v]) => [k, v.artiklar || 0])), false, A.steg);
+    kolumner($('pafDag'), A.lab, perAxel(A, per.map(([k, v]) => [k, v.artiklar || 0])), false, A.steg, kolOpt(A, P, 'var(--varn)', 'påfyllda artiklar'));
     $('pafUppd').textContent = d.uppdaterad ? 'Senast uppdaterad ' + new Date(d.uppdaterad).toLocaleString('sv-SE', { dateStyle: 'short', timeStyle: 'short' }) + (!P.kalender && dagar > 60 ? '. Diagrammet visar de senaste 60 dagarna.' : '.') : '';
     if ($('etPaf')) $('etPaf').hidden = true;             // som i programmet: Clockworks siffror ersätter påfyllningslistans etiketter
   } catch (e) { kortEl.hidden = true; }
