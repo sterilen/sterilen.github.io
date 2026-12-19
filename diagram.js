@@ -62,7 +62,7 @@ function staplar(el, varden, farg, enhet, ljusSista = true, val = {}) {
   }
   s += `<rect class="dg-yta" x="${v}" y="0" width="${W - v}" height="${H}" fill="transparent"/></svg>`;
   const sista = varden.length ? varden[varden.length - 1] : null;
-  const rad = varden.length ? `<div class="dg-rad">` +
+  const rad = varden.length ? `<div class="dg-rad"><span class="dg-valt" hidden></span>` +
     (medel ? `<span><i class="dg-medel" style="border-top-color:${mfarg}"></i>medel ${val.medel} ${_dgEsc(val.medelNamn || 'dagar')} <b>${_dgTal(medel.filter(x => x != null).pop() || 0)}</b></span>` : '') +
     (snitt > 0 && hela.length > 2 ? `<span>${medel ? '' : '<i class="dg-snitt"></i>'}snitt <b>${_dgTal(snitt)}</b></span>` : '') +
     (mx > 0 ? `<span>högst <b>${_dgTal(mx)}</b> <small>${_dgEsc(varden[imx][0])}</small></span>` : '') +
@@ -76,19 +76,36 @@ function staplar(el, varden, farg, enhet, ljusSista = true, val = {}) {
     if (i < 0 || i >= varden.length) { gom(); return; }
     if (aktiv) aktiv.classList.remove('dg-vald');
     aktiv = svg.querySelector(`path.stapel[data-i="${i}"]`); if (aktiv) aktiv.classList.add('dg-vald');
-    tips.innerHTML = `<small>${_dgEsc(varden[i][0])}</small><b>${_dgTal(+varden[i][1] || 0)}</b> ${_dgEsc(enhet || '')}` +
-      (medel && medel[i] != null ? `<small>medel ${_dgTal(medel[i])}</small>` : '');
-    tips.hidden = false;
-    const cx = (v + i * b + b / 2) / sk, rw = ram.clientWidth, tw = tips.offsetWidth;
-    tips.style.left = Math.max(0, Math.min(rw - tw, cx - tw / 2)) + 'px';
-    tips.style.top = Math.max(0, yv(+varden[i][1] || 0) / sk - tips.offsetHeight - 8) + 'px';
+    _dgVisa(el, tips, ram, ev, varden[i][0], _dgTal(+varden[i][1] || 0), enhet, medel && medel[i] != null ? 'medel ' + _dgTal(medel[i]) : '',
+      (v + i * b + b / 2) / sk, yv(+varden[i][1] || 0) / sk);
   };
-  const gom = () => { tips.hidden = true; if (aktiv) aktiv.classList.remove('dg-vald'); aktiv = null; };
+  const gom = () => { tips.hidden = true; if (aktiv) aktiv.classList.remove('dg-vald'); aktiv = null; _dgValtBort(el); };
   svg.addEventListener('pointermove', visa);
   svg.addEventListener('pointerdown', visa);
   svg.addEventListener('pointerleave', ev => { if (ev.pointerType === 'mouse') gom(); });
   if (typeof exportRegistrera === 'function') exportRegistrera(el, varden, ['', enhet || 'Antal']);
 }
+
+// Det valda värdet: med mus en liten ljus ruta vid stapeln; vid tryck (telefon) i raden överst i stället, så att inget skymmer diagrammet.
+function _dgVisa(el, tips, ram, ev, etikett, tal, enhet, extra, cx, cy) {
+  const txt = `<small>${_dgEsc(etikett)}</small> <b>${tal}</b> ${_dgEsc(enhet || '')}${extra ? ` <small>· ${_dgEsc(extra)}</small>` : ''}`;
+  if (ev.pointerType && ev.pointerType !== 'mouse') {
+    tips.hidden = true;
+    const p = el.querySelector('.dg-valt'); if (p) { p.innerHTML = txt; p.hidden = false; }
+    el.classList.add('dg-harval');
+    return;
+  }
+  tips.innerHTML = txt; tips.hidden = false;
+  const rw = ram.clientWidth, tw = tips.offsetWidth;
+  tips.style.left = Math.max(0, Math.min(rw - tw, cx - tw / 2)) + 'px';
+  tips.style.top = Math.max(0, cy - tips.offsetHeight - 8) + 'px';
+}
+document.addEventListener('pointerdown', e => document.querySelectorAll('.dg-harval').forEach(el => {   // tryck utanför: tillbaka till raden
+  if (el.contains(e.target)) return;
+  _dgValtBort(el); el.querySelectorAll('.dg-vald').forEach(x => x.classList.remove('dg-vald'));
+  el.querySelectorAll('.dg-lod').forEach(l => l.setAttribute('visibility', 'hidden'));
+}));
+function _dgValtBort(el) { const p = el.querySelector('.dg-valt'); if (p) p.hidden = true; el.classList.remove('dg-harval'); }
 
 // Mjuk kurva genom punkter (monoton, så att den aldrig slår över eller under punkterna).
 function _dgMjuk(p) {
@@ -134,12 +151,12 @@ function ytdiagram(el, varden, farg, enhet, ljusSista = true) {
   });
   s += `</svg>`;
   const sista = varden[n - 1];
-  el.innerHTML = `<div class="dg-rad">` + (snitt > 0 && hela.length > 1 ? `<span>snitt <b>${_dgTal(snitt)}</b></span>` : '') +
+  el.innerHTML = `<div class="dg-rad"><span class="dg-valt" hidden></span>` + (snitt > 0 && hela.length > 1 ? `<span>snitt <b>${_dgTal(snitt)}</b></span>` : '') +
     (mx > 0 ? `<span>högst <b>${_dgTal(mx)}</b> <small>${_dgEsc(varden[imx][0])}</small></span>` : '') +
     (ljusSista ? `<span>pågår <b>${_dgTal(+sista[1] || 0)}</b> <small>${_dgEsc(sista[0])}</small></span>` : '') + `</div>` +
     `<div class="dg-ram">${s}<div class="dg-tips" hidden></div></div>`;
   const svg = el.querySelector('svg'), tips = el.querySelector('.dg-tips'), ram = el.querySelector('.dg-ram'), lod = svg.querySelector('.dg-lod');
-  const gom = () => { tips.hidden = true; lod.setAttribute('visibility', 'hidden'); svg.querySelectorAll('.dg-punkt.dg-vald').forEach(c => c.classList.remove('dg-vald')); };
+  const gom = () => { tips.hidden = true; _dgValtBort(el); lod.setAttribute('visibility', 'hidden'); svg.querySelectorAll('.dg-punkt.dg-vald').forEach(c => c.classList.remove('dg-vald')); };
   const visa = ev => {
     const rr = svg.getBoundingClientRect(), sk = W / rr.width, x = (ev.clientX - rr.left) * sk;
     const i = n > 1 ? Math.round((x - v - kant) / b) : 0;
@@ -147,11 +164,7 @@ function ytdiagram(el, varden, farg, enhet, ljusSista = true) {
     svg.querySelectorAll('.dg-punkt.dg-vald').forEach(c => c.classList.remove('dg-vald'));
     const c = svg.querySelector(`.dg-punkt[data-i="${i}"]`); if (c) c.classList.add('dg-vald');
     lod.setAttribute('x1', xv(i)); lod.setAttribute('x2', xv(i)); lod.setAttribute('visibility', 'visible');
-    tips.innerHTML = `<small>${_dgEsc(varden[i][0])}</small><b>${_dgTal(tal[i])}</b> ${_dgEsc(enhet || '')}`;
-    tips.hidden = false;
-    const cx = xv(i) / sk, rw = ram.clientWidth, tw = tips.offsetWidth;
-    tips.style.left = Math.max(0, Math.min(rw - tw, cx - tw / 2)) + 'px';
-    tips.style.top = Math.max(0, yv(tal[i]) / sk - tips.offsetHeight - 12) + 'px';
+    _dgVisa(el, tips, ram, ev, varden[i][0], _dgTal(tal[i]), enhet, '', xv(i) / sk, yv(tal[i]) / sk - 4);
   };
   svg.addEventListener('pointermove', visa); svg.addEventListener('pointerdown', visa);
   svg.addEventListener('pointerleave', ev => { if (ev.pointerType === 'mouse') gom(); });
