@@ -77,6 +77,7 @@ rect.stapel:hover, path.stapel.dg-vald { filter: brightness(1.15) saturate(1.2);
 @media (hover: hover) { .dg:hover path.stapel:not(.dg-vald) { opacity: .55; } }
 .dg-harval path.stapel:not(.dg-vald) { opacity: .55; }
 .dg-ram { position: relative; }
+.dg { touch-action: pan-y; -webkit-user-select: none; user-select: none; }   /* sveper man i sidled följer värdet med; upp och ner rullar sidan som vanligt */
 .dg-rad { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 12px; color: var(--dim); margin: 0 0 6px; }
 .dg-rad b { color: var(--text); font-size: 14px; } .dg-rad small { font-size: 11px; }
 .dg-medel { display: inline-block; width: 16px; border-top: 2.5px solid var(--varn); border-radius: 2px; vertical-align: middle; margin-right: 5px; }
