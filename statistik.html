@@ -58,6 +58,8 @@
 .insikt .i b { display: block; font-size: 18px; margin: 4px 0 2px; }
 .insikt .i span { color: var(--dim); font-size: 13px; }
 .status { margin: 0 2px 12px; min-height: 20px; }
+/* Två vyer på samma sida (Pelle 2026-12-20): statistik.html = bara Lagersök (sökningar, kameran, drift), #etiketter = etiketter och påfyllning */
+body.et .vy-sok, body:not(.et) .vy-et { display: none !important; }
 .status.fel { font-weight: 600; }
 .lager { position: fixed; inset: 0; background: rgba(15,23,42,.6); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 10; }
 .lager[hidden] { display: none; }
@@ -92,22 +94,22 @@
   </div>
   <div id="status" class="status"></div>
   <div id="innehall" hidden>
-    <div class="rad k4" id="toppkort"></div>
-    <div class="rad k3">
+    <div class="rad k4 vy-sok" id="toppkort"></div>
+    <div class="rad k3 vy-sok">
       <div class="kort"><h2>Sökningar <span class="perEnhet">per dag</span></h2><div id="gDag"></div></div>
       <div class="kort"><h2>Fördelning över dygnet</h2><div id="gTim"></div></div>
       <div class="kort"><h2>Veckodag</h2><div id="gVdag"></div></div>
     </div>
-    <div class="kort sektion" style="margin-bottom:14px"><h2>🩺 Driftstatus</h2>
+    <div class="kort sektion vy-sok" style="margin-bottom:14px"><h2>🩺 Driftstatus</h2>
       <div class="rad k4" id="driftKort" style="margin-bottom:10px"></div>
       <div id="driftBild"></div>
       <div class="under" id="driftText"></div>
     </div>
-    <div class="kort" style="margin-bottom:14px"><h2>Nyttig insikt</h2><div class="insikt" id="insikt"></div></div>
-    <div class="kort sektion" style="margin-bottom:14px"><h2>🏷️ Etiketter och följesedlar</h2>
+    <div class="kort vy-sok" style="margin-bottom:14px"><h2>Nyttig insikt</h2><div class="insikt" id="insikt"></div></div>
+    <div class="kort sektion vy-et" style="margin-bottom:14px"><h2>🏷️ Etiketter och följesedlar</h2>
       <div id="etStatus" class="tom"></div>
       <div id="etInnehall" hidden>
-        <div class="rad k4" id="etKort" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr))"></div>
+        <div class="rad k4" id="etKort" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr))"></div>
         <div id="etPaf" hidden style="margin-bottom:14px"><div class="dim" style="font-size:13px;font-weight:700;margin-bottom:6px">Artiklar från påfyllningslistan <span class="perEnhet">per dag</span></div><div id="etPafDag"></div><div class="under" id="etPafText"></div></div>
         <div class="rad k3" style="margin:0">
           <div><div class="dim" style="font-size:13px;font-weight:700;margin-bottom:6px">Etiketter <span class="perEnhet">per dag</span></div><div id="etDag"></div></div>
@@ -117,25 +119,25 @@
         </div>
       </div>
     </div>
-    <div class="kort sektion" style="margin-bottom:14px" id="pafKort" hidden><h2>🔄 Påfyllning enligt Clockwork</h2>
+    <div class="kort sektion vy-et" style="margin-bottom:14px" id="pafKort" hidden><h2>🔄 Påfyllning enligt Clockwork</h2>
       <div style="font-weight:700;margin-bottom:4px" id="pafText"></div>
       <div class="under" style="margin:0 0 10px">Från lagersaldots historik (plusposten på förrådsplatsen). Läses vid programmets databasuppdatering på morgonen, så i dag syns först i morgon. Samma siffror som under STATISTIK i Lagersök Admin.</div>
       <div class="dim" style="font-size:13px;font-weight:700;margin-bottom:6px">Påfyllda artiklar <span class="perEnhet">per dag</span></div><div id="pafDag"></div>
       <div class="under" id="pafUppd"></div>
     </div>
-    <div class="rad k3" id="enheter"></div>
-    <div class="kort" style="margin-bottom:14px"><h2>📷 Kameran</h2><div class="flode" id="kamera"></div><div class="under" id="kameraText"></div></div>
-    <div class="kort" style="margin-bottom:14px"><h2>🧠 Kameran har lärt sig</h2>
+    <div class="rad k3 vy-sok" id="enheter"></div>
+    <div class="kort vy-sok" style="margin-bottom:14px"><h2>📷 Kameran</h2><div class="flode" id="kamera"></div><div class="under" id="kameraText"></div></div>
+    <div class="kort vy-sok" style="margin-bottom:14px"><h2>🧠 Kameran har lärt sig</h2>
       <div class="under" style="margin-top:0">När någon väljer ett föreslaget nummer, eller själv söker på rätt nummer efter att kameran inte hittade något, sparas vad kameran läste och vilket nummer som valdes.
         En koppling används som förslag för alla först när den gjorts minst 3 gånger, på minst två telefoner eller två dagar, och när samma nummer valts i minst 3 av 4 fall. Kameran väljer aldrig själv. Ta bort det som är fel.</div>
       <div id="lart" style="margin-top:10px"></div></div>
-    <div class="kort" style="margin-bottom:14px"><h2>🔍 Så söker man</h2><div class="rad k2" style="margin:0"><div><div class="dim" style="font-size:13px;font-weight:700;margin-bottom:6px">Sökt som</div><div id="sokt"></div></div><div><div class="dim" style="font-size:13px;font-weight:700;margin-bottom:6px">Söklängd</div><div id="langd"></div></div></div></div>
-    <div class="rad k2">
+    <div class="kort vy-sok" style="margin-bottom:14px"><h2>🔍 Så söker man</h2><div class="rad k2" style="margin:0"><div><div class="dim" style="font-size:13px;font-weight:700;margin-bottom:6px">Sökt som</div><div id="sokt"></div></div><div><div class="dim" style="font-size:13px;font-weight:700;margin-bottom:6px">Söklängd</div><div id="langd"></div></div></div></div>
+    <div class="rad k2 vy-sok">
       <div class="kort rod"><h2>Utan träff – rätta eller lägg till i databasen</h2><div id="utan"></div></div>
       <div class="kort"><h2>Mest sökta</h2><div id="mest"></div></div>
     </div>
   </div>
-  <div class="fot">Visar bara söktext, tid och enhet. Ingen information om vem som sökte sparas.</div>
+  <div class="fot vy-sok">Visar bara söktext, tid och enhet. Ingen information om vem som sökte sparas.</div>
 </div>
 
 <div class="lager" id="lager" hidden>
@@ -610,6 +612,15 @@ async function hamtaDrift() {
 }
 
 let pagar = false;
+// Vyn: statistik.html = Lagersök (sökningar), statistik.html#etiketter = etiketter, följesedlar och påfyllning (Lagersök Admin)
+const ET = location.hash === '#etiketter';
+document.body.classList.toggle('et', ET);
+if (ET) {
+  document.title = 'Etiketter och påfyllning';
+  document.querySelector('h1').textContent = 'Etiketter och påfyllning';
+}
+window.addEventListener('hashchange', () => location.reload());
+
 async function hamta() {
   const nyckel = las('statnyckel') || STAT_NYCKEL;
   if (!nyckel) { visaNyckel(''); return; }
@@ -617,6 +628,16 @@ async function hamta() {
   const P = periodNu();
   const dagar = Math.ceil((Date.now() - (P.jfrFran != null ? P.jfrFran : P.fran)) / DAG_MS) + 1;     // även jämförelseperioden
   $('hamta').disabled = true; $('status').className = 'status'; $('status').textContent = 'Hämtar…';
+  if (ET) {                       // bara etiketterna och påfyllningen (inga sökningar)
+    try {
+      $('innehall').hidden = false;
+      await Promise.all([hamtaEtiketter(P), hamtaPafyllning(P)]);
+      const nu = new Date();
+      $('status').textContent = '';
+      $('stamp').textContent = 'Läget ' + nu.toLocaleDateString('sv-SE') + ' kl ' + nu.toLocaleTimeString('sv-SE', { hour: '2-digit', minute: '2-digit' }) + ' · tryck på Uppdatera för att hämta på nytt';
+    } finally { pagar = false; $('hamta').disabled = false; }
+    return;
+  }
   try {
     // Sida för sida (högst 3000 sökningar per sida) så att långa perioder inte kapas
     const data = { events: [] };
@@ -637,8 +658,6 @@ async function hamta() {
     tjanster.stat = true; ritaTjanster();
     await hamtaDbNu();
     rita(data, P);
-    hamtaEtiketter(P);
-    hamtaPafyllning(P);
     kollaBildtjanst();
     hamtaDrift();
     hamtaLart(nyckel);

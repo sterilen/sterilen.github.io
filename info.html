@@ -43,7 +43,8 @@ a.ruta.rod { border-top-color:var(--rod); } a.ruta.gron { border-top-color:var(-
 
   <h2 class="avsnitt">Sidor</h2>
   <div class="sidor">
-    <a class="ruta" id="s_stat" href="statistik.html"><div class="ik">📊</div><h2>Statistik</h2><p>Sökningar i Lagersök, etiketter och följesedlar, påfyllning och driftstatus.</p><div class="info"></div></a>
+    <a class="ruta" id="s_stat" href="statistik.html"><div class="ik">📊</div><h2>Statistik</h2><p>Sökningar i Lagersök, kameran och driftstatus.</p><div class="info"></div></a>
+    <a class="ruta" id="s_etik" href="statistik.html#etiketter"><div class="ik">🏷️</div><h2>Etiketter och påfyllning</h2><p>Utskrivna etiketter och följesedlar per dag, leverantör och sätt, och påfyllning enligt Clockwork.</p><div class="info"></div></a>
     <a class="ruta rod" id="s_bev" href="leveransbevakning.html"><div class="ik">⏰</div><h2>Leveransbevakning</h2><p>Beställningar där förväntat datum har passerat och något saknas.</p><div class="info"></div></a>
     <a class="ruta" id="s_lev" href="leverantorer.html"><div class="ik">🚚</div><h2>Leverantörer</h2><p>Leveranstider och förseningar per leverantör.</p><div class="info"></div></a>
     <a class="ruta varn" id="s_rest" href="restorder.html"><div class="ik">📋</div><h2>Restorder</h2><p>Restade artiklar: vad, sedan när och på vilken order.</p><div class="info"></div></a>
@@ -69,7 +70,7 @@ a.ruta.rod { border-top-color:var(--rod); } a.ruta.gron { border-top-color:var(-
 <script src="admin.js?v=20261220a"></script>
 <script>
 testRad();
-for (const [id, s] of [['s_logg', 'logg.html'], ['s_status', 'status.html'], ['s_bev', 'leveransbevakning.html'], ['s_lev', 'leverantorer.html'], ['s_rest', 'restorder.html'], ['s_pci', 'pci.html'], ['s_vac', 'vac.html#3542'], ['s_uro', 'vac.html#39024'], ['s_gr', 'genomrackning.html'], ['s_cw', 'clockwork.html'], ['s_dat', 'datorer.html'], ['s_bild', 'bildbehov.html'], ['s_mejl', 'mejl.html'], ['s_gd', 'gd.html'], ['s_ar', 'arsoversikt.html'], ['s_vol', 'arbetsvolym.html']]) document.getElementById(id).href = lank(s);
+for (const [id, s] of [['s_logg', 'logg.html'], ['s_status', 'status.html'], ['s_bev', 'leveransbevakning.html'], ['s_lev', 'leverantorer.html'], ['s_rest', 'restorder.html'], ['s_pci', 'pci.html'], ['s_vac', 'vac.html#3542'], ['s_uro', 'vac.html#39024'], ['s_gr', 'genomrackning.html'], ['s_cw', 'clockwork.html'], ['s_dat', 'datorer.html'], ['s_bild', 'bildbehov.html'], ['s_mejl', 'mejl.html'], ['s_etik', 'statistik.html#etiketter'], ['s_gd', 'gd.html'], ['s_ar', 'arsoversikt.html'], ['s_vol', 'arbetsvolym.html']]) document.getElementById(id).href = lank(s);
 const $ = id => document.getElementById(id);
 function info(id, html) { document.querySelector('#' + id + ' .info').innerHTML = html; }
 // Minidiagram under texten i en ruta (2026-12-19): trenden i en blick.
@@ -151,6 +152,7 @@ async function las() {
 
   // ---- sidorna
   info('s_stat', 'Hämtas direkt från statistiktjänsten');
+  info('s_etik', 'Hämtas direkt från statistiktjänsten');
   info('s_bev', bev ? t('leveransbevakning.json') + ' · <b>' + bev.forsenade.length + '</b> försenade' : t('leveransbevakning.json'));
   info('s_rest', rest ? t('restorder.json') + ' · <b>' + rest.rader.length + '</b> restade artiklar' : t('restorder.json'));
   info('s_lev', lev ? t('leverantorer.json') + ' · <b>' + lev.leverantorer.filter(l => l.n >= lev.min_order).length + '</b> leverantörer med leveranstid' : t('leverantorer.json'));
