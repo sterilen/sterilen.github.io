@@ -32,6 +32,7 @@ details summary { cursor:pointer; color:var(--bla); font-size:13px; }
   .lista.vm td:nth-child(3)::before { content:'Beställning'; } .lista.vm td:nth-child(4)::before { content:'Ankomstregistrerad'; }
   .lista.vm td:nth-child(4) { text-align:right; }
   ul.saknas { padding-left:18px; margin:6px 0 0; } ul.saknas li { overflow-wrap:anywhere; }
+  ul.saknas.rest { color:var(--text); margin:4px 0 6px; } ul.saknas.rest li::marker { content:'⏳ '; }
 }
 </style>
 </head>
@@ -59,6 +60,15 @@ let D = null;
 function rita() {
   if (!D) return;
   const q = document.getElementById('sok').value.trim().toLowerCase(), vecka = document.getElementById('vecka').checked;
+  // Vilka artiklar leverantören restnoterat (Pelle 2026-12-20). restartiklar kommer från programmet; äldre underlag gav
+  // beskedet på alla rader när rapporten hade en rad, så då litar vi bara på radernas besked om de inte är alla.
+  const restRader = b => {
+    if (b.restartiklar && b.restartiklar.length) return b.restartiklar;
+    const m = (b.saknas || []).filter(s => s.besked);
+    return m.length && m.length < (b.saknas || []).length ? m.map(s => ({ artnr: s.artnr, namn: s.namn, antal: s.saknas })) : [];
+  };
+  const restLista = b => { const r = restRader(b); return r.length ? `<ul class="saknas rest">${r.map(x => `<li><b>${esc(x.artnr || x.levartnr || '')}</b> ${esc(x.namn || '')}${x.antal != null && x.antal !== '' ? ' – ' + esc(x.antal) + ' st' : ''}</li>`).join('')}</ul>` : ''; };
+  const arRest = (b, s) => !!s.besked && (b.restartiklar ? true : restRader(b).some(x => x.artnr === s.artnr));
   const r = D.forsenade.filter(b => (!vecka || b.dagar >= 7) && (!q || (b.so + ' ' + b.lev + ' ' + b.status + ' ' + b.lagernamn + ' ' + b.saknas.map(s => s.artnr + ' ' + s.namn).join(' ')).toLowerCase().includes(q)));
   const ut = [];
   for (const lid of D.lager) {
@@ -71,7 +81,7 @@ function rita() {
         <td class="dat">${esc(b['beställd'])}</td><td class="dat">${esc(b.forvantat)}</td>
         <td><span class="pill ${b.dagar >= 7 ? 'rod' : 'varn'}">${b.dagar} dag${b.dagar === 1 ? '' : 'ar'}</span>${b.brukar ? `<div class="dim" style="font-size:12px;margin-top:3px">Leverantören ${esc(b.brukar)} dagar</div>` : ''}</td>
         <td>${esc(b.status)}</td>
-        <td><details><summary>${b.saknas.length} ${b.saknas.length === 1 ? 'artikel' : 'artiklar'} saknas</summary><ul class="saknas">${b.saknas.map(s => `<li><b>${esc(s.artnr)}</b> ${esc(s.namn)} – ${s.saknas} av ${s.antal} ${esc(s.enhet)}${s.besked ? ` <span style="color:#6d28d9">⏳ ${esc(s.besked)}</span>` : ''}</li>`).join('')}</ul></details>${b.kommentar ? `<div class="kom">💬 ${esc(b.kommentar)}</div>` : ''}${b.besked ? `<div class="kom" style="color:#6d28d9">⏳ Leverantörens restnotering: ${esc(b.besked)}</div>` : ''}${b.varumottagning ? `<div class="kom" style="color:#1d4ed8">📦 Ett kolli från leverantören ligger i varumottagningen sedan ${esc(b.varumottagning)}</div>` : ''}</td></tr>`).join('') + '</table></div></div>');
+        <td><details><summary>${b.saknas.length} ${b.saknas.length === 1 ? 'artikel' : 'artiklar'} saknas</summary><ul class="saknas">${b.saknas.map(s => `<li><b>${esc(s.artnr)}</b> ${esc(s.namn)} – ${s.saknas} av ${s.antal} ${esc(s.enhet)}${s.besked && arRest(b, s) ? ` <span style="color:#6d28d9">⏳ ${esc(s.besked)}</span>` : ''}</li>`).join('')}</ul></details>${b.kommentar ? `<div class="kom">💬 ${esc(b.kommentar)}</div>` : ''}${b.besked ? `<div class="kom" style="color:#6d28d9">⏳ Leverantörens restnotering: ${esc(b.besked)}${restLista(b)}</div>` : ''}${b.varumottagning ? `<div class="kom" style="color:#1d4ed8">📦 Ett kolli från leverantören ligger i varumottagningen sedan ${esc(b.varumottagning)}</div>` : ''}</td></tr>`).join('') + '</table></div></div>');
   }
   const rn = D.restnoterade || [];
   if (rn.length) ut.push(`<div class="kort"><h2>⏳ Restnoterat hos leverantören, inte försenat än <span class="pill varn">${rn.length}</span></h2>
@@ -80,7 +90,7 @@ function rita() {
     <colgroup><col style="width:12%"><col style="width:8%"><col style="width:20%"><col style="width:10%"><col style="width:10%"><col style="width:40%"></colgroup>
     <tr><th>Order</th><th>Lager</th><th>Leverantör</th><th>Beställd</th><th>Förväntat</th><th>Leverantörens besked</th></tr>` +
     rn.map(b => `<tr><td><a href="${esc(D.order_url.replace('{so}', encodeURIComponent(b.so)))}" target="_blank" rel="noopener"><b>${esc(b.so)}</b></a></td><td>${esc(b.lager)}</td><td>${esc(b.lev)}</td>
-      <td class="dat">${esc(b['beställd'])}</td><td class="dat">${esc(b.forvantat)}</td><td style="color:#6d28d9">${esc(b.besked)}${b.saknas && b.saknas.length ? `<details><summary>${b.saknas.length} ${b.saknas.length === 1 ? 'artikel' : 'artiklar'}</summary><ul class="saknas">${b.saknas.map(s => `<li><b>${esc(s.artnr)}</b> ${esc(s.namn)} – ${s.saknas} av ${s.antal} ${esc(s.enhet)}${s.besked ? ` · ${esc(s.besked)}` : ''}</li>`).join('')}</ul></details>` : ''}</td></tr>`).join('') + '</table></div></div>');
+      <td class="dat">${esc(b['beställd'])}</td><td class="dat">${esc(b.forvantat)}</td><td style="color:#6d28d9">${esc(b.besked)}${restLista(b)}${b.saknas && b.saknas.length ? `<details><summary>Hela beställningen: ${b.saknas.length} ${b.saknas.length === 1 ? 'artikel' : 'artiklar'} inte mottagna</summary><ul class="saknas">${b.saknas.map(s => `<li><b>${esc(s.artnr)}</b> ${esc(s.namn)} – ${s.saknas} av ${s.antal} ${esc(s.enhet)}${s.besked && arRest(b, s) ? ` · ⏳ restnoterad` : ''}</li>`).join('')}</ul></details>` : ''}</td></tr>`).join('') + '</table></div></div>');
   if (!ut.length) ut.push('<div class="kort gron"><div class="tom">Inga försenade beställningar.</div></div>');
   const vm = D.varumottagning || [];
   if (!vm.length && D.varumottagning) ut.unshift(`<div class="kort"><h2>📦 I varumottagningen just nu <span class="pill">0</span></h2><div class="tom">Inga kollin till ${esc(D.lager[0])} väntar i varumottagningen (enligt Clockwork, ${esc((D.varumottagning_hamtad || '').replace('T', ' ').slice(0, 16))}).</div></div>`);
