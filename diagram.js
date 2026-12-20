@@ -42,7 +42,12 @@ function staplar(el, varden, farg, enhet, ljusSista = true, val = {}) {
   const hela = ljusSista && tal.length > 1 ? tal.slice(0, -1) : tal;             // pågående dag/vecka räknas inte in i snittet
   const snitt = hela.length ? hela.reduce((a, x) => a + x, 0) / hela.length : 0;
   const imx = tal.indexOf(mx);
-  let s = `<svg viewBox="0 0 ${W} ${H + 24}" width="${W}" height="${H + 24}" role="img" aria-label="${_dgEsc(_dgEtikett(el, varden, enhet, mx, imx, snitt))}" class="dg" style="display:block;max-width:100%;overflow:visible">` +
+  // Långa etiketter (t.ex. specialiteter på gd.html) som inte får plats bredvid varandra lutas i stället för att tryckas ihop (Pelle 2026-12-21)
+  const kort = t => { t = String(t ?? ''); return t.length > 14 ? t.slice(0, 13) + '…' : t; };
+  const etBredd = Math.max(0, ...varden.map(x => kort(x[0]).length)) * 6.3;
+  const luta = Math.max(1, Math.ceil(34 / b)) === 1 && etBredd > b - 6;
+  const NED = luta ? Math.ceil(etBredd * Math.sin(40 * Math.PI / 180)) + 16 : 24;
+  let s = `<svg viewBox="0 0 ${W} ${H + NED}" width="${W}" height="${H + NED}" role="img" aria-label="${_dgEsc(_dgEtikett(el, varden, enhet, mx, imx, snitt))}" class="dg" style="display:block;max-width:100%;overflow:visible">` +
     `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${farg}"/><stop offset="1" stop-color="${farg}" stop-opacity=".72"/></linearGradient></defs>`;
   for (let y = 0; y <= topp + 1e-9; y += steg) {
     const yy = yv(y);
@@ -55,7 +60,8 @@ function staplar(el, varden, farg, enhet, ljusSista = true, val = {}) {
     const d = h > 0 ? `M${x},${H}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${H}Z` : '';
     if (d) s += `<path class="stapel" data-i="${i}" d="${d}" fill="url(#${id})" opacity="${ljusSista && i === n - 1 ? .5 : 1}" style="animation-delay:${Math.min(i * 12, 400)}ms"/>`;
     if (i === imx && t > 0 && b >= 14) s += `<text x="${x + w / 2}" y="${y - 4}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--text)">${_dgTal(t)}</text>`;
-    if ((n - 1 - i) % varannan === 0) s += `<text x="${x + w / 2}" y="${H + 16}" text-anchor="middle" font-size="11" fill="var(--dim)">${_dgEsc(et)}</text>`;
+    if (luta) s += `<text x="${x + w / 2 + 4}" y="${H + 14}" text-anchor="end" font-size="11" fill="var(--dim)" transform="rotate(-40 ${x + w / 2 + 4} ${H + 14})">${_dgEsc(kort(et))}</text>`;
+    else if ((n - 1 - i) % varannan === 0) s += `<text x="${x + w / 2}" y="${H + 16}" text-anchor="middle" font-size="11" fill="var(--dim)">${_dgEsc(et)}</text>`;
   });
   let medel = null;
   const mfarg = val.medelFarg || (/varn|d97706|orange/i.test(farg) ? 'var(--text)' : 'var(--varn)');   // linjen syns mot staplarna
