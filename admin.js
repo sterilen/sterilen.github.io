@@ -182,6 +182,40 @@ function isoVecka(d) {
   const dag = d.getUTCDay() || 7; d.setUTCDate(d.getUTCDate() + 4 - dag);
   const ar = d.getUTCFullYear(); return [ar, Math.ceil(((d - Date.UTC(ar, 0, 1)) / 864e5 + 1) / 7)];
 }
+// Mejlfunktionens läge (mejl.html och rutan på info.html; Pelle 2026-12-20): { hamt, vecka, samlat }, var och en { f: 'gron'|'gul'|'rod'|'gra', t }.
+// Hämtningen ur Gmail ska gå en gång i timmen vardagar 04.40–18.40 (GitHub hoppar över en del; programmet startar den efter 3 timmar).
+// Grön om den senaste lyckade hämtningen är högst 3,5 timmar efter den senaste tiden en körning borde ha gått, gul upp till 6, annars röd.
+function mejlVecka(d) { const [y, w] = isoVecka(d); return y + '-V' + String(w).padStart(2, '0'); }
+function mejlLage(m, nu = new Date()) {
+  const gra = t => ({ f: 'gra', t });
+  if (!m) return { hamt: gra('Underlaget är inte uppladdat än'), vecka: gra('Underlaget är inte uppladdat än'), samlat: gra('Inte uppladdat än') };
+  const h = m.hamtning || {}, ok = h.senast_ok ? new Date(h.senast_ok) : null;
+  let bor = null;                                         // senaste tidpunkten en körning borde ha gått
+  for (let i = 0, d = new Date(nu); i < 9 && !bor; i++, d = new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1, 23, 59)) {
+    const v = d.getDay(), start = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 4, 40), slut = new Date(d.getFullYear(), d.getMonth(), d.getDate(), 18, 40);
+    if (v > 0 && v < 6 && d >= start) bor = d < slut ? d : slut;
+  }
+  const efter = ok && bor ? (bor - ok) / 36e5 : Infinity;
+  let hamt;
+  if (h.fel) hamt = { f: 'rod', t: 'Senaste körningen misslyckades (' + h.fel + ')' + (ok ? ', senast lyckad ' + sedan(h.senast_ok) : '') };
+  else if (!ok) hamt = { f: 'rod', t: 'Ingen lyckad hämtning sparad' };
+  else if (efter <= 3.5) hamt = { f: 'gron', t: 'Fungerar · senast hämtat ' + sedan(h.senast_ok) };
+  else if (efter <= 6) hamt = { f: 'gul', t: 'Ingen hämtning på ' + Math.floor((nu - ok) / 36e5) + ' timmar (GitHub har hoppat över körningar)' };
+  else hamt = { f: 'rod', t: 'Ingen hämtning sedan ' + sedan(h.senast_ok) + ' – följesedlarna kommer inte in' };
+  const b = m.bev || {}, s = b.senast || {}, vk = mejlVecka(nu);
+  let vecka;
+  if (!b.aktiv) vecka = gra('Avstängt i programmet');
+  else if (s.vecka === vk) {
+    const alder = s.tid ? (nu - new Date(s.tid)) / 36e5 : 99;
+    if (s.status === 'skickad') vecka = { f: 'gron', t: 'Veckans mejl skickat ' + sedan(s.tid) + (s.antal != null ? ' (' + s.antal + ' försenade)' : '') };
+    else if (s.status === 'inget') vecka = { f: 'gron', t: 'Inget försenat i veckan, inget mejl behövdes' };
+    else if (s.status === 'misslyckad') vecka = { f: 'rod', t: 'Veckans mejl misslyckades' + (s.fel ? ': ' + s.fel : '') };
+    else vecka = alder < 2 ? { f: 'gul', t: 'Veckans mejl skickas just nu' } : { f: 'rod', t: 'Veckans mejl lämnades till GitHub men har inte skickats' };
+  } else if (nu.getDay() === 1 && nu.getHours() < 10) vecka = { f: 'gul', t: 'Väntar på veckans utskick (måndag morgon)' };
+  else vecka = { f: 'rod', t: 'Veckans mejl har inte skickats' };
+  const ordn = ['gra', 'gron', 'gul', 'rod'];         // det sämsta av de två
+  return { hamt, vecka, samlat: ordn.indexOf(hamt.f) >= ordn.indexOf(vecka.f) ? hamt : vecka };
+}
 // Enkelt stapeldiagram i SVG. varden: [[etikett, tal], ...]
 // Diagrammet ritas i rutans verkliga bredd (inte uppskalat), så att text och staplar behåller sin storlek på stora skärmar.
 // Ritas om när fönstrets bredd ändras. Pelle 2026-12-18: 'lite stort och klumpigt'.

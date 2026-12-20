@@ -19,6 +19,8 @@ a.ruta { display:block; text-decoration:none; color:var(--text); background:var(
 a.ruta:hover { transform:translateY(-2px); box-shadow:0 6px 18px rgba(15,23,42,.10); }
 a.ruta .ik { font-size:24px; } a.ruta h2 { font-size:16px; margin:6px 0 4px; } a.ruta p { margin:0; color:var(--dim); font-size:14px; line-height:1.4; }
 a.ruta .info { margin-top:8px; font-size:13px; color:var(--dim); min-height:18px; } a.ruta .info b { color:var(--text); }
+.mp { display:inline-block; width:11px; height:11px; border-radius:50%; margin-right:7px; vertical-align:1px; background:var(--dim); }
+.mp.gron { background:var(--gron); } .mp.gul { background:#ca8a04; } .mp.rod { background:var(--rod); }
 a.ruta.rod { border-top-color:var(--rod); } a.ruta.gron { border-top-color:var(--gron); } a.ruta.varn { border-top-color:var(--varn); } a.ruta.lila { border-top-color:var(--lila); }
 </style>
 </head>
@@ -51,6 +53,7 @@ a.ruta.rod { border-top-color:var(--rod); } a.ruta.gron { border-top-color:var(-
     <a class="ruta gron" id="s_gr" href="genomrackning.html"><div class="ik">🗄️</div><h2>Genomräckningsskåpen</h2><p>Vilka vardagar salarna 201–212 och 401–412, gynop, sterilförråden, pre/post-op, IVA och renförråden har lästs av.</p><div class="info"></div></a>
     <a class="ruta" id="s_gd" href="gd.html"><div class="ik">🧑‍⚕️</div><h2>Grunddukningar</h2><p>Plockade grunddukningar (GD) per dag, vecka, månad och år och per specialitet.</p><div class="info"></div></a>
     <a class="ruta" id="s_cw" href="clockwork.html"><div class="ik">🔌</div><h2>Clockwork</h2><p>Frågor, svarstider, fel och hämtningar mot Clockwork.</p><div class="info"></div></a>
+    <a class="ruta" id="s_mejl" href="mejl.html"><div class="ik">✉️</div><h2><span class="mp" id="mp_mejl"></span>Mejl</h2><p>Följesedlar och restnoteringar ur Gmail och veckomejlet: fungerar det, och hur mycket kommer in.</p><div class="info"></div></a>
     <a class="ruta" id="s_bild" href="bildbehov.html"><div class="ik">📷</div><h2>Artiklar utan bild</h2><p>Artiklarna som saknar bild i Lagersök, de som fylls på och tas emot oftast först.</p><div class="info"></div></a>
     <a class="ruta" id="s_dat" href="datorer.html"><div class="ik">🖥️</div><h2>Datorer och byggen</h2><p>Vilket bygge varje dator kör och vilka gamla datorer som låser exe-filen i G:.</p><div class="info"></div></a>
     <a class="ruta gron" id="s_status" href="status.html"><div class="ik">🩺</div><h2>Status</h2><p>Databasen, avvikelser, ändringar och datorerna som kör programmet.</p><div class="info"></div></a>
@@ -63,10 +66,10 @@ a.ruta.rod { border-top-color:var(--rod); } a.ruta.gron { border-top-color:var(-
 </div>
 <script src="export.js?v=20261219e"></script>
 <script src="diagram.js?v=20261220b"></script>
-<script src="admin.js?v=20261219b"></script>
+<script src="admin.js?v=20261220a"></script>
 <script>
 testRad();
-for (const [id, s] of [['s_logg', 'logg.html'], ['s_status', 'status.html'], ['s_bev', 'leveransbevakning.html'], ['s_lev', 'leverantorer.html'], ['s_rest', 'restorder.html'], ['s_pci', 'pci.html'], ['s_vac', 'vac.html#3542'], ['s_uro', 'vac.html#39024'], ['s_gr', 'genomrackning.html'], ['s_cw', 'clockwork.html'], ['s_dat', 'datorer.html'], ['s_bild', 'bildbehov.html'], ['s_gd', 'gd.html'], ['s_ar', 'arsoversikt.html'], ['s_vol', 'arbetsvolym.html']]) document.getElementById(id).href = lank(s);
+for (const [id, s] of [['s_logg', 'logg.html'], ['s_status', 'status.html'], ['s_bev', 'leveransbevakning.html'], ['s_lev', 'leverantorer.html'], ['s_rest', 'restorder.html'], ['s_pci', 'pci.html'], ['s_vac', 'vac.html#3542'], ['s_uro', 'vac.html#39024'], ['s_gr', 'genomrackning.html'], ['s_cw', 'clockwork.html'], ['s_dat', 'datorer.html'], ['s_bild', 'bildbehov.html'], ['s_mejl', 'mejl.html'], ['s_gd', 'gd.html'], ['s_ar', 'arsoversikt.html'], ['s_vol', 'arbetsvolym.html']]) document.getElementById(id).href = lank(s);
 const $ = id => document.getElementById(id);
 function info(id, html) { document.querySelector('#' + id + ' .info').innerHTML = html; }
 // Minidiagram under texten i en ruta (2026-12-19): trenden i en blick.
@@ -172,6 +175,11 @@ async function las() {
     info('s_dat', t('datorer.json') + ' · <b>' + dat.datorer.length + '</b> datorer' + (gamla.length ? ', <b style="color:#a32d2d">' + gamla.length + '</b> med gammalt bygge' : ', inga gamla byggen') + (dat.vantar ? ' · <b style="color:#a32d2d">G: låst</b>, bygge ' + dat.vantar + ' väntar' : ''));
   } else info('s_dat', t('datorer.json'));
   info('s_bild', t('bildbehov.json'));
+  hamtaData('mejl.json').catch(() => null).then(m => {       // grön/gul/röd plupp: hämtningen ur Gmail och veckomejlet
+    const L = mejlLage(m);
+    $('mp_mejl').className = 'mp ' + L.samlat.f;
+    info('s_mejl', m ? (L.samlat.f === 'gron' ? esc(L.hamt.t) : '<b>' + esc(L.samlat.t) + '</b>') : t('mejl.json'));
+  });
   if (et) {   // etiketter per vecka, 12 veckor
     const m0 = new Date(); m0.setHours(12, 0, 0, 0); m0.setDate(m0.getDate() - ((m0.getDay() + 6) % 7));
     const v = Array.from({ length: 12 }, (_, i) => { const f = dagNyckel(new Date(m0 - (11 - i) * 7 * 864e5)), tt = dagNyckel(new Date(m0 - (11 - i) * 7 * 864e5 + 6 * 864e5)); return et.filter(r => r.datum >= f && r.datum <= tt).reduce((a, r) => a + r.n, 0); });

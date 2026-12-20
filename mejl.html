@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Lagersök Info – mejl</title>
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="admin.css?v=20261220c">
+<style>
+  .lage2 { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px; }
+  @media (max-width:700px) { .lage2 { grid-template-columns:1fr; } }
+  .lage2 .kort { margin:0; display:flex; gap:12px; align-items:flex-start; }
+  .mp { flex:none; width:16px; height:16px; border-radius:50%; margin-top:3px; background:var(--dim); box-shadow:0 0 0 4px color-mix(in srgb, var(--dim) 18%, transparent); }
+  .mp.gron { background:var(--gron); box-shadow:0 0 0 4px color-mix(in srgb, var(--gron) 20%, transparent); }
+  .mp.gul { background:#ca8a04; box-shadow:0 0 0 4px rgba(202,138,4,.2); }
+  .mp.rod { background:var(--rod); box-shadow:0 0 0 4px color-mix(in srgb, var(--rod) 20%, transparent); }
+  .lage2 h3 { margin:0 0 3px; font-size:15px; } .lage2 p { margin:0; font-size:14px; color:var(--dim); line-height:1.4; }
+  .tal { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin:4px 0 14px; }
+  @media (max-width:700px) { .tal { grid-template-columns:repeat(2,1fr); } }
+  .tal div { background:var(--bg); border-radius:10px; padding:10px 12px; } .tal b { display:block; font-size:22px; font-variant-numeric:tabular-nums; } .tal span { font-size:12px; color:var(--dim); }
+  .dt { width:100%; border-collapse:collapse; font-size:14px; }
+  .dt th { position:static !important; text-align:left; font-size:12px; color:var(--dim); font-weight:600; padding:6px 8px; }
+  .dt th.n, .dt td.n { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .dt td { padding:7px 8px; border-top:1px solid var(--kant); }
+  .ok { color:var(--gron); font-weight:600; } .fel { color:var(--rod); font-weight:600; } .dim { color:var(--dim); }
+  .forkl { font-size:13px; color:var(--dim); margin-top:10px; line-height:1.5; }
+  h2.del { font-size:16px; margin:0 0 8px; }
+  @media (max-width:520px) { .dt { font-size:13px; } .dt td, .dt th { padding:6px 4px; } .dolj-smal { display:none; } }
+</style>
+</head>
+<body>
+<div class="sida">
+  <div class="topp">
+    <div class="rubrik"><a class="tillbaka" href="info.html">← Alla sidor</a><h1>Mejl</h1><small id="stamp">Följesedlar och restnoteringar ur Gmail, och veckomejlet med leveransbevakningen</small></div>
+    <button id="uppd" type="button" class="sek">↻ Uppdatera</button>
+  </div>
+  <div class="status" id="status"></div>
+  <div class="lage2">
+    <div class="kort"><span class="mp" id="p_hamt"></span><div><h3>Hämtning ur Gmail</h3><p id="t_hamt">Hämtar…</p></div></div>
+    <div class="kort"><span class="mp" id="p_vecka"></span><div><h3>Veckomejlet</h3><p id="t_vecka">Hämtar…</p></div></div>
+  </div>
+  <div class="kort">
+    <h2 class="del">Hämtning ur Gmail, senaste 30 dagarna</h2>
+    <div class="tal" id="tal"></div>
+    <div id="d_fs"></div>
+    <div class="tabell" style="margin-top:12px"><table class="dt" id="t_kor"></table></div>
+    <div class="forkl">Power Automate skickar följesedlarna och restnoteringarna från funktionsbrevlådan till Lagersöks Gmail. GitHub hämtar dem en gång
+      i timmen på vardagar (ca 04.40–18.40), men hoppar ibland över körningar; programmet startar då hämtningen själv efter 3 timmar.
+      Bara tider och antal sparas här, inga adresser eller filer.</div>
+  </div>
+  <div class="kort">
+    <h2 class="del">Restnoteringsrapporter</h2>
+    <div class="tabell"><table class="dt" id="t_rest"></table></div>
+    <div class="forkl">Den senaste rapporten per leverantör används. Rapporter äldre än 10 dagar visas inte i beställningarna.</div>
+  </div>
+  <div class="kort">
+    <h2 class="del">Veckomejlet (leveransbevakningen)</h2>
+    <div class="tabell"><table class="dt" id="t_vk"></table></div>
+  </div>
+</div>
+<script src="export.js?v=20261219e"></script>
+<script src="diagram.js?v=20261220b"></script>
+<script src="admin.js?v=20261220a"></script>
+<script>
+testRad();
+document.querySelector('.tillbaka').href = lank('info.html');
+const $ = id => document.getElementById(id);
+const LEV = ['MediCarrier', 'Medtronic', 'Johnson & Johnson'];
+const kl = iso => { const d = new Date(iso); return isNaN(d) ? '–' : d.toLocaleDateString('sv-SE', { day: 'numeric', month: 'short' }) + ' ' + d.toLocaleTimeString('sv-SE', { hour: '2-digit', minute: '2-digit' }); };
+
+async function las() {
+  $('status').textContent = '';
+  let m = null;
+  try { m = await hamtaData('mejl.json'); } catch (e) { $('status').textContent = 'Kunde inte hämta underlaget: ' + e.message; }
+  const L = mejlLage(m);
+  for (const k of ['hamt', 'vecka']) { $('p_' + k).className = 'mp ' + L[k].f; $('t_' + k).textContent = L[k].t; }
+  if (!m) return;
+  if (m.uppdaterad) $('stamp').textContent = 'Senast ändrat ' + sedan(m.uppdaterad);
+  const h = m.hamtning || {}, kor = h.korningar || [], g = new Date(Date.now() - 30 * 864e5).toISOString();
+  const k30 = kor.filter(r => r[0] >= g), dg = m.dagar || {};
+  const fs30 = Object.entries(dg).filter(([d]) => d >= dagNyckel(new Date(Date.now() - 29 * 864e5))).reduce((a, [, x]) => a + (x.fs || 0), 0);
+  $('tal').innerHTML = [[k30.length, 'körningar'], [k30.filter(r => !r[1]).length, 'misslyckade'], [fs30, 'följesedlar'],
+    [h.senast_ny ? sedan(h.senast_ny) : '–', 'senaste följesedel']].map(([v, t]) => `<div><b>${esc(v)}</b><span>${t}</span></div>`).join('');
+  const dagar = []; for (let i = 29; i >= 0; i--) { const d = new Date(Date.now() - i * 864e5), w = d.getDay(); if (w > 0 && w < 6) dagar.push(dagNyckel(d)); }
+  staplar($('d_fs'), dagar.map(d => [d.slice(8) + '/' + +d.slice(5, 7), (dg[d] || {}).fs || 0]), 'var(--bla)', 'följesedlar', true, { medel: 5 });
+  $('d_fs').insertAdjacentHTML('afterbegin', '<h3 style="font-size:14px;margin:0 0 2px">Följesedlar per vardag</h3>');
+  $('t_kor').innerHTML = '<tr><th>Körning</th><th>Resultat</th><th class="n">Nya följesedlar</th><th class="n dolj-smal">Mejl i Gmail</th><th class="n dolj-smal">Restnoteringar</th></tr>' +
+    kor.slice(-15).reverse().map(r => `<tr><td>${kl(r[0])}</td><td>${r[1] ? '<span class="ok">✓ Lyckades</span>' : '<span class="fel">✗ ' + esc(r[5] || 'Fel') + '</span>'}</td>` +
+      `<td class="n">${r[2] || '–'}</td><td class="n dolj-smal">${r[3] || '–'}</td><td class="n dolj-smal">${r[4] || '–'}</td></tr>`).join('');
+  const R = m.rest || {}, levs = [...new Set([...LEV, ...Object.keys(R)])], gammal = new Date(Date.now() - 10 * 864e5).toISOString();
+  $('t_rest').innerHTML = '<tr><th>Leverantör</th><th>Senaste rapport</th><th class="n">Rader</th></tr>' + levs.map(l => {
+    const r = R[l];
+    return `<tr><td><b>${esc(l)}</b></td><td>${r ? kl(r.rapport) + (r.rapport < gammal ? ' <span class="fel">(för gammal)</span>' : '') : '<span class="dim">ingen rapport mottagen än</span>'}</td><td class="n">${r ? r.rader : '–'}</td></tr>`;
+  }).join('');
+  const V = (m.vecka || []).slice().reverse();
+  $('t_vk').innerHTML = '<tr><th>Vecka</th><th>Skickat</th><th class="n">Försenade</th><th class="n dolj-smal">Mottagare</th><th>Resultat</th></tr>' +
+    (V.length ? V.slice(0, 20).map(v => `<tr><td>${esc(String(v.vecka || '').replace(/^\d+-V/, 'v'))}</td><td>${kl(v.tid)}</td><td class="n">${v.antal ?? '–'}</td><td class="n dolj-smal">${v.mottagare ?? '–'}</td>` +
+      `<td>${v.status === 'skickad' ? '<span class="ok">✓ Skickat</span>' : '<span class="fel">✗ ' + esc(v.fel || 'Misslyckades') + '</span>'}</td></tr>`).join('')
+      : '<tr><td colspan="5" class="dim">Inga veckomejl sparade än.</td></tr>');
+}
+$('uppd').onclick = las;
+las();
+</script>
+</body>
+</html>
