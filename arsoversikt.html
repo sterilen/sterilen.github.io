@@ -12,6 +12,7 @@
   .andring { font-size: 12px; } .upp { color: var(--gron); } .ner { color: var(--rod); }
   .bokslut { display: inline-block; font-size: 11px; padding: 1px 7px; border-radius: 10px; background: var(--kant); color: var(--dim); margin-left: 6px; vertical-align: middle; }
   @media (max-width: 640px) { .dolj-smal { display: none; } table { font-size: 12px; } th, td { padding: 5px 4px; } th, th.num { white-space: normal; vertical-align: bottom; } #tal { grid-template-columns: repeat(2, 1fr) !important; gap: 8px; } #tal .stor { font-size: 24px; } }
+.ca { color:#ca8a04; font-weight:700; margin-right:2px; }
 </style>
 </head>
 <body>
@@ -66,6 +67,10 @@ async function hamtaAllt() {
   const u = {}, lagg = (m, d, n) => { if (!d) return; (u[m] = u[m] || {})[d] = (u[m][d] || 0) + n; };
   for (const [d, rad] of Object.entries((gd && gd.dagar) || {})) lagg('grunddukningar', d, Object.values(rad).reduce((a, b) => a + b, 0));
   for (const [d, n] of Object.entries((lev && lev.lagda_dag) || {})) lagg('lagda', d, n);
+  // Månader där Clockworks dagslistor är tomma (före ca 25 maj 2026): antal ur SO-numren, ett golv (Pelle 2026-12-20)
+  const uppsk = { lagda: new Set() };
+  for (const [m, n] of Object.entries((lev && lev.lagda_manad_uppskattad) || {})) { lagg('lagda', m + '-01', n); uppsk.lagda.add(m); }
+  for (const [ar, b] of Object.entries((bok && bok.bokslut) || {})) for (const [k, ms] of Object.entries(b.uppskattade || {})) for (const mm of ms) (uppsk[k] = uppsk[k] || new Set()).add(ar + '-' + mm);
   for (const [d, n] of Object.entries((lev && lev.mottagna_dag) || {})) lagg('mottagna', d, n);
   for (const r of ((pci && pci.dagar) || [])) if (r[2] === 'a') lagg('pci_avlasta', r[0], 1);
   for (const [d, v] of Object.entries((paf && paf.dagar) || {})) lagg('pafyllda_artiklar', d, v.artiklar || 0);
@@ -74,7 +79,7 @@ async function hamtaAllt() {
   const saknas = [];
   if (!gd) saknas.push('grunddukningar'); if (!lev) saknas.push('beställningar'); if (!pci) saknas.push('PCI/PACE');
   if (!et) saknas.push('etiketter'); if (!paf) saknas.push('påfyllning'); if (!sok) saknas.push('sökningar');
-  underlag = { u, bokslut: (bok && bok.bokslut) || {}, saknas };
+  underlag = { u, bokslut: (bok && bok.bokslut) || {}, saknas, uppsk };
 }
 
 // Summa för ett mått mellan två datum (ÅÅÅÅ-MM-DD, båda med). Avslutade år med bokslut tas ur bokslutet (per månad).
@@ -89,6 +94,9 @@ function summa(matt, fran, till) {
   for (const [d, n] of Object.entries(underlag.u[matt] || {})) if (d >= fran && d <= till) s += n;
   return s;
 }
+// ≈ framför tal där en uppskattad månad ingår (mellan fran och till)
+const uppskattad = (matt, fran, till) => [...((underlag.uppsk || {})[matt] || [])].some(m => m + '-01' >= fran.slice(0, 7) + '-01' && m + '-01' <= till);
+const ca = (matt, fran, till) => uppskattad(matt, fran, till) ? '<span class="ca" title="Uppskattat ur SO-numren">≈</span>' : '';
 const pil = (nu, fore) => !fore ? '' : ` <span class="andring ${nu >= fore ? 'upp' : 'ner'}">${nu >= fore ? '+' : ''}${Math.round((nu - fore) / fore * 100)} %</span>`;
 const iso = d => dagNyckel(d);
 const manSlut = (a, m) => iso(new Date(a, m + 1, 0));
@@ -101,7 +109,7 @@ function rita() {
   $('tal').innerHTML = MATT.map(([k, namn, sida], i) => {
     const nu = summa(k, ar + '-01-01', slut), f = ar - 1 >= FORSTA_AR || underlag.bokslut[ar - 1] ? summa(k, (ar - 1) + '-01-01', slutFjol) : 0;
     const farg = ['', 'gron', 'lila', 'varn'][i % 4];
-    return `<a class="kort ${farg}" href="${lank(sida)}" style="margin:0;text-decoration:none;color:inherit"><div class="stor">${fmt(nu)}</div><div class="under">${esc(namn)}</div>` +
+    return `<a class="kort ${farg}" href="${lank(sida)}" style="margin:0;text-decoration:none;color:inherit"><div class="stor">${ca(k, ar + '-01-01', slut)}${fmt(nu)}</div><div class="under">${esc(namn)}</div>` +
       `<div class="under">${f ? pil(nu, f) + ' mot ' + (arNu ? 'samma period ' : '') + (ar - 1) : '&nbsp;'}</div></a>`;
   }).join('');
   // månad för månad
@@ -117,11 +125,12 @@ function rita() {
       const v = summa(k, f, t), ff = (ar - 1) + f.slice(4), ft = (ar - 1) + t.slice(4);
       tot[k] = (tot[k] || 0) + v;
       const fv = ar - 1 >= FORSTA_AR ? summa(k, ff, ft) : 0;
-      return `<td class="num${i > 2 ? ' dolj-smal' : ''}">${v ? fmt(v) : '<span class="dim">0</span>'}${pil(v, fv)}</td>`;
+      return `<td class="num${i > 2 ? ' dolj-smal' : ''}">${ca(k, f, t)}${v ? fmt(v) : '<span class="dim">0</span>'}${pil(v, fv)}</td>`;
     }).join('') + '</tr>';
   }
-  h += '<tr><td><b>Året</b></td>' + MATT.map(([k], i) => `<td class="num${i > 2 ? ' dolj-smal' : ''}"><b>${fmt(summa(k, ar + '-01-01', slut))}</b></td>`).join('') + '</tr></table></div>';
-  $('man').className = ''; $('man').innerHTML = h + '<span class="dim" style="font-size:12px">På smal skärm visas de tre första måtten; vänd telefonen för alla.</span>';
+  h += '<tr><td><b>Året</b></td>' + MATT.map(([k], i) => `<td class="num${i > 2 ? ' dolj-smal' : ''}"><b>${ca(k, ar + '-01-01', slut)}${fmt(summa(k, ar + '-01-01', slut))}</b></td>`).join('') + '</tr></table></div>';
+  $('man').className = ''; $('man').innerHTML = h + (uppskattad('lagda', ar + '-01-01', slut) ? '<p class="dim" style="font-size:12px;margin:6px 0 2px">≈ Uppskattat: Clockworks lista per dag ger inga beställningar före ca 25 maj 2026, så de lagda räknas ur SO-numren i mottagna kollin och artiklarnas historik. Det är ett golv: beställningar som aldrig tagits emot saknas (för juni–december ger samma räkning 0–25 % färre).</p>' : '') +
+    '<span class="dim" style="font-size:12px">På smal skärm visas de tre första måtten; vänd telefonen för alla.</span>';
   // år för år
   const aren = []; for (let a = FORSTA_AR; a <= idag.getFullYear(); a++) aren.push(a);
   let a2 = '<div class="rull"><table><tr><th></th>' + aren.map(a => `<th class="num">${a}${underlag.bokslut[a] ? '<span class="bokslut">bokslut</span>' : ''}</th>`).join('') + '</tr>';
@@ -129,7 +138,7 @@ function rita() {
     a2 += `<tr><td>${esc(namn)}</td>` + aren.map((a, i) => {
       const s = a === idag.getFullYear() ? iso(idag) : a + '-12-31', v = summa(k, a + '-01-01', s);
       const f = i ? summa(k, (a - 1) + '-01-01', a === idag.getFullYear() ? (a - 1) + iso(idag).slice(4) : (a - 1) + '-12-31') : 0;
-      return `<td class="num">${fmt(v)}${pil(v, f)}</td>`;
+      return `<td class="num">${ca(k, a + '-01-01', s)}${fmt(v)}${pil(v, f)}</td>`;
     }).join('') + '</tr>';
   }
   $('arfor').className = ''; $('arfor').innerHTML = a2 + '</table></div>' + (aren.length < 2 ? '<span class="dim" style="font-size:12px">Fler kolumner kommer när ett nytt år börjar.</span>' : '');

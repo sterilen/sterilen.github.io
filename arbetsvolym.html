@@ -69,7 +69,14 @@ const MAN = ['januari', 'februari', 'mars', 'april', 'maj', 'juni', 'juli', 'aug
 let D = {};          // allt underlag
 // lagda/mottagna per dag räknas av programmet (samma som fliken STATISTIK, bakåt till 1 januari); äldre underlag: orderna
 const summaDag = (m, f, t) => Object.entries(m).reduce((a, [d, n]) => a + (d >= f && d <= t ? n : 0), 0);
-function antalLagda(f, t) { const L = D.lev; if (!L) return 0; return L.lagda_dag ? summaDag(L.lagda_dag, f, t) : L.order.filter(o => o[2] === '3350' && o[3] && o[3] >= f && o[3] <= t).length; }
+// Månader utan Clockworks dagslistor (före ca 25 maj 2026): antal ur SO-numren, visas med ≈ (Pelle 2026-12-20)
+function antalLagda(f, t) {
+  const L = D.lev; if (!L) return 0;
+  if (!L.lagda_dag) return L.order.filter(o => o[2] === '3350' && o[3] && o[3] >= f && o[3] <= t).length;
+  let n = summaDag(L.lagda_dag, f, t), u = false;
+  for (const [m, x] of Object.entries(L.lagda_manad_uppskattad || {})) if (m + '-01' >= f && m + '-01' <= t) { n += x; u = true; }
+  return u ? { n, valueOf() { return this.n; }, toString() { return '≈ ' + this.n; } } : n;
+}
 function antalMott(f, t) { const L = D.lev; if (!L) return 0; return L.mottagna_dag ? summaDag(L.mottagna_dag, f, t) : L.order.filter(o => o[2] === '3350' && o[5] && o[5] >= f && o[5] <= t).length; }
 
 async function las() {
@@ -130,7 +137,7 @@ async function rapport() {
     et: D.et && D.et.length ? minst(D.et.map(r => r.datum)) : null,
     paf: D.paf ? minst(Object.keys(D.paf)) : null,
     sok: D.sok && D.sok.length ? dagNyckel(Math.min(...D.sok.map(e => e[0]))) : null,
-    lagda: D.lev ? (D.lev.lagda_dag ? minst(Object.keys(D.lev.lagda_dag).filter(k => D.lev.lagda_dag[k])) : minst(D.lev.order.map(o => o[3]))) : null,
+    lagda: D.lev ? (D.lev.lagda_dag ? minst([...Object.keys(D.lev.lagda_dag).filter(k => D.lev.lagda_dag[k]), ...Object.keys(D.lev.lagda_manad_uppskattad || {}).map(m => m + '-01')]) : minst(D.lev.order.map(o => o[3]))) : null,
     mott: D.lev ? (D.lev.mottagna_dag ? minst(Object.keys(D.lev.mottagna_dag)) : minst(D.lev.order.map(o => o[5]))) : null,
     lev: D.lev ? minst(D.lev.order.map(o => o[5])) : null,
     gd: D.gd && D.gd.dagar ? minst(Object.keys(D.gd.dagar)) : null,
@@ -195,6 +202,7 @@ async function rapport() {
   if (D.rest) lage.push(`<b>${D.rest.rader.length}</b> restade artiklar`);
   $('rapport').className = '';
   $('rapport').innerHTML = (rader.length ? `<div class="tabell" style="max-height:none"><table><tr><th>Mått</th><th>${esc(namn)}</th><th>${esc(fnamn)}</th><th>Förändring</th></tr>${rader.join('')}</table></div>` : '<div class="tom">Inget underlag för månaden.</div>') +
+    (rader.some(r => r.includes('≈ ')) ? '<p class="dim" style="font-size:12px;margin:10px 0 0">≈ = uppskattat: Clockworks lista per dag ger inga beställningar före ca 25 maj 2026, så de lagda räknas ur SO-numren (ett golv; beställningar som aldrig tagits emot saknas).</p>' : '') +
     (saknas.size ? `<p class="dim" style="font-size:12px;margin:10px 0 0">– = uppgiften finns inte så långt bakåt: ${[...saknas].map(k => KNAMN[k] + (FORST[k] ? ' från ' + new Date(FORST[k] + 'T12:00').toLocaleDateString('sv-SE', { day: 'numeric', month: 'short', year: 'numeric' }) : ' saknas')).join(', ')}. Den månad en uppgift börjar kan vara ofullständig.</p>` : '') +
     levTab + (lage.length ? `<p class="dim" style="font-size:14px;margin:14px 0 0">Just nu (${new Date().toLocaleDateString('sv-SE')}): ${lage.join(', ')}.</p>` : '') +
     `<p class="dim" style="font-size:12px;margin:8px 0 0">Etiketter, beställningar och sökningar från statistiktjänsten. Påfyllning och leveranser från Clockwork via Lagersök Admin. Lagda = registrerade i Clockwork av lager 3350. Mottagna = registrerade som mottagna i Clockwork (lager 3350), delleveranser på sista dagen. Sena leveranser = levererade efter förväntat datum.</p>`;
