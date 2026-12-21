@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Lagersök Info – Förrådet Wrapped</title>
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="admin.css?v=20261220c">
+<style>
+  /* Förrådets år i Wrapped-stil (Pelle 2026-12-21): en "sida" per siffra. Telefon: helskärm, svep uppåt. Dator: korten i mitten, rulla eller piltangenter. */
+  html, body { background: #0b1020; }
+  body { margin: 0; padding: 0; color: #fff; max-width: none; }
+  .w-topp { position: fixed; top: 0; left: 0; right: 0; z-index: 5; display: flex; align-items: center; gap: 10px; padding: 10px 14px;
+            padding-top: max(10px, env(safe-area-inset-top)); background: linear-gradient(#0b1020ee, #0b102000); pointer-events: none; }
+  .w-topp > * { pointer-events: auto; }
+  .w-topp a.tillbaka { color: #fff; background: #ffffff22; border: 1px solid #ffffff44; border-radius: 8px; padding: 4px 10px; text-decoration: none; font-size: 14px; }
+  .w-topp select { margin-left: auto; background: #ffffff22; color: #fff; border: 1px solid #ffffff44; border-radius: 8px; padding: 4px 8px; font: inherit; font-size: 14px; }
+  .w-topp select option { color: #000; }
+  .prickar { position: fixed; right: 10px; top: 50%; transform: translateY(-50%); z-index: 5; display: flex; flex-direction: column; gap: 7px; }
+  .prickar i { width: 7px; height: 7px; border-radius: 50%; background: #ffffff44; display: block; cursor: pointer; transition: .2s; }
+  .prickar i.akt { background: #fff; transform: scale(1.4); }
+  #w { height: 100vh; height: 100dvh; overflow-y: auto; scroll-snap-type: y mandatory; -webkit-overflow-scrolling: touch; }
+  .s { min-height: 100vh; min-height: 100dvh; scroll-snap-align: start; display: flex; align-items: center; justify-content: center;
+       padding: 70px 26px 60px; box-sizing: border-box; position: relative; overflow: hidden; }
+  .s .inre { max-width: 720px; width: 100%; opacity: 0; transform: translateY(24px); transition: opacity .6s, transform .6s; }
+  .s.syns .inre { opacity: 1; transform: none; }
+  .s .liten { font-size: 15px; letter-spacing: .14em; text-transform: uppercase; opacity: .8; margin: 0 0 14px; }
+  .s h2 { font-size: clamp(26px, 5.5vw, 44px); line-height: 1.15; margin: 0 0 16px; font-weight: 800; }
+  .s .jatte { font-size: clamp(64px, 17vw, 150px); font-weight: 900; line-height: 1; margin: 8px 0 10px; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+  .s .mellan { font-size: clamp(28px, 7vw, 52px); font-weight: 800; line-height: 1.1; margin: 6px 0 10px; }
+  .s p { font-size: clamp(16px, 2.6vw, 20px); line-height: 1.45; margin: 8px 0; opacity: .92; }
+  .s .dim2 { opacity: .7; font-size: 14px; }
+  .topplista { list-style: none; padding: 0; margin: 16px 0 0; counter-reset: n; }
+  .topplista li { counter-increment: n; display: flex; align-items: baseline; gap: 12px; padding: 9px 0; border-bottom: 1px solid #ffffff26; font-size: clamp(16px, 2.8vw, 21px); }
+  .topplista li::before { content: counter(n); font-weight: 900; font-size: 1.3em; width: 1.4em; opacity: .85; }
+  .topplista li span { flex: 1; overflow: hidden; text-overflow: ellipsis; }
+  .topplista li b { font-variant-numeric: tabular-nums; }
+  .staplar { display: flex; align-items: flex-end; gap: 5px; height: 130px; margin: 18px 0 6px; }
+  .staplar div { flex: 1; background: #ffffffcc; border-radius: 4px 4px 0 0; min-height: 3px; position: relative; transition: height .8s; }
+  .staplar div.hog { background: #fde047; }
+  .stapeltext { display: flex; gap: 5px; font-size: 11px; opacity: .75; } .stapeltext span { flex: 1; text-align: center; }
+  .rutor { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 18px; }
+  .rutor div { background: #ffffff1f; border-radius: 14px; padding: 14px; }
+  .rutor b { display: block; font-size: clamp(26px, 6vw, 40px); font-weight: 900; }
+  .rutor span { font-size: 14px; opacity: .85; }
+  .svep { position: absolute; bottom: 22px; left: 0; right: 0; text-align: center; font-size: 13px; opacity: .6; animation: guppa 2s infinite; }
+  @keyframes guppa { 50% { transform: translateY(6px); } }
+  .bl1 { background: radial-gradient(circle at 20% 20%, #7c3aed, #1e1b4b 70%); }
+  .bl2 { background: radial-gradient(circle at 80% 10%, #0ea5e9, #0c4a6e 70%); }
+  .bl3 { background: radial-gradient(circle at 30% 80%, #22c55e, #064e3b 70%); }
+  .bl4 { background: radial-gradient(circle at 70% 70%, #f97316, #7c2d12 70%); }
+  .bl5 { background: radial-gradient(circle at 20% 70%, #ec4899, #500724 70%); }
+  .bl6 { background: radial-gradient(circle at 80% 30%, #eab308, #422006 70%); }
+  .bl7 { background: radial-gradient(circle at 50% 0%, #14b8a6, #042f2e 70%); }
+  .bl8 { background: radial-gradient(circle at 50% 50%, #6366f1, #0b1020 75%); }
+  .bubbla { position: absolute; border-radius: 50%; background: #ffffff10; pointer-events: none; }
+  #status { position: fixed; left: 0; right: 0; bottom: 14px; text-align: center; z-index: 6; color: #fde68a; font-size: 14px; }
+  #status:empty { display: none; }
+  @media (min-width: 900px) { .s { padding: 80px 60px; } .rutor { grid-template-columns: repeat(4, 1fr); } }
+  @media (prefers-reduced-motion: reduce) { .s .inre { transition: none; opacity: 1; transform: none; } .svep { animation: none; } }
+</style>
+</head>
+<body>
+<div class="w-topp"><a class="tillbaka" href="info.html">← Alla sidor</a><select id="ar" aria-label="År"></select></div>
+<div class="prickar" id="prickar"></div>
+<main id="w"><section class="s bl8"><div class="inre"><p class="liten">Förrådet</p><h2>Hämtar året…</h2></div></section></main>
+<div id="status"></div>
+<script src="diagram.js?v=20261221a"></script>
+<script src="admin.js?v=20261221a"></script>
+<script>
+document.querySelector('.tillbaka').href = lank('info.html');
+const $ = id => document.getElementById(id);
+const FORSTA_AR = 2026;
+const MAN = ['januari', 'februari', 'mars', 'april', 'maj', 'juni', 'juli', 'augusti', 'september', 'oktober', 'november', 'december'];
+const MK = ['jan', 'feb', 'mar', 'apr', 'maj', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'];
+const VD = ['söndag', 'måndag', 'tisdag', 'onsdag', 'torsdag', 'fredag', 'lördag'];
+const AVD = [['Kir', 'Kirurgi'], ['Uro', 'Urologi'], ['KK', 'Gynekologi'], ['DKC', 'DKC'], ['ORT', 'Ortopedi'], ['Hand', 'Handkirurgi'], ['Angio', 'Angio']];
+const avdelning = n => { const f = String(n || '').trim().split(/\s+/)[0].toLowerCase(); const a = AVD.find(([k]) => k.toLowerCase() === f); return a ? a[1] : 'Övrigt'; };
+const fmt = x => Math.round(x).toLocaleString('sv-SE');
+const iso = d => dagNyckel(d);
+const datum = k => { const d = new Date(k + 'T12:00:00'); return VD[d.getDay()] + ' ' + d.getDate() + ' ' + MAN[d.getMonth()]; };
+const vardagar = (fran, till) => { const ut = []; const d = new Date(fran + 'T12:00:00'), s = new Date(till + 'T12:00:00'); while (d <= s) { if (d.getDay() % 6) ut.push(iso(d)); d.setDate(d.getDate() + 1); } return ut; };
+function langstaSvit(dagar, har) { let b = 0, n = 0, slut = null, bslut = null; for (const k of dagar) { if (har(k)) { n++; slut = k; if (n > b) { b = n; bslut = slut; } } else n = 0; } return { n: b, slut: bslut }; }
+function summaPer(obj, fn) { const m = new Map(); for (const [k, v] of Object.entries(obj || {})) { const x = fn(k, v); if (x) m.set(x[0], (m.get(x[0]) || 0) + x[1]); } return m; }
+const maxPar = m => [...m.entries()].sort((a, b) => b[1] - a[1])[0] || null;
+
+(function fyllAr() { const s = $('ar'), nu = new Date().getFullYear(); for (let a = nu; a >= FORSTA_AR; a--) { const o = document.createElement('option'); o.value = a; o.textContent = a; s.appendChild(o); } })();
+
+let D = null;
+async function hamta() {
+  const tom = () => null, fran = FORSTA_AR + '-01-01', dagar = Math.ceil((Date.now() - new Date(FORSTA_AR, 0, 1)) / 864e5) + 2;
+  const lk = await lasNyckel().catch(() => '');
+  const [gd, lev, pci, gr, et, paf, sok] = await Promise.all([
+    hamtaData('gd.json').catch(tom), hamtaData('leverantorer.json').catch(tom), hamtaData('pci.json').catch(tom), hamtaData('genomrackning.json').catch(tom),
+    lk ? fetch(STAT_URL + '/etikettlogg?fran=' + fran, { headers: { 'x-las-key': lk } }).then(r => r.ok ? r.json() : null).catch(tom) : null,
+    lk ? fetch(STAT_URL + '/pafyllning?fran=' + fran, { headers: { 'x-las-key': lk } }).then(r => r.ok ? r.json() : null).catch(tom) : null,
+    lk ? hamtaSokningar(dagar).catch(tom) : null,
+  ]);
+  D = { gd, lev, pci, gr, et, paf, sok };
+}
+
+// Ett kort per sak: [bakgrund, html]. Kort utan underlag hoppas över.
+function kort(ar) {
+  const fran = ar + '-01-01', idag = iso(new Date()), till = ar === new Date().getFullYear() ? idag : ar + '-12-31';
+  const iAr = k => k >= fran && k <= till;
+  const ut = [];
+  const arNu = ar === new Date().getFullYear();
+  ut.push(['bl8', `<p class="liten">Lagersök Info</p><h2>Förrådet ${ar}<br>– året som gick</h2><p>Sterilförrådet, Södersjukhuset, i siffror: grunddukningar, beställningar, etiketter, avläsningar och sökningar.</p>
+    <p class="dim2">${arNu ? 'Till och med i dag. ' : ''}Bara det programmet redan har sparat.</p>`]);
+
+  // Grunddukningar
+  const gdDag = new Map(), perGd = new Map(), perAvd = new Map();
+  for (const [k, rad] of Object.entries((D.gd && D.gd.dagar) || {})) if (iAr(k)) for (const [g, n] of Object.entries(rad)) {
+    gdDag.set(k, (gdDag.get(k) || 0) + n); perGd.set(g, (perGd.get(g) || 0) + n);
+    const a = avdelning((D.gd.namn || {})[g] || ''); perAvd.set(a, (perAvd.get(a) || 0) + n);
+  }
+  const gdTot = [...gdDag.values()].reduce((a, b) => a + b, 0);
+  if (gdTot) {
+    const dagarMed = [...gdDag.values()].filter(n => n > 0).length;
+    ut.push(['bl1', `<p class="liten">Grunddukningar</p><h2>I år plockades</h2><div class="jatte" data-tal="${gdTot}">${fmt(gdTot)}</div><h2>grunddukningar</h2>
+      <p>Det blir i snitt <b>${fmt(gdTot / Math.max(1, dagarMed))}</b> om dagen de dagar det plockades.</p>`]);
+    const rek = maxPar(gdDag);
+    const perMan = Array(12).fill(0); for (const [k, n] of gdDag) perMan[+k.slice(5, 7) - 1] += n;
+    const mx = Math.max(...perMan), mi = perMan.indexOf(mx);
+    ut.push(['bl2', `<p class="liten">Rekorddagen</p><h2>Den mest hektiska dagen var</h2><div class="mellan">${datum(rek[0])}</div>
+      <p>då plockades <b>${fmt(rek[1])}</b> grunddukningar.</p>
+      <div class="staplar">${perMan.map((n, i) => `<div class="${i === mi ? 'hog' : ''}" style="height:${mx ? Math.max(2, n / mx * 100) : 0}%" title="${MK[i]}: ${fmt(n)}"></div>`).join('')}</div>
+      <div class="stapeltext">${MK.map(m => `<span>${m[0].toUpperCase()}</span>`).join('')}</div>
+      <p>Mest i <b>${MAN[mi]}</b> (${fmt(mx)}).</p>`]);
+    const topp = [...perGd.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
+    ut.push(['bl3', `<p class="liten">Årets favorit</p><h2>Mest plockade grunddukningen</h2><div class="mellan">${esc((D.gd.namn || {})[topp[0][0]] || topp[0][0])}</div>
+      <p>${esc(topp[0][0])}, <b>${fmt(topp[0][1])}</b> gånger.</p>
+      <ol class="topplista">${topp.slice(1).map(([g, n]) => `<li><span>${esc((D.gd.namn || {})[g] || g)}</span><b>${fmt(n)}</b></li>`).join('')}</ol>`]);
+    const avd = [...perAvd.entries()].filter(([a]) => a !== 'Övrigt').sort((a, b) => b[1] - a[1]);
+    if (avd.length) ut.push(['bl5', `<p class="liten">Specialiteterna</p><h2><b>${esc(avd[0][0])}</b> tog flest grunddukningar</h2>
+      <ol class="topplista">${avd.map(([a, n]) => `<li><span>${esc(a)}</span><b>${fmt(n)}</b></li>`).join('')}</ol>`]);
+    const vd = Array(7).fill(0); for (const [k, n] of gdDag) vd[new Date(k + 'T12:00:00').getDay()] += n;
+    const vmx = vd.indexOf(Math.max(...vd));
+    ut.push(['bl4', `<p class="liten">Veckan</p><h2>Den tyngsta veckodagen var</h2><div class="mellan">${VD[vmx][0].toUpperCase() + VD[vmx].slice(1)}</div>
+      <p>${fmt(vd[vmx])} grunddukningar på ${VD[vmx]}ar under året.</p>`]);
+  }
+
+  // Beställningar och leverantörer
+  const sum = (obj) => Object.entries(obj || {}).filter(([k]) => iAr(k)).reduce((a, [, n]) => a + n, 0);
+  const lagda = sum(D.lev && D.lev.lagda_dag) + Object.entries((D.lev && D.lev.lagda_manad_uppskattad) || {}).filter(([m]) => m.startsWith(String(ar))).reduce((a, [, n]) => a + n, 0);
+  const mott = sum(D.lev && D.lev.mottagna_dag);
+  if (lagda || mott) {
+    const L = ((D.lev && D.lev.leverantorer) || []).filter(l => l.n >= 10);
+    const flest = L.slice().sort((a, b) => b.n - a.n)[0];
+    const bast = L.slice().sort((a, b) => (a.sena / a.n) - (b.sena / b.n) || b.n - a.n)[0];
+    const alla = L.reduce((a, l) => a + l.n, 0), sena = L.reduce((a, l) => a + l.sena, 0);
+    ut.push(['bl7', `<p class="liten">Beställningar</p><h2>Till lager 3350</h2>
+      <div class="rutor"><div><b>${lagda ? '≈' + fmt(lagda) : '–'}</b><span>lagda beställningar</span></div><div><b>${fmt(mott)}</b><span>mottagna</span></div>
+      ${alla ? `<div><b>${Math.round((alla - sena) / alla * 100)} %</b><span>levererades i tid</span></div>` : ''}${flest ? `<div><b>${fmt(flest.n)}</b><span>order från ${esc(flest.lev)}</span></div>` : ''}</div>
+      ${bast ? `<p style="margin-top:18px">Pålitligast (minst 10 order): <b>${esc(bast.lev)}</b>, ${Math.round((bast.n - bast.sena) / bast.n * 100)} % i tid.</p>` : ''}
+      <p class="dim2">Lagda före ca 25 maj är uppskattade ur SO-numren.</p>`]);
+  }
+
+  // PCI/PACE
+  const pr = ((D.pci && D.pci.dagar) || []).filter(r => iAr(r[0]) && (r[2] === 'a' || r[2] === 'n')).sort((a, b) => a[0] < b[0] ? -1 : 1);
+  if (pr.length) {
+    const avl = pr.filter(r => r[2] === 'a'), tider = avl.map(r => r[1]).filter(Boolean).sort();
+    const svit = langstaSvit(pr.map(r => r[0]), k => pr.find(r => r[0] === k)[2] === 'a');
+    const med = tider.length ? tider[Math.floor(tider.length / 2)] : null;
+    ut.push(['bl6', `<p class="liten">PCI/PACE</p><h2>Förrådet lästes av</h2><div class="jatte">${Math.round(avl.length / pr.length * 100)} %</div><h2>av vardagarna</h2>
+      <p><b>${fmt(avl.length)}</b> av ${fmt(pr.length)} dagar.${med ? ' Oftast runt kl. <b>' + med.replace(':', '.') + '</b>.' : ''}</p>
+      ${svit.n > 1 ? `<p>Längsta sviten: <b>${svit.n}</b> vardagar i rad${svit.slut ? ', fram till ' + datum(svit.slut) : ''}.</p>` : ''}`]);
+  }
+
+  // Genomräckningsskåpen
+  const salar = ((D.gr && D.gr.salar) || []).filter(s => s.klar && !s.veckodagar);
+  if (salar.length) {
+    const vd = vardagar(fran, iso(new Date(Math.min(new Date(till + 'T12:00:00'), Date.now() - 864e5))));
+    const res = salar.map(s => { const set = new Set(s.dagar || []), dg = vd.filter(k => !s.fran || k >= s.fran);
+      return { s, svit: langstaSvit(dg, k => set.has(k)), andel: dg.length ? dg.filter(k => set.has(k)).length / dg.length : 0 }; });
+    const basta = res.slice().sort((a, b) => b.svit.n - a.svit.n)[0];
+    const hogst = res.slice().sort((a, b) => b.andel - a.andel).slice(0, 5);
+    const namn = s => (s.op ? 'Sal ' : '') + s.sal;
+    ut.push(['bl3', `<p class="liten">Genomräckningsskåpen</p><h2>Längsta sviten avläst</h2><div class="mellan">${esc(namn(basta.s))}</div>
+      <p><b>${basta.svit.n}</b> vardagar i rad${basta.svit.slut ? ', fram till ' + datum(basta.svit.slut) : ''}.</p>
+      <p style="margin-top:16px">Flest avlästa vardagar:</p><ol class="topplista">${hogst.map(r => `<li><span>${esc(namn(r.s))}</span><b>${Math.round(r.andel * 100)} %</b></li>`).join('')}</ol>`]);
+  }
+
+  // Etiketter och påfyllning
+  const etDag = new Map(); for (const r of ((D.et && D.et.rader) || [])) if (iAr(r.datum)) etDag.set(r.datum, (etDag.get(r.datum) || 0) + (r.n || 0));
+  const etTot = [...etDag.values()].reduce((a, b) => a + b, 0);
+  const paf = Object.entries((D.paf && D.paf.dagar) || {}).filter(([k]) => iAr(k)).reduce((a, [, v]) => a + (v.artiklar || 0), 0);
+  if (etTot) {
+    const rek = maxPar(etDag);
+    ut.push(['bl2', `<p class="liten">Etiketter</p><h2>Skrivaren matade ut</h2><div class="jatte">${fmt(etTot)}</div><h2>etiketter</h2>
+      <p>Rekordet: <b>${fmt(rek[1])}</b> på ${datum(rek[0])}.</p>${paf ? `<p>Och <b>${fmt(paf)}</b> artiklar fylldes på i förrådet${ar === 2026 ? ' (från augusti)' : ''}.</p>` : ''}`]);
+  }
+
+  // Lagersök
+  const ev = (D.sok || []).filter(e => iAr(dagNyckel(new Date(e[0]))));
+  if (ev.length) {
+    const ord = new Map(); for (const e of ev) { const q = String(e[1] || '').trim().toLowerCase(); if (q.length >= 2) ord.set(q, (ord.get(q) || 0) + 1); }
+    const topp = [...ord.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
+    const tim = Array(24).fill(0); for (const e of ev) tim[new Date(e[0]).getHours()]++;
+    const th = tim.indexOf(Math.max(...tim));
+    const hittade = ev.filter(e => e[2]).length;
+    ut.push(['bl1', `<p class="liten">Lagersök</p><h2>Appen fick</h2><div class="jatte">${fmt(ev.length)}</div><h2>sökningar</h2>
+      <p>Flest mellan kl. <b>${String(th).padStart(2, '0')}–${String(th + 1).padStart(2, '0')}</b>.${hittade ? ' <b>' + Math.round(hittade / ev.length * 100) + ' %</b> gav träff.' : ''}</p>
+      ${topp.length ? `<p style="margin-top:16px">Mest sökt:</p><ol class="topplista">${topp.map(([q, n]) => `<li><span>${esc(q)}</span><b>${fmt(n)}</b></li>`).join('')}</ol>` : ''}`]);
+  }
+
+  ut.push(['bl8', `<p class="liten">Tack!</p><h2>Bra jobbat, förrådet 💙</h2><p>Varje grunddukning, etikett och avläsning ovan är någon i förrådet som gjort jobbet.</p>
+    <p class="dim2">Mer i detalj: <a style="color:#93c5fd" href="${lank('arsoversikt.html')}">Årsöversikt</a> · <a style="color:#93c5fd" href="${lank('gd.html')}">Grunddukningar</a></p>`]);
+  return ut;
+}
+
+let obs = null;
+function rita() {
+  const ar = +$('ar').value, k = kort(ar), w = $('w');
+  w.innerHTML = k.map(([bg, h], i) => `<section class="s ${bg}">${bubblor(i)}<div class="inre">${h}</div>${i === 0 ? '<div class="svep">Svep eller rulla ↓</div>' : ''}</section>`).join('');
+  $('prickar').innerHTML = k.map(() => '<i></i>').join('');
+  const sek = [...w.querySelectorAll('.s')], pr = [...$('prickar').children];
+  pr.forEach((p, i) => p.onclick = () => sek[i].scrollIntoView({ behavior: 'smooth' }));
+  if (obs) obs.disconnect();
+  obs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('syns'); const i = sek.indexOf(e.target); pr.forEach((p, j) => p.classList.toggle('akt', j === i)); raknaUpp(e.target); } }), { threshold: .55 });
+  sek.forEach(s => obs.observe(s));
+  w.scrollTop = 0;
+}
+function bubblor(i) { let h = ''; for (let j = 0; j < 3; j++) { const r = 80 + ((i * 37 + j * 53) % 160), x = (i * 29 + j * 41) % 100, y = (i * 17 + j * 61) % 100; h += `<div class="bubbla" style="width:${r}px;height:${r}px;left:${x}%;top:${y}%"></div>`; } return h; }
+function raknaUpp(sek) {           // stora talet räknas upp första gången kortet syns
+  const el = sek.querySelector('.jatte[data-tal]'); if (!el || el.dataset.klar) return; el.dataset.klar = 1;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const mal = +el.dataset.tal, t0 = performance.now();
+  const steg = t => { const p = Math.min(1, (t - t0) / 1200); el.textContent = fmt(mal * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(steg); };
+  requestAnimationFrame(steg);
+}
+document.addEventListener('keydown', e => {   // dator: piltangenter och mellanslag byter kort
+  if (!['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', ' '].includes(e.key) || e.target.tagName === 'SELECT') return;
+  const w = $('w'), sek = [...w.querySelectorAll('.s')], i = Math.round(w.scrollTop / w.clientHeight);
+  const n = Math.max(0, Math.min(sek.length - 1, i + (['ArrowUp', 'PageUp'].includes(e.key) ? -1 : 1)));
+  e.preventDefault(); sek[n].scrollIntoView({ behavior: 'smooth' });
+});
+$('ar').onchange = () => D && rita();
+(async () => {
+  try { await hamta(); rita(); const sakn = Object.entries(D).filter(([, v]) => !v).map(([k]) => k); if (sakn.length === Object.keys(D).length) $('status').textContent = 'Kunde inte hämta något. Lås upp sidorna på info.html först.'; }
+  catch (e) { $('status').textContent = 'Kunde inte hämta (' + e.message + ').'; }
+})();
+</script>
+</body>
+</html>
