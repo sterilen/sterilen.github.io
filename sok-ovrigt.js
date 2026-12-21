@@ -418,7 +418,7 @@ function hjalpText() {
           <li>Det går bra att skriva med eller utan å, ä och ö, och bindestreck i artikelnummer spelar ingen roll.</li>
           <li>Vill du se allt som står på en hylla skriver du platsen eller bara början på den, till exempel <b>E-05</b> (hela hyllraden), <b>E-05-04</b> eller <b>12:</b> för alla galler på hylla 12. Bulkplatser fungerar på samma sätt: skriv till exempel <b>BG5</b>, <b>BG-05</b> eller <b>BPA-27</b> så visas allt som står på den bulkplatsen. Det går bra med eller utan bindestreck och nolla.</li>
           <li>Om du stavat lite fel eller skrivit en böjd form (handskar i stället för handske) visas liknande artiklar i en <b>gul ruta</b>. Kontrollera då att det är rätt produkt.</li>
-          <li>Siffror måste vara helt rätt. Ett artikelnummer med en siffra fel ger inga träffar, för att du inte ska få fel produkt.</li>
+          <li>Siffror måste vara helt rätt. Ett artikelnummer med en siffra fel ger inga träffar, för att du inte ska få fel produkt. Är det nästan ett Lev. Art Nr frågar sidan <b>Menade du …?</b> – jämför då hela numret med förpackningen.</li>
           <li>Under träfflistan står hur snabbt svaret kom.</li>
         </ul>`;
     h += `<h3>Sökhistorik</h3>

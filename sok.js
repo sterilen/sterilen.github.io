@@ -353,6 +353,26 @@ function sokBasta(par) {
     return par.filter(x => x[1] <= min + 1).map(x => x[0]);
 }
 
+// Numret gav inga träffar: är det ett tecken från exakt ett Lev. Art Nr? (VLOM2145 -> VLOCM2145, AR855DC -> AR-8550DC)
+// Visas bara som en fråga, aldrig som en träff. Gäller nummer med minst 7 tecken och minst två bokstäver. En siffra som bytts mot
+// en annan siffra räknas inte (DSF2433 och DSF2233 är olika storlekar), och finns det flera möjliga artiklar visas ingen.
+function sokNummerForslag(fraga) {
+    const q = sokKompakt(fraga);
+    if (q.length < 7 || !/\d/.test(q) || q.replace(/[^a-z]/g, '').length < 2) return null;
+    let funnen = null;
+    for (const item of lagerData) {
+        const k = sokKompakt(item.lev_artnr);
+        if (k.length < 7 || !/\d/.test(k) || sokAvstand(q, k, 1) !== 1) continue;
+        if (k.length === q.length) {
+            const i = [...q].findIndex((c, n) => c !== k[n]);
+            if (/\d/.test(q[i]) && /\d/.test(k[i])) continue;
+        }
+        if (funnen) return null;
+        funnen = item;
+    }
+    return funnen;
+}
+
 // ---------- Sök på hylla ----------
 // Skriver man en plats, helt eller bara början (E-05, E-05-04, BD-06 eller 12: för galler), visas allt som står där.
 // Platsen delas i delar (E, 5, 4, 1) och jämförs från början, så E-5 och e 05 ger samma svar som E-05.
@@ -646,9 +666,11 @@ function sökLager() {
         resultatOmråde.innerHTML = (platsLista ? `<div class="plats-info">Visar allt som står på hylla ${esc(sokPlatsVisa(platsFraga))}: ${hittade.length} ${hittade.length === 1 ? 'artikel' : 'artiklar'}.</div>` : '') + (liknande ? `<div class="likn-info">Inga exakta träffar för "${esc(document.getElementById('searchInput').value.trim())}". ${liknande === 'delvis' ? 'Visar artiklar som matchar de flesta av orden.' : liknande === 'nummer' ? 'Visar artiklar vars nummer finns i det du skrev.' : 'Visar artiklar som liknar sökningen.'} Kontrollera att det är rätt produkt.</div>` : '') + tabellHtml;
     } else {
         const kopplaNr = (ordLista.length === 1 && ordLista[0].length >= 4 && /\d/.test(ordLista[0])) ? ordLista[0] : '';
+        const forslag = (fore === 0 && ordLista.length === 1) ? sokNummerForslag(ordLista[0]) : null;
         resultatOmråde.innerHTML = (fore > 0
             ? `<div class='error'>🔍 Det finns ${fore} ${fore === 1 ? 'träff' : 'träffar'}, men ${fore === 1 ? 'den är dold' : 'de är dolda'} av valet under Visa. Välj både Fabrikssterilt och Instrumentgaller för att se ${fore === 1 ? 'den' : 'dem'}.</div>`
             : "<div class='error'>🔍 Inga artiklar matchade din sökning i sterilförrådet.</div>") +
+            (forslag ? `<div class="koppla-ruta">Menade du ${esc(forslag.lev_artnr)}? Jämför hela numret med förpackningen. <button type="button" class="koppla-knapp" onclick="anvandHist(${JSON.stringify(forslag.lev_artnr).replace(/"/g, '&quot;')})">Sök på ${esc(forslag.lev_artnr)} – ${esc(forslag.namn)}</button></div>` : '') +
             (BILD_URL && kopplaNr ? `<div class="koppla-ruta">Står numret på förpackningen eller hyllan? <button type="button" class="koppla-knapp" onclick="kopplaOppna(${JSON.stringify(kopplaNr).replace(/"/g, '&quot;')})">Koppla ${esc(kopplaNr.toUpperCase())} till en artikel</button></div>` : '');
     }
 
