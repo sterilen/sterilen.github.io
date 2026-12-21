@@ -122,25 +122,33 @@ function lank(sida) { const [s, h] = sida.split('#'); return s + (TEST ? '?test=
 
 // ---------------------------------------------------------------- statistiktjänsten (samma läsnycklar som statistik.html)
 const STAT_URL = 'https://sterilsok-stat.pelle-holmstrom.workers.dev';
-const STAT_NYCKEL = 'Dce0nlyz!Dce0nlyz!';
-const LAS_NYCKEL = 'fKF5Dibk8LXQbBvP';
+// Läsnyckeln står inte längre i koden (Pelle 2026-12-19/21): programmet lägger upp den krypterad i nycklar.json, så den fås först
+// efter lösenordet. Den sparas i webbläsaren (lasnyckel) så att statistik.html, som inte har lösenordet, kan använda den.
+let _lasNyckel = null;
+async function lasNyckel() {
+  if (_lasNyckel) return _lasNyckel;
+  try { const n = await hamtaData('nycklar.json'); _lasNyckel = (n && n.las) || ''; } catch (e) { _lasNyckel = ''; }
+  try { if (_lasNyckel) localStorage.setItem('lasnyckel', _lasNyckel); } catch (e) {}
+  return _lasNyckel;
+}
 function dagNyckel(d) { d = new Date(d); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
 async function hamtaEtikettlogg(dagar) {
-  const r = await fetch(STAT_URL + '/etikettlogg?dagar=' + dagar, { headers: { 'x-las-key': LAS_NYCKEL } });
+  const r = await fetch(STAT_URL + '/etikettlogg?dagar=' + dagar, { headers: { 'x-las-key': await lasNyckel() } });
   if (!r.ok) throw new Error('svar ' + r.status);
   return (await r.json()).rader || [];
 }
 async function hamtaPafyllning(dagar) {
-  const r = await fetch(STAT_URL + '/pafyllning?dagar=' + dagar, { headers: { 'x-las-key': LAS_NYCKEL } });
+  const r = await fetch(STAT_URL + '/pafyllning?dagar=' + dagar, { headers: { 'x-las-key': await lasNyckel() } });
   if (!r.ok) throw new Error('svar ' + r.status);
   return (await r.json()).dagar || {};
 }
 async function hamtaSokningar(dagar) {
   const ev = []; let fore = null, forerad = null;
+  const nyckel = await lasNyckel();
   for (let varv = 0; varv < 200; varv++) {
     let adr = STAT_URL + '/stats?dagar=' + dagar + '&sida=1';
     if (fore !== null) adr += '&fore=' + fore + '&forerad=' + forerad;
-    const r = await fetch(adr, { headers: { 'X-Admin-Key': STAT_NYCKEL } });
+    const r = await fetch(adr, { headers: { 'X-Las-Key': nyckel } });
     if (!r.ok) throw new Error('svar ' + r.status);
     const d = await r.json();
     for (const e of (d.events || [])) ev.push(e);

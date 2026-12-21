@@ -156,13 +156,11 @@ body.et .vy-sok, body:not(.et) .vy-et { display: none !important; }
 <script src="export.js?v=20261219e"></script>
 <script src="diagram.js?v=20261221a"></script>
 <script>
-// Adress och nyckel till statistik-tjänsten. Nyckeln ger bara läsrätt till statistiken (söktext, tid och enhet).
-// Den ligger i filen så att ingen behöver skriva in den. Byter du nyckel i Cloudflare ändrar du den även här.
+// Adress till statistik-tjänsten. Läsnyckeln står inte längre här (Pelle 2026-12-21): den hämtas av Lagersök Info efter lösenordet
+// (nycklar.json) och sparas i webbläsaren, så sidan fungerar när man har låst upp Info en gång i samma webbläsare.
 const STAT_URL = "https://sterilsok-stat.pelle-holmstrom.workers.dev";
-const STAT_NYCKEL = "Dce0nlyz!Dce0nlyz!";
-// Etikettstatistiken kommer från bildtjänsten. Nyckeln är en egen läs-nyckel (LAS_KEY i Cloudflare) som bara kan läsa etikettloggen.
-// All statistik (sökningar, etiketter, påfyllning, kameran) hämtas från statistiktjänsten. Läsnyckel för etiketter och påfyllning:
-const LAS_NYCKEL = "fKF5Dibk8LXQbBvP";
+const STAT_NYCKEL = (() => { try { return localStorage.getItem('lasnyckel') || ''; } catch (e) { return ''; } })();
+const LAS_NYCKEL = STAT_NYCKEL;
 const BILD_URL = "https://lagersok-bilder.pelle-holmstrom.workers.dev";   // bara för att visa om bildtjänsten svarar
 
 // Driftstatus läser söksidans egna filer: data.js (databasen) och bildmappen i samma GitHub-repo. Båda är publika.
@@ -622,8 +620,12 @@ if (ET) {
 window.addEventListener('hashchange', () => location.reload());
 
 async function hamta() {
-  const nyckel = las('statnyckel') || STAT_NYCKEL;
-  if (!nyckel) { visaNyckel(''); return; }
+  const nyckel = STAT_NYCKEL || las('statnyckel');
+  if (!nyckel) {
+    $('status').className = 'status';
+    $('status').innerHTML = 'Lås upp <a href="info.html">Lagersök Info</a> med lösenordet en gång i den här webbläsaren, så fungerar statistiken här.';
+    return;
+  }
   if (pagar) return; pagar = true;
   const P = periodNu();
   const dagar = Math.ceil((Date.now() - (P.jfrFran != null ? P.jfrFran : P.fran)) / DAG_MS) + 1;     // även jämförelseperioden

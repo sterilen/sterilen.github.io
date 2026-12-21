@@ -35,7 +35,7 @@
 </div>
 <script src="export.js?v=20261219e"></script>
 <script src="diagram.js?v=20261221a"></script>
-<script src="admin.js?v=20261220a"></script>
+<script src="admin.js?v=20261221a"></script>
 <script>
 testRad();
 document.querySelector('.tillbaka').href = lank('info.html');
@@ -58,10 +58,11 @@ let underlag = null;        // {matt: {'ÅÅÅÅ-MM-DD': antal}}, bokslut: {år:
 async function hamtaAllt() {
   const fran = FORSTA_AR + '-01-01', dagar = Math.ceil((Date.now() - new Date(FORSTA_AR, 0, 1)) / 864e5) + 2;
   const tom = () => null;
+  const lk = await lasNyckel().catch(() => '');
   const [gd, lev, pci, bok, et, paf, sok] = await Promise.all([
     hamtaData('gd.json').catch(tom), hamtaData('leverantorer.json').catch(tom), hamtaData('pci.json').catch(tom), hamtaData('arsbokslut.json').catch(tom),
-    fetch(STAT_URL + '/etikettlogg?fran=' + fran, { headers: { 'x-las-key': LAS_NYCKEL } }).then(r => r.ok ? r.json() : null).catch(tom),
-    fetch(STAT_URL + '/pafyllning?fran=' + fran, { headers: { 'x-las-key': LAS_NYCKEL } }).then(r => r.ok ? r.json() : null).catch(tom),
+    fetch(STAT_URL + '/etikettlogg?fran=' + fran, { headers: { 'x-las-key': lk } }).then(r => r.ok ? r.json() : null).catch(tom),
+    fetch(STAT_URL + '/pafyllning?fran=' + fran, { headers: { 'x-las-key': lk } }).then(r => r.ok ? r.json() : null).catch(tom),
     hamtaSokningar(dagar).catch(tom),
   ]);
   const u = {}, lagg = (m, d, n) => { if (!d) return; (u[m] = u[m] || {})[d] = (u[m][d] || 0) + n; };
