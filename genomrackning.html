@@ -56,6 +56,7 @@ function vardag(d, steg) { const x = new Date(d); do { x.setDate(x.getDate() + s
 function senasteVardag() { const x = new Date(); x.setHours(12, 0, 0, 0); x.setDate(x.getDate() - 1); while (x.getDay() === 0 || x.getDay() === 6) x.setDate(x.getDate() - 1); return x; }   // senaste hela vardagen (i dag pågår)
 function rita() {
   const k = iso(DAG), idag = iso(new Date());
+  try { history.replaceState(null, '', '#' + k); } catch (e) {}   // dagen står kvar vid omladdning
   let avl = 0, tot = 0;
   const grupp = s => s.grupp || ('Plan ' + s.plan);
   const rad = s => {
@@ -106,7 +107,13 @@ async function las() {
     const [d, meta] = await Promise.all([hamtaData('genomrackning.json'), hamtaMeta().catch(() => ({ per: {} }))]);
     d.salar.forEach(s => s.set = new Set(s.dagar || []));
     D = d;
-    if (!DAG) { DAG = senasteVardag(); if (iso(DAG) < D.fran) DAG = new Date(D.fran + 'T12:00:00'); }
+    if (!DAG) {   // vald dag i adressen (#ÅÅÅÅ-MM-DD), annars i dag om något redan är avläst i dag, annars senaste hela vardagen (Pelle 2026-12-21)
+      const h = location.hash.slice(1), nu = new Date(), idag = iso(nu);
+      if (/^\d{4}-\d{2}-\d{2}$/.test(h) && h >= D.fran && h <= idag) DAG = new Date(h + 'T12:00:00');
+      else if (nu.getDay() % 6 && D.salar.some(s => s.set.has(idag))) { DAG = new Date(nu); DAG.setHours(12, 0, 0, 0); }
+      else DAG = senasteVardag();
+      if (iso(DAG) < D.fran) DAG = new Date(D.fran + 'T12:00:00');
+    }
     const m = meta.per['genomrackning.json'];
     const ej = D.salar.filter(s => !s.klar).length;
     document.getElementById('stamp').textContent = 'Läst ur Clockwork vardagar från kl. 14' + (m ? ' · uppladdad ' + sedan(m.tid) + ' från ' + m.dator : '') + (ej ? ' · ' + ej + ' rader läses fortfarande in' : '');
