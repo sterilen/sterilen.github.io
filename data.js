@@ -1,5 +1,5 @@
 // Skapad automatiskt av uppdatera_databas.py - ändra inte för hand.
-window.LAGER_UPPDATERAD = '2026-12-18 05:50';
+window.LAGER_UPPDATERAD = '2026-12-21 05:51';
 window.LAGER_CSV = `Artikelnummer;Leverantörsnummer;Produktnamn;Plats;Bulkplats;Bild;Alternativa
 100082;97122501-03;Röntgen Nefrostomi SÖS,ProcedurePak®;B-21-01-01;BPA-31
 100132;87470;Endotrakealtub SHILEY HI-LO ID 7.0mm;D-13-03-01
@@ -69,7 +69,7 @@ window.LAGER_CSV = `Artikelnummer;Leverantörsnummer;Produktnamn;Plats;Bulkplats
 103819;10026779;Spinalkanyl NRFit Sprotte 25G 120mm med40mm införare;D-08-02-01;;;051163-29A
 103826;4470046N;Spinalset NRFit kundanpassat 25G 88mm;D-02-02-01;BPA-08
 103828;15491050;Uppdragningskanyl NRFit trubbig tvärslipad 18Gx50mm;D-10-04-01
-103829;-;Uppdragningskanyl NRFit trubbig tvärslip;D-04-05-01;;;15291050
+103829;15291050;Uppdragningskanyl NRFit trubbig tvärslip;D-04-05-01
 103831;10027051;Propp NRFit lock hankoppling;D-22-01-01;;;15111001
 103837;4892610NR-01;Kanyl NRFit för perifer nervblockad injslang atr spets 20G 100mm;D-18-02-01
 103839;4892605NR-01;Kanyl NRFit för perifer nervblockad injslang atr spets 22G 50mm;D-10-05-01
@@ -184,11 +184,11 @@ window.LAGER_CSV = `Artikelnummer;Leverantörsnummer;Produktnamn;Plats;Bulkplats
 107930;60SRL60500162AG;Infusionsaggregat 320cm luftat Air-Guard;H-15-01-01
 107971;10027461;Injektionskanyl 22G 0,7x50mm svart;D-26-04-01
 107988;900284;Injektionskanyl KD-FINE 23G 0,6x25mm blå;D-26-04-02
-107992;-;Injektionskanyl KD-FINE 27G 0,4x20mm grå;D-24-07-01;;;900727
+107992;900727;Injektionskanyl KD-FINE 27G 0,4x20mm grå;D-24-07-01
 108004;110023;Uppdragningskanyl trubbig/tvärslipad uta;D-17-01-01;BD-02-04
 108017;10625;Infusionskran 3-vägs evercare 100cm slan;D-27-03-01;BD-05-04;;71.4841
-108031;-;Spruta injektion förfylld 20ml NaCl dubb;G-29-07-01;BG-06-01;;10040007|90325
-108043;-;Spruta injektion Luer Lock 3-komp Bluebi;G-11-05-02;;;792101|21IN-0103000012
+108031;10040007;Spruta injektion förfylld 20ml NaCl dubb;G-29-07-01;BG-06-01;;90325
+108043;792101;Spruta injektion Luer Lock 3-komp Bluebi;G-11-05-02;;;21IN-0103000012
 1089;6066500208;Öronsugkanyl metall engångs 14G, 2,0x70mm grön;E-26-08-02
 11080413034606;HEK06/75CPUT.;Hemacarotid Patch 6x75mm;F-18-07-01
 12091313580927;H060010;Propaten graft 6mm 10cm;F-06-02-01
