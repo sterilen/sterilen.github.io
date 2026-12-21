@@ -17,6 +17,8 @@ fel, varningar = [], []
 
 async def kolla(b, sida, bredd):
     ctx = await b.new_context(viewport={'width': bredd, 'height': 900})
+    # Provsökningarna ska inte räknas i sökstatistiken: loggningen (sendBeacon till /log) stängs av i testet
+    await ctx.add_init_script("navigator.sendBeacon = () => true;")
     pg = await ctx.new_page()
     js, saknas = [], []
     pg.on('pageerror', lambda e: js.append(str(e)[:200]))
