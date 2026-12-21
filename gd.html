@@ -130,9 +130,10 @@ async function lasGd() {
   const al = Object.entries(avd).filter(([, x]) => x.ar).sort((a, b) => b[1].ar - a[1].ar), totAr = al.reduce((s, [, x]) => s + x.ar, 0);
   staplar($('gd_avd'), al.map(([n, x]) => [n === 'Handkirurgi' ? 'Handkir.' : n, x.ar]), 'var(--bla)', 'GD ' + valtAr, false);
   $('gd_avd_under').textContent = arNu ? 'i år' : valtAr;
-  const arRub = arNu ? 'I år' : String(valtAr), fjolRub = arNu ? 'Samma period i fjol' : String(valtAr - 1);
-  $('gd_avdtab').className = ''; $('gd_avdtab').innerHTML = al.length ? '<div class="rull"><table><tr><th>Specialitet</th>' + (arNu ? '<th class="num">Denna månad</th><th class="num dolj-smal">Förra månaden</th>' : '') + `<th class="num">${arRub}</th><th class="num">${fjolRub}</th><th class="dolj-smal" style="width:26%">Andel</th></tr>` +
-    al.map(([n, x]) => `<tr><td>${esc(n)}</td>` + (arNu ? `<td class="num">${fmt(x.man)}</td><td class="num dolj-smal">${fmt(x.fm)}</td>` : '') + `<td class="num"><b>${fmt(x.ar)}</b></td><td class="num">${x.fjol ? fmt(x.fjol) + pil(x.ar, x.fjol) : '<span class="dim">–</span>'}</td><td class="dolj-smal"><div class="gd-stapel" style="width:${Math.round(x.ar / totAr * 100)}%"></div><span class="dim" style="font-size:12px">${Math.round(x.ar / totAr * 100)} %</span></td></tr>`).join('') + '</table></div>' : 'Inga GD för året.';
+  const arRub = arNu ? 'I år' : String(valtAr), fjolRub = arNu ? 'I fjol' : String(valtAr - 1);   // kort rubrik: samma period i fjol
+  const harFjol = al.some(([, x]) => x.fjol);   // inga siffror året innan (första året): kolumnen visas inte, den klippte tabellen på mobilen (Pelle 2026-12-21)
+  $('gd_avdtab').className = ''; $('gd_avdtab').innerHTML = al.length ? '<div class="rull"><table><tr><th>Specialitet</th>' + (arNu ? '<th class="num">Denna månad</th><th class="num dolj-smal">Förra månaden</th>' : '') + `<th class="num">${arRub}</th>` + (harFjol ? `<th class="num">${fjolRub}</th>` : '') + `<th class="dolj-smal" style="width:26%">Andel</th></tr>` +
+    al.map(([n, x]) => `<tr><td>${esc(n)}</td>` + (arNu ? `<td class="num">${fmt(x.man)}</td><td class="num dolj-smal">${fmt(x.fm)}</td>` : '') + `<td class="num"><b>${fmt(x.ar)}</b></td>` + (harFjol ? `<td class="num">${x.fjol ? fmt(x.fjol) + pil(x.ar, x.fjol) : '<span class="dim">–</span>'}</td>` : '') + `<td class="dolj-smal"><div class="gd-stapel" style="width:${Math.round(x.ar / totAr * 100)}%"></div><span class="dim" style="font-size:12px">${Math.round(x.ar / totAr * 100)} %</span></td></tr>`).join('') + '</table></div>' : 'Inga GD för året.';
   $('gd_status').textContent = g.skapad ? 'Uppdaterad ' + sedan(g.skapad) + '.' : '';
 }
 document.getElementById('bakatlank').href = lank('clockwork.html#bakat');
