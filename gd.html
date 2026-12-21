@@ -34,8 +34,7 @@
   </div>
   <div class="kort gron"><h2>År för år</h2><div class="under">Grunddukningar per månad och år. Ändringen jämför med samma månad året innan.</div><div id="gd_arfor" class="tom">–</div></div>
   <div class="kort"><h2>Per specialitet</h2><div class="under">Enligt GD-namnet (Kir, Uro, KK, DKC, ORT, Hand, Angio).</div><div id="gd_avdtab" class="tom">–</div></div>
-  <div class="kort lila"><h2>Inläsningen bakåt</h2><div id="gd_bakat" class="tom">–</div></div>
-  <p class="dim" style="font-size:12px;margin:8px 0 0">En grunddukning (GD) är en sammansättning av artiklar som debiteras på plocklistan. Siffran är antal plockade grunddukningar (en rad med antal 3 räknas som 3). Datumet är dagen GD:n debiterades. De senaste 7 dagarna läses med restorderhämtningen; äldre dagar läses kvällar, nätter och helger.</p>
+  <p class="dim" style="font-size:12px;margin:8px 0 0">En grunddukning (GD) är en sammansättning av artiklar som debiteras på plocklistan. Siffran är antal plockade grunddukningar (en rad med antal 3 räknas som 3). Datumet är dagen GD:n debiterades. De senaste 7 dagarna läses med restorderhämtningen; äldre dagar läses kvällar, nätter och helger (hur långt den kommit står under <a id="bakatlank" href="clockwork.html#bakat">Arbetet bakåt</a> på Clockwork-sidan).</p>
 </div>
 <script src="export.js?v=20261219e"></script>
 <script src="diagram.js?v=20261221a"></script>
@@ -134,13 +133,9 @@ async function lasGd() {
   const arRub = arNu ? 'I år' : String(valtAr), fjolRub = arNu ? 'Samma period i fjol' : String(valtAr - 1);
   $('gd_avdtab').className = ''; $('gd_avdtab').innerHTML = al.length ? '<div class="rull"><table><tr><th>Specialitet</th>' + (arNu ? '<th class="num">Denna månad</th><th class="num dolj-smal">Förra månaden</th>' : '') + `<th class="num">${arRub}</th><th class="num">${fjolRub}</th><th class="dolj-smal" style="width:26%">Andel</th></tr>` +
     al.map(([n, x]) => `<tr><td>${esc(n)}</td>` + (arNu ? `<td class="num">${fmt(x.man)}</td><td class="num dolj-smal">${fmt(x.fm)}</td>` : '') + `<td class="num"><b>${fmt(x.ar)}</b></td><td class="num">${x.fjol ? fmt(x.fjol) + pil(x.ar, x.fjol) : '<span class="dim">–</span>'}</td><td class="dolj-smal"><div class="gd-stapel" style="width:${Math.round(x.ar / totAr * 100)}%"></div><span class="dim" style="font-size:12px">${Math.round(x.ar / totAr * 100)} %</span></td></tr>`).join('') + '</table></div>' : 'Inga GD för året.';
-  // inläsningen bakåt
-  const tot = Math.round((new Date(Date.now() - 864e5) - new Date(g.fran + 'T00:00')) / 864e5) + 1, p = tot ? Math.round((tot - g.kvar) / tot * 100) : 100;
-  const aldst = Object.keys(dagar).sort()[0];
-  $('gd_bakat').className = ''; $('gd_bakat').innerHTML = `<div>${g.kvar ? '<b>' + g.kvar + '</b> dagar kvar att läsa' : '<b>Klart</b>: alla dagar från ' + esc(g.fran) + ' är lästa'}${aldst ? ' · äldsta inlästa dagen ' + esc(aldst) : ''}</div>` +
-    `<div class="forlopp"><div style="width:${p}%"></div></div><span class="dim" style="font-size:12px">${p} % av ${tot} dagar från ${esc(g.fran)}. Två dagar per varv kvällar, nätter och helger (ca 40–80 dagar per natt).</span>`;
   $('gd_status').textContent = g.skapad ? 'Uppdaterad ' + sedan(g.skapad) + '.' : '';
 }
+document.getElementById('bakatlank').href = lank('clockwork.html#bakat');
 document.getElementById('uppd').onclick = lasGd;
 document.getElementById('gd_arval').onchange = lasGd;
 lasGd();
