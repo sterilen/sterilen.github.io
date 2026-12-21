@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<title>Förrådet Wrapped</title>
+<link rel="icon" href="../icon-192.png">
+<style>
+  /* Förrådet Wrapped, öppen sida (Pelle 2026-12-21). Underlaget är wrapped.json i grenen webbdata: bara sammanräkningar som
+     huvuddatorn lägger upp okrypterat. Inga leverantörsnamn, inga sökord, inga personer. Musiken spelas i webbläsaren (egen slinga). */
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #0b1020; color: #fff; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .topp { position: fixed; top: 0; left: 0; right: 0; z-index: 5; display: flex; align-items: center; gap: 10px; padding: 10px 14px;
+          padding-top: max(10px, env(safe-area-inset-top)); pointer-events: none; }
+  .topp > * { pointer-events: auto; }
+  .knapp { background: #ffffff22; color: #fff; border: 1px solid #ffffff44; border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 14px; cursor: pointer; }
+  #ljud { margin-left: auto; }
+  .prickar { position: fixed; right: 9px; top: 50%; transform: translateY(-50%); z-index: 5; display: flex; flex-direction: column; gap: 7px; }
+  .prickar i { width: 7px; height: 7px; border-radius: 50%; background: #ffffff44; display: block; cursor: pointer; transition: .2s; }
+  .prickar i.akt { background: #fff; transform: scale(1.4); }
+  #w { height: 100vh; height: 100dvh; overflow-y: auto; scroll-snap-type: y mandatory; -webkit-overflow-scrolling: touch; }
+  .s { min-height: 100vh; min-height: 100dvh; scroll-snap-align: start; display: flex; align-items: center; justify-content: center;
+       padding: 70px 28px 64px; position: relative; overflow: hidden; }
+  .inre { max-width: 720px; width: 100%; position: relative; z-index: 1; }
+  .inre > * { opacity: 0; transform: translateY(22px); transition: opacity .55s, transform .55s; }
+  .s.syns .inre > * { opacity: 1; transform: none; }
+  .s.syns .inre > *:nth-child(2) { transition-delay: .12s; } .s.syns .inre > *:nth-child(3) { transition-delay: .3s; }
+  .s.syns .inre > *:nth-child(4) { transition-delay: .5s; } .s.syns .inre > *:nth-child(5) { transition-delay: .7s; }
+  .s.syns .inre > *:nth-child(n+6) { transition-delay: .9s; }
+  .liten { font-size: 14px; letter-spacing: .16em; text-transform: uppercase; opacity: .8; margin: 0 0 14px; }
+  h1 { font-size: clamp(40px, 10vw, 86px); line-height: 1; margin: 0 0 16px; font-weight: 900; letter-spacing: -.02em; }
+  h2 { font-size: clamp(24px, 5.4vw, 42px); line-height: 1.15; margin: 0 0 14px; font-weight: 800; }
+  .jatte { font-size: clamp(64px, 18vw, 150px); font-weight: 900; line-height: 1; margin: 6px 0 10px; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+  .mellan { font-size: clamp(30px, 7.5vw, 56px); font-weight: 900; line-height: 1.08; margin: 6px 0 12px; }
+  p { font-size: clamp(16px, 2.7vw, 21px); line-height: 1.45; margin: 8px 0; }
+  .skamt { font-size: clamp(15px, 2.4vw, 19px); background: #ffffff1c; border-radius: 14px; padding: 12px 14px; margin-top: 16px; }
+  .dim { opacity: .7; font-size: 14px; }
+  .lista { list-style: none; padding: 0; margin: 14px 0 0; counter-reset: n; }
+  .lista li { counter-increment: n; display: flex; align-items: baseline; gap: 12px; padding: 9px 0; border-bottom: 1px solid #ffffff26; font-size: clamp(16px, 2.8vw, 21px); }
+  .lista li::before { content: counter(n); font-weight: 900; font-size: 1.25em; width: 1.4em; opacity: .85; }
+  .lista li span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .staplar { display: flex; align-items: flex-end; gap: 5px; height: 120px; margin: 16px 0 4px; }
+  .staplar div { flex: 1; background: #ffffffcc; border-radius: 4px 4px 0 0; min-height: 3px; transform-origin: bottom; transform: scaleY(0); transition: transform .9s cubic-bezier(.2,.8,.2,1); }
+  .s.syns .staplar div { transform: scaleY(1); }
+  .staplar div.hog { background: #fde047; }
+  .stapeltext { display: flex; gap: 5px; font-size: 11px; opacity: .75; } .stapeltext span { flex: 1; text-align: center; }
+  .rutor { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 16px; }
+  .rutor div { background: #ffffff1f; border-radius: 14px; padding: 14px; }
+  .rutor b { display: block; font-size: clamp(24px, 6vw, 38px); font-weight: 900; }
+  .rutor span { font-size: 14px; opacity: .85; }
+  .start { font-size: 20px; padding: 14px 26px; margin-top: 22px; background: #fff; color: #1e1b4b; border: 0; font-weight: 800; }
+  .svep { position: absolute; bottom: 22px; left: 0; right: 0; text-align: center; font-size: 13px; opacity: .65; animation: guppa 2s infinite; z-index: 1; }
+  @keyframes guppa { 50% { transform: translateY(6px); } }
+  .b1 { background: radial-gradient(circle at 20% 20%, #7c3aed, #1e1b4b 70%); } .b2 { background: radial-gradient(circle at 80% 10%, #0ea5e9, #0c4a6e 70%); }
+  .b3 { background: radial-gradient(circle at 30% 80%, #22c55e, #064e3b 70%); } .b4 { background: radial-gradient(circle at 70% 70%, #f97316, #7c2d12 70%); }
+  .b5 { background: radial-gradient(circle at 20% 70%, #ec4899, #500724 70%); } .b6 { background: radial-gradient(circle at 80% 30%, #eab308, #422006 70%); }
+  .b7 { background: radial-gradient(circle at 50% 0%, #14b8a6, #042f2e 70%); } .b8 { background: radial-gradient(circle at 50% 50%, #6366f1, #0b1020 75%); }
+  .bubbla { position: absolute; border-radius: 50%; background: #ffffff12; pointer-events: none; animation: sväva 9s ease-in-out infinite; }
+  @keyframes sväva { 50% { transform: translate(14px, -18px) scale(1.06); } }
+  .konfetti { position: fixed; inset: 0; pointer-events: none; z-index: 4; }
+  #fel { position: fixed; left: 0; right: 0; bottom: 16px; text-align: center; z-index: 6; color: #fde68a; font-size: 15px; padding: 0 20px; }
+  #fel:empty { display: none; }
+  @media (min-width: 900px) { .s { padding: 80px 60px; } .rutor { grid-template-columns: repeat(4, 1fr); } }
+  @media (prefers-reduced-motion: reduce) { .inre > *, .staplar div { transition: none !important; opacity: 1 !important; transform: none !important; } .svep, .bubbla { animation: none; } }
+</style>
+</head>
+<body>
+<div class="topp"><button id="ljud" class="knapp" type="button" aria-label="Musik på eller av">🔇 Musik av</button></div>
+<div class="prickar" id="prickar"></div>
+<main id="w"><section class="s b8"><div class="inre" style="opacity:1"><p class="liten">Förrådet</p><h2>Hämtar året…</h2></div></section></main>
+<canvas class="konfetti" id="konfetti"></canvas>
+<div id="fel"></div>
+<script>
+const TEST = new URLSearchParams(location.search).has('test');
+const KALLA = 'https://raw.githubusercontent.com/sterilen/sterilen.github.io/webbdata/' + (TEST ? 'testlage/' : '') + 'wrapped.json';
+const $ = id => document.getElementById(id);
+const MAN = ['januari', 'februari', 'mars', 'april', 'maj', 'juni', 'juli', 'augusti', 'september', 'oktober', 'november', 'december'];
+const VD = ['måndag', 'tisdag', 'onsdag', 'torsdag', 'fredag', 'lördag', 'söndag'];    // index som Pythons weekday()
+const VD_JS = ['söndag', 'måndag', 'tisdag', 'onsdag', 'torsdag', 'fredag', 'lördag'];
+const fmt = x => Math.round(x).toLocaleString('sv-SE');
+const fmt1 = x => (Math.round(x * 10) / 10).toLocaleString('sv-SE');
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const datum = k => { const d = new Date(k + 'T12:00:00'); return VD_JS[d.getDay()] + ' ' + d.getDate() + ' ' + MAN[d.getMonth()]; };
+const kl = t => String(t || '').replace(':', '.');
+const stor = s => s ? s[0].toUpperCase() + s.slice(1) : s;
+const valj = (lista, fro) => lista[Math.abs(fro) % lista.length];
+
+// Etiketterna på rad (76 mm var): jämförelser från Södersjukhuset (fågelvägen, ungefär)
+const STRACKOR = [[0.4, 'genom hela Södersjukhuset, korridor för korridor'], [1.2, 'till Medborgarplatsen'], [1.8, 'till Slussen'],
+  [2.6, 'till Avicii Arena'], [3.2, 'till Kungliga slottet'], [6, 'till Solna'], [20, 'till Södertälje'], [40, 'till Arlanda'], [65, 'till Uppsala'], [470, 'till Göteborg']];
+
+function kort(W) {
+  const ut = [], ar = W.ar, g = W.gd;
+  ut.push(['b8', `<p class="liten">Sterilförrådet · Södersjukhuset</p><h1>Förrådet<br>Wrapped ${ar}</h1>
+    <p>Ett år av grunddukningar, etiketter, plocklistor och avläsningar. Här är vad ni gjorde.</p>
+    <button class="knapp start" id="start" type="button">▶ Starta med musik</button><p class="dim" style="margin-top:12px">eller svep uppåt utan ljud</p>`, true]);
+  if (g) {
+    const perMin = g.tot / Math.max(1, W.vardagar * 9 * 60);
+    ut.push(['b1', `<p class="liten">Grunddukningar</p><h2>I år plockade ni</h2><div class="jatte" data-tal="${g.tot}">${fmt(g.tot)}</div><h2>grunddukningar</h2>
+      <p>Det är en grunddukning ungefär var <b>${fmt(1 / perMin)}:e minut</b>, varje arbetsdag, hela året.</p>
+      ${g.svit && g.svit.n > 20 ? `<div class="skamt">Ni plockade grunddukningar <b>${g.svit.n} vardagar i rad</b>. Förrådet tar inte ledigt. 💪</div>` : ''}`]);
+    if (g.rek) {
+      const mx = Math.max(...g.per_man), mi = g.per_man.indexOf(mx);
+      ut.push(['b2', `<p class="liten">Rekorddagen</p><h2>Årets mest hektiska dag</h2><div class="mellan">${stor(datum(g.rek[0]))}</div>
+        <p><b>${fmt(g.rek[1])}</b> grunddukningar på en dag. Vem hade tid att äta lunch?</p>
+        <div class="staplar">${g.per_man.map((n, i) => `<div class="${i === mi ? 'hog' : ''}" style="height:${mx ? Math.max(2, n / mx * 100) : 0}%;transition-delay:${.3 + i * .05}s"></div>`).join('')}</div>
+        <div class="stapeltext">${MAN.map(m => `<span>${m[0].toUpperCase()}</span>`).join('')}</div>
+        <p>Mest att göra i <b>${MAN[mi]}</b>.</p>`]);
+    }
+    if (g.lugn) ut.push(['b7', `<p class="liten">Och tvärtom</p><h2>Årets lugnaste vardag</h2><div class="mellan">${stor(datum(g.lugn[0]))}</div>
+      <p>Bara <b>${fmt(g.lugn[1])}</b> ${g.lugn[1] === 1 ? 'grunddukning' : 'grunddukningar'}.</p>
+      <div class="skamt">${valj(['Någon hann säkert dricka kaffet medan det fortfarande var varmt. ☕', 'Perfekt dag att städa hyllorna. Eller inte. 🧹', 'Tystnaden var öronbedövande. 🤫'], g.lugn[1])}</div>`]);
+    if (g.topp && g.topp.length) ut.push(['b3', `<p class="liten">Årets hit</p><h2>Mest plockade grunddukningen</h2><div class="mellan">${esc(g.topp[0][0])}</div>
+      <p><b>${fmt(g.topp[0][1])}</b> gånger. Den kan ni nog plocka i sömnen vid det här laget.</p>
+      <ol class="lista">${g.topp.slice(1).map(([n, x]) => `<li><span>${esc(n)}</span><b>${fmt(x)}</b></li>`).join('')}</ol>`]);
+    if (g.avd && g.avd.length) ut.push(['b5', `<p class="liten">Specialiteterna</p><h2>🏆 ${esc(g.avd[0][0])} vinner årets grunddukningsliga</h2>
+      <ol class="lista">${g.avd.map(([a, n]) => `<li><span>${esc(a)}</span><b>${fmt(n)}</b></li>`).join('')}</ol>`]);
+    if (g.snitt_vd) {
+      const vd = g.snitt_vd.slice(0, 5), mx = vd.indexOf(Math.max(...vd)), mi = vd.indexOf(Math.min(...vd));
+      ut.push(['b4', `<p class="liten">Veckan</p><h2>Den tyngsta dagen i veckan är</h2><div class="mellan">${stor(VD[mx])}</div>
+        <p>i snitt <b>${fmt(vd[mx])}</b> grunddukningar, mot <b>${fmt(vd[mi])}</b> på ${VD[mi]}ar.</p>
+        <div class="skamt">${mx === 0 ? 'Måndagar, alltså. Ingen är förvånad. 😩' : mx === 4 ? 'Fredagar! Alla ska hinna före helgen. 🏃' : stor(VD[mx]) + 'ar. Mitt i veckan, när ingen ser det komma. 🙃'}</div>`]);
+    }
+    const lustigt = [];
+    if (g.ensamma) lustigt.push(`<b>${g.ensamma}</b> ${g.ensamma === 1 ? 'grunddukning' : 'olika grunddukningar'} plockades bara <b>en enda gång</b> på hela året${g.ensam_ex ? ', till exempel <b>' + esc(g.ensam_ex) + '</b>. Stackarn. 🥲' : '.'}`);
+    if (g.olika) lustigt.push(`Ni plockade <b>${fmt(g.olika)}</b> olika grunddukningar. Någon kan dem alla utantill.`);
+    for (const [k, n] of (g.fredag13 || [])) lustigt.push(`Fredag den 13:e ${MAN[+k.slice(5, 7) - 1]}: <b>${fmt(n)}</b> grunddukningar. ${n > (g.tot / Math.max(1, g.dagar)) ? 'Otur? Nej, mycket att göra!' : 'Tur, en lugn dag.'} 🐈‍⬛`);
+    if (g.julafton) lustigt.push(`På julafton plockades <b>${fmt(g.julafton)}</b> grunddukningar. God jul, förrådet! 🎄`);
+    if (lustigt.length) ut.push(['b6', `<p class="liten">Kuriosa</p><h2>Visste du att…</h2>${lustigt.slice(0, 4).map(t => `<p class="skamt">${t}</p>`).join('')}`]);
+  }
+  const p = W.pci;
+  if (p && p.dagar) ut.push(['b2', `<p class="liten">PCI/PACE</p><h2>Förrådet lästes av</h2><div class="jatte">${Math.round(p.avlasta / p.dagar * 100)} %</div><h2>av vardagarna</h2>
+    <p>${p.median ? 'Oftast runt kl. <b>' + kl(p.median) + '</b>. ' : ''}${p.svit && p.svit.n > 1 ? 'Längsta sviten: <b>' + p.svit.n + '</b> dagar i rad.' : ''}</p>
+    ${p.senast && p.senast[1] >= '20:30' ? `<div class="skamt">Senaste avläsningen: kl. <b>${kl(p.senast[1])}</b> ${datum(p.senast[0])}. Det var nära! ⏰</div>` : ''}
+    ${p.tidigast ? `<div class="skamt">Tidigaste: kl. <b>${kl(p.tidigast[1])}</b> ${datum(p.tidigast[0])}. Morgonpigg! 🐓</div>` : ''}`]);
+  const r = W.gr;
+  if (r && r.salar) ut.push(['b3', `<p class="liten">Genomräckningsskåpen</p><h2>Ni gav salarna</h2><div class="jatte" data-tal="${r.gron}">${fmt(r.gron)}</div><h2>gröna rutor</h2>
+    <p>Längsta sviten: <b>sal ${esc(r.bast_svit.sal)}</b>, avläst <b>${r.bast_svit.svit.n}</b> vardagar i rad.</p>
+    <ol class="lista">${(r.topp || []).map(x => `<li><span>Sal ${esc(x.sal)}</span><b>${x.andel} %</b></li>`).join('')}</ol>`]);
+  const e = W.et;
+  if (e && e.tot) {
+    const km = e.tot * 0.076 / 1000, j = STRACKOR.filter(([d]) => d <= km).pop();
+    ut.push(['b5', `<p class="liten">Etiketter</p><h2>Skrivaren matade ut</h2><div class="jatte" data-tal="${e.tot}">${fmt(e.tot)}</div><h2>etiketter</h2>
+      <p>Lagda på rad blir det <b>${km >= 1 ? fmt1(km) + ' km' : fmt(km * 1000) + ' meter'}</b>${j ? ', längre än ' + j[1] : ''}. 🏷️</p>
+      ${e.rek ? `<div class="skamt">Rekordet: <b>${fmt(e.rek[1])}</b> etiketter ${datum(e.rek[0])}. Skrivaren behövde nog en paus efteråt.</div>` : ''}`]);
+  }
+  const b = W.best;
+  if (b && (b.lagda || b.mottagna)) ut.push(['b7', `<p class="liten">Beställningar</p><h2>Till lager 3350</h2>
+    <div class="rutor"><div><b>${b.uppskattat ? '≈' : ''}${fmt(b.lagda)}</b><span>beställningar lagda</span></div><div><b>${fmt(b.mottagna)}</b><span>tagna emot</span></div>
+    ${b.i_tid != null ? `<div><b>${b.i_tid} %</b><span>kom i tid</span></div>` : ''}${W.paf ? `<div><b>${fmt(W.paf.tot)}</b><span>artiklar påfyllda</span></div>` : ''}</div>
+    ${b.rek_mottagna ? `<div class="skamt">Lastkajen gick varm ${datum(b.rek_mottagna[0])}: <b>${fmt(b.rek_mottagna[1])}</b> beställningar togs emot på en dag. 📦</div>` : ''}`]);
+  const s = W.sok;
+  if (s && s.tot) {
+    const th = s.tim.indexOf(Math.max(...s.tim));
+    ut.push(['b1', `<p class="liten">Lagersök</p><h2>Appen fick</h2><div class="jatte" data-tal="${s.tot}">${fmt(s.tot)}</div><h2>sökningar</h2>
+      <p>Mest sökande mellan kl. <b>${String(th).padStart(2, '0')}–${String(th + 1).padStart(2, '0')}</b>. <b>${s.traff} %</b> hittade rätt direkt.</p>
+      ${s.natt ? `<div class="skamt">🦉 <b>${fmt(s.natt)}</b> sökningar gjordes mellan kl. 22 och 06. Nattugglorna vet vem de är.</div>` : ''}
+      ${s.tidigast ? `<div class="skamt">Tidigaste sökningen på morgonen: kl. <b>${kl(s.tidigast)}</b>. Hade kaffet ens hunnit bli klart?</div>` : ''}`]);
+  }
+  ut.push(['b8', `<p class="liten">Det var ${ar}</p><h1>Tack, förrådet! 💙</h1>
+    <p>Varje siffra här är någon i förrådet som gjorde jobbet: plockade, skrev ut, läste av och höll ordning.</p>
+    <p class="dim">Siffrorna kommer från Lagersök Admin och Clockwork, till och med ${datum(W.till)}.${b && b.uppskattat ? ' Beställningar före maj är uppskattade.' : ''}</p>
+    <button class="knapp" id="igen" type="button" style="margin-top:14px">↺ Se igen</button>`]);
+  return ut;
+}
+
+// ---------------------------------------------------------------- sidorna
+let obs = null;
+function rita(W) {
+  const k = kort(W), w = $('w');
+  w.innerHTML = k.map(([bg, h, forsta], i) => `<section class="s ${bg}">${bubblor(i)}<div class="inre">${h}</div>${forsta ? '<div class="svep">Svep eller rulla ↓</div>' : ''}</section>`).join('');
+  $('prickar').innerHTML = k.map(() => '<i></i>').join('');
+  const sek = [...w.querySelectorAll('.s')], pr = [...$('prickar').children];
+  pr.forEach((p, i) => p.onclick = () => sek[i].scrollIntoView({ behavior: 'smooth' }));
+  obs = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    const i = sek.indexOf(e.target);
+    e.target.classList.add('syns'); pr.forEach((p, j) => p.classList.toggle('akt', j === i)); raknaUpp(e.target);
+    if (i === sek.length - 1) konfetti();
+    MUSIK.byt(i);
+  }), { threshold: .55 });
+  sek.forEach(s => obs.observe(s));
+  $('start').onclick = () => { MUSIK.pa(); sek[1] && sek[1].scrollIntoView({ behavior: 'smooth' }); };
+  $('igen').onclick = () => sek[0].scrollIntoView({ behavior: 'smooth' });
+}
+function bubblor(i) { let h = ''; for (let j = 0; j < 3; j++) { const r = 80 + ((i * 37 + j * 53) % 170), x = (i * 29 + j * 41) % 100, y = (i * 17 + j * 61) % 100; h += `<div class="bubbla" style="width:${r}px;height:${r}px;left:${x}%;top:${y}%;animation-delay:${-j * 3}s"></div>`; } return h; }
+function raknaUpp(sek) {
+  const el = sek.querySelector('.jatte[data-tal]'); if (!el || el.dataset.klar) return; el.dataset.klar = 1;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const mal = +el.dataset.tal, t0 = performance.now();
+  const steg = t => { const p = Math.min(1, (t - t0) / 1400); el.textContent = fmt(mal * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(steg); };
+  requestAnimationFrame(steg);
+}
+function konfetti() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const c = $('konfetti'), x = c.getContext('2d'); c.width = innerWidth; c.height = innerHeight;
+  const F = ['#fde047', '#f472b6', '#60a5fa', '#34d399', '#fb923c', '#a78bfa'];
+  const bitar = Array.from({ length: 140 }, () => ({ x: Math.random() * c.width, y: -20 - Math.random() * c.height * .5, v: 2 + Math.random() * 3, s: 5 + Math.random() * 6, f: F[Math.floor(Math.random() * F.length)], r: Math.random() * 6, rv: -.1 + Math.random() * .2 }));
+  const t0 = performance.now();
+  (function rut(t) {
+    x.clearRect(0, 0, c.width, c.height);
+    for (const b of bitar) { b.y += b.v; b.x += Math.sin((t + b.r * 500) / 400) * .8; b.r += b.rv; x.save(); x.translate(b.x, b.y); x.rotate(b.r); x.fillStyle = b.f; x.fillRect(-b.s / 2, -b.s / 4, b.s, b.s / 2); x.restore(); }
+    if (t - t0 < 5000) requestAnimationFrame(rut); else x.clearRect(0, 0, c.width, c.height);
+  })(t0);
+}
+document.addEventListener('keydown', e => {
+  if (!['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', ' '].includes(e.key)) return;
+  const w = $('w'), sek = [...w.querySelectorAll('.s')], i = Math.round(w.scrollTop / w.clientHeight);
+  const n = Math.max(0, Math.min(sek.length - 1, i + (['ArrowUp', 'PageUp'].includes(e.key) ? -1 : 1)));
+  e.preventDefault(); sek[n].scrollIntoView({ behavior: 'smooth' });
+});
+
+// ---------------------------------------------------------------- musiken: en egen glad slinga, spelad med Web Audio (inga ljudfiler)
+const MUSIK = (() => {
+  let ac = null, huvud = null, pa = false, timer = null, steg = 0, nasta = 0, lage = 0;
+  const BPM = 112, S16 = 60 / BPM / 4;
+  const hz = n => 440 * Math.pow(2, (n - 69) / 12);
+  // Ackord (grundton i MIDI): C – G – Am – F, två takter var
+  const ACK = [[48, [60, 64, 67]], [43, [59, 62, 67]], [45, [60, 64, 69]], [41, [60, 65, 69]]];
+  const MELODI = [76, null, 79, 76, 74, null, 72, null, 74, 76, null, 72, 69, null, 67, null,   // egen melodi, 2 takter per rad
+                  71, null, 74, 71, 67, null, 74, 76, 74, null, 71, null, 67, null, null, null,
+                  72, null, 76, 72, 69, null, 76, 79, 81, null, 79, 76, 72, null, 69, null,
+                  77, null, 76, 74, 72, null, 69, null, 72, 74, 76, null, 72, null, null, null];
+  function ton(f, t, len, typ, vol, ut = huvud) {
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = typ; o.frequency.value = f;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .01); g.gain.exponentialRampToValueAtTime(.0008, t + len);
+    o.connect(g).connect(ut); o.start(t); o.stop(t + len + .05);
+  }
+  function trumma(t, typ) {
+    if (typ === 'kick') { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(40, t + .15);
+      g.gain.setValueAtTime(.55, t); g.gain.exponentialRampToValueAtTime(.001, t + .25); o.connect(g).connect(huvud); o.start(t); o.stop(t + .3); return; }
+    const n = ac.createBufferSource(), b = ac.createBuffer(1, ac.sampleRate * .2, ac.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    const f = ac.createBiquadFilter(), g = ac.createGain(); f.type = 'highpass'; f.frequency.value = typ === 'hat' ? 7000 : 1500;
+    g.gain.setValueAtTime(typ === 'hat' ? .07 : .22, t); g.gain.exponentialRampToValueAtTime(.001, t + (typ === 'hat' ? .05 : .16));
+    n.buffer = b; n.connect(f).connect(g).connect(huvud); n.start(t); n.stop(t + .2);
+  }
+  function spela(t) {
+    const takt = Math.floor(steg / 16), i = steg % 16, [bas, ack] = ACK[Math.floor(takt / 2) % 4];
+    if (i % 4 === 0) trumma(t, 'kick');
+    if (i === 4 || i === 12) trumma(t, 'snare');
+    if (lage >= 1 && i % 2 === 0) trumma(t, 'hat');
+    if (i % 4 === 0 || i === 6 || i === 14) ton(hz(bas), t, S16 * 2.5, 'triangle', .35);
+    if (i % 2 === 0) ton(hz(ack[(i / 2) % 3] + (i % 8 === 4 ? 12 : 0)), t, S16 * 1.6, 'square', .045);
+    const m = MELODI[steg % MELODI.length];
+    if (lage >= 2 && m) ton(hz(m), t, S16 * 3, 'sawtooth', .05), ton(hz(m + 12), t, S16 * 2, 'sine', .04);
+    steg++;
+  }
+  function schema() { while (nasta < ac.currentTime + .12) { spela(nasta); nasta += S16; } }
+  return {
+    pa() {
+      if (pa) return;
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      ac.resume();
+      huvud = ac.createGain(); huvud.gain.value = 0; huvud.connect(ac.destination);
+      huvud.gain.linearRampToValueAtTime(.55, ac.currentTime + 1.5);
+      nasta = ac.currentTime + .05; timer = setInterval(schema, 25); pa = true; knapp();
+    },
+    av() {
+      if (!pa) return; pa = false; clearInterval(timer);
+      const h = huvud; h.gain.cancelScheduledValues(ac.currentTime); h.gain.setValueAtTime(h.gain.value, ac.currentTime); h.gain.linearRampToValueAtTime(0, ac.currentTime + .4);
+      setTimeout(() => h.disconnect(), 600); knapp();
+    },
+    byt(i) { lage = i === 0 ? 0 : i < 3 ? 1 : 2; },     // musiken växer: bara trummor och ackord först, sedan melodin
+    vaxla() { pa ? this.av() : this.pa(); },
+    get pa_() { return pa; },
+  };
+  function knapp() { $('ljud').textContent = pa ? '🔊 Musik på' : '🔇 Musik av'; }
+})();
+$('ljud').onclick = () => MUSIK.vaxla();
+document.addEventListener('visibilitychange', () => { if (document.hidden) MUSIK.av(); });
+
+(async () => {
+  try {
+    const r = await fetch(KALLA + '?t=' + Date.now(), { cache: 'no-store' });
+    if (!r.ok) throw new Error(r.status === 404 ? 'årets siffror är inte upplagda än' : 'HTTP ' + r.status);
+    rita(await r.json());
+  } catch (e) { $('fel').textContent = 'Kunde inte hämta årets siffror (' + e.message + '). Försök igen om en stund.'; }
+})();
+</script>
+</body>
+</html>
