@@ -87,7 +87,9 @@ const stor = s => s ? s[0].toUpperCase() + s.slice(1) : s;
 const valj = (lista, fro) => lista[Math.abs(fro) % lista.length];
 
 // Etiketterna på rad (76 mm var): jämförelser från Södersjukhuset (fågelvägen, ungefär)
-const STRACKOR = [[0.4, 'genom hela Södersjukhuset, korridor för korridor'], [1.2, 'till Medborgarplatsen'], [1.8, 'till Slussen'],
+const ROD = { '01-01': 'nyårsdagen', '01-06': 'trettondedag jul', '05-01': 'första maj', '06-06': 'nationaldagen', '12-24': 'julafton', '12-25': 'juldagen', '12-26': 'annandag jul', '12-31': 'nyårsafton',
+  '04-03': 'långfredagen', '04-06': 'annandag påsk', '05-14': 'Kristi himmelsfärdsdag', '06-19': 'midsommarafton' };   // röda dagar 2026
+const STRACKOR = [[0.025, 'en simbassäng'], [0.105, 'en fotbollsplan'], [0.4, 'genom hela Södersjukhuset, korridor för korridor'], [1.2, 'till Medborgarplatsen'], [1.8, 'till Slussen'],
   [2.6, 'till Avicii Arena'], [3.2, 'till Kungliga slottet'], [6, 'till Solna'], [20, 'till Södertälje'], [40, 'till Arlanda'], [65, 'till Uppsala'], [470, 'till Göteborg']];
 
 function kort(W) {
@@ -99,7 +101,7 @@ function kort(W) {
     const perMin = g.tot / Math.max(1, W.vardagar * 9 * 60);
     ut.push(['b1', `<p class="liten">Grunddukningar</p><h2>I år plockade ni</h2><div class="jatte" data-tal="${g.tot}">${fmt(g.tot)}</div><h2>grunddukningar</h2>
       <p>Det är en grunddukning ungefär var <b>${fmt(1 / perMin)}:e minut</b>, varje arbetsdag, hela året.</p>
-      ${g.svit && g.svit.n > 20 ? `<div class="skamt">Ni plockade grunddukningar <b>${g.svit.n} vardagar i rad</b>. Förrådet tar inte ledigt. 💪</div>` : ''}`]);
+      ${g.svit && g.svit.n >= W.vardagar - 1 ? `<div class="skamt">Det plockades grunddukningar <b>varenda vardag</b> hela året, ${g.svit.n} i rad, röda dagar också. Förrådet tar aldrig ledigt. 💪</div>` : g.svit && g.svit.n > 20 ? `<div class="skamt">Ni plockade grunddukningar <b>${g.svit.n} vardagar i rad</b>. Förrådet tar inte ledigt. 💪</div>` : ''}`]);
     if (g.rek) {
       const mx = Math.max(...g.per_man), mi = g.per_man.indexOf(mx);
       ut.push(['b2', `<p class="liten">Rekorddagen</p><h2>Årets mest hektiska dag</h2><div class="mellan">${stor(datum(g.rek[0]))}</div>
@@ -108,9 +110,10 @@ function kort(W) {
         <div class="stapeltext">${MAN.map(m => `<span>${m[0].toUpperCase()}</span>`).join('')}</div>
         <p>Mest att göra i <b>${MAN[mi]}</b>.</p>`]);
     }
+    const rod = ROD[g.lugn ? g.lugn[0].slice(5) : ''];
     if (g.lugn) ut.push(['b7', `<p class="liten">Och tvärtom</p><h2>Årets lugnaste vardag</h2><div class="mellan">${stor(datum(g.lugn[0]))}</div>
-      <p>Bara <b>${fmt(g.lugn[1])}</b> ${g.lugn[1] === 1 ? 'grunddukning' : 'grunddukningar'}.</p>
-      <div class="skamt">${valj(['Någon hann säkert dricka kaffet medan det fortfarande var varmt. ☕', 'Perfekt dag att städa hyllorna. Eller inte. 🧹', 'Tystnaden var öronbedövande. 🤫'], g.lugn[1])}</div>`]);
+      <p>Bara <b>${fmt(g.lugn[1])}</b> ${g.lugn[1] === 1 ? 'grunddukning' : 'grunddukningar'}${rod ? ', på ' + rod : ''}.</p>
+      <div class="skamt">${rod ? 'Röd dag i almanackan, men någon i förrådet plockade ändå. Hjältar! 🦸' : valj(['Någon hann säkert dricka kaffet medan det fortfarande var varmt. ☕', 'Perfekt dag att städa hyllorna. Eller inte. 🧹', 'Tystnaden var öronbedövande. 🤫'], g.lugn[1])}</div>`]);
     if (g.topp && g.topp.length) ut.push(['b3', `<p class="liten">Årets hit</p><h2>Mest plockade grunddukningen</h2><div class="mellan">${esc(g.topp[0][0])}</div>
       <p><b>${fmt(g.topp[0][1])}</b> gånger. Den kan ni nog plocka i sömnen vid det här laget.</p>
       <ol class="lista">${g.topp.slice(1).map(([n, x]) => `<li><span>${esc(n)}</span><b>${fmt(x)}</b></li>`).join('')}</ol>`]);
@@ -143,6 +146,7 @@ function kort(W) {
     const km = e.tot * 0.076 / 1000, j = STRACKOR.filter(([d]) => d <= km).pop();
     ut.push(['b5', `<p class="liten">Etiketter</p><h2>Skrivaren matade ut</h2><div class="jatte" data-tal="${e.tot}">${fmt(e.tot)}</div><h2>etiketter</h2>
       <p>Lagda på rad blir det <b>${km >= 1 ? fmt1(km) + ' km' : fmt(km * 1000) + ' meter'}</b>${j ? ', längre än ' + j[1] : ''}. 🏷️</p>
+      ${e.per_man && e.per_man.findIndex(x => x > 0) > 0 ? `<p class="dim">Räknat sedan ${MAN[e.per_man.findIndex(x => x > 0)]}, då etiketterna började sparas.</p>` : ''}
       ${e.rek ? `<div class="skamt">Rekordet: <b>${fmt(e.rek[1])}</b> etiketter ${datum(e.rek[0])}. Skrivaren behövde nog en paus efteråt.</div>` : ''}`]);
   }
   const b = W.best;
