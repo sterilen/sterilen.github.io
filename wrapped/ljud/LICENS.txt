@@ -1,4 +1,4 @@
-Instrumentljuden i den här mappen (flygel och matta) kommer från FluidR3 GM SoundFont av Frank Wen,
+Flygeln och mattan i lat.mp3 (vår egen låt) kommer från FluidR3 GM SoundFont av Frank Wen,
 i den förrenderade utgåvan midi-js-soundfonts av Benjamin Gleitzman (https://github.com/gleitz/midi-js-soundfonts).
 Licens: Creative Commons Erkännande 3.0 (CC BY 3.0), https://creativecommons.org/licenses/by/3.0/
-Bara några toner per instrument är kopierade; övriga toner skapas genom att spela dem snabbare eller långsammare.
+Låten spelades in i webbläsaren med några toner per instrument.

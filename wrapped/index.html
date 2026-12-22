@@ -165,7 +165,7 @@ function kort(W) {
   ut.push(['b8', `<p class="liten">Det var ${ar}</p><h1>Tack, förrådet! 💙</h1>
     <p>Varje siffra här är någon i förrådet som gjorde jobbet: plockade, skrev ut, läste av och höll ordning.</p>
     <p class="dim">Siffrorna kommer från Lagersök Admin och Clockwork, till och med ${datum(W.till)}.${b && b.uppskattat ? ' Beställningar före maj är uppskattade.' : ''}</p>
-    <p class="dim">Musik: egen låt i progressive house-stil. Flygel och matta: FluidR3 GM av Frank Wen, via midi-js-soundfonts (Benjamin Gleitzman), <a style="color:#c7d2fe" href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>.</p>
+    <p class="dim" id="musikkredit">Musik: egen låt i progressive house-stil. Flygel och matta: FluidR3 GM av Frank Wen, via midi-js-soundfonts (Benjamin Gleitzman), <a style="color:#c7d2fe" href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>.</p>
     <button class="knapp" id="igen" type="button" style="margin-top:14px">↺ Se igen</button>`]);
   return ut;
 }
@@ -216,188 +216,23 @@ document.addEventListener('keydown', e => {
   e.preventDefault(); sek[n].scrollIntoView({ behavior: 'smooth' });
 });
 
-// ---------------------------------------------------------------- musiken: egen låt i stil med uplifting progressive house (Pelle 2026-12-21: "som Tritonal")
-// 128 bpm, ackorden Am–F–C–G. Kort 1: flygel och matta (dämpat). Kort 2–3: pluck-arpeggio med eko, bas och kagge. Från kort 4: två takters
-// uppbyggnad (virvelrulle, brusstigning, filter) och sedan drop: breda supersaw-ackord som pumpar med kaggen, supersaw-melodi, rullande bas, crash.
-// Flygeln och mattan är inspelade (FluidR3 GM, CC BY 3.0, se eftertexterna); syntarna och trummorna skapas här. Egen melodi.
-const LAT = (() => {
-  const BPM = 128, S16 = 60 / BPM / 4;
-  const hz = n => 440 * Math.pow(2, (n - 69) / 12);
-  const ACK = [[45, [57, 60, 64, 69]], [41, [57, 60, 65, 69]], [48, [55, 60, 64, 67]], [43, [55, 59, 62, 67]]];
-  const MEL = [
-    [[0, 76, 3], [3, 76, 3], [6, 74, 2], [8, 72, 3], [11, 74, 3], [14, 76, 2]],
-    [[0, 77, 3], [3, 77, 3], [6, 76, 2], [8, 72, 4], [12, 69, 4]],
-    [[0, 79, 3], [3, 79, 3], [6, 77, 2], [8, 76, 3], [11, 74, 3], [14, 72, 2]],
-    [[0, 74, 6], [6, 71, 2], [8, 74, 4], [12, 79, 4]],
-    [[0, 81, 3], [3, 81, 3], [6, 79, 2], [8, 76, 3], [11, 79, 3], [14, 81, 2]],
-    [[0, 84, 3], [3, 84, 3], [6, 81, 2], [8, 77, 4], [12, 81, 4]],
-    [[0, 84, 3], [3, 83, 3], [6, 81, 2], [8, 79, 3], [11, 81, 3], [14, 83, 2]],
-    [[0, 86, 6], [6, 83, 2], [8, 79, 4], [12, 74, 4]],
-  ];
-  const PROV = { piano: [45, 94], pad: [45, 84] };
-  const RA = {};
-  const hamtaProv = (k, m) => RA[k + m] || (RA[k + m] = fetch('ljud/' + k + '/' + m + '.mp3').then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }));
-  function forhamta() { for (const [k, [fran, till]] of Object.entries(PROV)) for (let m = fran; m < till; m += 3) hamtaProv(k, m).catch(() => {}); }
-  async function ladda(ac) {
-    const ut = {}, jobb = [];
-    for (const [k, [fran, till]] of Object.entries(PROV)) { ut[k] = {};
-      for (let m = fran; m < till; m += 3) jobb.push(hamtaProv(k, m).then(a => new Promise((ok, fel) => ac.decodeAudioData(a.slice(0), ok, fel))).then(b => { ut[k][m] = b; })); }
-    await Promise.all(jobb);
-    return ut;
-  }
-  function bygg(ac, ut, prov) {
-    const komp = ac.createDynamicsCompressor(); komp.threshold.value = -18; komp.knee.value = 6; komp.ratio.value = 4; komp.attack.value = .003; komp.release.value = .15;
-    const master = ac.createGain(); master.gain.value = .62; master.connect(komp).connect(ut);
-    const filt = ac.createBiquadFilter(); filt.type = 'lowpass'; filt.frequency.value = 1500; filt.Q.value = .9; filt.connect(master);
-    const musik = ac.createGain(); musik.connect(filt);
-    const duck = ac.createGain(); duck.connect(musik);
-    const ir = ac.createBuffer(2, ac.sampleRate * 3.2, ac.sampleRate);
-    for (let k = 0; k < 2; k++) { const d = ir.getChannelData(k); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 3) * (i < 800 ? i / 800 : 1); }
-    const rum = ac.createConvolver(); rum.buffer = ir; const rumHp = ac.createBiquadFilter(); rumHp.type = 'highpass'; rumHp.frequency.value = 300;
-    const rumUt = ac.createGain(); rumUt.gain.value = .5; rum.connect(rumHp).connect(rumUt).connect(duck);
-    const eko = ac.createDelay(1); eko.delayTime.value = S16 * 3; const ekoFb = ac.createGain(); ekoFb.gain.value = .42;
-    const ekoF = ac.createBiquadFilter(); ekoF.type = 'lowpass'; ekoF.frequency.value = 3500;
-    eko.connect(ekoF).connect(ekoFb).connect(eko); const ekoUt = ac.createGain(); ekoUt.gain.value = .4; ekoF.connect(ekoUt).connect(duck);
-    const brus = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); { const d = brus.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
-    const kanal = (bus, vol, rumS = 0, ekoS = 0, pan = 0) => { const g = ac.createGain(); g.gain.value = vol;
-      let u = g; if (pan && ac.createStereoPanner) { const p = ac.createStereoPanner(); p.pan.value = pan; g.connect(p); u = p; } u.connect(bus);
-      if (rumS) { const r = ac.createGain(); r.gain.value = rumS; u.connect(r).connect(rum); } if (ekoS) { const e = ac.createGain(); e.gain.value = ekoS; u.connect(e).connect(eko); } return g; };
-    const ch = { piano: kanal(musik, .5, .45, .15), pad: kanal(duck, .09, .6), pluck: kanal(duck, .11, .3, .6), saw: kanal(duck, .07, .5, .1),
-                 lead: kanal(duck, .085, .55, .35), bas: kanal(duck, .34), sub: kanal(duck, .5), kick: kanal(master, 1.05), klapp: kanal(musik, .3, .5),
-                 hat: kanal(musik, .085, .1, 0, .2), virvel: kanal(musik, .2, .4), crash: kanal(musik, .14, .5), riser: kanal(musik, .12, .7) };
-    const env = (g, t, a, vol, dec, slut, rel = .08) => { g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + a); if (dec) g.gain.setTargetAtTime(vol * .7, t + a, dec); if (slut) g.gain.setTargetAtTime(0, slut, rel); };
-    function samp(k, m, t, len, u, vel = 1, a = .003, slapp = .3) {
-      const p = prov && prov[k]; if (!p) return false;
-      const n0 = Object.keys(p).map(Number).reduce((x, y) => Math.abs(y - m) < Math.abs(x - m) ? y : x);
-      const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = p[n0]; s.playbackRate.value = Math.pow(2, (m - n0) / 12);
-      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vel, t + a); g.gain.setTargetAtTime(0, t + len, slapp);
-      s.connect(g).connect(u); s.start(t); s.stop(t + len + slapp * 6); return true;
-    }
-    // supersaw: sju sågtandsvågor, lätt förstämda och spridda i stereo (som i trance)
-    const SPRID = [[-32, -.8], [-19, -.5], [-8, -.2], [0, 0], [8, .2], [19, .5], [32, .8]];
-    function supersaw(f, t, len, u, vel = 1, a = .01, rel = .18, cut = 6000) {
-      const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = cut; lp.Q.value = .5;
-      const g = ac.createGain(); env(g, t, a, vel, 0, t + len, rel); lp.connect(g).connect(u);
-      for (const [dt, pan] of SPRID) {
-        const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.value = f; o.detune.value = dt;
-        let x = o; if (ac.createStereoPanner) { const p = ac.createStereoPanner(); p.pan.value = pan; o.connect(p); x = p; } x.connect(lp);
-        o.start(t); o.stop(t + len + rel * 6);
-      }
-    }
-    function brusslag(t, len, typ, f, vol, u, q = .7) {
-      const n = ac.createBufferSource(); n.buffer = brus; const fl = ac.createBiquadFilter(); fl.type = typ; fl.frequency.value = f; fl.Q.value = q;
-      const g = ac.createGain(); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + len);
-      n.connect(fl).connect(g).connect(u); n.start(t, Math.random()); n.stop(t + len + .05);
-    }
-    const pump = (t, djup = .12) => { duck.gain.cancelScheduledValues(t); duck.gain.setValueAtTime(djup, t); duck.gain.setTargetAtTime(1, t + .02, .1); };
-    const instr = {
-      kick(t, vel = 1) {
-        const o = ac.createOscillator(), g = ac.createGain(); o.frequency.setValueAtTime(190, t); o.frequency.exponentialRampToValueAtTime(52, t + .07); o.frequency.exponentialRampToValueAtTime(44, t + .35);
-        g.gain.setValueAtTime(vel, t); g.gain.setTargetAtTime(0, t + .09, .1); o.connect(g).connect(ch.kick); o.start(t); o.stop(t + .6);
-        brusslag(t, .01, 'bandpass', 3200, .15 * vel, ch.kick, 1);
-      },
-      klapp(t, vel = 1) { for (const d of [0, .008, .018]) brusslag(t + d, d > .01 ? .22 : .025, 'bandpass', 1300, vel, ch.klapp, 1.3); },
-      hat(t, oppen, vel = 1) {
-        const g = ac.createGain(), hp = ac.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 8000;
-        g.gain.setValueAtTime(.55 * vel, t); g.gain.exponentialRampToValueAtTime(.001, t + (oppen ? .26 : .045)); hp.connect(g).connect(ch.hat);
-        for (const f of [205.3, 304.4, 369.6, 522.7, 540, 800]) { const o = ac.createOscillator(); o.type = 'square'; o.frequency.value = f * 1.7; o.connect(hp); o.start(t); o.stop(t + .3); }
-      },
-      virvel(t, vel) { brusslag(t, .12, 'bandpass', 1900, vel, ch.virvel, .9); const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = 210; env(g, t, .001, .3 * vel, 0, t + .03, .03); o.connect(g).connect(ch.virvel); o.start(t); o.stop(t + .15); },
-      crash(t) { brusslag(t, 2.2, 'highpass', 4500, 1, ch.crash, .5); },
-      riser(t, len) { const n = ac.createBufferSource(); n.buffer = brus; n.loop = true; const fl = ac.createBiquadFilter(); fl.type = 'bandpass'; fl.Q.value = 2.5;
-        fl.frequency.setValueAtTime(300, t); fl.frequency.exponentialRampToValueAtTime(10000, t + len); const g = ac.createGain();
-        g.gain.setValueAtTime(.05, t); g.gain.linearRampToValueAtTime(1, t + len); g.gain.linearRampToValueAtTime(0, t + len + .05);
-        n.connect(fl).connect(g).connect(ch.riser); n.start(t); n.stop(t + len + .1);
-        const o = ac.createOscillator(), og = ac.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(110, t); o.frequency.exponentialRampToValueAtTime(880, t + len);
-        og.gain.setValueAtTime(0, t); og.gain.linearRampToValueAtTime(.25, t + len); og.gain.linearRampToValueAtTime(0, t + len + .05); o.connect(og).connect(ch.riser); o.start(t); o.stop(t + len + .1); },
-      bas(t, n, len, vel = 1) {
-        const o = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain(); o.type = 'sawtooth'; o.frequency.value = hz(n + 12);
-        f.type = 'lowpass'; f.Q.value = 4; f.frequency.setValueAtTime(1400 * vel, t); f.frequency.exponentialRampToValueAtTime(220, t + len * .8);
-        env(g, t, .003, .7 * vel, 0, t + len, .03); o.connect(f).connect(g).connect(ch.bas);
-        const s = ac.createOscillator(), sg = ac.createGain(); s.frequency.value = hz(n); env(sg, t, .004, .9, 0, t + len, .03); s.connect(sg).connect(ch.sub);
-        for (const x of [o, s]) { x.start(t); x.stop(t + len + .2); }
-      },
-      pluck(t, n, vel = 1) {
-        const f = ac.createBiquadFilter(), g = ac.createGain(); f.type = 'lowpass'; f.Q.value = 6; f.frequency.setValueAtTime(5000, t); f.frequency.exponentialRampToValueAtTime(350, t + .16);
-        g.gain.setValueAtTime(vel, t); g.gain.setTargetAtTime(0, t + .01, .09); f.connect(g).connect(ch.pluck);
-        for (const dt of [-7, 7]) { const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.value = hz(n); o.detune.value = dt; o.connect(f); o.start(t); o.stop(t + .6); }
-      },
-      piano(t, n, len, vel) { if (!samp('piano', n, t, len, ch.piano, vel, .002, .5)) instr.pluck(t, n, vel * .6); },
-      pad(t, ack, len) { if (prov && prov.pad) { for (const n of ack) samp('pad', n, t, len - .1, ch.pad, 2.4, .6, .6); } },
-    };
-    let steg = 0, lage = 0, fas = 'intro', byggTill = -1, dropTakt = -1;
-    const FILTER = { intro: 1500, vers: 9000, bygg: 9000, drop: 20000 };
-    function fasTill(f, t) { fas = f; filt.frequency.cancelScheduledValues(t); filt.frequency.setTargetAtTime(FILTER[f], t, f === 'drop' ? .05 : .6); }
-    return {
-      master,
-      satt(l, t) {
-        lage = l;
-        if (l === 0 && fas !== 'intro') fasTill('intro', t);
-        if (l === 1 && fas !== 'vers') fasTill('vers', t);
-        if (l === 2 && fas !== 'drop' && fas !== 'bygg') byggTill = -2;          // uppbyggnaden börjar vid nästa takt
-      },
-      spela(t) {
-        const takt = Math.floor(steg / 16), i = steg % 16, [bas, ack] = ACK[takt % 4];
-        if (i === 0 && byggTill === -2) { byggTill = takt + 2; fasTill('bygg', t); instr.riser(t, S16 * 32); }
-        if (fas === 'bygg' && takt >= byggTill) { fasTill('drop', t); dropTakt = takt; instr.crash(t); }
-        if (fas === 'intro') {
-          if (i === 0) { instr.pad(t, ack, S16 * 16); instr.piano(t, bas + 12, S16 * 14, .9); }
-          const brut = [0, 3, 6, 8, 10, 13];
-          if (brut.includes(i)) instr.piano(t, ack[brut.indexOf(i) % ack.length] + 12, S16 * 6, .55 + (i === 0 ? .2 : 0));
-        } else if (fas === 'vers') {
-          if (i === 0) { instr.pad(t, ack, S16 * 16); instr.piano(t, bas + 12, S16 * 12, .7); }
-          instr.pluck(t, ack[[0, 2, 1, 3][i % 4]] + 12 + (i >= 8 ? 12 : 0), i % 4 === 0 ? 1 : .7);
-          if (i % 4 === 0) { instr.kick(t, .85); pump(t, .4); }
-          if (i % 4 === 2) { instr.hat(t, true, .7); instr.bas(t, bas, S16 * 1.6, .8); }
-        } else if (fas === 'bygg') {
-          const kvar = (byggTill - takt) * 16 - i, tat = kvar > 16 ? 4 : kvar > 8 ? 2 : 1;   // virvel: fjärdedelar → åttondelar → sextondelar
-          if (i % tat === 0) instr.virvel(t, .35 + .65 * (1 - kvar / 32));
-          instr.pluck(t, ack[i % 4] + 24, .5 + .5 * (1 - kvar / 32));
-          if (i === 0) instr.pad(t, ack, S16 * 16);
-        } else {   // drop
-          if (i % 4 === 0) { instr.kick(t); pump(t); }
-          if (i === 4 || i === 12) instr.klapp(t);
-          if (i % 4 === 2) instr.hat(t, true, .9); else instr.hat(t, false, i % 2 ? .45 : .8);
-          if (i % 4 !== 0) instr.bas(t, bas, S16 * .9, i % 4 === 2 ? 1 : .75);          // rullande bas mellan kaggarna
-          if (i === 0) { for (const n of ack) supersaw(hz(n), t, S16 * 15.5, ch.saw, .9, .015, .2, 7000); }
-          if (i % 2 === 0) instr.pluck(t, ack[(i / 2) % 4] + 24, .45);
-          for (const [s, n, l] of MEL[(takt - dropTakt) % 8]) if (s === i) { supersaw(hz(n), t, S16 * l * .95, ch.lead, 1, .006, .12, 9000); supersaw(hz(n + 12), t, S16 * l * .95, ch.lead, .35, .006, .12, 9000); }
-          if ((takt - dropTakt) % 8 === 7 && i >= 12) instr.virvel(t, .6 + (i - 12) * .1);
-        }
-        steg++;
-      },
-    };
-  }
-  return { bygg, ladda, forhamta, S16 };
-})();
-let PROVEN = null, PROV_LADDAS = null;
+// ---------------------------------------------------------------- musiken: en mp3 som spelas i slinga (Pelle 2026-12-22: den syntade låten hackade i telefonen)
+// LAT_FIL byts mot den låt som väljs. Fade in och ut, tystnar när man byter app.
+const LAT_FIL = 'ljud/lat.mp3';
 const MUSIK = (() => {
-  let ac = null, lat = null, pa = false, startar = false, timer = null, nasta = 0, lage = 0;
-  function schema() { while (nasta < ac.currentTime + .15) { lat.spela(nasta); nasta += LAT.S16; } }
+  const a = new Audio(LAT_FIL); a.loop = true; a.preload = 'auto'; a.volume = 0;
+  let pa = false, fade = null;
+  function tona(till, ms, klar) { clearInterval(fade); const fran = a.volume, t0 = performance.now();
+    fade = setInterval(() => { const p = Math.min(1, (performance.now() - t0) / ms); a.volume = fran + (till - fran) * p; if (p >= 1) { clearInterval(fade); klar && klar(); } }, 30); }
   function knapp() { $('ljud').textContent = pa ? '🔊 Musik på' : '🔇 Musik av'; }
   return {
-    async pa() {
-      if (pa || startar) return;
-      startar = true; $('ljud').textContent = '⏳ Musik laddas…';
-      ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume();
-      if (!PROV_LADDAS) PROV_LADDAS = LAT.ladda(ac).then(p => { PROVEN = p; }).catch(() => {});
-      await Promise.race([PROV_LADDAS, new Promise(r => setTimeout(r, 5000))]);     // inga riktiga ljud inom 5 s: syntljuden
-      startar = false;
-      const ut = ac.createGain(); ut.gain.value = 0; ut.connect(ac.destination); ut.gain.linearRampToValueAtTime(1, ac.currentTime + 1.2);
-      lat = LAT.bygg(ac, ut, PROVEN); lat._ut = ut; lat.satt(lage, ac.currentTime);
-      nasta = ac.currentTime + .08; timer = setInterval(schema, 25); pa = true; knapp();
-    },
-    av() {
-      if (!pa) return; pa = false; clearInterval(timer);
-      const ut = lat._ut, t = ac.currentTime; ut.gain.cancelScheduledValues(t); ut.gain.setValueAtTime(ut.gain.value, t); ut.gain.linearRampToValueAtTime(0, t + .5);
-      setTimeout(() => ut.disconnect(), 800); knapp();
-    },
-    byt(i) { const l = i === 0 ? 0 : i < 3 ? 1 : 2; if (l !== lage) { lage = l; if (pa) lat.satt(l, ac.currentTime); } },   // musiken växer när man sveper
+    pa() { if (pa) return; pa = true; knapp(); a.play().then(() => tona(.9, 1200)).catch(() => { pa = false; knapp(); }); },
+    av() { if (!pa) return; pa = false; knapp(); tona(0, 500, () => a.pause()); },
+    byt() {},
     vaxla() { pa ? this.av() : this.pa(); },
   };
 })();
 $('ljud').onclick = () => MUSIK.vaxla();
-LAT.forhamta();
 document.addEventListener('visibilitychange', () => { if (document.hidden) MUSIK.av(); });
 
 (async () => {
