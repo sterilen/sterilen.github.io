@@ -49,6 +49,9 @@
   .rutor div { background: #ffffff1f; border-radius: 14px; padding: 14px; }
   .rutor b { display: block; font-size: clamp(24px, 6vw, 38px); font-weight: 900; }
   .rutor span { font-size: 14px; opacity: .85; }
+  .gissa { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; } .gissa .knapp { font-size: 18px; padding: 10px 18px; }
+  .gissa .knapp.ratt { background: #22c55e; border-color: #22c55e; } .gissa .knapp.fel { background: #ef444488; }
+  .svar { margin-top: 18px; }
   .start { font-size: 20px; padding: 14px 26px; margin-top: 22px; background: #fff; color: #1e1b4b; border: 0; font-weight: 800; }
   .svep { position: absolute; bottom: 22px; left: 0; right: 0; text-align: center; font-size: 13px; opacity: .65; animation: guppa 2s infinite; z-index: 1; }
   @keyframes guppa { 50% { transform: translateY(6px); } }
@@ -96,7 +99,7 @@ function kort(W) {
   const ut = [], ar = W.ar, g = W.gd;
   ut.push(['b8', `<p class="liten">Sterilförrådet · Södersjukhuset</p><h1>Förrådet<br>Wrapped ${ar}</h1>
     <p>Ett år av grunddukningar, etiketter, plocklistor och avläsningar. Här är vad ni gjorde.</p>
-    <button class="knapp start" id="start" type="button">▶ Starta med musik</button><p class="dim" style="margin-top:12px">eller svep uppåt utan ljud</p>`, true]);
+    <button class="knapp start" id="start" type="button">▶ Kör!</button><p class="dim" style="margin-top:12px">Med musik. Stäng av den uppe till höger om du vill.</p>`, true]);
   if (g) {
     const perMin = g.tot / Math.max(1, W.vardagar * 9 * 60);
     ut.push(['b1', `<p class="liten">Grunddukningar</p><h2>I år plockade ni</h2><div class="jatte" data-tal="${g.tot}">${fmt(g.tot)}</div><h2>grunddukningar</h2>
@@ -125,6 +128,25 @@ function kort(W) {
         <p>i snitt <b>${fmt(vd[mx])}</b> grunddukningar, mot <b>${fmt(vd[mi])}</b> på ${VD[mi]}ar.</p>
         <div class="skamt">${mx === 0 ? 'Måndagar, alltså. Ingen är förvånad. 😩' : mx === 4 ? 'Fredagar! Alla ska hinna före helgen. 🏃' : stor(VD[mx]) + 'ar. Mitt i veckan, när ingen ser det komma. 🙃'}</div>`]);
     }
+    // Helgjouren
+    const helg = (g.per_vd[5] || 0) + (g.per_vd[6] || 0);
+    if (helg) ut.push(['b2', `<p class="liten">Helgjouren</p><h2>Förrådet vilar aldrig</h2><div class="jatte" data-tal="${helg}">${fmt(helg)}</div><h2>grunddukningar på helger</h2>
+      <p>${fmt(g.per_vd[5])} på lördagar och ${fmt(g.per_vd[6])} på söndagar.</p>
+      <div class="skamt">${g.per_vd[6] > g.per_vd[5] ? 'Ja, söndagar slår lördagar. Söndagsångest? Nej, söndagsplock! 🛋️' : 'Lördagar vinner. Någon hade inte lördagsgodis, utan lördagsgrunddukningar. 🍬'}</div>`]);
+    // Sommaren och hösten
+    const helaMan = g.per_man.map((n, i) => [n, i]).filter(([, i]) => i < new Date(W.till).getMonth() || W.till.slice(5) === '12-31');
+    if (helaMan.length >= 6) {
+      const minst = helaMan.reduce((a, b) => b[0] < a[0] ? b : a), mest = helaMan.reduce((a, b) => b[0] > a[0] ? b : a);
+      ut.push(['b6', `<p class="liten">Gissa!</p><h2>Vilken månad plockades <i>minst</i> grunddukningar?</h2>
+        <div class="gissa" data-ratt="${minst[1]}">${[...new Set([minst[1], 11, 1, 6, 0])].slice(0, 3).sort((a, b) => a - b).map(i => `<button class="knapp" type="button" data-man="${i}">${stor(MAN[i])}</button>`).join('')}</div>
+        <div class="svar" hidden><div class="mellan">${stor(MAN[minst[1]])}!</div><p>Bara <b>${fmt(minst[0])}</b>. ${minst[1] === 6 ? 'Semestern syntes, och operationerna tog sommarlov. ☀️' : 'Lugnt värre.'}</p>
+        <p>Mest blev det i <b>${MAN[mest[1]]}</b>: ${fmt(mest[0])}, alltså ${Math.round((mest[0] / minst[0] - 1) * 100)} % fler.</p></div>`]);
+    }
+    // Tiden
+    const timmar = g.tot * 4 / 60;
+    ut.push(['b7', `<p class="liten">Om man räknar lite</p><h2>Om varje grunddukning tar fyra minuter att plocka…</h2><div class="jatte">${fmt(timmar)}</div><h2>timmar</h2>
+      <p>Det är ungefär <b>${fmt(timmar / 40)}</b> arbetsveckor, eller <b>${fmt1(timmar / 24)}</b> dygn i sträck utan paus.</p>
+      <div class="skamt">Fyra minuter är en gissning. Den som plockar snabbare får gärna säga till. ⏱️</div>`]);
     const lustigt = [];
     if (g.ensamma) lustigt.push(`<b>${g.ensamma}</b> ${g.ensamma === 1 ? 'grunddukning' : 'olika grunddukningar'} plockades bara <b>en enda gång</b> på hela året${g.ensam_ex ? ', till exempel <b>' + esc(g.ensam_ex) + '</b>. Stackarn. 🥲' : '.'}`);
     if (g.olika) lustigt.push(`Ni plockade <b>${fmt(g.olika)}</b> olika grunddukningar. Någon kan dem alla utantill.`);
@@ -153,12 +175,15 @@ function kort(W) {
   if (b && (b.lagda || b.mottagna)) ut.push(['b7', `<p class="liten">Beställningar</p><h2>Till lager 3350</h2>
     <div class="rutor"><div><b>${b.uppskattat ? '≈' : ''}${fmt(b.lagda)}</b><span>beställningar lagda</span></div><div><b>${fmt(b.mottagna)}</b><span>tagna emot</span></div>
     ${b.i_tid != null ? `<div><b>${b.i_tid} %</b><span>kom i tid</span></div>` : ''}${W.paf ? `<div><b>${fmt(W.paf.tot)}</b><span>artiklar påfyllda</span></div>` : ''}</div>
+    ${b.mottagna && W.vardagar ? `<p style="margin-top:14px">Det blir ungefär <b>${fmt(b.mottagna / W.vardagar)}</b> mottagna beställningar varje vardag, en var ${fmt(9 * 60 / (b.mottagna / W.vardagar))}:e minut under arbetsdagen.</p>` : ''}
+    ${b.lagda && b.mottagna > b.lagda ? `<div class="skamt">Det kom in fler beställningar än det lades i år. Magi? Nej, restorder från i fjol. 🪄</div>` : ''}
     ${b.rek_mottagna ? `<div class="skamt">Lastkajen gick varm ${datum(b.rek_mottagna[0])}: <b>${fmt(b.rek_mottagna[1])}</b> beställningar togs emot på en dag. 📦</div>` : ''}`]);
   const s = W.sok;
   if (s && s.tot) {
     const th = s.tim.indexOf(Math.max(...s.tim));
     ut.push(['b1', `<p class="liten">Lagersök</p><h2>Appen fick</h2><div class="jatte" data-tal="${s.tot}">${fmt(s.tot)}</div><h2>sökningar</h2>
       <p>Mest sökande mellan kl. <b>${String(th).padStart(2, '0')}–${String(th + 1).padStart(2, '0')}</b>. <b>${s.traff} %</b> hittade rätt direkt.</p>
+      ${s.traff >= 90 ? `<div class="skamt">${s.traff} % träff! Antingen är appen bra eller så söker alla efter handskar. 🧤</div>` : ''}
       ${s.natt ? `<div class="skamt">🦉 <b>${fmt(s.natt)}</b> sökningar gjordes mellan kl. 22 och 06. Nattugglorna vet vem de är.</div>` : ''}
       ${s.tidigast ? `<div class="skamt">Tidigaste sökningen på morgonen: kl. <b>${kl(s.tidigast)}</b>. Hade kaffet ens hunnit bli klart?</div>` : ''}`]);
   }
@@ -187,6 +212,11 @@ function rita(W) {
   }), { threshold: .55 });
   sek.forEach(s => obs.observe(s));
   $('start').onclick = () => { MUSIK.pa(); sek[1] && sek[1].scrollIntoView({ behavior: 'smooth' }); };
+  w.querySelectorAll('.gissa').forEach(gs => gs.querySelectorAll('button').forEach(k => k.onclick = () => {
+    gs.querySelectorAll('button').forEach(x => { x.disabled = true; x.classList.toggle('ratt', x.dataset.man === gs.dataset.ratt); });
+    if (k.dataset.man !== gs.dataset.ratt) k.classList.add('fel');
+    gs.nextElementSibling.hidden = false; gs.nextElementSibling.querySelectorAll('*').forEach(x => { x.style.opacity = 1; x.style.transform = 'none'; });
+  }));
   $('igen').onclick = () => sek[0].scrollIntoView({ behavior: 'smooth' });
 }
 function bubblor(i) { let h = ''; for (let j = 0; j < 3; j++) { const r = 80 + ((i * 37 + j * 53) % 170), x = (i * 29 + j * 41) % 100, y = (i * 17 + j * 61) % 100; h += `<div class="bubbla" style="width:${r}px;height:${r}px;left:${x}%;top:${y}%;animation-delay:${-j * 3}s"></div>`; } return h; }
@@ -229,10 +259,15 @@ const MUSIK = (() => {
     pa() { if (pa) return; pa = true; knapp(); a.play().then(() => tona(.9, 1200)).catch(() => { pa = false; knapp(); }); },
     av() { if (!pa) return; pa = false; knapp(); tona(0, 500, () => a.pause()); },
     byt() {},
-    vaxla() { pa ? this.av() : this.pa(); },
+    vaxla() { if (pa) { this.av(); return false; } this.pa(); return true; },
   };
 })();
-$('ljud').onclick = () => MUSIK.vaxla();
+$('ljud').onclick = e => { e.stopPropagation(); avstangd = MUSIK.vaxla() === false; };
+// Musiken startar direkt. Telefonens webbläsare kräver ofta ett första tryck: då startar den vid första tryck, svep eller tangent.
+let avstangd = false;
+MUSIK.pa();
+const forsta = () => { if (!avstangd) MUSIK.pa(); for (const h of ['pointerdown', 'touchend', 'keydown']) removeEventListener(h, forsta, true); };
+for (const h of ['pointerdown', 'touchend', 'keydown']) addEventListener(h, forsta, true);
 document.addEventListener('visibilitychange', () => { if (document.hidden) MUSIK.av(); });
 
 (async () => {
