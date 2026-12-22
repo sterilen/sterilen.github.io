@@ -47,12 +47,10 @@ function rita(D) {
   const rader = (D.datorer || []).slice().sort((a, b) => (b.sist || '').localeCompare(a.sist || ''));
   const huvud = rader.filter(r => r.huvud).sort((a, b) => b.huvud.localeCompare(a.huvud))[0];
   let h = '<tr><th>Dator</th><th>Bygge</th><th>Status</th><th class="dolj">Startad</th><th>Senast hörd</th></tr>';
-  let laser = 0;
   for (const r of rader) {
     const b = r.bygge, d = dagarSedan(r.sist);
     let lapp;
     if (!b) lapp = '<span class="lapp gul">Okänt bygge</span>';
-    else if (b < las) { lapp = '<span class="lapp rod">Låser G:</span>'; laser++; }
     else if (mappen && b < mappen) lapp = '<span class="lapp gul">Äldre än ' + mappen + '</span>';
     else lapp = '<span class="lapp ok">Uppdaterar sig</span>';
     const ar = huvud && huvud.dator === r.dator ? '<span class="lapp huvud">Huvuddator</span>' : '';
@@ -60,14 +58,15 @@ function rita(D) {
          `<td class="n dolj">${esc(tid(r.startad))}</td><td class="n">${esc(tid(r.sist))}${d !== null && d > 0 ? ' <small style="color:var(--dim)">(' + d + ' d)</small>' : ''}</td></tr>`;
   }
   document.getElementById('tab').innerHTML = h;
+  // Sedan IT låste upp exe-filen i G: (2026-12-22) låser äldre byggen den inte längre: de visas som vilket äldre bygge som helst.
   const misstankt = rader.filter(r => r.bygge && r.bygge < las && dagarSedan(r.sist) !== null && dagarSedan(r.sist) <= 3).map(r => r.dator);
   const vb = document.getElementById('vantar');
   vb.hidden = !D.vantar;
   if (D.vantar) vb.innerHTML = '<b>Exe-filen i G: är låst.</b> Bygge ' + D.vantar + ' väntar bredvid och tar över när låset släpper. ' +
     (misstankt.length ? 'Troligen låst av: <b>' + misstankt.map(esc).join(', ') + '</b> (gammalt bygge, hörd de senaste 3 dagarna).' : 'Ingen dator med gammalt bygge har hörts av de senaste 3 dagarna.');
   document.getElementById('forkl').innerHTML =
-    'Bygget är det senaste som datorn startade enligt loggen. Röd (Låser G:): byggen före ' + las + ' kör exe-filen i G: direkt, så den kan inte bytas mot ett nytt bygge medan programmet är igång där' +
-    (laser ? ' – stäng programmet på de röda datorerna (ikonen vid klockan → Avsluta) eller logga ut dem' : '') + '. ' +
+    'Bygget är det senaste som datorn startade enligt loggen. Äldre än … = datorn har inte startat det senaste bygget än; den byter vid nästa start eller nattomstart' +
+    ' (byggen före ' + las + ' gör det inte själva – där behöver programmet startas om för hand). ' +
     'Senast hörd = senaste raden i loggen; en dator kan vara avstängd även om den står kvar här. Grått = inte hörd på över två veckor.' +
     (mappen ? ' Exe-filen i G: är bygge ' + mappen + '.' : '');
   exportRegistrera(document.getElementById('tab'), rader.map(r => [r.dator, r.bygge || '', (r.startad || '').slice(0, 16), (r.sist || '').slice(0, 16)]), ['Dator', 'Bygge', 'Startad', 'Senast hörd']);
