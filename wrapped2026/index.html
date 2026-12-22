@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<title>Sterilförrådet 2026</title>
+<link rel="icon" href="../icon-192.png">
+<style>
+  /* Förrådet Wrapped, öppen sida (Pelle 2026-12-21). Underlaget är wrapped.json i grenen webbdata: bara sammanräkningar som
+     huvuddatorn lägger upp okrypterat. Inga leverantörsnamn, inga sökord, inga personer. Musiken spelas i webbläsaren (egen slinga). */
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #0b1020; color: #fff; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .topp { position: fixed; top: 0; left: 0; right: 0; z-index: 5; display: flex; align-items: center; gap: 10px; padding: 10px 14px;
+          padding-top: max(10px, env(safe-area-inset-top)); pointer-events: none; }
+  .topp > * { pointer-events: auto; }
+  .knapp { background: #ffffff22; color: #fff; border: 1px solid #ffffff44; border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 14px; cursor: pointer; }
+  #ljud { margin-left: auto; }
+  .prickar { position: fixed; right: 9px; top: 50%; transform: translateY(-50%); z-index: 5; display: flex; flex-direction: column; gap: 7px; }
+  .prickar i { width: 7px; height: 7px; border-radius: 50%; background: #ffffff44; display: block; cursor: pointer; transition: .2s; }
+  .prickar i.akt { background: #fff; transform: scale(1.4); }
+  #w { height: 100vh; height: 100dvh; overflow-y: auto; scroll-snap-type: y mandatory; -webkit-overflow-scrolling: touch; }
+  .s { min-height: 100vh; min-height: 100dvh; scroll-snap-align: start; display: flex; align-items: center; justify-content: center;
+       padding: 70px 28px 64px; position: relative; overflow: hidden; }
+  .inre { max-width: 720px; width: 100%; position: relative; z-index: 1; }
+  .inre > * { opacity: 0; transform: translateY(22px); transition: opacity .55s, transform .55s; }
+  .s.syns .inre > * { opacity: 1; transform: none; }
+  .s.syns .inre > *:nth-child(2) { transition-delay: .12s; } .s.syns .inre > *:nth-child(3) { transition-delay: .3s; }
+  .s.syns .inre > *:nth-child(4) { transition-delay: .5s; } .s.syns .inre > *:nth-child(5) { transition-delay: .7s; }
+  .s.syns .inre > *:nth-child(n+6) { transition-delay: .9s; }
+  .liten { font-size: 14px; letter-spacing: .16em; text-transform: uppercase; opacity: .8; margin: 0 0 14px; }
+  h1 { font-size: clamp(40px, 10vw, 86px); line-height: 1; margin: 0 0 16px; font-weight: 900; letter-spacing: -.02em; }
+  h2 { font-size: clamp(24px, 5.4vw, 42px); line-height: 1.15; margin: 0 0 14px; font-weight: 800; }
+  .jatte { font-size: clamp(64px, 18vw, 150px); font-weight: 900; line-height: 1; margin: 6px 0 10px; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+  .mellan { font-size: clamp(30px, 7.5vw, 56px); font-weight: 900; line-height: 1.08; margin: 6px 0 12px; }
+  p { font-size: clamp(16px, 2.7vw, 21px); line-height: 1.45; margin: 8px 0; }
+  .skamt { font-size: clamp(15px, 2.4vw, 19px); background: #ffffff1c; border-radius: 14px; padding: 12px 14px; margin-top: 16px; }
+  .dim { opacity: .7; font-size: 14px; }
+  .lista { list-style: none; padding: 0; margin: 14px 0 0; counter-reset: n; }
+  .lista li { counter-increment: n; display: flex; align-items: baseline; gap: 12px; padding: 9px 0; border-bottom: 1px solid #ffffff26; font-size: clamp(16px, 2.8vw, 21px); }
+  .lista li::before { content: counter(n); font-weight: 900; font-size: 1.25em; width: 1.4em; opacity: .85; }
+  .lista li span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .staplar { display: flex; align-items: flex-end; gap: 5px; height: 120px; margin: 16px 0 4px; }
+  .staplar div { flex: 1; background: #ffffffcc; border-radius: 4px 4px 0 0; min-height: 3px; transform-origin: bottom; transform: scaleY(0); transition: transform .9s cubic-bezier(.2,.8,.2,1); }
+  .s.syns .staplar div { transform: scaleY(1); }
+  .staplar div.hog { background: #fde047; }
+  .stapeltext { display: flex; gap: 5px; font-size: 11px; opacity: .75; } .stapeltext span { flex: 1; text-align: center; }
+  .rutor { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 16px; }
+  .rutor div { background: #ffffff1f; border-radius: 14px; padding: 14px; }
+  .rutor b { display: block; font-size: clamp(24px, 6vw, 38px); font-weight: 900; }
+  .rutor span { font-size: 14px; opacity: .85; }
+  .gissa { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; } .gissa .knapp { font-size: 18px; padding: 10px 18px; }
+  .gissa .knapp.ratt { background: #22c55e; border-color: #22c55e; } .gissa .knapp.fel { background: #ef444488; }
+  .svar { margin-top: 18px; }
+  .start { font-size: 20px; padding: 14px 26px; margin-top: 22px; background: #fff; color: #1e1b4b; border: 0; font-weight: 800; }
+  .svep { position: absolute; bottom: 22px; left: 0; right: 0; text-align: center; font-size: 13px; opacity: .65; animation: guppa 2s infinite; z-index: 1; }
+  @keyframes guppa { 50% { transform: translateY(6px); } }
+  .b1 { background: radial-gradient(circle at 20% 20%, #7c3aed, #1e1b4b 70%); } .b2 { background: radial-gradient(circle at 80% 10%, #0ea5e9, #0c4a6e 70%); }
+  .b3 { background: radial-gradient(circle at 30% 80%, #22c55e, #064e3b 70%); } .b4 { background: radial-gradient(circle at 70% 70%, #f97316, #7c2d12 70%); }
+  .b5 { background: radial-gradient(circle at 20% 70%, #ec4899, #500724 70%); } .b6 { background: radial-gradient(circle at 80% 30%, #eab308, #422006 70%); }
+  .b7 { background: radial-gradient(circle at 50% 0%, #14b8a6, #042f2e 70%); } .b8 { background: radial-gradient(circle at 50% 50%, #6366f1, #0b1020 75%); }
+  .bubbla { position: absolute; border-radius: 50%; background: #ffffff12; pointer-events: none; animation: sväva 9s ease-in-out infinite; }
+  @keyframes sväva { 50% { transform: translate(14px, -18px) scale(1.06); } }
+  .konfetti { position: fixed; inset: 0; pointer-events: none; z-index: 4; }
+  #fel { position: fixed; left: 0; right: 0; bottom: 16px; text-align: center; z-index: 6; color: #fde68a; font-size: 15px; padding: 0 20px; }
+  #fel:empty { display: none; }
+  @media (min-width: 900px) { .s { padding: 80px 60px; } .rutor { grid-template-columns: repeat(4, 1fr); } }
+  @media (prefers-reduced-motion: reduce) { .inre > *, .staplar div { transition: none !important; opacity: 1 !important; transform: none !important; } .svep, .bubbla { animation: none; } }
+</style>
+</head>
+<body>
+<div class="topp"><button id="ljud" class="knapp" type="button" aria-label="Musik på eller av">🔇 Musik av</button></div>
+<div class="prickar" id="prickar"></div>
+<main id="w"><section class="s b8"><div class="inre" style="opacity:1"><p class="liten">Förrådet</p><h2>Hämtar året…</h2></div></section></main>
+<canvas class="konfetti" id="konfetti"></canvas>
+<div id="fel"></div>
+<script>
+const TEST = new URLSearchParams(location.search).has('test');
+const KALLA = 'https://raw.githubusercontent.com/sterilen/sterilen.github.io/webbdata/' + (TEST ? 'testlage/' : '') + 'wrapped.json';
+const $ = id => document.getElementById(id);
+const MAN = ['januari', 'februari', 'mars', 'april', 'maj', 'juni', 'juli', 'augusti', 'september', 'oktober', 'november', 'december'];
+const VD = ['måndag', 'tisdag', 'onsdag', 'torsdag', 'fredag', 'lördag', 'söndag'];    // index som Pythons weekday()
+const VD_JS = ['söndag', 'måndag', 'tisdag', 'onsdag', 'torsdag', 'fredag', 'lördag'];
+const fmt = x => Math.round(x).toLocaleString('sv-SE');
+const fmt1 = x => (Math.round(x * 10) / 10).toLocaleString('sv-SE');
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const datum = k => { const d = new Date(k + 'T12:00:00'); return VD_JS[d.getDay()] + ' ' + d.getDate() + ' ' + MAN[d.getMonth()]; };
+const kl = t => String(t || '').replace(':', '.');
+const stor = s => s ? s[0].toUpperCase() + s.slice(1) : s;
+const valj = (lista, fro) => lista[Math.abs(fro) % lista.length];
+
+// Etiketterna på rad (76 mm var): jämförelser från Södersjukhuset (fågelvägen, ungefär)
+const ROD = { '01-01': 'nyårsdagen', '01-06': 'trettondedag jul', '05-01': 'första maj', '06-06': 'nationaldagen', '12-24': 'julafton', '12-25': 'juldagen', '12-26': 'annandag jul', '12-31': 'nyårsafton',
+  '04-03': 'långfredagen', '04-06': 'annandag påsk', '05-14': 'Kristi himmelsfärdsdag', '06-19': 'midsommarafton' };   // röda dagar 2026
+const STRACKOR = [[0.025, 'en simbassäng'], [0.105, 'en fotbollsplan'], [0.4, 'genom hela Södersjukhuset, korridor för korridor'], [1.2, 'till Medborgarplatsen'], [1.8, 'till Slussen'],
+  [2.6, 'till Avicii Arena'], [3.2, 'till Kungliga slottet'], [6, 'till Solna'], [20, 'till Södertälje'], [40, 'till Arlanda'], [65, 'till Uppsala'], [470, 'till Göteborg']];
+
+// Det som bara räknats en del av året (etiketterna, påfyllningen) räknas upp till hela året med grunddukningarna per månad som mått på
+// hur mycket som hände: hela årets GD / GD under de månader som räknats. En uppskattning, och sidan säger det (Pelle 2026-12-22).
+function helaAret(W, antal, franMan) {
+  const g = W.gd && W.gd.per_man; if (!g || franMan <= 0) return null;
+  const del = g.slice(franMan).reduce((a, b) => a + b, 0), alla = g.reduce((a, b) => a + b, 0);
+  return del ? Math.round(antal * alla / del / 10) * 10 : null;
+}
+// Sterilförrådet 2026 (Pelle 2026-12-22, sterilen.github.io/wrapped2026): chefsversionen av Förrådet Wrapped: samma siffror, utan Kevin och semlorna, med ett kort om vad arbetet betyder för kunderna.
+const CHEF = true;                       // wrapped2026: alltid chefsversionen
+const lek = s => CHEF ? '' : s;          // personalskämt som inte visas i chefsversionen
+function kort(W) {
+  const ut = [], ar = W.ar, g = W.gd;
+  ut.push(['b8', `<p class="liten">Sterilförrådet · Södersjukhuset</p><h1>Sterilförrådet<br>${ar}</h1><p class="mellan" style="font-size:clamp(20px,4.5vw,30px)">Året i siffror</p>
+    ${CHEF ? `<p>Ett år av grunddukningar, plocklistor, beställningar och avläsningar: arbetet som gör att operationerna har rätt material, i rätt tid, varje dag.</p>`
+           : `<p>Ett år av grunddukningar, etiketter, plocklistor och avläsningar. Här är vad ni gjorde.</p>
+    <p class="dim">Med en extra hälsning till Kevin, som döpte en viss kollega till <b>Semlan</b>. 🧁</p>`}
+    <button class="knapp start" id="start" type="button">▶ Kör!</button><p class="dim" style="margin-top:12px">Med musik. Stäng av den uppe till höger om du vill.</p>`, true]);
+  if (g) {
+    const perMin = g.tot / Math.max(1, W.vardagar * 9 * 60);
+    ut.push(['b1', `<p class="liten">Grunddukningar</p><h2>I år plockade ni</h2><div class="jatte" data-tal="${g.tot}">${fmt(g.tot)}</div><h2>grunddukningar</h2>
+      <p>Det är en grunddukning ungefär var <b>${fmt(1 / perMin)}:e minut</b>, varje arbetsdag, hela året.</p>
+      ${lek(`<p class="dim">Enligt Kevin ungefär lika många som semlorna Semlan äter på ett år. 🧁</p>`)}${CHEF ? `<p class="dim">Varje grunddukning är en operation som fick sitt material förberett.</p>` : ''}
+      ${g.svit && g.svit.n >= W.vardagar - 1 ? `<div class="skamt">Det plockades grunddukningar <b>varenda vardag</b> hela året, ${g.svit.n} i rad, röda dagar också. Förrådet tar aldrig ledigt. 💪</div>` : g.svit && g.svit.n > 20 ? `<div class="skamt">Ni plockade grunddukningar <b>${g.svit.n} vardagar i rad</b>. Förrådet tar inte ledigt. 💪</div>` : ''}`]);
+    if (g.rek) {
+      const mx = Math.max(...g.per_man), mi = g.per_man.indexOf(mx);
+      ut.push(['b2', `<p class="liten">Rekorddagen</p><h2>Årets mest hektiska dag</h2><div class="mellan">${stor(datum(g.rek[0]))}</div>
+        <p><b>${fmt(g.rek[1])}</b> grunddukningar på en dag. Vem hade tid att äta lunch?${lek(' Semlan hann säkert med en semla i alla fall. 🧁')}</p>
+        <div class="staplar">${g.per_man.map((n, i) => `<div class="${i === mi ? 'hog' : ''}" style="height:${mx ? Math.max(2, n / mx * 100) : 0}%;transition-delay:${.3 + i * .05}s"></div>`).join('')}</div>
+        <div class="stapeltext">${MAN.map(m => `<span>${m[0].toUpperCase()}</span>`).join('')}</div>
+        <p>Mest att göra i <b>${MAN[mi]}</b>.</p>`]);
+    }
+    const rod = ROD[g.lugn ? g.lugn[0].slice(5) : ''];
+    if (g.lugn) ut.push(['b7', `<p class="liten">Och tvärtom</p><h2>Årets lugnaste vardag</h2><div class="mellan">${stor(datum(g.lugn[0]))}</div>
+      <p>Bara <b>${fmt(g.lugn[1])}</b> ${g.lugn[1] === 1 ? 'grunddukning' : 'grunddukningar'}${rod ? ', på ' + rod : ''}.</p>
+      <div class="skamt">${rod ? 'Röd dag i almanackan, men någon i förrådet plockade ändå. Hjältar! 🦸' : valj([CHEF ? 'Någon hann säkert dricka kaffet medan det fortfarande var varmt. ☕' : 'Kevin hade sagt: perfekt dag för en semla, Semlan. ☕🧁', 'Perfekt dag att städa hyllorna. Eller inte. 🧹', 'Tystnaden var öronbedövande. 🤫'], g.lugn[1])}</div>`]);
+    if (g.topp && g.topp.length) ut.push(['b3', `<p class="liten">Årets hit</p><h2>Mest plockade grunddukningen</h2><div class="mellan">${esc(g.topp[0][0])}</div>
+      <p><b>${fmt(g.topp[0][1])}</b> gånger. Den kan ni nog plocka i sömnen vid det här laget.</p>
+      <ol class="lista">${g.topp.slice(1).map(([n, x]) => `<li><span>${esc(n)}</span><b>${fmt(x)}</b></li>`).join('')}</ol>`]);
+    if (g.avd && g.avd.length) ut.push(['b5', `<p class="liten">Specialiteterna</p><h2>🏆 ${esc(g.avd[0][0])} vinner årets grunddukningsliga</h2>
+      <ol class="lista">${g.avd.map(([a, n]) => `<li><span>${esc(a)}</span><b>${fmt(n)}</b></li>`).join('')}</ol>`]);
+    if (g.snitt_vd) {
+      const vd = g.snitt_vd.slice(0, 5), mx = vd.indexOf(Math.max(...vd)), mi = vd.indexOf(Math.min(...vd));
+      ut.push(['b4', `<p class="liten">Veckan</p><h2>Den tyngsta dagen i veckan är</h2><div class="mellan">${stor(VD[mx])}</div>
+        <p>i snitt <b>${fmt(vd[mx])}</b> grunddukningar, mot <b>${fmt(vd[mi])}</b> på ${VD[mi]}ar.</p>
+        <div class="skamt">${mx === 0 ? 'Måndagar, alltså. Ingen är förvånad. 😩' : mx === 4 ? 'Fredagar! Alla ska hinna före helgen. 🏃' : stor(VD[mx]) + 'ar. Mitt i veckan, när ingen ser det komma. 🙃'}</div>`]);
+    }
+    // Helgjouren
+    const helg = (g.per_vd[5] || 0) + (g.per_vd[6] || 0);
+    if (helg) ut.push(['b2', `<p class="liten">Helgjouren</p><h2>Förrådet vilar aldrig</h2><div class="jatte" data-tal="${helg}">${fmt(helg)}</div><h2>grunddukningar på helger</h2>
+      <p>${fmt(g.per_vd[5])} på lördagar och ${fmt(g.per_vd[6])} på söndagar.</p>
+      <div class="skamt">${g.per_vd[6] > g.per_vd[5] ? 'Ja, söndagar slår lördagar. Söndagsångest? Nej, söndagsplock!' + (CHEF ? ' 🛋️' : ' Och söndagssemla. 🛋️🧁') : 'Lördagar vinner. Någon hade inte lördagsgodis, utan lördagsgrunddukningar. 🍬'}</div>`]);
+    // Sommaren och hösten
+    const helaMan = g.per_man.map((n, i) => [n, i]).filter(([, i]) => i < new Date(W.till).getMonth() || W.till.slice(5) === '12-31');
+    if (helaMan.length >= 6) {
+      const minst = helaMan.reduce((a, b) => b[0] < a[0] ? b : a), mest = helaMan.reduce((a, b) => b[0] > a[0] ? b : a);
+      ut.push(['b6', `<p class="liten">Gissa!</p><h2>Vilken månad plockades <i>minst</i> grunddukningar?</h2>
+        <div class="gissa" data-ratt="${minst[1]}">${[...new Set([minst[1], 11, 1, 6, 0])].slice(0, 3).sort((a, b) => a - b).map(i => `<button class="knapp" type="button" data-man="${i}">${stor(MAN[i])}</button>`).join('')}</div>
+        <div class="svar" hidden><div class="mellan">${stor(MAN[minst[1]])}!</div><p>Bara <b>${fmt(minst[0])}</b>. ${minst[1] === 6 ? 'Semestern syntes, och operationerna tog sommarlov. ☀️' : 'Lugnt värre.'}</p>
+        <p>Mest blev det i <b>${MAN[mest[1]]}</b>: ${fmt(mest[0])}, alltså ${Math.round((mest[0] / minst[0] - 1) * 100)} % fler.</p></div>`]);
+    }
+    // Tiden
+    const timmar = g.tot * 4 / 60;
+    ut.push(['b7', `<p class="liten">Om man räknar lite</p><h2>Om varje grunddukning tar fyra minuter att plocka…</h2><div class="jatte">${fmt(timmar)}</div><h2>timmar</h2>
+      <p>Det är ungefär <b>${fmt(timmar / 40)}</b> arbetsveckor, eller <b>${fmt1(timmar / 24)}</b> dygn i sträck utan paus.</p>
+      <div class="skamt">Fyra minuter är en gissning. Den som plockar snabbare får gärna säga till. ⏱️</div>
+      ${lek(`<div class="skamt">Samma tid räcker för att äta ungefär <b>${fmt(timmar * 60 / 3)}</b> semlor, med tre minuter per semla. Semlan klarar det snabbare. 🧁</div>`)}`]);
+    // Fettisdagen (Pelle 2026-12-22: Kevin skojade alltid om Semlan och semlorna)
+    const FETTIS = { 2026: '2026-02-17', 2027: '2027-02-09', 2028: '2028-02-29', 2029: '2029-02-13', 2030: '2030-03-05' }[ar];
+    if (!CHEF && FETTIS && g.dag && g.dag[FETTIS] != null) {
+      const n = g.dag[FETTIS], snitt = g.tot / Math.max(1, g.dagar);
+      ut.push(['b4', `<p class="liten">Fettisdagen</p><h2>Den viktigaste dagen på året, enligt Semlan</h2><div class="mellan">${stor(datum(FETTIS))}</div>
+        <p>Den dagen plockades <b>${fmt(n)}</b> grunddukningar, ${n >= snitt ? 'mer än en vanlig dag. Semmelenergi! 💪' : 'lite färre än vanligt. Alla var nog upptagna med något annat. 🧁'}</p>
+        <div class="skamt">Hur många semlor Semlan åt den dagen vet bara Kevin. Det är kanske bäst så.</div>`]);
+    }
+    const lustigt = [];
+    if (g.ensamma) lustigt.push(`<b>${g.ensamma}</b> ${g.ensamma === 1 ? 'grunddukning' : 'olika grunddukningar'} plockades bara <b>en enda gång</b> på hela året${g.ensam_ex ? ', till exempel <b>' + esc(g.ensam_ex) + '</b>.' : '.'}`);
+    if (g.olika) lustigt.push(`Ni plockade <b>${fmt(g.olika)}</b> olika grunddukningar. Någon kan dem alla utantill.`);
+    for (const [k, n] of (g.fredag13 || [])) lustigt.push(`Fredag den 13:e ${MAN[+k.slice(5, 7) - 1]}: <b>${fmt(n)}</b> grunddukningar. ${n > (g.tot / Math.max(1, g.dagar)) ? 'Otur? Nej, mycket att göra!' : 'Tur, en lugn dag.'} 🐈‍⬛`);
+    if (g.julafton) lustigt.push(`På julafton plockades <b>${fmt(g.julafton)}</b> grunddukningar. God jul, förrådet! 🎄`);
+    if (lustigt.length) ut.push(['b6', `<p class="liten">Kuriosa</p><h2>Visste du att…</h2>${lustigt.slice(0, 4).map(t => `<p class="skamt">${t}</p>`).join('')}`]);
+  }
+  const p = W.pci;
+  if (p && p.dagar) ut.push(['b2', `<p class="liten">PCI/PACE</p><h2>Förrådet lästes av</h2><div class="jatte">${Math.round(p.avlasta / p.dagar * 100)} %</div><h2>av vardagarna</h2>
+    <p>${p.median ? 'Oftast runt kl. <b>' + kl(p.median) + '</b>. ' : ''}${p.svit && p.svit.n > 1 ? 'Längsta sviten: <b>' + p.svit.n + '</b> dagar i rad.' : ''}</p>
+    ${p.senast && p.senast[1] >= '20:30' ? `<div class="skamt">Senaste avläsningen: kl. <b>${kl(p.senast[1])}</b> ${datum(p.senast[0])}. Det var nära! ⏰</div>` : ''}
+    ${p.tidigast ? `<div class="skamt">Tidigaste: kl. <b>${kl(p.tidigast[1])}</b> ${datum(p.tidigast[0])}. Morgonpigg! 🐓</div>` : ''}`]);
+  const r = W.gr;
+  if (r && r.salar) ut.push(['b3', `<p class="liten">Genomräckningsskåpen</p><h2>Ni gav salarna</h2><div class="jatte" data-tal="${r.gron}">${fmt(r.gron)}</div><h2>gröna rutor</h2>
+    <p>Längsta sviten: <b>sal ${esc(r.bast_svit.sal)}</b>, avläst <b>${r.bast_svit.svit.n}</b> vardagar i rad.</p>
+    <ol class="lista">${(r.topp || []).map(x => `<li><span>Sal ${esc(x.sal)}</span><b>${x.andel} %</b></li>`).join('')}</ol>`]);
+  const e = W.et;
+  if (e && e.tot) {
+    const km = e.tot * 0.076 / 1000, j = STRACKOR.filter(([d]) => d <= km).pop();
+    ut.push(['b5', `<p class="liten">Etiketter</p><h2>Skrivaren matade ut</h2><div class="jatte" data-tal="${e.tot}">${fmt(e.tot)}</div><h2>etiketter</h2>
+      <p>Lagda på rad blir det <b>${km >= 1 ? fmt1(km) + ' km' : fmt(km * 1000) + ' meter'}</b>${j ? ', längre än ' + j[1] : ''}. 🏷️</p>
+      ${lek(`<p class="dim">Eller lika långt som ${fmt(km * 1000 / .09)} semlor i rad. Semlan har säkert ätit fler. 🧁</p>`)}
+      ${(() => { const fm = e.per_man ? e.per_man.findIndex(x => x > 0) : 0, hela = fm > 0 && helaAret(W, e.tot, fm);
+        return fm > 0 ? `<div class="skamt">Obs! Etiketterna har bara räknats sedan <b>${MAN[fm]}</b>.${hela ? ` Hade de räknats hela året hade det blivit ungefär <b>${fmt(hela)}</b> etiketter, eller ${fmt1(hela * .076 / 1000)} km.` : ''}</div>` : ''; })()}
+      ${e.rek ? `<div class="skamt">Rekordet: <b>${fmt(e.rek[1])}</b> etiketter ${datum(e.rek[0])}. Skrivaren behövde nog en paus efteråt.</div>` : ''}`]);
+  }
+  const b = W.best;
+  if (b && (b.lagda || b.mottagna)) ut.push(['b7', `<p class="liten">Beställningar</p><h2>Till lager 3350</h2>
+    <div class="rutor"><div><b>${b.uppskattat ? '≈' : ''}${fmt(b.lagda)}</b><span>beställningar lagda</span></div><div><b>${fmt(b.mottagna)}</b><span>tagna emot</span></div>
+    ${b.i_tid != null ? `<div><b>${b.i_tid} %</b><span>kom i tid</span></div>` : ''}${W.paf ? `<div><b>${fmt(W.paf.tot)}</b><span>artiklar påfyllda sedan ${MAN[+W.paf.fran.slice(5, 7) - 1]}</span></div>` : ''}</div>
+    ${W.paf && +W.paf.fran.slice(5, 7) > 1 ? (() => { const fm = +W.paf.fran.slice(5, 7) - 1, hela = helaAret(W, W.paf.tot, fm);
+      return `<p class="dim" style="margin-top:12px">Påfyllningslistan i Clockwork började användas i ${MAN[fm]}${hela ? `. Med hela året hade det blivit ungefär ${fmt(hela)} påfyllda artiklar (uppskattat från grunddukningarna)` : ''}.</p>`; })() : ''}
+    ${b.mottagna && W.vardagar ? `<p style="margin-top:14px">Det blir ungefär <b>${fmt(b.mottagna / W.vardagar)}</b> mottagna beställningar varje vardag, en var ${fmt(9 * 60 / (b.mottagna / W.vardagar))}:e minut under arbetsdagen.</p>` : ''}
+    ${b.lagda && b.mottagna > b.lagda ? `<div class="skamt">Det kom in fler beställningar än det lades i år. Magi? Nej, restorder från i fjol. 🪄</div>` : ''}
+    ${b.rek_mottagna ? `<div class="skamt">Lastkajen gick varm ${datum(b.rek_mottagna[0])}: <b>${fmt(b.rek_mottagna[1])}</b> beställningar togs emot på en dag. 📦</div>` : ''}`]);
+  const s = W.sok;
+  if (s && s.tot) {
+    const th = s.tim.indexOf(Math.max(...s.tim));
+    ut.push(['b1', `<p class="liten">Lagersök</p><h2>Appen fick</h2><div class="jatte" data-tal="${s.tot}">${fmt(s.tot)}</div><h2>sökningar</h2>
+      <p>Mest sökande mellan kl. <b>${String(th).padStart(2, '0')}–${String(th + 1).padStart(2, '0')}</b>. <b>${s.traff} %</b> hittade rätt direkt.</p>
+      ${s.traff >= 90 ? `<div class="skamt">${s.traff} % träff! Antingen är appen bra eller så söker alla efter handskar. 🧤</div>` : ''}
+      ${s.natt ? `<div class="skamt">🦉 <b>${fmt(s.natt)}</b> sökningar gjordes mellan kl. 22 och 06. Nattugglorna vet vem de är.</div>` : ''}
+      ${s.tidigast ? `<div class="skamt">Tidigaste sökningen på morgonen: kl. <b>${kl(s.tidigast)}</b>. Hade kaffet ens hunnit bli klart?</div>` : ''}`]);
+  }
+  if (g && !CHEF) {
+    const gradde = g.tot * 0.04;     // ca 40 g grädde i en semla
+    ut.push(['b5', `<p class="liten">En hälsning till Kevin</p><h2>Kevin, vi saknar dig! 💙</h2>
+      <p>Du slutade i augusti, men skämten om Semlan lever kvar i förrådet.</p>
+      <div class="skamt">Om årets <b>${fmt(g.tot)}</b> grunddukningar hade varit semlor hade det gått åt ungefär <b>${fmt(gradde)} kg</b> grädde.
+        Semlan säger att det låter som en vanlig februari. 🧁</div>
+      <div class="skamt">Och nej, Semlan har inte slutat äta semlor. Hälsningar från hela förrådet!</div>`]);
+  }
+  if (CHEF) {
+    const r = W.gr, p = W.pci;
+    ut.push(['b7', `<p class="liten">För våra kunder</p><h2>Det här betyder siffrorna för operationerna</h2>
+      <div class="rutor">${g ? `<div><b>${fmt(g.tot)}</b><span>operationer fick sina grunddukningar plockade</span></div>` : ''}
+      ${r ? `<div><b>${fmt(r.gron)}</b><span>avläsningar av genomräckningsskåpen i ${r.salar} salar</span></div>` : ''}
+      ${b && b.mottagna ? `<div><b>${fmt(b.mottagna)}</b><span>beställningar togs emot och lades in</span></div>` : ''}
+      ${p && p.dagar ? `<div><b>${Math.round(p.avlasta / p.dagar * 100)} %</b><span>av vardagarna lästes PCI/PACE av</span></div>` : ''}</div>
+      <p style="margin-top:16px">Bakom varje siffra finns någon i förrådet som plockat, kontrollerat, läst av och fyllt på, så att operationen inte behöver vänta på material.</p>
+      <div class="skamt">Det märks oftast bara när något saknas. Därför är det lätt att glömma hur mycket jobb det är när allt bara fungerar. 💙</div>`]);
+  }
+  ut.push(['b8', `<p class="liten">Det var ${ar}</p><h1>Tack, förrådet! 💙</h1>
+    <p>Varje siffra här är någon i förrådet som gjorde jobbet: plockade, skrev ut, läste av och höll ordning.</p>
+    <p class="dim">Siffrorna kommer från Lagersök Admin och Clockwork, till och med ${datum(W.till)}.${b && b.uppskattat ? ' Beställningar före maj är uppskattade.' : ''}
+      Etiketter och påfyllning har bara räknats en del av året; siffran för hela året är uppskattad utifrån grunddukningarna per månad.</p>
+    <p class="dim" id="musikkredit">Musik: Tunetank – <i>Trance Inspiring Atmospheric Chill Music</i>, via <a style="color:#c7d2fe" href="https://pixabay.com/music/">Pixabay</a>.</p>
+    ${lek('<p class="dim">PS. Kevin: Semlan hälsar. 🧁</p>')}
+    <button class="knapp" id="igen" type="button" style="margin-top:14px">↺ Se igen</button>`]);
+  return ut;
+}
+
+// ---------------------------------------------------------------- sidorna
+let obs = null;
+function rita(W) {
+  const k = kort(W), w = $('w');
+  w.innerHTML = k.map(([bg, h, forsta], i) => `<section class="s ${bg}">${bubblor(i)}<div class="inre">${h}</div>${forsta ? '<div class="svep">Svep eller rulla ↓</div>' : ''}</section>`).join('');
+  $('prickar').innerHTML = k.map(() => '<i></i>').join('');
+  const sek = [...w.querySelectorAll('.s')], pr = [...$('prickar').children];
+  pr.forEach((p, i) => p.onclick = () => sek[i].scrollIntoView({ behavior: 'smooth' }));
+  obs = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    const i = sek.indexOf(e.target);
+    e.target.classList.add('syns'); pr.forEach((p, j) => p.classList.toggle('akt', j === i)); raknaUpp(e.target);
+    if (i === sek.length - 1) konfetti();
+    MUSIK.byt(i);
+  }), { threshold: .55 });
+  sek.forEach(s => obs.observe(s));
+  $('start').onclick = () => { MUSIK.pa(); sek[1] && sek[1].scrollIntoView({ behavior: 'smooth' }); };
+  w.querySelectorAll('.gissa').forEach(gs => gs.querySelectorAll('button').forEach(k => k.onclick = () => {
+    gs.querySelectorAll('button').forEach(x => { x.disabled = true; x.classList.toggle('ratt', x.dataset.man === gs.dataset.ratt); });
+    if (k.dataset.man !== gs.dataset.ratt) k.classList.add('fel');
+    gs.nextElementSibling.hidden = false; gs.nextElementSibling.querySelectorAll('*').forEach(x => { x.style.opacity = 1; x.style.transform = 'none'; });
+  }));
+  $('igen').onclick = () => sek[0].scrollIntoView({ behavior: 'smooth' });
+}
+function bubblor(i) { let h = ''; for (let j = 0; j < 3; j++) { const r = 80 + ((i * 37 + j * 53) % 170), x = (i * 29 + j * 41) % 100, y = (i * 17 + j * 61) % 100; h += `<div class="bubbla" style="width:${r}px;height:${r}px;left:${x}%;top:${y}%;animation-delay:${-j * 3}s"></div>`; } return h; }
+function raknaUpp(sek) {
+  const el = sek.querySelector('.jatte[data-tal]'); if (!el || el.dataset.klar) return; el.dataset.klar = 1;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const mal = +el.dataset.tal, t0 = performance.now();
+  const steg = t => { const p = Math.min(1, (t - t0) / 1400); el.textContent = fmt(mal * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(steg); };
+  requestAnimationFrame(steg);
+}
+function konfetti() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const c = $('konfetti'), x = c.getContext('2d'); c.width = innerWidth; c.height = innerHeight;
+  const F = ['#fde047', '#f472b6', '#60a5fa', '#34d399', '#fb923c', '#a78bfa'];
+  const bitar = Array.from({ length: 140 }, () => ({ x: Math.random() * c.width, y: -20 - Math.random() * c.height * .5, v: 2 + Math.random() * 3, s: 5 + Math.random() * 6, f: F[Math.floor(Math.random() * F.length)], r: Math.random() * 6, rv: -.1 + Math.random() * .2 }));
+  const t0 = performance.now();
+  (function rut(t) {
+    x.clearRect(0, 0, c.width, c.height);
+    for (const b of bitar) { b.y += b.v; b.x += Math.sin((t + b.r * 500) / 400) * .8; b.r += b.rv; x.save(); x.translate(b.x, b.y); x.rotate(b.r); x.fillStyle = b.f; x.fillRect(-b.s / 2, -b.s / 4, b.s, b.s / 2); x.restore(); }
+    if (t - t0 < 5000) requestAnimationFrame(rut); else x.clearRect(0, 0, c.width, c.height);
+  })(t0);
+}
+document.addEventListener('keydown', e => {
+  if (!['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', ' '].includes(e.key)) return;
+  const w = $('w'), sek = [...w.querySelectorAll('.s')], i = Math.round(w.scrollTop / w.clientHeight);
+  const n = Math.max(0, Math.min(sek.length - 1, i + (['ArrowUp', 'PageUp'].includes(e.key) ? -1 : 1)));
+  e.preventDefault(); sek[n].scrollIntoView({ behavior: 'smooth' });
+});
+
+// ---------------------------------------------------------------- musiken: en mp3 som spelas i slinga (Pelle 2026-12-22: den syntade låten hackade i telefonen)
+// LAT_FIL byts mot den låt som väljs. Fade in och ut, tystnar när man byter app.
+const LAT_FIL = '../wrapped/ljud/musik.mp3';   // Tunetank – Trance Inspiring Atmospheric Chill Music (Pixabay, fri att använda)
+const MUSIK = (() => {
+  const a = new Audio(LAT_FIL); a.loop = true; a.preload = 'auto'; a.volume = 0;
+  let pa = false, fade = null;
+  function tona(till, ms, klar) { clearInterval(fade); const fran = a.volume, t0 = performance.now();
+    fade = setInterval(() => { const p = Math.min(1, (performance.now() - t0) / ms); a.volume = fran + (till - fran) * p; if (p >= 1) { clearInterval(fade); klar && klar(); } }, 30); }
+  function knapp() { $('ljud').textContent = pa ? '🔊 Musik på' : '🔇 Musik av'; }
+  return {
+    pa() { if (pa) return; pa = true; knapp(); a.play().then(() => tona(.9, 1200)).catch(() => { pa = false; knapp(); }); },
+    av() { if (!pa) return; pa = false; knapp(); tona(0, 500, () => a.pause()); },
+    byt() {},
+    vaxla() { if (pa) { this.av(); return false; } this.pa(); return true; },
+  };
+})();
+$('ljud').onclick = e => { e.stopPropagation(); avstangd = MUSIK.vaxla() === false; };
+// Musiken startar direkt. Telefonens webbläsare kräver ofta ett första tryck: då startar den vid första tryck, svep eller tangent.
+let avstangd = false;
+MUSIK.pa();
+const forsta = () => { if (!avstangd) MUSIK.pa(); for (const h of ['pointerdown', 'touchend', 'keydown']) removeEventListener(h, forsta, true); };
+for (const h of ['pointerdown', 'touchend', 'keydown']) addEventListener(h, forsta, true);
+document.addEventListener('visibilitychange', () => { if (document.hidden) MUSIK.av(); });
+
+(async () => {
+  try {
+    const r = await fetch(KALLA + '?t=' + Date.now(), { cache: 'no-store' });
+    if (!r.ok) throw new Error(r.status === 404 ? 'årets siffror är inte upplagda än' : 'HTTP ' + r.status);
+    rita(await r.json());
+  } catch (e) { $('fel').textContent = 'Kunde inte hämta årets siffror (' + e.message + '). Försök igen om en stund.'; }
+})();
+</script>
+</body>
+</html>
