@@ -74,7 +74,7 @@
 <body>
 <div class="topp"><button id="ljud" class="knapp" type="button" aria-label="Musik på eller av">🔇 Musik av</button></div>
 <div class="prickar" id="prickar"></div>
-<main id="w"><section class="s b8"><div class="inre" style="opacity:1"><p class="liten">Förrådet</p><h2>Hämtar året…</h2></div></section></main>
+<main id="w"><section class="s b8"><div class="inre" style="opacity:1"><p class="liten">Sterilen</p><h2>Hämtar året…</h2></div></section></main>
 <canvas class="konfetti" id="konfetti"></canvas>
 <div id="fel"></div>
 <script>
@@ -125,7 +125,7 @@ function kort(W) {
     ut.push(['b1', `<p class="liten">Grunddukningar</p><h2>I år plockade ni</h2><div class="jatte" data-tal="${g.tot}">${fmt(g.tot)}</div><h2>grunddukningar</h2>
       <p>Det är en grunddukning ungefär var <b>${fmt(1 / perMin)}:e minut</b>, varje arbetsdag, hela året.</p>
       ${lek(`<p class="dim">Enligt Kevin ungefär lika många som semlorna Semlan äter på ett år. 🧁</p>`)}${CHEF ? `<p class="dim">Varje grunddukning är en operation som fick sitt material förberett.</p>` : ''}
-      ${g.svit && g.svit.n >= W.vardagar - 1 ? `<div class="skamt">Det plockades grunddukningar <b>varenda vardag</b> hela året, ${g.svit.n} i rad, röda dagar också. Förrådet tar aldrig ledigt. 💪</div>` : g.svit && g.svit.n > 20 ? `<div class="skamt">Ni plockade grunddukningar <b>${g.svit.n} vardagar i rad</b>. Förrådet tar inte ledigt. 💪</div>` : ''}`]);
+      ${g.svit && g.svit.n >= W.vardagar - 1 ? `<div class="skamt">Det plockades grunddukningar <b>varenda vardag</b> hela året, ${g.svit.n} i rad, röda dagar också. Sterilen tar aldrig ledigt. 💪</div>` : g.svit && g.svit.n > 20 ? `<div class="skamt">Ni plockade grunddukningar <b>${g.svit.n} vardagar i rad</b>. Sterilen tar inte ledigt. 💪</div>` : ''}`]);
     if (g.rek) {
       const mx = Math.max(...g.per_man), mi = g.per_man.indexOf(mx);
       ut.push(['b2', `<p class="liten">Rekorddagen</p><h2>Årets mest hektiska dag</h2><div class="mellan">${stor(datum(g.rek[0]))}</div>
@@ -137,7 +137,7 @@ function kort(W) {
     const rod = ROD[g.lugn ? g.lugn[0].slice(5) : ''];
     if (g.lugn) ut.push(['b7', `<p class="liten">Och tvärtom</p><h2>Årets lugnaste vardag</h2><div class="mellan">${stor(datum(g.lugn[0]))}</div>
       <p>Bara <b>${fmt(g.lugn[1])}</b> ${g.lugn[1] === 1 ? 'grunddukning' : 'grunddukningar'}${rod ? ', på ' + rod : ''}.</p>
-      <div class="skamt">${rod ? 'Röd dag i almanackan, men någon i förrådet plockade ändå. Hjältar! 🦸' : valj([CHEF ? 'Någon hann säkert dricka kaffet medan det fortfarande var varmt. ☕' : 'Kevin hade sagt: perfekt dag för en semla, Semlan. ☕🧁', 'Perfekt dag att städa hyllorna. Eller inte. 🧹', 'Tystnaden var öronbedövande. 🤫'], g.lugn[1])}</div>`]);
+      <div class="skamt">${rod ? 'Röd dag i almanackan, men någon på Sterilen plockade ändå. Hjältar! 🦸' : valj([CHEF ? 'Någon hann säkert dricka kaffet medan det fortfarande var varmt. ☕' : 'Kevin hade sagt: perfekt dag för en semla, Semlan. ☕🧁', 'Perfekt dag att städa hyllorna. Eller inte. 🧹', 'Tystnaden var öronbedövande. 🤫'], g.lugn[1])}</div>`]);
     if (g.topp && g.topp.length) ut.push(['b3', `<p class="liten">Årets hit</p><h2>Mest plockade grunddukningen</h2><div class="mellan">${esc(g.topp[0][0])}</div>${gdBesk(g.topp[0][0]) ? `<p style="margin-top:-4px"><i>${esc(gdBesk(g.topp[0][0]))}</i></p>` : ''}
       <p><b>${fmt(g.topp[0][1])}</b> gånger. Den kan ni nog plocka i sömnen vid det här laget.</p>
       <ol class="lista">${g.topp.slice(1).map(([n, x]) => `<li><span>${gdMedBesk(n)}</span><b>${fmt(x)}</b></li>`).join('')}</ol>`]);
@@ -151,7 +151,7 @@ function kort(W) {
     }
     // Helgjouren
     const helg = (g.per_vd[5] || 0) + (g.per_vd[6] || 0);
-    if (helg) ut.push(['b2', `<p class="liten">Helgjouren</p><h2>Förrådet vilar aldrig</h2><div class="jatte" data-tal="${helg}">${fmt(helg)}</div><h2>grunddukningar på helger</h2>
+    if (helg) ut.push(['b2', `<p class="liten">Helgjouren</p><h2>Sterilen vilar aldrig</h2><div class="jatte" data-tal="${helg}">${fmt(helg)}</div><h2>grunddukningar på helger</h2>
       <p>${fmt(g.per_vd[5])} på lördagar och ${fmt(g.per_vd[6])} på söndagar.</p>
       <div class="skamt">${g.per_vd[6] > g.per_vd[5] ? 'Ja, söndagar slår lördagar. Söndagsångest? Nej, söndagsplock!' + (CHEF ? ' 🛋️' : ' Och söndagssemla. 🛋️🧁') : 'Lördagar vinner. Någon hade inte lördagsgodis, utan lördagsgrunddukningar. 🍬'}</div>`]);
     // Sommaren och hösten
@@ -181,7 +181,7 @@ function kort(W) {
     if (g.ensamma) lustigt.push(`<b>${g.ensamma}</b> ${g.ensamma === 1 ? 'grunddukning' : 'olika grunddukningar'} plockades bara <b>en enda gång</b> på hela året${g.ensam_ex ? ', till exempel <b>' + esc(g.ensam_ex) + (gdBesk(g.ensam_ex) ? ' (' + esc(gdBesk(g.ensam_ex)) + ')' : '') + '</b>.' : '.'}`);
     if (g.olika) lustigt.push(`Ni plockade <b>${fmt(g.olika)}</b> olika grunddukningar. Någon kan dem alla utantill.`);
     for (const [k, n] of (g.fredag13 || [])) lustigt.push(`Fredag den 13:e ${MAN[+k.slice(5, 7) - 1]}: <b>${fmt(n)}</b> grunddukningar. ${n > (g.tot / Math.max(1, g.dagar)) ? 'Otur? Nej, mycket att göra!' : 'Tur, en lugn dag.'} 🐈‍⬛`);
-    if (g.julafton) lustigt.push(`På julafton plockades <b>${fmt(g.julafton)}</b> grunddukningar. God jul, förrådet! 🎄`);
+    if (g.julafton) lustigt.push(`På julafton plockades <b>${fmt(g.julafton)}</b> grunddukningar. God jul, Sterilen! 🎄`);
     if (lustigt.length) ut.push(['b6', `<p class="liten">Kuriosa</p><h2>Visste du att…</h2>${lustigt.slice(0, 4).map(t => `<p class="skamt">${t}</p>`).join('')}`]);
   }
   const p = W.pci;
@@ -224,10 +224,10 @@ function kort(W) {
   if (g && !CHEF) {
     const gradde = g.tot * 0.04;     // ca 40 g grädde i en semla
     ut.push(['b5', `<p class="liten">En hälsning till Kevin</p><h2>Kevin, vi saknar dig! 💙</h2>
-      <p>Du slutade i augusti, men skämten om Semlan lever kvar i förrådet.</p>
+      <p>Du slutade i augusti, men skämten om Semlan lever kvar på Sterilen.</p>
       <div class="skamt">Om årets <b>${fmt(g.tot)}</b> grunddukningar hade varit semlor hade det gått åt ungefär <b>${fmt(gradde)} kg</b> grädde.
         Semlan säger att det låter som en vanlig februari. 🧁</div>
-      <div class="skamt">Och nej, Semlan har inte slutat äta semlor. Hälsningar från hela förrådet!</div>`]);
+      <div class="skamt">Och nej, Semlan har inte slutat äta semlor. Hälsningar från hela Sterilen!</div>`]);
   }
   // Modulerna: steril- och renförråden (Pelle 2026-12-22)
   const mod = {};
@@ -253,11 +253,11 @@ function kort(W) {
       ${b && b.mottagna ? `<div><b>${fmt(b.mottagna)}</b><span>beställningar togs emot och lades in</span></div>` : ''}
       ${p && p.dagar ? `<div><b>${Math.round(p.avlasta / p.dagar * 100)} %</b><span>av vardagarna lästes PCI/PACE sterilförråd av</span></div>` : ''}
       ${modNr.length ? `<div><b>${fmt((W.forrad || []).filter(x => /Modul \d/.test(x.namn)).reduce((s, x) => s + x.avlasta, 0))}</b><span>påfyllningar av steril- och renförråden i modulerna</span></div>` : ''}</div>
-      <p style="margin-top:16px">Bakom varje siffra finns någon i förrådet som plockat, kontrollerat, läst av och fyllt på, så att operationen inte behöver vänta på material.</p>
+      <p style="margin-top:16px">Bakom varje siffra finns någon på Sterilen som plockat, kontrollerat, läst av och fyllt på, så att operationen inte behöver vänta på material.</p>
       <div class="skamt">Det märks oftast bara när något saknas. Därför är det lätt att glömma hur mycket jobb det är när allt bara fungerar. 💙</div>`]);
   }
-  ut.push(['b8', `<p class="liten">Det var ${ar}</p><h1>Tack, förrådet! 💙</h1>
-    <p>Varje siffra här är någon i förrådet som gjorde jobbet: plockade, skrev ut, läste av och höll ordning.</p>
+  ut.push(['b8', `<p class="liten">Det var ${ar}</p><h1>Tack, Sterilen! 💙</h1>
+    <p>Varje siffra här är någon på Sterilen som gjorde jobbet: plockade, skrev ut, läste av och höll ordning.</p>
     <p class="dim">Siffrorna kommer från Lagersök Admin och Clockwork, till och med ${datum(W.till)}.${b && b.uppskattat ? ' Beställningar före maj är uppskattade.' : ''}
       Etiketter och påfyllning har bara räknats en del av året; siffran för hela året är uppskattad utifrån grunddukningarna per månad.</p>
     <p class="dim" id="musikkredit">Musik: Tunetank – <i>Trance Inspiring Atmospheric Chill Music</i>, via <a style="color:#c7d2fe" href="https://pixabay.com/music/">Pixabay</a>.</p>
