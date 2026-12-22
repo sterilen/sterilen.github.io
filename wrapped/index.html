@@ -178,10 +178,10 @@ function kort(W) {
     if (lustigt.length) ut.push(['b6', `<p class="liten">Kuriosa</p><h2>Visste du att…</h2>${lustigt.slice(0, 4).map(t => `<p class="skamt">${t}</p>`).join('')}`]);
   }
   const p = W.pci;
-  if (p && p.dagar) ut.push(['b2', `<p class="liten">PCI/PACE</p><h2>Förrådet lästes av</h2><div class="jatte">${Math.round(p.avlasta / p.dagar * 100)} %</div><h2>av vardagarna</h2>
+  if (p && p.dagar) ut.push(['b2', `<p class="liten">PCI/PACE</p><h2>PCI/PACE sterilförråd lästes av</h2><div class="jatte">${Math.round(p.avlasta / p.dagar * 100)} %</div><h2>av vardagarna</h2>
     <p>${p.median ? 'Oftast runt kl. <b>' + kl(p.median) + '</b>. ' : ''}${p.svit && p.svit.n > 1 ? 'Längsta sviten: <b>' + p.svit.n + '</b> dagar i rad.' : ''}</p>
     ${p.senast && p.senast[1] >= '20:30' ? `<div class="skamt">Senaste avläsningen: kl. <b>${kl(p.senast[1])}</b> ${datum(p.senast[0])}. Det var nära! ⏰</div>` : ''}
-    ${p.tidigast ? `<div class="skamt">Tidigaste: kl. <b>${kl(p.tidigast[1])}</b> ${datum(p.tidigast[0])}. Morgonpigg! 🐓</div>` : ''}`]);
+    ${p.tidigast ? `<div class="skamt">Tidigaste avläsningen: kl. <b>${kl(p.tidigast[1])}</b> ${datum(p.tidigast[0])}. Snabbt jobbat! ⚡</div>` : ''}`]);
   const r = W.gr;
   if (r && r.salar) ut.push(['b3', `<p class="liten">Genomräckningsskåpen</p><h2>Ni gav salarna</h2><div class="jatte" data-tal="${r.gron}">${fmt(r.gron)}</div><h2>gröna rutor</h2>
     <p>Längsta sviten: <b>sal ${esc(r.bast_svit.sal)}</b>, avläst <b>${r.bast_svit.svit.n}</b> vardagar i rad.</p>

@@ -185,10 +185,10 @@ function kort(W) {
     if (lustigt.length) ut.push(['b6', `<p class="liten">Kuriosa</p><h2>Visste du att…</h2>${lustigt.slice(0, 4).map(t => `<p class="skamt">${t}</p>`).join('')}`]);
   }
   const p = W.pci;
-  if (p && p.dagar) ut.push(['b2', `<p class="liten">PCI/PACE</p><h2>Förrådet lästes av</h2><div class="jatte">${Math.round(p.avlasta / p.dagar * 100)} %</div><h2>av vardagarna</h2>
+  if (p && p.dagar) ut.push(['b2', `<p class="liten">PCI/PACE</p><h2>PCI/PACE sterilförråd lästes av</h2><div class="jatte">${Math.round(p.avlasta / p.dagar * 100)} %</div><h2>av vardagarna</h2>
     <p>${p.median ? 'Oftast runt kl. <b>' + kl(p.median) + '</b>. ' : ''}${p.svit && p.svit.n > 1 ? 'Längsta sviten: <b>' + p.svit.n + '</b> dagar i rad.' : ''}</p>
     ${p.senast && p.senast[1] >= '20:30' ? `<div class="skamt">Senaste avläsningen: kl. <b>${kl(p.senast[1])}</b> ${datum(p.senast[0])}. Det var nära! ⏰</div>` : ''}
-    ${p.tidigast ? `<div class="skamt">Tidigaste: kl. <b>${kl(p.tidigast[1])}</b> ${datum(p.tidigast[0])}. Morgonpigg! 🐓</div>` : ''}`]);
+    ${p.tidigast ? `<div class="skamt">Tidigaste avläsningen: kl. <b>${kl(p.tidigast[1])}</b> ${datum(p.tidigast[0])}. Snabbt jobbat! ⚡</div>` : ''}`]);
   const r = W.gr;
   if (r && r.salar) ut.push(['b3', `<p class="liten">Genomräckningsskåpen</p><h2>Ni gav salarna</h2><div class="jatte" data-tal="${r.gron}">${fmt(r.gron)}</div><h2>gröna rutor</h2>
     <p>Längsta sviten: <b>sal ${esc(r.bast_svit.sal)}</b>, avläst <b>${r.bast_svit.svit.n}</b> vardagar i rad.</p>
@@ -239,7 +239,7 @@ function kort(W) {
     const bast = (W.forrad || []).filter(x => /Modul \d/.test(x.namn)).sort((a, b) => b.svit.n - a.svit.n)[0];
     const senStart = (W.forrad || []).filter(x => /Modul \d/.test(x.namn) && x.fran > W.ar + '-01-05').map(x => x.fran).sort()[0];
     ut.push(['b2', `<p class="liten">Modulerna</p><h2>Sterilförråden och renförråden på operation</h2>
-      <p>Förrådet fyller på förråden i alla fyra moduler. Så här stor andel av vardagarna de fick sin påfyllning:</p>
+      <p>Sterilens personal fyller på förråden i alla fyra moduler. Så här stor andel av vardagarna de fick sin påfyllning:</p>
       <table class="modtab"><tr><th></th><th>Sterilförråd</th><th>Renförråd</th></tr>
       ${modNr.map(n => `<tr><td>Modul ${n}</td><td>${cell(mod[n].steril)}</td><td>${cell(mod[n].ren)}</td></tr>`).join('')}</table>
       <div class="skamt">Totalt <b>${fmt(alla)}</b> påfyllningar av modulernas förråd i år.${bast ? ` Längst i rad: <b>${esc(bast.namn)}</b>, ${bast.svit.n} vardagar utan uppehåll.` : ''}</div>
@@ -251,7 +251,7 @@ function kort(W) {
       <div class="rutor">${g ? `<div><b>${fmt(g.tot)}</b><span>operationer fick sina grunddukningar plockade</span></div>` : ''}
       ${r ? `<div><b>${fmt(r.gron)}</b><span>avläsningar av genomräckningsskåpen i ${r.salar} salar</span></div>` : ''}
       ${b && b.mottagna ? `<div><b>${fmt(b.mottagna)}</b><span>beställningar togs emot och lades in</span></div>` : ''}
-      ${p && p.dagar ? `<div><b>${Math.round(p.avlasta / p.dagar * 100)} %</b><span>av vardagarna lästes PCI/PACE av</span></div>` : ''}
+      ${p && p.dagar ? `<div><b>${Math.round(p.avlasta / p.dagar * 100)} %</b><span>av vardagarna lästes PCI/PACE sterilförråd av</span></div>` : ''}
       ${modNr.length ? `<div><b>${fmt((W.forrad || []).filter(x => /Modul \d/.test(x.namn)).reduce((s, x) => s + x.avlasta, 0))}</b><span>påfyllningar av steril- och renförråden i modulerna</span></div>` : ''}</div>
       <p style="margin-top:16px">Bakom varje siffra finns någon i förrådet som plockat, kontrollerat, läst av och fyllt på, så att operationen inte behöver vänta på material.</p>
       <div class="skamt">Det märks oftast bara när något saknas. Därför är det lätt att glömma hur mycket jobb det är när allt bara fungerar. 💙</div>`]);
