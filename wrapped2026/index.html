@@ -193,6 +193,17 @@ function kort(W) {
   if (r && r.salar) ut.push(['b3', `<p class="liten">Genomräckningsskåpen</p><h2>Ni gav salarna</h2><div class="jatte" data-tal="${r.gron}">${fmt(r.gron)}</div><h2>gröna rutor</h2>
     <p>Längsta sviten: <b>sal ${esc(r.bast_svit.sal)}</b>, avläst <b>${r.bast_svit.svit.n}</b> vardagar i rad.</p>
     <ol class="lista">${(r.topp || []).map(x => `<li><span>Sal ${esc(x.sal)}</span><b>${x.andel} %</b></li>`).join('')}</ol>`]);
+  const ga = W.galler;   // galler till operation ur Qlik (bokmärket), bara förrådets egna galler (Pelle 2026-12-22)
+  if (ga && ga.tot) {
+    const jf = ga.fjol ? Math.round((ga.tot - ga.fjol) / ga.fjol * 100) : null;
+    ut.push(['b4', `<p class="liten">Galler till operation</p><h2>Ni körde upp</h2><div class="jatte" data-tal="${ga.tot}">${fmt(ga.tot)}</div><h2>instrumentgaller till operation</h2>
+      <p>${ga.sorter} olika galler från förrådets reoler${jf != null ? `, ${jf >= 0 ? jf + ' % fler' : -jf + ' % färre'} än samma period i fjol` : ''}.${ga.per_gd ? ` Ungefär <b>${String(ga.per_gd).replace('.', ',')}</b> galler för varje grunddukning.` : ''}</p>
+      <ol class="lista">${(ga.topp || []).map(([n, x]) => `<li><span>${esc(n)}</span><b>${fmt(x)}</b></li>`).join('')}</ol>
+      ${ga.rek ? `<div class="skamt">Rekordet: <b>${fmt(ga.rek[1])}</b> galler ${datum(ga.rek[0])}.${lek(' Vagnen gick nog varm. 🛒')}</div>` : ''}
+      ${ga.till && ga.till < W.till ? `<p class="dim" style="font-size:13px">Till och med ${datum(ga.till)} (Qlik).</p>` : ''}`]);
+    if (ga.klinik && ga.klinik.length) ut.push(['b6', `<p class="liten">Galler per klinik</p><h2>${esc(ga.klinik[0][0])} fick flest galler</h2>
+      <ol class="lista">${ga.klinik.map(([k, n]) => `<li><span>${esc(k)}</span><b>${fmt(n)}</b></li>`).join('')}</ol>${CHEF ? `<p class="dim">Varje galler är diskat, kontrollerat, packat och steriliserat innan det körs upp.</p>` : ''}`]);
+  }
   const e = W.et;
   if (e && e.tot) {
     const km = e.tot * 0.076 / 1000, j = STRACKOR.filter(([d]) => d <= km).pop();
