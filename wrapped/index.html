@@ -95,6 +95,13 @@ const ROD = { '01-01': 'nyårsdagen', '01-06': 'trettondedag jul', '05-01': 'fö
 const STRACKOR = [[0.025, 'en simbassäng'], [0.105, 'en fotbollsplan'], [0.4, 'genom hela Södersjukhuset, korridor för korridor'], [1.2, 'till Medborgarplatsen'], [1.8, 'till Slussen'],
   [2.6, 'till Avicii Arena'], [3.2, 'till Kungliga slottet'], [6, 'till Solna'], [20, 'till Södertälje'], [40, 'till Arlanda'], [65, 'till Uppsala'], [470, 'till Göteborg']];
 
+// Det som bara räknats en del av året (etiketterna, påfyllningen) räknas upp till hela året med grunddukningarna per månad som mått på
+// hur mycket som hände: hela årets GD / GD under de månader som räknats. En uppskattning, och sidan säger det (Pelle 2026-12-22).
+function helaAret(W, antal, franMan) {
+  const g = W.gd && W.gd.per_man; if (!g || franMan <= 0) return null;
+  const del = g.slice(franMan).reduce((a, b) => a + b, 0), alla = g.reduce((a, b) => a + b, 0);
+  return del ? Math.round(antal * alla / del / 10) * 10 : null;
+}
 function kort(W) {
   const ut = [], ar = W.ar, g = W.gd;
   ut.push(['b8', `<p class="liten">Sterilförrådet · Södersjukhuset</p><h1>Förrådet<br>Wrapped ${ar}</h1>
@@ -168,13 +175,16 @@ function kort(W) {
     const km = e.tot * 0.076 / 1000, j = STRACKOR.filter(([d]) => d <= km).pop();
     ut.push(['b5', `<p class="liten">Etiketter</p><h2>Skrivaren matade ut</h2><div class="jatte" data-tal="${e.tot}">${fmt(e.tot)}</div><h2>etiketter</h2>
       <p>Lagda på rad blir det <b>${km >= 1 ? fmt1(km) + ' km' : fmt(km * 1000) + ' meter'}</b>${j ? ', längre än ' + j[1] : ''}. 🏷️</p>
-      ${e.per_man && e.per_man.findIndex(x => x > 0) > 0 ? `<p class="dim">Räknat sedan ${MAN[e.per_man.findIndex(x => x > 0)]}, då etiketterna började sparas.</p>` : ''}
+      ${(() => { const fm = e.per_man ? e.per_man.findIndex(x => x > 0) : 0, hela = fm > 0 && helaAret(W, e.tot, fm);
+        return fm > 0 ? `<div class="skamt">Obs! Etiketterna har bara räknats sedan <b>${MAN[fm]}</b>.${hela ? ` Hade de räknats hela året hade det blivit ungefär <b>${fmt(hela)}</b> etiketter, eller ${fmt1(hela * .076 / 1000)} km.` : ''}</div>` : ''; })()}
       ${e.rek ? `<div class="skamt">Rekordet: <b>${fmt(e.rek[1])}</b> etiketter ${datum(e.rek[0])}. Skrivaren behövde nog en paus efteråt.</div>` : ''}`]);
   }
   const b = W.best;
   if (b && (b.lagda || b.mottagna)) ut.push(['b7', `<p class="liten">Beställningar</p><h2>Till lager 3350</h2>
     <div class="rutor"><div><b>${b.uppskattat ? '≈' : ''}${fmt(b.lagda)}</b><span>beställningar lagda</span></div><div><b>${fmt(b.mottagna)}</b><span>tagna emot</span></div>
-    ${b.i_tid != null ? `<div><b>${b.i_tid} %</b><span>kom i tid</span></div>` : ''}${W.paf ? `<div><b>${fmt(W.paf.tot)}</b><span>artiklar påfyllda</span></div>` : ''}</div>
+    ${b.i_tid != null ? `<div><b>${b.i_tid} %</b><span>kom i tid</span></div>` : ''}${W.paf ? `<div><b>${fmt(W.paf.tot)}</b><span>artiklar påfyllda sedan ${MAN[+W.paf.fran.slice(5, 7) - 1]}</span></div>` : ''}</div>
+    ${W.paf && +W.paf.fran.slice(5, 7) > 1 ? (() => { const fm = +W.paf.fran.slice(5, 7) - 1, hela = helaAret(W, W.paf.tot, fm);
+      return `<p class="dim" style="margin-top:12px">Påfyllningslistan i Clockwork började användas i ${MAN[fm]}${hela ? `. Med hela året hade det blivit ungefär ${fmt(hela)} påfyllda artiklar (uppskattat från grunddukningarna)` : ''}.</p>`; })() : ''}
     ${b.mottagna && W.vardagar ? `<p style="margin-top:14px">Det blir ungefär <b>${fmt(b.mottagna / W.vardagar)}</b> mottagna beställningar varje vardag, en var ${fmt(9 * 60 / (b.mottagna / W.vardagar))}:e minut under arbetsdagen.</p>` : ''}
     ${b.lagda && b.mottagna > b.lagda ? `<div class="skamt">Det kom in fler beställningar än det lades i år. Magi? Nej, restorder från i fjol. 🪄</div>` : ''}
     ${b.rek_mottagna ? `<div class="skamt">Lastkajen gick varm ${datum(b.rek_mottagna[0])}: <b>${fmt(b.rek_mottagna[1])}</b> beställningar togs emot på en dag. 📦</div>` : ''}`]);
@@ -189,7 +199,8 @@ function kort(W) {
   }
   ut.push(['b8', `<p class="liten">Det var ${ar}</p><h1>Tack, förrådet! 💙</h1>
     <p>Varje siffra här är någon i förrådet som gjorde jobbet: plockade, skrev ut, läste av och höll ordning.</p>
-    <p class="dim">Siffrorna kommer från Lagersök Admin och Clockwork, till och med ${datum(W.till)}.${b && b.uppskattat ? ' Beställningar före maj är uppskattade.' : ''}</p>
+    <p class="dim">Siffrorna kommer från Lagersök Admin och Clockwork, till och med ${datum(W.till)}.${b && b.uppskattat ? ' Beställningar före maj är uppskattade.' : ''}
+      Etiketter och påfyllning har bara räknats en del av året; siffran för hela året är uppskattad utifrån grunddukningarna per månad.</p>
     <p class="dim" id="musikkredit">Musik: Tunetank – <i>Trance Inspiring Atmospheric Chill Music</i>, via <a style="color:#c7d2fe" href="https://pixabay.com/music/">Pixabay</a>.</p>
     <button class="knapp" id="igen" type="button" style="margin-top:14px">↺ Se igen</button>`]);
   return ut;
