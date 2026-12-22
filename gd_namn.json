@@ -1,0 +1,592 @@
+{
+"GD1": {
+"namn": "Kir Op 1",
+"besk": "aorta",
+"forrad": "Kir Steril Förråd Modul 4"
+},
+"GD3": {
+"namn": "KIR OP 2",
+"besk": "lap.tomi liten",
+"forrad": "Kir Steril Förråd Modul 4"
+},
+"GD5": {
+"namn": "Kir Op 3",
+"besk": "liten kirurgi",
+"forrad": "Kir Steril Förråd Modul 4"
+},
+"GD7": {
+"namn": "Kir Op 4",
+"besk": "kärl litet",
+"forrad": "Kir Steril Förråd Modul 4"
+},
+"GD9": {
+"namn": "Kir Op 5",
+"besk": "laparascopi",
+"forrad": "Kir Steril Förråd Modul 4"
+},
+"GD11": {
+"namn": "Kir Op 6",
+"besk": "bröst ensidigt",
+"forrad": "Kir Steril Förråd Modul 4"
+},
+"GD13": {
+"namn": "Kir Op 7",
+"besk": "rekto/vaginal",
+"forrad": "Kir Steril Förråd Modul 4"
+},
+"GD15": {
+"namn": "KIR OP 8",
+"besk": "lap.tomi stor",
+"forrad": "Kir Steril Förråd Modul 4"
+},
+"GD17": {
+"namn": "Kir Op 9",
+"besk": "",
+"forrad": "Kir Steril Förråd Modul 4"
+},
+"GD19": {
+"namn": "Kir Op 10",
+"besk": "analfistel",
+"forrad": "Kir Steril Förråd Modul 4"
+},
+"GD21": {
+"namn": "Kir Op 11",
+"besk": "Lap. Tep",
+"forrad": "Kir Steril Förråd Modul 4"
+},
+"GD22": {
+"namn": "Kir Op 45",
+"besk": "Robot xi Hartman ner",
+"forrad": "Kir Steril Förråd Modul 4"
+},
+"GD23": {
+"namn": "Kir Op 12",
+"besk": "PD-kateter",
+"forrad": "Kir Steril Förråd Modul 4"
+},
+"GD24": {
+"namn": "Kir Op 46",
+"besk": "Robot xi Hartman ner + parastomalt bråck",
+"forrad": "Kir Steril Förråd Modul 4"
+},
+"GD25": {
+"namn": "Kir Op 13",
+"besk": "ERCP",
+"forrad": "Kir Steril Förråd Modul 4"
+},
+"GD27": {
+"namn": "Kir Op 44 Robot",
+"besk": "GBP",
+"forrad": "Kir Steril Förråd Modul 4"
+},
+"GD29": {
+"namn": "Kir Op 15 Robot",
+"besk": "rektopexi",
+"forrad": "Kir Steril Förråd Modul 4"
+},
+"GD31": {
+"namn": "Kir Op 16 Robot Xi höger sida",
+"besk": "",
+"forrad": "Kir Steril Förråd Modul 4"
+},
+"GD33": {
+"namn": "Kir Op 17",
+"besk": "appendectomi",
+"forrad": "Kir Steril Förråd Modul 4"
+},
+"GD35": {
+"namn": "Kir Op 18",
+"besk": "lap tarm",
+"forrad": "Kir Steril Förråd Modul 4"
+},
+"GD36": {
+"namn": "Kir op 38",
+"besk": "Robot Xi tarm",
+"forrad": "Kir Steril Förråd Modul 4"
+},
+"GD37": {
+"namn": "Kir Op 19",
+"besk": "organdonationDCD",
+"forrad": "Kir Steril Förråd Modul 4"
+},
+"GD38": {
+"namn": "Kir Op 37",
+"besk": "EUS",
+"forrad": "Kir Steril Förråd Modul 4"
+},
+"GD39": {
+"namn": "Kir Op 20 bröst ensidigt plastik",
+"besk": "",
+"forrad": "Kir Steril Förråd Modul 4"
+},
+"GD40": {
+"namn": "Kir op 36",
+"besk": "lap.stomi upplägg",
+"forrad": "Kir Steril Förråd Modul 4"
+},
+"GD41": {
+"namn": "URO 1",
+"besk": "ECIRS",
+"forrad": "Uro Steril Förråd Modul 1"
+},
+"GD43": {
+"namn": "URO 2",
+"besk": "öppen buk",
+"forrad": "Uro Steril Förråd Modul 1"
+},
+"GD45": {
+"namn": "URO 3",
+"besk": "",
+"forrad": "Uro Steril Förråd Modul 1"
+},
+"GD47": {
+"namn": "URO 4",
+"besk": "öppen mindre med dia",
+"forrad": "Uro Steril Förråd Modul 1"
+},
+"GD49": {
+"namn": "URO 5",
+"besk": "uretraplastik benstöd",
+"forrad": "Uro Steril Förråd Modul 1"
+},
+"GD51": {
+"namn": "URO 6",
+"besk": "uro gyn-läge",
+"forrad": "Uro Steril Förråd Modul 1"
+},
+"GD53": {
+"namn": "URO 7",
+"besk": "endourologi",
+"forrad": "Uro Steril Förråd Modul 1"
+},
+"GD55": {
+"namn": "URO 8",
+"besk": "transuretral",
+"forrad": "Uro Steril Förråd Modul 1"
+},
+"GD57": {
+"namn": "URO 9",
+"besk": "lap. njure",
+"forrad": "Uro Steril Förråd Modul 1"
+},
+"GD59": {
+"namn": "URO 10",
+"besk": "endourologi UTUC",
+"forrad": "Uro Steril Förråd Modul 1"
+},
+"GD61": {
+"namn": "URO 11",
+"besk": "turis-P",
+"forrad": "Uro Steril Förråd Modul 1"
+},
+"GD63": {
+"namn": "URO 12 Robot ralp",
+"besk": "",
+"forrad": "Uro Steril Förråd Modul 1"
+},
+"GD65": {
+"namn": "URO 13 Robot",
+"besk": "",
+"forrad": "Uro Steril Förråd Modul 1"
+},
+"GD67": {
+"namn": "URO 14",
+"besk": "Rasp",
+"forrad": "Uro Steril Förråd Modul 1"
+},
+"GD71": {
+"namn": "URO 16 Robot Xi",
+"besk": "ralp",
+"forrad": "Uro Steril Förråd Modul 1"
+},
+"GD73": {
+"namn": "URO 17 Robot Xi",
+"besk": "njure",
+"forrad": "Uro Steril Förråd Modul 1"
+},
+"GD75": {
+"namn": "URO 18 Robot Xi",
+"besk": "3-armar",
+"forrad": "Uro Steril Förråd Modul 1"
+},
+"GD81": {
+"namn": "KK 1",
+"besk": "laparatomi",
+"forrad": "Modul 5 Gynekologi Intern"
+},
+"GD83": {
+"namn": "KK 2",
+"besk": "sectio",
+"forrad": "Modul 5 Gynekologi Intern"
+},
+"GD85": {
+"namn": "KK 3",
+"besk": "laparascopi",
+"forrad": "Modul 5 Gynekologi Intern"
+},
+"GD87": {
+"namn": "KK 4",
+"besk": "vaginal stort",
+"forrad": "Modul 5 Gynekologi Intern"
+},
+"GD89": {
+"namn": "KK 5",
+"besk": "vaginal litet",
+"forrad": "Modul 5 Gynekologi Intern"
+},
+"GD91": {
+"namn": "KK 6 Robot",
+"besk": "",
+"forrad": "Modul 5 Gynekologi Intern"
+},
+"GD93": {
+"namn": "KK 7",
+"besk": "",
+"forrad": "Modul 5 Gynekologi Intern"
+},
+"GD121": {
+"namn": "DKC 1",
+"besk": "div. mindre kir.ingrepp",
+"forrad": "Uro Steril Förråd Modul 1"
+},
+"GD125": {
+"namn": "DKC 3",
+"besk": "Knäscopi",
+"forrad": "Hand Steril Förråd Modul 2"
+},
+"GD127": {
+"namn": "DKC 4",
+"besk": "Hand/fot utan rtg",
+"forrad": "Hand Steril Förråd Modul 2"
+},
+"GD129": {
+"namn": "DKC 5",
+"besk": "Axelscopi",
+"forrad": "Hand Steril Förråd Modul 2"
+},
+"GD131": {
+"namn": "DKC 6",
+"besk": "korsbandsscopi",
+"forrad": "Hand Steril Förråd Modul 2"
+},
+"GD135": {
+"namn": "DKC 8",
+"besk": "lap.scopi galla",
+"forrad": "Uro Steril Förråd Modul 1"
+},
+"GD137": {
+"namn": "DKC 9",
+"besk": "Urethraplastik med benstöd",
+"forrad": "Uro Steril Förråd Modul 1"
+},
+"GD139": {
+"namn": "DKC 10",
+"besk": "Cystoscopi",
+"forrad": "Uro Steril Förråd Modul 1"
+},
+"GD141": {
+"namn": "DKC 11",
+"besk": "Scrotum/penisop",
+"forrad": "Uro Steril Förråd Modul 1"
+},
+"GD145": {
+"namn": "DKC 13",
+"besk": "Urethraplastik utan benstöd",
+"forrad": "Uro Steril Förråd Modul 1"
+},
+"GD147": {
+"namn": "DKC 14",
+"besk": "Venport",
+"forrad": "Uro Steril Förråd Modul 1"
+},
+"GD149": {
+"namn": "DKC 15",
+"besk": "Hand/fot med rtg",
+"forrad": "Hand Steril Förråd Modul 2"
+},
+"GD153": {
+"namn": "DKC 17",
+"besk": "Proctologi",
+"forrad": "Uro Steril Förråd Modul 1"
+},
+"GD155": {
+"namn": "DKC 18",
+"besk": "Lap.scopi Tep",
+"forrad": "Uro Steril Förråd Modul 1"
+},
+"GD161": {
+"namn": "Ort Op 1",
+"besk": "Höft",
+"forrad": "Ort Steril Förråd Modul 3"
+},
+"GD163": {
+"namn": "Ort Op 2",
+"besk": "Knäplastik",
+"forrad": "Ort Steril Förråd Modul 3"
+},
+"GD165": {
+"namn": "Ort Op 3",
+"besk": "Höftrevision",
+"forrad": "Ort Steril Förråd Modul 3"
+},
+"GD167": {
+"namn": "Ort Op 4",
+"besk": "Halsrygg",
+"forrad": "Ort Steril Förråd Modul 3"
+},
+"GD169": {
+"namn": "Ort Op 5",
+"besk": "Rygg",
+"forrad": "Ort Steril Förråd Modul 3"
+},
+"GD171": {
+"namn": "Ort Op 6",
+"besk": "Artroscopi",
+"forrad": "Ort Steril Förråd Modul 3"
+},
+"GD173": {
+"namn": "Ort Op 7",
+"besk": "axelscopi",
+"forrad": "Ort Steril Förråd Modul 3"
+},
+"GD177": {
+"namn": "Ort op 9",
+"besk": "Handled",
+"forrad": "Ort Steril Förråd Modul 3"
+},
+"GD178": {
+"namn": "Ort op 26",
+"besk": "höftrevision 2 seans",
+"forrad": "Ort Steril Förråd Modul 3"
+},
+"GD179": {
+"namn": "Ort Op 10",
+"besk": "Axel",
+"forrad": "Ort Steril Förråd Modul 3"
+},
+"GD181": {
+"namn": "Ort Op 11",
+"besk": "Axelplastik",
+"forrad": "Ort Steril Förråd Modul 3"
+},
+"GD183": {
+"namn": "Ort Op 12",
+"besk": "Extensionsbord",
+"forrad": "Ort Steril Förråd Modul 3"
+},
+"GD185": {
+"namn": "Ort Op 13",
+"besk": "Extensionsbord, liten",
+"forrad": "Ort Steril Förråd Modul 3"
+},
+"GD187": {
+"namn": "Ort Op 14",
+"besk": "fraktur liten",
+"forrad": "Ort Steril Förråd Modul 3"
+},
+"GD189": {
+"namn": "Ort Op 15",
+"besk": "fraktur liten + axel",
+"forrad": "Ort Steril Förråd Modul 3"
+},
+"GD191": {
+"namn": "Ort Op 16",
+"besk": "Fraktur mellan",
+"forrad": "Ort Steril Förråd Modul 3"
+},
+"GD192": {
+"namn": "Ort op 25",
+"besk": "amputation",
+"forrad": "Ort Steril Förråd Modul 3"
+},
+"GD193": {
+"namn": "Ort Op 17",
+"besk": "Fraktur stor",
+"forrad": "Ort Steril Förråd Modul 3"
+},
+"GD194": {
+"namn": "Ort Op 24",
+"besk": "hybrid, halsrygg",
+"forrad": "Ort Steril Förråd Modul 3"
+},
+"GD195": {
+"namn": "Ort Op 18",
+"besk": "öppen och artroscopisk op",
+"forrad": "Ort Steril Förråd Modul 3"
+},
+"GD196": {
+"namn": "Ort Op 23",
+"besk": "Knärevision 2 Seans",
+"forrad": "Ort Steril Förråd Modul 3"
+},
+"GD197": {
+"namn": "Ort Op 19",
+"besk": "tillägg artroscopi",
+"forrad": "Ort Steril Förråd Modul 3"
+},
+"GD198": {
+"namn": "Ort Op 22",
+"besk": "hybrid, rygg stor",
+"forrad": "Ort Steril Förråd Modul 3"
+},
+"GD199": {
+"namn": "Ort op 20",
+"besk": "sårrevision liten",
+"forrad": "Ort Steril Förråd Modul 3"
+},
+"GD200": {
+"namn": "Ort op 21",
+"besk": "rygg, liten",
+"forrad": "Ort Steril Förråd Modul 3"
+},
+"GD201": {
+"namn": "Hand op 1",
+"besk": "standard",
+"forrad": "Hand Steril Förråd Modul 2"
+},
+"GD203": {
+"namn": "Hand Op 2",
+"besk": "höft",
+"forrad": "Hand Steril Förråd Modul 2"
+},
+"GD205": {
+"namn": "Hand Op 3",
+"besk": "artroscopi",
+"forrad": "Hand Steril Förråd Modul 2"
+},
+"GD207": {
+"namn": "Hand op 4",
+"besk": "plexus",
+"forrad": "Hand Steril Förråd Modul 2"
+},
+"GD209": {
+"namn": "Hand op 5",
+"besk": "sen-/nervtagning ben",
+"forrad": "Hand Steril Förråd Modul 2"
+},
+"GD281": {
+"namn": "Kir Op 21",
+"besk": "bröst bilateralt",
+"forrad": "Kir Steril Förråd Modul 4"
+},
+"GD282": {
+"namn": "Kir Op 35",
+"besk": "perianal abcess",
+"forrad": "Kir Steril Förråd Modul 4"
+},
+"GD283": {
+"namn": "Kir Op 22 bröst bilat. plastik",
+"besk": "",
+"forrad": "Kir Steril Förråd Modul 4"
+},
+"GD284": {
+"namn": "Kir Op 34",
+"besk": "fistelkirurgi/bukäge",
+"forrad": "Kir Steril Förråd Modul 4"
+},
+"GD285": {
+"namn": "Kir Op 23",
+"besk": "bröst LD",
+"forrad": "Kir Steril Förråd Modul 4"
+},
+"GD286": {
+"namn": "Kir Op 33",
+"besk": "fistelkirurgi",
+"forrad": "Kir Steril Förråd Modul 4"
+},
+"GD287": {
+"namn": "Kir op 24",
+"besk": "TAPP",
+"forrad": "Kir Steril Förråd Modul 4"
+},
+"GD288": {
+"namn": "Kir Op 32",
+"besk": "carotis",
+"forrad": "Kir Steril Förråd Modul 4"
+},
+"GD289": {
+"namn": "Kir Op 25",
+"besk": "lap.galla",
+"forrad": "Kir Steril Förråd Modul 4"
+},
+"GD290": {
+"namn": "Kir Op 31",
+"besk": "arm",
+"forrad": "Kir Steril Förråd Modul 4"
+},
+"GD291": {
+"namn": "Kir Op 26",
+"besk": "ÖGI",
+"forrad": "Kir Steril Förråd Modul 4"
+},
+"GD292": {
+"namn": "Kir Op 30",
+"besk": "TOS",
+"forrad": "Kir Steril Förråd Modul 4"
+},
+"GD293": {
+"namn": "Kir Op 27",
+"besk": "lap tarm/benstöd",
+"forrad": "Kir Steril Förråd Modul 4"
+},
+"GD294": {
+"namn": "Kir Op 28",
+"besk": "thoraxvagn",
+"forrad": "Kir Steril Förråd Modul 4"
+},
+"GD295": {
+"namn": "Kir op 29",
+"besk": "tracheotomi",
+"forrad": "Kir Steril Förråd Modul 4"
+},
+"GD296": {
+"namn": "Kir op 39",
+"besk": "Robot Xi galla",
+"forrad": "Kir Steril Förråd Modul 4"
+},
+"GD297": {
+"namn": "Kir op 40",
+"besk": "robot xi bråck",
+"forrad": "Kir Steril Förråd Modul 4"
+},
+"GD298": {
+"namn": "Kir Op 41",
+"besk": "Robot Xi ÖGI",
+"forrad": "Kir Steril Förråd Modul 4"
+},
+"GD299": {
+"namn": "Kir Op 42",
+"besk": "sleeve",
+"forrad": "Kir Steril Förråd Modul 4"
+},
+"GD300": {
+"namn": "Kir Op 43",
+"besk": "GBP",
+"forrad": "Kir Steril Förråd Modul 4"
+},
+"GD305": {
+"namn": "Angio 1",
+"besk": "aorta",
+"forrad": "Angiovagn Sal 411"
+},
+"GD306": {
+"namn": "Angio 2",
+"besk": "arm",
+"forrad": "Angiovagn Sal 411"
+},
+"GD308": {
+"namn": "Angio 4",
+"besk": "PTC",
+"forrad": "Angiovagn Sal 411"
+},
+"GD309": {
+"namn": "Angio 5",
+"besk": "embolisering",
+"forrad": "Angiovagn Sal 411"
+},
+"GD310": {
+"namn": "Angio 6",
+"besk": "TIPSS",
+"forrad": "Angiovagn Sal 411"
+}
+}

@@ -33,6 +33,9 @@
     <div class="kort diagram"><h3>Per specialitet</h3><div class="under" id="gd_avd_under">i år</div><div id="gd_avd" class="tom">–</div></div>
   </div>
   <div class="kort gron"><h2>År för år</h2><div class="under">Grunddukningar per månad och år. Ändringen jämför med samma månad året innan.</div><div id="gd_arfor" class="tom">–</div></div>
+  <div class="kort lila"><h2>Grunddukningarna</h2><div class="under">Varje grunddukning med beskrivning och förråd (ur listan Grunddukningar ALLA, v16, 2026-08-31), flest först.</div>
+    <input id="gd_sok" type="search" placeholder="Sök grunddukning, t.ex. hand eller aorta" style="width:100%;max-width:360px;margin:8px 0;padding:7px 10px;border-radius:8px;border:1px solid var(--linje,#ccc);font:inherit">
+    <div id="gd_lista" class="tom">–</div></div>
   <div class="kort"><h2>Per specialitet</h2><div class="under">Enligt GD-namnet (Kir, Uro, KK, DKC, ORT, Hand, Angio).</div><div id="gd_avdtab" class="tom">–</div></div>
   <p class="dim" style="font-size:12px;margin:8px 0 0">En grunddukning (GD) är en sammansättning av artiklar som debiteras på plocklistan. Siffran är antal plockade grunddukningar (en rad med antal 3 räknas som 3). Datumet är dagen GD:n debiterades. De senaste 7 dagarna läses med restorderhämtningen; äldre dagar läses kvällar, nätter och helger (hur långt den kommit står under <a id="bakatlank" href="clockwork.html#bakat">Arbetet bakåt</a> på Clockwork-sidan).</p>
 </div>
@@ -134,6 +137,25 @@ async function lasGd() {
   const harFjol = al.some(([, x]) => x.fjol);   // inga siffror året innan (första året): kolumnen visas inte, den klippte tabellen på mobilen (Pelle 2026-12-21)
   $('gd_avdtab').className = ''; $('gd_avdtab').innerHTML = al.length ? '<div class="rull"><table><tr><th>Specialitet</th>' + (arNu ? '<th class="num">Denna månad</th><th class="num dolj-smal">Förra månaden</th>' : '') + `<th class="num">${arRub}</th>` + (harFjol ? `<th class="num">${fjolRub}</th>` : '') + `<th class="dolj-smal" style="width:26%">Andel</th></tr>` +
     al.map(([n, x]) => `<tr><td>${esc(n)}</td>` + (arNu ? `<td class="num">${fmt(x.man)}</td><td class="num dolj-smal">${fmt(x.fm)}</td>` : '') + `<td class="num"><b>${fmt(x.ar)}</b></td>` + (harFjol ? `<td class="num">${x.fjol ? fmt(x.fjol) + pil(x.ar, x.fjol) : '<span class="dim">–</span>'}</td>` : '') + `<td class="dolj-smal"><div class="gd-stapel" style="width:${Math.round(x.ar / totAr * 100)}%"></div><span class="dim" style="font-size:12px">${Math.round(x.ar / totAr * 100)} %</span></td></tr>`).join('') + '</table></div>' : 'Inga GD för året.';
+  // varje grunddukning (Pelle 2026-12-22: namn och beskrivning ur Grunddukningar_ALLA_v16.docx, gd_namn.json)
+  const info = await fetch('gd_namn.json').then(r => r.ok ? r.json() : {}).catch(() => ({}));
+  const rader = [...new Set([...Object.keys(iAr), ...Object.keys(info)])].map(gd => ({ gd, n: iAr[gd] || 0, m: iMan[gd] || 0,
+    namn: (info[gd] && info[gd].namn) || namn[gd] || gd, besk: (info[gd] && info[gd].besk) || '', forrad: (info[gd] && info[gd].forrad) || '' }))
+    .sort((a, b) => b.n - a.n || a.gd.localeCompare(b.gd, 'sv', { numeric: true }));
+  let visaAlla = false;
+  const ritaLista = () => {
+    const q = $('gd_sok').value.trim().toLowerCase();
+    const urval = rader.filter(r => !q || (r.gd + ' ' + r.namn + ' ' + r.besk + ' ' + r.forrad).toLowerCase().includes(q));
+    const visa = q || visaAlla ? urval : urval.slice(0, 15);
+    $('gd_lista').className = '';
+    $('gd_lista').innerHTML = '<div class="rull"><table><tr><th>GD</th><th>Namn</th><th class="dolj-smal">Förråd</th>' + (arNu ? '<th class="num">Denna månad</th>' : '') + `<th class="num">${arNu ? 'I år' : valtAr}</th></tr>` +
+      visa.map(r => `<tr><td class="dim">${esc(r.gd)}</td><td><b>${esc(r.namn)}</b>${r.besk ? `<br><span class="dim">${esc(r.besk)}</span>` : ''}</td><td class="dolj-smal dim">${esc(r.forrad)}</td>` +
+        (arNu ? `<td class="num">${r.m ? fmt(r.m) : '<span class="dim">–</span>'}</td>` : '') + `<td class="num"><b>${r.n ? fmt(r.n) : '<span class="dim">–</span>'}</b></td></tr>`).join('') + '</table></div>' +
+      (!q && urval.length > 15 ? `<button class="knapp" id="gd_alla" type="button" style="margin-top:8px">${visaAlla ? 'Visa färre' : 'Visa alla ' + urval.length}</button>` : '') +
+      (q && !urval.length ? '<p class="dim">Ingen grunddukning matchar.</p>' : '');
+    const k = $('gd_alla'); if (k) k.onclick = () => { visaAlla = !visaAlla; ritaLista(); };
+  };
+  $('gd_sok').oninput = ritaLista; ritaLista();
   $('gd_status').textContent = g.skapad ? 'Uppdaterad ' + sedan(g.skapad) + '.' : '';
 }
 document.getElementById('bakatlank').href = lank('clockwork.html#bakat');

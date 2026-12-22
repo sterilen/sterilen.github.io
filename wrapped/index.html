@@ -39,7 +39,7 @@
   .lista { list-style: none; padding: 0; margin: 14px 0 0; counter-reset: n; }
   .lista li { counter-increment: n; display: flex; align-items: baseline; gap: 12px; padding: 9px 0; border-bottom: 1px solid #ffffff26; font-size: clamp(16px, 2.8vw, 21px); }
   .lista li::before { content: counter(n); font-weight: 900; font-size: 1.25em; width: 1.4em; opacity: .85; }
-  .lista li span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .lista li span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
   .staplar { display: flex; align-items: flex-end; gap: 5px; height: 120px; margin: 16px 0 4px; }
   .staplar div { flex: 1; background: #ffffffcc; border-radius: 4px 4px 0 0; min-height: 3px; transform-origin: bottom; transform: scaleY(0); transition: transform .9s cubic-bezier(.2,.8,.2,1); }
   .s.syns .staplar div { transform: scaleY(1); }
@@ -102,6 +102,11 @@ function helaAret(W, antal, franMan) {
   const del = g.slice(franMan).reduce((a, b) => a + b, 0), alla = g.reduce((a, b) => a + b, 0);
   return del ? Math.round(antal * alla / del / 10) * 10 : null;
 }
+// Beskrivningar av grunddukningarna (Pelle 2026-12-22, ur Grunddukningar_ALLA_v16.docx): ../gd_namn.json, nyckel = namnet utan 'op' och parentes
+let GDB = {};
+const gdNyckel = n => String(n || '').toLowerCase().replace(/\(.*\)/, '').replace(/\bop\b/g, '').replace(/\s+/g, ' ').trim();
+const gdBesk = n => GDB[gdNyckel(n)] || '';
+const gdMedBesk = n => esc(n) + (gdBesk(n) ? ` <span class="dim2">· ${esc(gdBesk(n))}</span>` : '');
 function kort(W) {
   const ut = [], ar = W.ar, g = W.gd;
   ut.push(['b8', `<p class="liten">Sterilförrådet · Södersjukhuset</p><h1>Förrådet<br>Wrapped ${ar}</h1>
@@ -126,9 +131,9 @@ function kort(W) {
     if (g.lugn) ut.push(['b7', `<p class="liten">Och tvärtom</p><h2>Årets lugnaste vardag</h2><div class="mellan">${stor(datum(g.lugn[0]))}</div>
       <p>Bara <b>${fmt(g.lugn[1])}</b> ${g.lugn[1] === 1 ? 'grunddukning' : 'grunddukningar'}${rod ? ', på ' + rod : ''}.</p>
       <div class="skamt">${rod ? 'Röd dag i almanackan, men någon i förrådet plockade ändå. Hjältar! 🦸' : valj(['Kevin hade sagt: perfekt dag för en semla, Semlan. ☕🧁', 'Perfekt dag att städa hyllorna. Eller inte. 🧹', 'Tystnaden var öronbedövande. 🤫'], g.lugn[1])}</div>`]);
-    if (g.topp && g.topp.length) ut.push(['b3', `<p class="liten">Årets hit</p><h2>Mest plockade grunddukningen</h2><div class="mellan">${esc(g.topp[0][0])}</div>
+    if (g.topp && g.topp.length) ut.push(['b3', `<p class="liten">Årets hit</p><h2>Mest plockade grunddukningen</h2><div class="mellan">${esc(g.topp[0][0])}</div>${gdBesk(g.topp[0][0]) ? `<p style="margin-top:-4px"><i>${esc(gdBesk(g.topp[0][0]))}</i></p>` : ''}
       <p><b>${fmt(g.topp[0][1])}</b> gånger. Den kan ni nog plocka i sömnen vid det här laget.</p>
-      <ol class="lista">${g.topp.slice(1).map(([n, x]) => `<li><span>${esc(n)}</span><b>${fmt(x)}</b></li>`).join('')}</ol>`]);
+      <ol class="lista">${g.topp.slice(1).map(([n, x]) => `<li><span>${gdMedBesk(n)}</span><b>${fmt(x)}</b></li>`).join('')}</ol>`]);
     if (g.avd && g.avd.length) ut.push(['b5', `<p class="liten">Specialiteterna</p><h2>🏆 ${esc(g.avd[0][0])} vinner årets grunddukningsliga</h2>
       <ol class="lista">${g.avd.map(([a, n]) => `<li><span>${esc(a)}</span><b>${fmt(n)}</b></li>`).join('')}</ol>`]);
     if (g.snitt_vd) {
@@ -166,7 +171,7 @@ function kort(W) {
         <div class="skamt">Hur många semlor Semlan åt den dagen vet bara Kevin. Det är kanske bäst så.</div>`]);
     }
     const lustigt = [];
-    if (g.ensamma) lustigt.push(`<b>${g.ensamma}</b> ${g.ensamma === 1 ? 'grunddukning' : 'olika grunddukningar'} plockades bara <b>en enda gång</b> på hela året${g.ensam_ex ? ', till exempel <b>' + esc(g.ensam_ex) + '</b>. Stackarn. 🥲' : '.'}`);
+    if (g.ensamma) lustigt.push(`<b>${g.ensamma}</b> ${g.ensamma === 1 ? 'grunddukning' : 'olika grunddukningar'} plockades bara <b>en enda gång</b> på hela året${g.ensam_ex ? ', till exempel <b>' + esc(g.ensam_ex) + (gdBesk(g.ensam_ex) ? ' (' + esc(gdBesk(g.ensam_ex)) + ')' : '') + '</b>. Stackarn. 🥲' : '.'}`);
     if (g.olika) lustigt.push(`Ni plockade <b>${fmt(g.olika)}</b> olika grunddukningar. Någon kan dem alla utantill.`);
     for (const [k, n] of (g.fredag13 || [])) lustigt.push(`Fredag den 13:e ${MAN[+k.slice(5, 7) - 1]}: <b>${fmt(n)}</b> grunddukningar. ${n > (g.tot / Math.max(1, g.dagar)) ? 'Otur? Nej, mycket att göra!' : 'Tur, en lugn dag.'} 🐈‍⬛`);
     if (g.julafton) lustigt.push(`På julafton plockades <b>${fmt(g.julafton)}</b> grunddukningar. God jul, förrådet! 🎄`);
@@ -306,6 +311,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) MUSIK
   try {
     const r = await fetch(KALLA + '?t=' + Date.now(), { cache: 'no-store' });
     if (!r.ok) throw new Error(r.status === 404 ? 'årets siffror är inte upplagda än' : 'HTTP ' + r.status);
+    try { const b = await (await fetch('../gd_namn.json')).json(); for (const v of Object.values(b)) if (v.besk) GDB[gdNyckel(v.namn)] = v.besk; } catch (e) {}
     rita(await r.json());
   } catch (e) { $('fel').textContent = 'Kunde inte hämta årets siffror (' + e.message + '). Försök igen om en stund.'; }
 })();
