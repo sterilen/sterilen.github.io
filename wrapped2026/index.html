@@ -217,7 +217,7 @@ function kort(W) {
   const b = W.best;
   if (b && (b.lagda || b.mottagna)) ut.push(['b7', `<p class="liten">Beställningar</p><h2>Till lager 3350</h2>
     <div class="rutor"><div><b>${b.uppskattat ? '≈' : ''}${fmt(b.lagda)}</b><span>beställningar lagda</span></div><div><b>${fmt(b.mottagna)}</b><span>tagna emot</span></div>
-    ${b.i_tid != null ? `<div><b>${b.i_tid} %</b><span>kom i tid</span></div>` : ''}${W.paf ? `<div><b>${fmt(W.paf.tot)}</b><span>artiklar påfyllda sedan ${MAN[+W.paf.fran.slice(5, 7) - 1]}</span></div>` : ''}</div>
+    ${b.i_tid != null ? `<div><b>${b.i_tid} %</b><span>levererades senast förväntat datum i Clockwork</span></div>` : ''}${W.paf ? `<div><b>${fmt(W.paf.tot)}</b><span>artiklar påfyllda sedan ${MAN[+W.paf.fran.slice(5, 7) - 1]}</span></div>` : ''}</div>
     ${W.paf && +W.paf.fran.slice(5, 7) > 1 ? (() => { const fm = +W.paf.fran.slice(5, 7) - 1, hela = helaAret(W, W.paf.tot, fm);
       return `<p class="dim" style="margin-top:12px">Påfyllningslistan i Clockwork började användas i ${MAN[fm]}${hela ? `. Med hela året hade det blivit ungefär ${fmt(hela)} påfyllda artiklar (uppskattat från grunddukningarna)` : ''}.</p>`; })() : ''}
     ${b.mottagna && W.vardagar ? `<p style="margin-top:14px">Det blir ungefär <b>${fmt(b.mottagna / W.vardagar)}</b> mottagna beställningar varje vardag, en var ${fmt(9 * 60 / (b.mottagna / W.vardagar))}:e minut under arbetsdagen.</p>` : ''}
