@@ -165,7 +165,7 @@ function kort(W) {
   ut.push(['b8', `<p class="liten">Det var ${ar}</p><h1>Tack, förrådet! 💙</h1>
     <p>Varje siffra här är någon i förrådet som gjorde jobbet: plockade, skrev ut, läste av och höll ordning.</p>
     <p class="dim">Siffrorna kommer från Lagersök Admin och Clockwork, till och med ${datum(W.till)}.${b && b.uppskattat ? ' Beställningar före maj är uppskattade.' : ''}</p>
-    <p class="dim" id="musikkredit">Musik: egen låt i progressive house-stil. Flygel och matta: FluidR3 GM av Frank Wen, via midi-js-soundfonts (Benjamin Gleitzman), <a style="color:#c7d2fe" href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>.</p>
+    <p class="dim" id="musikkredit">Musik: Tunetank – <i>Trance Inspiring Atmospheric Chill Music</i>, via <a style="color:#c7d2fe" href="https://pixabay.com/music/">Pixabay</a>.</p>
     <button class="knapp" id="igen" type="button" style="margin-top:14px">↺ Se igen</button>`]);
   return ut;
 }
@@ -218,7 +218,7 @@ document.addEventListener('keydown', e => {
 
 // ---------------------------------------------------------------- musiken: en mp3 som spelas i slinga (Pelle 2026-12-22: den syntade låten hackade i telefonen)
 // LAT_FIL byts mot den låt som väljs. Fade in och ut, tystnar när man byter app.
-const LAT_FIL = 'ljud/lat.mp3';
+const LAT_FIL = 'ljud/musik.mp3';   // Tunetank – Trance Inspiring Atmospheric Chill Music (Pixabay, fri att använda)
 const MUSIK = (() => {
   const a = new Audio(LAT_FIL); a.loop = true; a.preload = 'auto'; a.volume = 0;
   let pa = false, fade = null;
