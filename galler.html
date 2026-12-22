@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Lagersök Info – Galler till operation</title>
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="admin.css?v=20261220c">
+<style>
+  .forlopp { height:10px; border-radius:5px; background:var(--kant); overflow:hidden; margin:6px 0 2px; }
+  .forlopp > div { height:100%; border-radius:5px; background:var(--gron); }
+  .rull { overflow-x:auto; -webkit-overflow-scrolling:touch; }
+  .andring { font-size:12px; } .upp { color:var(--gron); } .ner { color:var(--rod); }
+  .gd-stapel { height:8px; border-radius:4px; background:var(--bla); }
+  @media (max-width:640px) { .dolj-smal { display:none; } table { font-size:13px; } th, td { padding:6px 6px; } }
+</style>
+</head>
+<body>
+<div class="sida">
+  <div class="topp">
+    <div class="rubrik"><a class="tillbaka" href="info.html">← Alla sidor</a><h1>Galler till operation</h1><small>Instrumentgaller som förrådet levererat till operation, enligt Qlik (operationsdatum)</small></div>
+    <label class="dim">År <select id="ga_arval"></select></label>
+    <button id="uppd" type="button" class="sek">↻ Uppdatera</button>
+  </div>
+  <div class="status" id="ga_status"></div>
+  <div class="rad k4" id="ga_tal" style="margin-bottom:12px"></div>
+  <div class="kort diagram"><h3>Galler per dag</h3><div class="under">de 30 senaste dagarna till och med i går</div><div id="ga_dag" class="tom">Hämtar…</div></div>
+  <div class="rad k2">
+    <div class="kort gron diagram"><h3>Galler per vecka</h3><div class="under">senaste 26 veckorna</div><div id="ga_vecka" class="tom">–</div></div>
+    <div class="kort lila diagram"><h3>Galler per månad</h3><div class="under" id="ga_manad_under">–</div><div id="ga_manad" class="tom">–</div></div>
+    <div class="kort varn diagram"><h3>Per veckodag</h3><div class="under">snitt per dag, senaste 12 veckorna</div><div id="ga_vd" class="tom">–</div></div>
+    <div class="kort diagram"><h3>Per klinik</h3><div class="under" id="ga_kl_under">i år</div><div id="ga_kl" class="tom">–</div></div>
+  </div>
+  <div class="kort gron"><h2>År för år</h2><div class="under">Galler per månad och år. Ändringen jämför med samma månad året innan.</div><div id="ga_arfor" class="tom">–</div></div>
+  <div class="kort lila"><h2>Gallren</h2><div class="under" id="ga_lista_under">Flest först.</div><div id="ga_lista" class="tom">–</div></div>
+  <div class="kort"><h2>Inte i Lagersök</h2><div class="under">Galler i Qlik som inte finns på förrådets reoler (gallerfilerna i Lagersök). De står troligen på operation och räknas inte ovan. Står ett av förrådets galler här har det ett annat namn i Lagersök.</div><div id="ga_ej" class="tom">–</div></div>
+  <p class="dim" style="font-size:12px;margin:8px 0 0">Siffrorna kommer ur sjukhusets Qlik Sense (artikeltyp Galler (SterilCentrum), samma räkning som Qlik: galler registrerade på en operation). Bara galler vars namn finns i Lagersöks gallerfiler räknas. Huvuddatorn läser Qlik en gång per natt, så i dag och i går kan vara ofullständiga. Bara antal per dag, klinik och galler hämtas, inga uppgifter om operationer eller patienter.</p>
+</div>
+<script src="export.js?v=20261219e"></script>
+<script src="diagram.js?v=20261221a"></script>
+<script src="admin.js?v=20261221a"></script>
+<script>
+testRad();
+document.querySelector('.tillbaka').href = lank('info.html');
+const mandag = d => { d = new Date(d); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return d; };
+const vnr = d => { d = new Date(d); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + 3 - (d.getDay() + 6) % 7); const f = new Date(d.getFullYear(), 0, 4); return 1 + Math.round(((d - f) / 864e5 - 3 + (f.getDay() + 6) % 7) / 7); };
+const fmt = x => Math.round(x).toLocaleString('sv-SE');
+// Gallernamnen i Lagersök (';;namn;rad:reol' i data.js). Jämförs utan mellanslag, bindestreck, versaler och '*', 'MODUL3' = 'Modul 3';
+// ett namn som börjar som ett annat (minst 10 tecken) räknas också (Qlik kortar ibland namnen).
+const nyckel = s => String(s || '').toLowerCase().replace(/\*/g, '').replace(/modul\s*(\d)/g, 'modul$1').replace(/exaeres/g, 'exeres').replace(/[^a-zåäöéü0-9]+/g, '');
+async function lagersokGaller() {
+  const t = await (await fetch('data.js?t=' + Date.now(), { cache: 'no-store' })).text();
+  const ut = new Map();
+  for (const rad of t.split('\n')) if (rad.startsWith(';;')) { const p = rad.split(';'); const k = nyckel(p[2]); if (k && !ut.has(k)) ut.set(k, { namn: p[2].replace(/\s*\*$/, ''), plats: [] }); if (k) ut.get(k).plats.push(p[3]); }
+  return ut;
+}
+async function lasGaller() {
+  const $ = id => document.getElementById(id);
+  let g = null, ls = null;
+  try { [g, ls] = await Promise.all([hamtaData('galler.json'), lagersokGaller()]); } catch (e) { if (!g) g = null; }
+  if (!g || !ls) { $('ga_status').textContent = !g ? 'Gallerstatistiken har inte lagts upp än. Huvuddatorn läser Qlik en gång per natt.' : 'Lagersöks gallerlista kunde inte läsas.'; return; }
+  const nycklar = [...ls.keys()];
+  const traff = g.namn.map(n => { const k = nyckel(n); if (ls.has(k)) return k; return nycklar.find(x => Math.min(x.length, k.length) >= 10 && (x.startsWith(k) || k.startsWith(x))) || null; });
+  const dag = {}, rader = [];      // dag: datum -> summa (bara förrådets galler); rader: [datum, namnIdx, ställeIdx, antal]
+  for (const [d, lista] of Object.entries(g.dagar || {})) for (const [i, j, n] of lista) { rader.push([d, i, j, n]); if (traff[i]) dag[d] = (dag[d] || 0) + n; }
+  const sum = k => dag[k] || 0;
+  const idag = new Date();
+  const intervall = (fran, till) => { let s = 0; for (let d = new Date(fran); dagNyckel(d) <= dagNyckel(till); d.setDate(d.getDate() + 1)) s += sum(dagNyckel(d)); return s; };
+  const forstaAr = Math.min(idag.getFullYear(), ...Object.keys(dag).map(k => +k.slice(0, 4)).filter(Boolean)), sel = $('ga_arval');
+  if (sel.options.length !== idag.getFullYear() - forstaAr + 1) {
+    const forr = sel.value; sel.innerHTML = '';
+    for (let a = idag.getFullYear(); a >= forstaAr; a--) { const o = document.createElement('option'); o.value = a; o.textContent = a; sel.appendChild(o); }
+    if (forr) sel.value = forr;
+  }
+  const valtAr = +sel.value || idag.getFullYear(), arNu = valtAr === idag.getFullYear();
+  const fjol = d => { d = new Date(d); d.setFullYear(d.getFullYear() - 1); return d; };
+  const jfr = (a, b, text) => { if (!b) return text; const p = Math.round((a - b) / b * 100); return `<span class="andring ${p >= 0 ? 'upp' : 'ner'}">${p >= 0 ? '+' : ''}${p} %</span> ${text}`; };
+  const tal = (r, v, u, k) => `<div class="kort ${k || ''}" style="margin:0"><div class="stor">${esc(String(v))}</div><div class="under">${esc(r)}</div>${u ? `<div class="under">${u}</div>` : ''}</div>`;
+  const ig = new Date(Date.now() - 864e5);   // Qlik läses på natten: jämförelserna går till och med i går
+  const vStart = mandag(idag), fvStart = new Date(vStart.getTime() - 7 * 864e5), fvSlut = new Date(ig.getTime() - 7 * 864e5);
+  const fvHel = new Date(vStart.getTime() - 7 * 864e5), fvHelSlut = new Date(vStart.getTime() - 864e5);
+  const mStart = new Date(idag.getFullYear(), idag.getMonth(), 1), fmStart = new Date(idag.getFullYear(), idag.getMonth() - 1, 1);
+  const fmSlut = new Date(idag.getFullYear(), idag.getMonth() - 1, Math.min(ig.getDate(), new Date(idag.getFullYear(), idag.getMonth(), 0).getDate()));
+  const aStart = new Date(idag.getFullYear(), 0, 1);
+  const vIdag = intervall(vStart, ig), mIdag = intervall(mStart, ig), aIdag = intervall(aStart, ig), fvTot = intervall(fvHel, fvHelSlut);
+  $('ga_tal').innerHTML = tal('förra veckan (v. ' + vnr(fvHel) + ')', fmt(fvTot), jfr(fvTot, intervall(new Date(fvHel.getTime() - 7 * 864e5), new Date(fvHel.getTime() - 864e5)), 'mot veckan innan')) +
+    tal('denna vecka (v. ' + vnr(idag) + ', t.o.m. i går)', fmt(vIdag), jfr(vIdag, intervall(fvStart, fvSlut), 'mot samma dagar förra veckan'), 'gron') +
+    tal('denna månad', fmt(mIdag), jfr(mIdag, intervall(fmStart, fmSlut), 'mot samma dagar förra månaden'), 'lila') +
+    tal('i år', fmt(aIdag), jfr(aIdag, intervall(fjol(aStart), fjol(ig)), 'mot samma period i fjol'), 'varn');
+  const d30 = []; for (let i = 30; i >= 1; i--) { const d = new Date(Date.now() - i * 864e5); d30.push([d.getDate() + '/' + (d.getMonth() + 1), sum(dagNyckel(d))]); }
+  staplar($('ga_dag'), d30, 'var(--bla)', 'galler', false, { medel: 7 });
+  const v26 = []; for (let i = 25; i >= 0; i--) { const m = new Date(vStart.getTime() - i * 7 * 864e5), s = new Date(m.getTime() + 6 * 864e5); v26.push(['v' + vnr(m), intervall(m, s < idag ? s : idag)]); }
+  staplar($('ga_vecka'), v26, 'var(--gron)', 'galler', true, { medel: 4, medelNamn: 'veckor' });
+  const mn = ['jan', 'feb', 'mar', 'apr', 'maj', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'], ml = [];
+  for (let m = 0; m <= (arNu ? idag.getMonth() : 11); m++) { const f = new Date(valtAr, m, 1), t = new Date(valtAr, m + 1, 0); ml.push([mn[m], intervall(f, t < idag ? t : idag)]); }
+  staplar($('ga_manad'), ml, 'var(--lila)', 'galler', arNu, { medel: 3, medelNamn: 'månader' });
+  const vS = new Date(valtAr, 0, 1), vT = arNu ? idag : new Date(valtAr, 11, 31), arTot = intervall(vS, vT), arF = intervall(fjol(vS), fjol(vT));
+  $('ga_manad_under').innerHTML = valtAr + ' · ' + fmt(arTot) + ' galler' + (arF ? ' · ' + jfr(arTot, arF, 'mot samma period ' + (valtAr - 1)) : '');
+  const arn = []; for (let a = forstaAr; a <= idag.getFullYear(); a++) arn.push(a);
+  const manadSum = (a, m) => { const f = new Date(a, m, 1), s = new Date(a, m + 1, 0); return f > ig ? null : intervall(f, s < ig ? s : ig); };
+  const pil = (nu, fore) => (nu == null || !fore) ? '' : ` <span class="andring ${nu >= fore ? 'upp' : 'ner'}">${nu >= fore ? '+' : ''}${Math.round((nu - fore) / fore * 100)} %</span>`;
+  let at = '<div class="rull"><table><tr><th>Månad</th>' + arn.map(a => `<th class="num">${a}</th>`).join('') + '</tr>';
+  for (let m = 0; m < 12; m++) at += `<tr><td>${mn[m]}</td>` + arn.map((a, i) => { const v = manadSum(a, m); return `<td class="num">${v == null ? '<span class="dim">–</span>' : fmt(v) + (i ? pil(v, a === ig.getFullYear() && m === ig.getMonth() ? intervall(new Date(a - 1, m, 1), fjol(ig)) : manadSum(a - 1, m)) : '')}</td>`; }).join('') + '</tr>';
+  at += '<tr><td><b>Hela året</b></td>' + arn.map((a, i) => { const s = intervall(new Date(a, 0, 1), a === idag.getFullYear() ? ig : new Date(a, 11, 31)); return `<td class="num"><b>${fmt(s)}</b></td>`; }).join('') + '</tr></table></div>';
+  $('ga_arfor').className = ''; $('ga_arfor').innerHTML = at;
+  const vs = Array(7).fill(0), va = Array(7).fill(0);
+  for (let i = 1; i <= 84; i++) { const d = new Date(Date.now() - i * 864e5), w = (d.getDay() + 6) % 7; vs[w] += sum(dagNyckel(d)); va[w]++; }
+  staplar($('ga_vd'), ['mån', 'tis', 'ons', 'tor', 'fre', 'lör', 'sön'].map((n, w) => [n, va[w] ? Math.round(vs[w] / va[w] * 10) / 10 : 0]), 'var(--varn)', 'galler per dag', false);
+  // valt år: per klinik, per galler och de som inte finns i Lagersök
+  const ar = String(valtAr), kl = {}, per = {}, ej = {}, manad = arNu ? dagNyckel(mStart).slice(0, 7) : null;
+  for (const [d, i, j, n] of rader) {
+    if (!d.startsWith(ar)) continue;
+    if (!traff[i]) { ej[i] = (ej[i] || 0) + n; continue; }
+    const k = g.stallen[j] || '–'; kl[k] = (kl[k] || 0) + n;
+    const p = per[traff[i]] = per[traff[i]] || { ar: 0, man: 0, qnamn: g.namn[i] }; p.ar += n; if (manad && d.startsWith(manad)) p.man += n;
+  }
+  const kll = Object.entries(kl).sort((a, b) => b[1] - a[1]);
+  staplar($('ga_kl'), kll.map(([k, n]) => [k.replace('Kvinnosjukvård och förlossning', 'Kvinnosjukv.').replace('Handkirurgi', 'Handkir.'), n]), 'var(--bla)', 'galler ' + valtAr, false);
+  $('ga_kl_under').textContent = arNu ? 'i år' : valtAr;
+  const al = Object.entries(per).sort((a, b) => b[1].ar - a[1].ar);
+  $('ga_lista_under').textContent = al.length + ' olika galler ' + (arNu ? 'i år' : valtAr) + ', flest först. Namn och plats ur Lagersök.';
+  let visaAlla = false;
+  const ritaLista = () => {
+    const visa = visaAlla ? al : al.slice(0, 15);
+    $('ga_lista').className = '';
+    $('ga_lista').innerHTML = '<div class="rull"><table><tr><th>Galler</th><th class="dolj-smal">Plats</th>' + (arNu ? '<th class="num">Denna månad</th>' : '') + `<th class="num">${arNu ? 'I år' : valtAr}</th></tr>` +
+      visa.map(([k, p]) => `<tr><td>${esc(ls.get(k).namn)}</td><td class="dolj-smal dim">${esc([...new Set(ls.get(k).plats)].slice(0, 3).map(x => 'rad ' + x.replace(':', ', reol ')).join(' · '))}</td>` +
+        (arNu ? `<td class="num">${p.man ? fmt(p.man) : '<span class="dim">–</span>'}</td>` : '') + `<td class="num"><b>${fmt(p.ar)}</b></td></tr>`).join('') + '</table></div>' +
+      (al.length > 15 ? `<button class="sek" id="ga_alla" type="button" style="margin-top:8px">${visaAlla ? 'Visa färre' : 'Visa alla ' + al.length}</button>` : '');
+    const b = $('ga_alla'); if (b) b.onclick = () => { visaAlla = !visaAlla; ritaLista(); };
+  };
+  ritaLista();
+  const el = Object.entries(ej).sort((a, b) => b[1] - a[1]), ejTot = el.reduce((s, [, n]) => s + n, 0);
+  $('ga_ej').className = '';
+  $('ga_ej').innerHTML = el.length ? `<details><summary>${el.length} galler, ${fmt(ejTot)} st ${arNu ? 'i år' : valtAr}</summary><div class="rull"><table><tr><th>Namn i Qlik</th><th class="num">Antal</th></tr>` +
+    el.map(([i, n]) => `<tr><td>${esc(g.namn[i])}</td><td class="num">${fmt(n)}</td></tr>`).join('') + '</table></div></details>' : '<span class="dim">Alla galler i Qlik finns i Lagersök.</span>';
+  $('ga_status').textContent = g.hamtad ? 'Läst ur Qlik ' + sedan(g.hamtad) + '.' : '';
+}
+document.getElementById('uppd').onclick = lasGaller;
+document.getElementById('ga_arval').onchange = lasGaller;
+lasGaller();
+</script>
+</body>
+</html>
