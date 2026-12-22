@@ -34,8 +34,8 @@
   </div>
   <div class="kort gron"><h2>År för år</h2><div class="under">Galler per månad och år. Ändringen jämför med samma månad året innan.</div><div id="ga_arfor" class="tom">–</div></div>
   <div class="kort lila"><h2>Gallren</h2><div class="under" id="ga_lista_under">Flest först.</div><div id="ga_lista" class="tom">–</div></div>
-  <div class="kort"><h2>Inte i Lagersök</h2><div class="under">Galler i Qlik som inte finns på förrådets reoler (gallerfilerna i Lagersök). De står troligen på operation och räknas inte ovan. Står ett av förrådets galler här har det ett annat namn i Lagersök.</div><div id="ga_ej" class="tom">–</div></div>
-  <p class="dim" style="font-size:12px;margin:8px 0 0">Siffrorna kommer ur sjukhusets Qlik Sense (artikeltyp Galler (SterilCentrum), samma räkning som Qlik: galler registrerade på en operation). Bara galler vars namn finns i Lagersöks gallerfiler räknas. Siffrorna uppdateras när någon kört <a id="bmlank" href="galler-bokmarke.html">bokmärket Galler till Lagersök</a> i Qlik och flyttat filen till Lagersök-data. Bara antal per dag, klinik och galler hämtas, inga uppgifter om operationer eller patienter.</p>
+  <div class="kort"><h2>Inte i Lagersök</h2><div class="under">Galler i Qlik som varken finns i Lagersöks gallerfiler eller i listan över förrådets egna galler (galler_egna.json). De står troligen på operation och räknas inte ovan. Är ett av dem förrådets: säg till, så läggs det i listan.</div><div id="ga_ej" class="tom">–</div></div>
+  <p class="dim" style="font-size:12px;margin:8px 0 0">Siffrorna kommer ur sjukhusets Qlik Sense (artikeltyp Galler (SterilCentrum), samma räkning som Qlik: galler registrerade på en operation). Bara förrådets galler räknas: de som finns i Lagersöks gallerfiler och de i listan över egna galler som inte står där. Siffrorna uppdateras när någon kört <a id="bmlank" href="galler-bokmarke.html">bokmärket Galler till Lagersök</a> i Qlik och flyttat filen till Lagersök-data. Bara antal per dag, klinik och galler hämtas, inga uppgifter om operationer eller patienter.</p>
 </div>
 <script src="export.js?v=20261219e"></script>
 <script src="diagram.js?v=20261221a"></script>
@@ -53,6 +53,9 @@ async function lagersokGaller() {
   const t = await (await fetch('data.js?t=' + Date.now(), { cache: 'no-store' })).text();
   const ut = new Map();
   for (const rad of t.split('\n')) if (rad.startsWith(';;')) { const p = rad.split(';'); const k = nyckel(p[2]); if (k && !ut.has(k)) ut.set(k, { namn: p[2].replace(/\s*\*$/, ''), plats: [] }); if (k) ut.get(k).plats.push(p[3]); }
+  // galler_egna.json: förrådets egna galler som inte står i gallerfilerna (Pelle 2026-12-22); nyckel med 'q:' så de inte krockar
+  try { const e = await (await fetch('galler_egna.json?t=' + Date.now(), { cache: 'no-store' })).json();
+    for (const n of e.namn || []) { const k = 'q:' + nyckel(n); if (!ut.has(k)) ut.set(k, { namn: n, plats: [], egen: true }); } } catch (e) {}
   return ut;
 }
 async function lasGaller() {
@@ -60,8 +63,8 @@ async function lasGaller() {
   let g = null, ls = null;
   try { [g, ls] = await Promise.all([hamtaData('galler.json'), lagersokGaller()]); } catch (e) { if (!g) g = null; }
   if (!g || !ls) { $('ga_status').textContent = !g ? 'Gallerstatistiken har inte lagts upp än. Kör bokmärket Galler till Lagersök i Qlik (se länken längst ner).' : 'Lagersöks gallerlista kunde inte läsas.'; return; }
-  const nycklar = [...ls.keys()];
-  const traff = g.namn.map(n => { const k = nyckel(n); if (ls.has(k)) return k; return nycklar.find(x => Math.min(x.length, k.length) >= 10 && (x.startsWith(k) || k.startsWith(x))) || null; });
+  const nycklar = [...ls.keys()].filter(k => !k.startsWith('q:'));
+  const traff = g.namn.map(n => { const k = nyckel(n); if (ls.has(k)) return k; if (ls.has('q:' + k)) return 'q:' + k; return nycklar.find(x => Math.min(x.length, k.length) >= 10 && (x.startsWith(k) || k.startsWith(x))) || null; });
   const dag = {}, rader = [];      // dag: datum -> summa (bara förrådets galler); rader: [datum, namnIdx, ställeIdx, antal]
   for (const [d, lista] of Object.entries(g.dagar || {})) for (const [i, j, n] of lista) { rader.push([d, i, j, n]); if (traff[i]) dag[d] = (dag[d] || 0) + n; }
   const sum = k => dag[k] || 0;
@@ -125,7 +128,7 @@ async function lasGaller() {
     const visa = visaAlla ? al : al.slice(0, 15);
     $('ga_lista').className = '';
     $('ga_lista').innerHTML = '<div class="rull"><table><tr><th>Galler</th><th class="dolj-smal">Plats</th>' + (arNu ? '<th class="num">Denna månad</th>' : '') + `<th class="num">${arNu ? 'I år' : valtAr}</th></tr>` +
-      visa.map(([k, p]) => `<tr><td>${esc(ls.get(k).namn)}</td><td class="dolj-smal dim">${esc([...new Set(ls.get(k).plats)].slice(0, 3).map(x => 'rad ' + x.replace(':', ', reol ')).join(' · '))}</td>` +
+      visa.map(([k, p]) => `<tr><td>${esc(ls.get(k).namn)}</td><td class="dolj-smal dim">${ls.get(k).egen ? 'inte i gallerfilerna' : esc([...new Set(ls.get(k).plats)].slice(0, 3).map(x => 'rad ' + x.replace(':', ', reol ')).join(' · '))}</td>` +
         (arNu ? `<td class="num">${p.man ? fmt(p.man) : '<span class="dim">–</span>'}</td>` : '') + `<td class="num"><b>${fmt(p.ar)}</b></td></tr>`).join('') + '</table></div>' +
       (al.length > 15 ? `<button class="sek" id="ga_alla" type="button" style="margin-top:8px">${visaAlla ? 'Visa färre' : 'Visa alla ' + al.length}</button>` : '');
     const b = $('ga_alla'); if (b) b.onclick = () => { visaAlla = !visaAlla; ritaLista(); };
