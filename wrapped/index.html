@@ -106,16 +106,18 @@ function kort(W) {
   const ut = [], ar = W.ar, g = W.gd;
   ut.push(['b8', `<p class="liten">Sterilförrådet · Södersjukhuset</p><h1>Förrådet<br>Wrapped ${ar}</h1>
     <p>Ett år av grunddukningar, etiketter, plocklistor och avläsningar. Här är vad ni gjorde.</p>
+    <p class="dim">Med en extra hälsning till Kevin, som döpte en viss kollega till <b>Semlan</b>. 🧁</p>
     <button class="knapp start" id="start" type="button">▶ Kör!</button><p class="dim" style="margin-top:12px">Med musik. Stäng av den uppe till höger om du vill.</p>`, true]);
   if (g) {
     const perMin = g.tot / Math.max(1, W.vardagar * 9 * 60);
     ut.push(['b1', `<p class="liten">Grunddukningar</p><h2>I år plockade ni</h2><div class="jatte" data-tal="${g.tot}">${fmt(g.tot)}</div><h2>grunddukningar</h2>
       <p>Det är en grunddukning ungefär var <b>${fmt(1 / perMin)}:e minut</b>, varje arbetsdag, hela året.</p>
+      <p class="dim">Enligt Kevin ungefär lika många som semlorna Semlan äter på ett år. 🧁</p>
       ${g.svit && g.svit.n >= W.vardagar - 1 ? `<div class="skamt">Det plockades grunddukningar <b>varenda vardag</b> hela året, ${g.svit.n} i rad, röda dagar också. Förrådet tar aldrig ledigt. 💪</div>` : g.svit && g.svit.n > 20 ? `<div class="skamt">Ni plockade grunddukningar <b>${g.svit.n} vardagar i rad</b>. Förrådet tar inte ledigt. 💪</div>` : ''}`]);
     if (g.rek) {
       const mx = Math.max(...g.per_man), mi = g.per_man.indexOf(mx);
       ut.push(['b2', `<p class="liten">Rekorddagen</p><h2>Årets mest hektiska dag</h2><div class="mellan">${stor(datum(g.rek[0]))}</div>
-        <p><b>${fmt(g.rek[1])}</b> grunddukningar på en dag. Vem hade tid att äta lunch?</p>
+        <p><b>${fmt(g.rek[1])}</b> grunddukningar på en dag. Vem hade tid att äta lunch? Semlan hann säkert med en semla i alla fall. 🧁</p>
         <div class="staplar">${g.per_man.map((n, i) => `<div class="${i === mi ? 'hog' : ''}" style="height:${mx ? Math.max(2, n / mx * 100) : 0}%;transition-delay:${.3 + i * .05}s"></div>`).join('')}</div>
         <div class="stapeltext">${MAN.map(m => `<span>${m[0].toUpperCase()}</span>`).join('')}</div>
         <p>Mest att göra i <b>${MAN[mi]}</b>.</p>`]);
@@ -123,7 +125,7 @@ function kort(W) {
     const rod = ROD[g.lugn ? g.lugn[0].slice(5) : ''];
     if (g.lugn) ut.push(['b7', `<p class="liten">Och tvärtom</p><h2>Årets lugnaste vardag</h2><div class="mellan">${stor(datum(g.lugn[0]))}</div>
       <p>Bara <b>${fmt(g.lugn[1])}</b> ${g.lugn[1] === 1 ? 'grunddukning' : 'grunddukningar'}${rod ? ', på ' + rod : ''}.</p>
-      <div class="skamt">${rod ? 'Röd dag i almanackan, men någon i förrådet plockade ändå. Hjältar! 🦸' : valj(['Någon hann säkert dricka kaffet medan det fortfarande var varmt. ☕', 'Perfekt dag att städa hyllorna. Eller inte. 🧹', 'Tystnaden var öronbedövande. 🤫'], g.lugn[1])}</div>`]);
+      <div class="skamt">${rod ? 'Röd dag i almanackan, men någon i förrådet plockade ändå. Hjältar! 🦸' : valj(['Kevin hade sagt: perfekt dag för en semla, Semlan. ☕🧁', 'Perfekt dag att städa hyllorna. Eller inte. 🧹', 'Tystnaden var öronbedövande. 🤫'], g.lugn[1])}</div>`]);
     if (g.topp && g.topp.length) ut.push(['b3', `<p class="liten">Årets hit</p><h2>Mest plockade grunddukningen</h2><div class="mellan">${esc(g.topp[0][0])}</div>
       <p><b>${fmt(g.topp[0][1])}</b> gånger. Den kan ni nog plocka i sömnen vid det här laget.</p>
       <ol class="lista">${g.topp.slice(1).map(([n, x]) => `<li><span>${esc(n)}</span><b>${fmt(x)}</b></li>`).join('')}</ol>`]);
@@ -139,7 +141,7 @@ function kort(W) {
     const helg = (g.per_vd[5] || 0) + (g.per_vd[6] || 0);
     if (helg) ut.push(['b2', `<p class="liten">Helgjouren</p><h2>Förrådet vilar aldrig</h2><div class="jatte" data-tal="${helg}">${fmt(helg)}</div><h2>grunddukningar på helger</h2>
       <p>${fmt(g.per_vd[5])} på lördagar och ${fmt(g.per_vd[6])} på söndagar.</p>
-      <div class="skamt">${g.per_vd[6] > g.per_vd[5] ? 'Ja, söndagar slår lördagar. Söndagsångest? Nej, söndagsplock! 🛋️' : 'Lördagar vinner. Någon hade inte lördagsgodis, utan lördagsgrunddukningar. 🍬'}</div>`]);
+      <div class="skamt">${g.per_vd[6] > g.per_vd[5] ? 'Ja, söndagar slår lördagar. Söndagsångest? Nej, söndagsplock! Och söndagssemla. 🛋️🧁' : 'Lördagar vinner. Någon hade inte lördagsgodis, utan lördagsgrunddukningar. 🍬'}</div>`]);
     // Sommaren och hösten
     const helaMan = g.per_man.map((n, i) => [n, i]).filter(([, i]) => i < new Date(W.till).getMonth() || W.till.slice(5) === '12-31');
     if (helaMan.length >= 6) {
@@ -153,7 +155,16 @@ function kort(W) {
     const timmar = g.tot * 4 / 60;
     ut.push(['b7', `<p class="liten">Om man räknar lite</p><h2>Om varje grunddukning tar fyra minuter att plocka…</h2><div class="jatte">${fmt(timmar)}</div><h2>timmar</h2>
       <p>Det är ungefär <b>${fmt(timmar / 40)}</b> arbetsveckor, eller <b>${fmt1(timmar / 24)}</b> dygn i sträck utan paus.</p>
-      <div class="skamt">Fyra minuter är en gissning. Den som plockar snabbare får gärna säga till. ⏱️</div>`]);
+      <div class="skamt">Fyra minuter är en gissning. Den som plockar snabbare får gärna säga till. ⏱️</div>
+      <div class="skamt">Samma tid räcker för att äta ungefär <b>${fmt(timmar * 60 / 3)}</b> semlor, med tre minuter per semla. Semlan klarar det snabbare. 🧁</div>`]);
+    // Fettisdagen (Pelle 2026-12-22: Kevin skojade alltid om Semlan och semlorna)
+    const FETTIS = { 2026: '2026-02-17', 2027: '2027-02-09', 2028: '2028-02-29', 2029: '2029-02-13', 2030: '2030-03-05' }[ar];
+    if (FETTIS && g.dag && g.dag[FETTIS] != null) {
+      const n = g.dag[FETTIS], snitt = g.tot / Math.max(1, g.dagar);
+      ut.push(['b4', `<p class="liten">Fettisdagen</p><h2>Den viktigaste dagen på året, enligt Semlan</h2><div class="mellan">${stor(datum(FETTIS))}</div>
+        <p>Den dagen plockades <b>${fmt(n)}</b> grunddukningar, ${n >= snitt ? 'mer än en vanlig dag. Semmelenergi! 💪' : 'lite färre än vanligt. Alla var nog upptagna med något annat. 🧁'}</p>
+        <div class="skamt">Hur många semlor Semlan åt den dagen vet bara Kevin. Det är kanske bäst så.</div>`]);
+    }
     const lustigt = [];
     if (g.ensamma) lustigt.push(`<b>${g.ensamma}</b> ${g.ensamma === 1 ? 'grunddukning' : 'olika grunddukningar'} plockades bara <b>en enda gång</b> på hela året${g.ensam_ex ? ', till exempel <b>' + esc(g.ensam_ex) + '</b>. Stackarn. 🥲' : '.'}`);
     if (g.olika) lustigt.push(`Ni plockade <b>${fmt(g.olika)}</b> olika grunddukningar. Någon kan dem alla utantill.`);
@@ -175,6 +186,7 @@ function kort(W) {
     const km = e.tot * 0.076 / 1000, j = STRACKOR.filter(([d]) => d <= km).pop();
     ut.push(['b5', `<p class="liten">Etiketter</p><h2>Skrivaren matade ut</h2><div class="jatte" data-tal="${e.tot}">${fmt(e.tot)}</div><h2>etiketter</h2>
       <p>Lagda på rad blir det <b>${km >= 1 ? fmt1(km) + ' km' : fmt(km * 1000) + ' meter'}</b>${j ? ', längre än ' + j[1] : ''}. 🏷️</p>
+      <p class="dim">Eller lika långt som ${fmt(km * 1000 / .09)} semlor i rad. Semlan har säkert ätit fler. 🧁</p>
       ${(() => { const fm = e.per_man ? e.per_man.findIndex(x => x > 0) : 0, hela = fm > 0 && helaAret(W, e.tot, fm);
         return fm > 0 ? `<div class="skamt">Obs! Etiketterna har bara räknats sedan <b>${MAN[fm]}</b>.${hela ? ` Hade de räknats hela året hade det blivit ungefär <b>${fmt(hela)}</b> etiketter, eller ${fmt1(hela * .076 / 1000)} km.` : ''}</div>` : ''; })()}
       ${e.rek ? `<div class="skamt">Rekordet: <b>${fmt(e.rek[1])}</b> etiketter ${datum(e.rek[0])}. Skrivaren behövde nog en paus efteråt.</div>` : ''}`]);
@@ -197,11 +209,20 @@ function kort(W) {
       ${s.natt ? `<div class="skamt">🦉 <b>${fmt(s.natt)}</b> sökningar gjordes mellan kl. 22 och 06. Nattugglorna vet vem de är.</div>` : ''}
       ${s.tidigast ? `<div class="skamt">Tidigaste sökningen på morgonen: kl. <b>${kl(s.tidigast)}</b>. Hade kaffet ens hunnit bli klart?</div>` : ''}`]);
   }
+  if (g) {
+    const gradde = g.tot * 0.04;     // ca 40 g grädde i en semla
+    ut.push(['b5', `<p class="liten">En hälsning till Kevin</p><h2>Kevin, vi saknar dig! 💙</h2>
+      <p>Du slutade i augusti, men skämten om Semlan lever kvar i förrådet.</p>
+      <div class="skamt">Om årets <b>${fmt(g.tot)}</b> grunddukningar hade varit semlor hade det gått åt ungefär <b>${fmt(gradde)} kg</b> grädde.
+        Semlan säger att det låter som en vanlig februari. 🧁</div>
+      <div class="skamt">Och nej, Semlan har inte slutat äta semlor. Hälsningar från hela förrådet!</div>`]);
+  }
   ut.push(['b8', `<p class="liten">Det var ${ar}</p><h1>Tack, förrådet! 💙</h1>
     <p>Varje siffra här är någon i förrådet som gjorde jobbet: plockade, skrev ut, läste av och höll ordning.</p>
     <p class="dim">Siffrorna kommer från Lagersök Admin och Clockwork, till och med ${datum(W.till)}.${b && b.uppskattat ? ' Beställningar före maj är uppskattade.' : ''}
       Etiketter och påfyllning har bara räknats en del av året; siffran för hela året är uppskattad utifrån grunddukningarna per månad.</p>
     <p class="dim" id="musikkredit">Musik: Tunetank – <i>Trance Inspiring Atmospheric Chill Music</i>, via <a style="color:#c7d2fe" href="https://pixabay.com/music/">Pixabay</a>.</p>
+    <p class="dim">PS. Kevin: Semlan hälsar. 🧁</p>
     <button class="knapp" id="igen" type="button" style="margin-top:14px">↺ Se igen</button>`]);
   return ut;
 }
