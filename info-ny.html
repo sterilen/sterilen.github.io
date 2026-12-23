@@ -164,10 +164,10 @@ function ritaKpi() {
 // ---- galler: samma regler som galler.html (Lagersöks gallerfiler + galler_egna.json)
 const nyckel = s => String(s || '').toLowerCase().replace(/\*/g, '').replace(/modul\s*(\d)/g, 'modul$1').replace(/exaeres/g, 'exeres').replace(/[^a-zåäöéü0-9]+/g, '');
 async function gallerPerDag(g) {
-  const [t, e] = await Promise.all([fetch('data.js', { cache: 'no-store' }).then(r => r.text()), fetch('galler_egna.json', { cache: 'no-store' }).then(r => r.json()).catch(() => ({}))]);
+  const [t, e, al] = await Promise.all([fetch('data.js', { cache: 'no-store' }).then(r => r.text()), fetch('galler_egna.json', { cache: 'no-store' }).then(r => r.json()).catch(() => ({})), fetch('galler_alias.json', { cache: 'no-store' }).then(r => r.json()).catch(() => ({}))]);
   const ls = new Set();
   for (const rad of t.split('\n')) if (rad.startsWith(';;')) ls.add(nyckel(rad.split(';')[2]));
-  const eg = new Set((e.namn || []).map(nyckel)), k = [...ls];
+  const eg = new Set([...(e.namn || []), ...Object.keys(al.alias || {})].map(nyckel)), k = [...ls];
   const ok = g.namn.map(n => { const x = nyckel(n); return ls.has(x) || eg.has(x) || k.some(y => Math.min(y.length, x.length) >= 10 && (y.startsWith(x) || x.startsWith(y))); });
   const dag = {}; for (const [d, l] of Object.entries(g.dagar || {})) for (const [i, , n] of l) if (ok[i]) dag[d] = (dag[d] || 0) + n;
   return dag;

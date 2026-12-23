@@ -53,6 +53,9 @@ async function lagersokGaller() {
   const t = await (await fetch('data.js?t=' + Date.now(), { cache: 'no-store' })).text();
   const ut = new Map();
   for (const rad of t.split('\n')) if (rad.startsWith(';;')) { const p = rad.split(';'); const k = nyckel(p[2]); if (k && !ut.has(k)) ut.set(k, { namn: p[2].replace(/\s*\*$/, ''), plats: [] }); if (k) ut.get(k).plats.push(p[3]); }
+  // galler_alias.json: Qlik-namn som heter något annat i gallerfilerna (Pelle 2026-12-23) → räknas under Lagersök-namnet
+  try { const a = await (await fetch('galler_alias.json?t=' + Date.now(), { cache: 'no-store' })).json();
+    ut.alias = new Map(Object.entries(a.alias || {}).map(([q, l]) => [nyckel(q), nyckel(l)])); } catch (e) { ut.alias = new Map(); }
   // galler_egna.json: förrådets egna galler som inte står i gallerfilerna (Pelle 2026-12-22); nyckel med 'q:' så de inte krockar
   try { const e = await (await fetch('galler_egna.json?t=' + Date.now(), { cache: 'no-store' })).json();
     for (const n of e.namn || []) { const k = 'q:' + nyckel(n); if (!ut.has(k)) ut.set(k, { namn: n, plats: [], egen: true }); } } catch (e) {}
@@ -64,7 +67,7 @@ async function lasGaller() {
   try { [g, ls] = await Promise.all([hamtaData('galler.json'), lagersokGaller()]); } catch (e) { if (!g) g = null; }
   if (!g || !ls) { $('ga_status').textContent = !g ? 'Gallerstatistiken har inte lagts upp än. Kör bokmärket Galler till Lagersök i Qlik (se länken längst ner).' : 'Lagersöks gallerlista kunde inte läsas.'; return; }
   const nycklar = [...ls.keys()].filter(k => !k.startsWith('q:'));
-  const traff = g.namn.map(n => { const k = nyckel(n); if (ls.has(k)) return k; if (ls.has('q:' + k)) return 'q:' + k; return nycklar.find(x => Math.min(x.length, k.length) >= 10 && (x.startsWith(k) || k.startsWith(x))) || null; });
+  const traff = g.namn.map(n => { const k = nyckel(n); const al = ls.alias && ls.alias.get(k); if (al && ls.has(al)) return al; if (ls.has(k)) return k; if (ls.has('q:' + k)) return 'q:' + k; return nycklar.find(x => Math.min(x.length, k.length) >= 10 && (x.startsWith(k) || k.startsWith(x))) || null; });
   const dag = {}, rader = [];      // dag: datum -> summa (bara förrådets galler); rader: [datum, namnIdx, ställeIdx, antal]
   for (const [d, lista] of Object.entries(g.dagar || {})) for (const [i, j, n] of lista) { rader.push([d, i, j, n]); if (traff[i]) dag[d] = (dag[d] || 0) + n; }
   const sum = k => dag[k] || 0;
