@@ -35,7 +35,7 @@ tr.b { cursor:pointer; } tr.b:hover td { background:var(--spar); }
   </div>
   <div class="status" id="status"></div>
   <div class="tabell"><table id="tab"></table></div>
-  <p class="dim" style="font-size:13px"><span class="bara-smal">På smal skärm visas leverantör, levererade, brukar ta och försenade nu; vänd telefonen eller öppna på datorn för alla kolumner. </span>Leveranstid = dagar från beställning till leverans, för färdiglevererade order. Sen = levererad efter Clockworks förväntade datum. Ovanligt sena = öppna order som redan tagit längre tid än leverantörens "9 av 10 inom". Försenade nu kommer från leveransbevakningen. Klicka på en leverantör för att se dess order.</p>
+  <p class="dim" style="font-size:13px"><span class="bara-smal">På smal skärm visas leverantör, levererade, brukar ta och försenade nu; vänd telefonen eller öppna på datorn för alla kolumner. </span>Leveranstid = dagar från beställning till leverans, för färdiglevererade order. Sen = hela ordern (sista kollit) kom till sjukhuset efter Clockworks förväntade datum, enligt varumottagningens ankomstdatum; saknas ankomsten (t.ex. MediCarrier) räknas mottagningsdatumet i Clockwork. Första leveransen i tid = första kollit kom senast förväntat datum (skillnaden beror mest på restnoterade delar). Ovanligt sena = öppna order som redan tagit längre tid än leverantörens "9 av 10 inom". Försenade nu kommer från leveransbevakningen. Klicka på en leverantör för att se dess order.</p>
 </div>
 <script src="export.js?v=20261219e"></script>
 <script src="diagram.js?v=20261221a"></script>
@@ -83,10 +83,12 @@ async function las() {
     const m = meta.per['leverantorer.json'];
     document.getElementById('stamp').textContent = m ? 'Uppladdad ' + sedan(m.tid) + ' från ' + m.dator : 'Uppladdningstid okänd';
     testRad();
-    const med = L.filter(l => l.n >= MIN), alla = med.reduce((a, l) => a + l.n, 0), sena = med.reduce((a, l) => a + l.sena, 0);
+    const med = L.filter(l => l.n >= MIN), alla = med.reduce((a, l) => a + l.n, 0), sena = med.reduce((a, l) => a + l.sena, 0),
+      senaF = med.reduce((a, l) => a + (l.sena_forsta ?? l.sena), 0);
     const vart = med.filter(l => l.n >= 10).sort((a, b) => b.andel - a.andel)[0];
     document.getElementById('tal').innerHTML = tal('Leverantörer med leveranstid', med.length, '') + tal('Levererade order', alla, '', 'gron') +
-      tal('Levererade i tid', alla ? Math.round((alla - sena) / alla * 100) + ' %' : '–', '', 'varn') +
+      tal('Hela ordern framme i tid', alla ? Math.round((alla - sena) / alla * 100) + ' %' : '–', 'sista kollit', 'varn') +
+      tal('Första leveransen i tid', alla ? Math.round((alla - senaF) / alla * 100) + ' %' : '–', 'första kollit', 'varn') +
       tal('Flest sena (minst 10 order)', vart ? vart.andel + ' %' : '–', vart ? vart.lev : '', 'rod');
     st.textContent = ''; rita();
   } catch (e) { st.className = 'status fel'; st.textContent = 'Kunde inte hämta leverantörerna (' + e.message + '). De läggs upp av Lagersök Admin på en dator på sjukhuset.'; }
