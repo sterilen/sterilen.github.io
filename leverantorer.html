@@ -15,8 +15,7 @@ tr.b { cursor:pointer; } tr.b:hover td { background:var(--spar); }
 @media print { @page { size: A4 landscape; } }   /* bred tabell: liggande vid utskrift */
 .bara-smal { display:none; }
 @media (max-width: 640px) {   /* mobil: leverantör, levererade, brukar ta och försenade (de andra syns på datorn eller liggande) */
-  #tab > tbody > tr > :is(th, td):nth-child(4), #tab > tbody > tr > :is(th, td):nth-child(5),
-  #tab > tbody > tr > :is(th, td):nth-child(6), #tab > tbody > tr > :is(th, td):nth-child(7) { display:none; }
+  #tab > tbody > tr.b > td:nth-child(n+4):not(:last-child), #tab > tbody > tr:first-child > th:nth-child(n+4):not(:last-child) { display:none; }
   #tab > tbody > tr > th { white-space:normal; font-size:12px; } #tab { font-size:13px; } .bara-smal { display:inline; }
 }
 </style>
@@ -35,7 +34,7 @@ tr.b { cursor:pointer; } tr.b:hover td { background:var(--spar); }
   </div>
   <div class="status" id="status"></div>
   <div class="tabell"><table id="tab"></table></div>
-  <p class="dim" style="font-size:13px"><span class="bara-smal">På smal skärm visas leverantör, levererade, brukar ta och försenade nu; vänd telefonen eller öppna på datorn för alla kolumner. </span>Leveranstid = dagar från beställning till leverans, för färdiglevererade order. Sen = hela ordern (sista kollit) kom till sjukhuset efter Clockworks förväntade datum, enligt varumottagningens ankomstdatum; saknas ankomsten (t.ex. MediCarrier) räknas mottagningsdatumet i Clockwork. Första leveransen i tid = första kollit kom senast förväntat datum (skillnaden beror mest på restnoterade delar). Ovanligt sena = öppna order som redan tagit längre tid än leverantörens "9 av 10 inom". Försenade nu kommer från leveransbevakningen. Klicka på en leverantör för att se dess order.</p>
+  <p class="dim" style="font-size:13px"><span class="bara-smal">På smal skärm visas leverantör, levererade, brukar ta och försenade nu; vänd telefonen eller öppna på datorn för alla kolumner. </span>Leveranstid = dagar från beställning till leverans, för färdiglevererade order. Till delmottag / Till full leverans = vardagar från beställning till första respektive sista mottagningen i Clockwork (ur artikelhistoriken; förrådet tar emot samma dag som varan kommer), medel inom parentes när det skiljer. Sen = hela ordern (sista kollit) kom till sjukhuset efter Clockworks förväntade datum, enligt varumottagningens ankomstdatum; saknas ankomsten (t.ex. MediCarrier) räknas mottagningsdatumet i Clockwork. Första leveransen i tid = första kollit kom senast förväntat datum (skillnaden beror mest på restnoterade delar). Ovanligt sena = öppna order som redan tagit längre tid än leverantörens "9 av 10 inom". Försenade nu kommer från leveransbevakningen. Klicka på en leverantör för att se dess order.</p>
 </div>
 <script src="export.js?v=20261219e"></script>
 <script src="diagram.js?v=20261221a"></script>
@@ -44,7 +43,7 @@ tr.b { cursor:pointer; } tr.b:hover td { background:var(--spar); }
 testRad();
 document.querySelector('.tillbaka').href = lank('info.html');
 let L = [], ORD = {}, SORT = ['n', true], OPPEN = null;
-const KOL = [['lev', 'Leverantör'], ['n', 'Levererade order'], ['median', 'Brukar ta'], ['p90', '9 av 10 inom'], ['andel', 'Sena leveranser'], ['oppna', 'Öppna order'], ['ovanliga', 'Ovanligt sena nu'], ['nu', 'Försenade nu']];
+let KOL = [['lev', 'Leverantör'], ['n', 'Levererade order'], ['median', 'Brukar ta'], ['p90', '9 av 10 inom'], ['andel', 'Sena leveranser'], ['oppna', 'Öppna order'], ['ovanliga', 'Ovanligt sena nu'], ['nu', 'Försenade nu']];
 function rita() {
   const q = document.getElementById('sok').value.trim().toLowerCase(), med = document.getElementById('baramed').checked;
   const r = L.filter(l => (!q || l.lev.toLowerCase().includes(q)) && (!med || l.n >= MIN));
@@ -52,7 +51,7 @@ function rita() {
   r.sort((a, b) => { const x = a[k] ?? -1, y = b[k] ?? -1; const c = typeof x === 'string' ? x.localeCompare(y, 'sv') : x - y; return fall ? -c : c; });
   let h = '<tr>' + KOL.map(([k, t]) => `<th data-k="${k}" class="${k === 'lev' ? '' : 'num'}">${t}${SORT[0] === k ? (SORT[1] ? ' ▼' : ' ▲') : ''}</th>`).join('') + '</tr>';
   for (const l of r) {
-    h += `<tr class="b" data-l="${esc(l.lev)}"><td><b>${esc(l.lev || '(utan namn)')}</b></td><td class="num">${l.n}</td><td class="num">${l.median == null ? '–' : l.median + ' d'}</td><td class="num">${l.p90 == null ? '–' : l.p90 + ' d'}</td>` +
+    h += `<tr class="b" data-l="${esc(l.lev)}"><td><b>${esc(l.lev || '(utan namn)')}</b></td><td class="num">${l.n}</td><td class="num">${l.median == null ? '–' : l.median + ' d'}</td><td class="num">${l.p90 == null ? '–' : l.p90 + ' d'}</td>` + (LED ? `<td class="num">${l.del_med == null ? '–' : l.del_med + ' vd'}</td><td class="num">${l.full_med == null ? '–' : l.full_med + ' vd'}${l.full_medel != null && l.full_medel - l.full_med >= 1 ? ` <span class="dim" title="medel">(${String(l.full_medel).replace('.', ',')})</span>` : ''}</td>` : '') +
       `<td class="num">${l.n ? l.sena + ' (' + l.andel + ' %)<span class="andel"><i style="width:${l.andel}%"></i></span>' : '–'}</td><td class="num">${l.oppna || ''}</td>` +
       `<td class="num">${l.ovanliga ? `<span class="pill varn">${l.ovanliga}</span>` : ''}</td><td class="num">${l.nu ? `<span class="pill rod">${l.nu}</span>` : ''}</td></tr>`;
     if (OPPEN === l.lev) {
@@ -65,7 +64,7 @@ function rita() {
   document.getElementById('tab').innerHTML = h;
   document.getElementById('antal').textContent = r.length + ' leverantörer';
 }
-let MIN = 5;
+let MIN = 5, LED = false;
 document.getElementById('tab').onclick = e => {
   const th = e.target.closest('th[data-k]'); if (th) { const k = th.dataset.k; SORT = SORT[0] === k ? [k, !SORT[1]] : [k, k !== 'lev']; rita(); return; }
   const tr = e.target.closest('tr.b'); if (tr) { OPPEN = OPPEN === tr.dataset.l ? null : tr.dataset.l; rita(); }
@@ -80,6 +79,15 @@ async function las() {
     const nu = {}; for (const b of (bev ? bev.forsenade : [])) nu[b.lev] = (nu[b.lev] || 0) + 1;
     L = d.leverantorer.map(l => Object.assign(l, { andel: l.n ? Math.round(l.sena / l.n * 100) : 0, nu: nu[l.lev] || 0 }));
     ORD = {}; for (const o of d.order) (ORD[o[0]] = ORD[o[0]] || []).push(o);
+    // Ledtid i vardagar (Pelle 2026-12-23): beställning → första delmottag (o[10]) och → full leverans (o[11]), mottagningsdagar i Clockwork
+    const median = a => { if (!a.length) return null; const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+    const medel = a => a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length * 10) / 10 : null;
+    const allaD = [], allaF = [];
+    for (const l of L) { const o = ORD[l.lev] || [], dd = o.map(x => x[10]).filter(x => x != null), ff = o.map(x => x[11]).filter(x => x != null);
+      allaD.push(...dd); allaF.push(...ff); Object.assign(l, { del_med: median(dd), full_med: median(ff), full_medel: medel(ff) }); }
+    LED = allaF.length > 0;
+    KOL = KOL.filter(k => k[0] !== 'del_med' && k[0] !== 'full_med');
+    if (LED) KOL.splice(4, 0, ['del_med', 'Till delmottag'], ['full_med', 'Till full leverans']);
     const m = meta.per['leverantorer.json'];
     document.getElementById('stamp').textContent = m ? 'Uppladdad ' + sedan(m.tid) + ' från ' + m.dator : 'Uppladdningstid okänd';
     testRad();
@@ -89,6 +97,8 @@ async function las() {
     document.getElementById('tal').innerHTML = tal('Leverantörer med leveranstid', med.length, '') + tal('Levererade order', alla, '', 'gron') +
       tal('Hela ordern framme i tid', alla ? Math.round((alla - sena) / alla * 100) + ' %' : '–', 'sista kollit', 'varn') +
       (senaF !== sena ? tal('Första leveransen i tid', alla ? Math.round((alla - senaF) / alla * 100) + ' %' : '–', 'första kollit', 'varn') : '') +
+      (LED ? tal('Beställning → delmottag', median(allaD) + ' vardagar', 'median, ' + Math.round(allaD.filter(x => x <= 2).length / allaD.length * 100) + ' % inom 2 vardagar', 'gron') +
+        tal('Beställning → full leverans', median(allaF) + ' vardagar', 'median · medel ' + String(medel(allaF)).replace('.', ',') + ' · ' + Math.round(allaF.filter(x => x <= 5).length / allaF.length * 100) + ' % inom 5', 'gron') : '') +
       tal('Flest sena (minst 10 order)', vart ? vart.andel + ' %' : '–', vart ? vart.lev : '', 'rod');
     st.textContent = ''; rita();
   } catch (e) { st.className = 'status fel'; st.textContent = 'Kunde inte hämta leverantörerna (' + e.message + '). De läggs upp av Lagersök Admin på en dator på sjukhuset.'; }
