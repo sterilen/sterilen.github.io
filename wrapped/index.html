@@ -157,10 +157,10 @@ function kort(W) {
         <p>Mest blev det i <b>${MAN[mest[1]]}</b>: ${fmt(mest[0])}, alltså ${Math.round((mest[0] / minst[0] - 1) * 100)} % fler.</p></div>`]);
     }
     // Tiden
-    const timmar = g.tot * 4 / 60;
-    ut.push(['b7', `<p class="liten">Om man räknar lite</p><h2>Om varje grunddukning tar fyra minuter att plocka…</h2><div class="jatte">${fmt(timmar)}</div><h2>timmar</h2>
+    const timmar = g.tot * 5 / 60;
+    ut.push(['b7', `<p class="liten">Om man räknar lite</p><h2>Om varje grunddukning tar fem minuter att plocka…</h2><div class="jatte">${fmt(timmar)}</div><h2>timmar</h2>
       <p>Det är ungefär <b>${fmt(timmar / 40)}</b> arbetsveckor, eller <b>${fmt1(timmar / 24)}</b> dygn i sträck utan paus.</p>
-      <div class="skamt">Fyra minuter är en gissning. Den som plockar snabbare får gärna säga till. ⏱️</div>
+      <div class="skamt">Fem minuter är en gissning. Den som plockar snabbare får gärna säga till. ⏱️</div>
       <div class="skamt">Samma tid räcker för att äta ungefär <b>${fmt(timmar * 60 / 3)}</b> semlor, med tre minuter per semla. Semlan klarar det snabbare. 🧁</div>`]);
     // Fettisdagen (Pelle 2026-12-22: Kevin skojade alltid om Semlan och semlorna)
     const FETTIS = { 2026: '2026-02-17', 2027: '2027-02-09', 2028: '2028-02-29', 2029: '2029-02-13', 2030: '2030-03-05' }[ar];
