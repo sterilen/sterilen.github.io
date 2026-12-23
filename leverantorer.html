@@ -88,7 +88,7 @@ async function las() {
     const vart = med.filter(l => l.n >= 10).sort((a, b) => b.andel - a.andel)[0];
     document.getElementById('tal').innerHTML = tal('Leverantörer med leveranstid', med.length, '') + tal('Levererade order', alla, '', 'gron') +
       tal('Hela ordern framme i tid', alla ? Math.round((alla - sena) / alla * 100) + ' %' : '–', 'sista kollit', 'varn') +
-      tal('Första leveransen i tid', alla ? Math.round((alla - senaF) / alla * 100) + ' %' : '–', 'första kollit', 'varn') +
+      (senaF !== sena ? tal('Första leveransen i tid', alla ? Math.round((alla - senaF) / alla * 100) + ' %' : '–', 'första kollit', 'varn') : '') +
       tal('Flest sena (minst 10 order)', vart ? vart.andel + ' %' : '–', vart ? vart.lev : '', 'rod');
     st.textContent = ''; rita();
   } catch (e) { st.className = 'status fel'; st.textContent = 'Kunde inte hämta leverantörerna (' + e.message + '). De läggs upp av Lagersök Admin på en dator på sjukhuset.'; }
