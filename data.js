@@ -1,5 +1,5 @@
 // Skapad automatiskt av uppdatera_databas.py - ändra inte för hand.
-window.LAGER_UPPDATERAD = '2026-12-21 05:51';
+window.LAGER_UPPDATERAD = '2026-12-23 05:56';
 window.LAGER_CSV = `Artikelnummer;Leverantörsnummer;Produktnamn;Plats;Bulkplats;Bild;Alternativa
 100082;97122501-03;Röntgen Nefrostomi SÖS,ProcedurePak®;B-21-01-01;BPA-31
 100132;87470;Endotrakealtub SHILEY HI-LO ID 7.0mm;D-13-03-01
@@ -187,6 +187,7 @@ window.LAGER_CSV = `Artikelnummer;Leverantörsnummer;Produktnamn;Plats;Bulkplats
 107992;900727;Injektionskanyl KD-FINE 27G 0,4x20mm grå;D-24-07-01
 108004;110023;Uppdragningskanyl trubbig/tvärslipad uta;D-17-01-01;BD-02-04
 108017;10625;Infusionskran 3-vägs evercare 100cm slan;D-27-03-01;BD-05-04;;71.4841
+108022;-;Backventil transparent L-L och honluerko;D-21-01-01;BD-01-02
 108031;10040007;Spruta injektion förfylld 20ml NaCl dubb;G-29-07-01;BG-06-01;;90325
 108043;792101;Spruta injektion Luer Lock 3-komp Bluebi;G-11-05-02;;;21IN-0103000012
 1089;6066500208;Öronsugkanyl metall engångs 14G, 2,0x70mm grön;E-26-08-02
@@ -263,7 +264,7 @@ window.LAGER_CSV = `Artikelnummer;Leverantörsnummer;Produktnamn;Plats;Bulkplats
 22061611020831;M00550601.;Sprutset för tryckmätning Alliance Inflation 5-pack;F-14-05-01
 23021614134771;10017188;Prevena Peel & Place Kit 20 cm;H-03-03-01
 23021614134778;10017190;Prevena Peel & Place Kit 13 cm;H-01-02-01
-23031711015735;165250;R-LOCK backventil;D-21-01-01;BD-01-02;;108022
+23031711015735;165250;R-LOCK backventil;D-21-01-01;BD-01-02
 23110709484600;4712500398-3;Optivac 80g Refobacin med Gentamicin;E-14-01-01;BPA-02
 23111610272105;H-DIPP10;Huntleigh intraoperativ engångs-probe 8MHz 10-pack;F-08-09-01
 24041712210222;K2016361;Performance Fiber Thulio 272?m for stones;G-09-02-01
