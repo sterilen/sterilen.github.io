@@ -19,7 +19,7 @@
 <body>
 <div class="sida">
   <div class="topp">
-    <div class="rubrik"><a class="tillbaka" href="info.html">← Alla sidor</a><h1>Plockade rader</h1><small>Rader på förrådets plocklistor (internordrar från 3350), efter registreringsdag</small></div>
+    <div class="rubrik"><a class="tillbaka" href="arbetsvolym.html">← Arbetsvolym</a><h1>Plockade rader</h1><small>Rader på förrådets plocklistor (internordrar från 3350), efter registreringsdag</small></div>
     <label class="dim">År <select id="pl_arval"></select></label>
     <button id="uppd" type="button" class="sek">↻ Uppdatera</button>
   </div>
@@ -33,14 +33,14 @@
     <div class="kort diagram"><h3>Rader per plocklista</h3><div class="under">snitt per vecka</div><div id="pl_per" class="tom">–</div></div>
   </div>
   <div class="kort gron"><h2>År för år</h2><div class="under">Plockade rader per månad och år.</div><div id="pl_arfor" class="tom">–</div></div>
-  <p class="dim" style="font-size:12px;margin:8px 0 0">Räknas när restorderhämtningen öppnar plocklistorna (inga extra frågor mot Clockwork). Plockad rad = en rad där något har plockats; annullerade plocklistor räknas inte. Sparas från december 2026 och framåt.</p>
+  <p class="dim" style="font-size:12px;margin:8px 0 0">Räknas när restorderhämtningen öppnar plocklistorna (inga extra frågor mot Clockwork). Plockad rad = en rad där något har plockats; annullerade plocklistor och plocklistor med grunddukningar (som bara debiterar GD:n) räknas inte. Räknas från 1 januari 2027.</p>
 </div>
 <script src="export.js?v=20261219e"></script>
 <script src="diagram.js?v=20261221a"></script>
 <script src="admin.js?v=20261221a"></script>
 <script>
 testRad();
-document.querySelector('.tillbaka').href = lank('info.html');
+document.querySelector('.tillbaka').href = lank('arbetsvolym.html');
 const mandag = d => { d = new Date(d); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return d; };
 const vnr = d => { d = new Date(d); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + 3 - (d.getDay() + 6) % 7); const f = new Date(d.getFullYear(), 0, 4); return 1 + Math.round(((d - f) / 864e5 - 3 + (f.getDay() + 6) % 7) / 7); };
 const fmt = x => Math.round(x).toLocaleString('sv-SE');
@@ -48,7 +48,7 @@ async function lasPlock() {
   const $ = id => document.getElementById(id);
   let p = null;
   try { p = await hamtaData('plock.json'); } catch (e) {}
-  if (!p || !p.dagar || !Object.keys(p.dagar).length) { $('pl_status').textContent = 'Plockade rader har inte lagts upp än. De börjar räknas när bygge 262 körs på huvuddatorn.'; return; }
+  if (!p || !p.dagar || !Object.keys(p.dagar).length) { $('pl_status').textContent = 'Plockade rader har inte lagts upp än. De räknas från 1 januari 2027.'; return; }
   const D = p.dagar, sum = (k, i = 2) => (D[k] || [0, 0, 0])[i];
   const idag = new Date(), ig = new Date(Date.now() - 864e5);
   const intervall = (fran, till, i = 2) => { let s = 0; for (let d = new Date(fran); dagNyckel(d) <= dagNyckel(till); d.setDate(d.getDate() + 1)) s += sum(dagNyckel(d), i); return s; };

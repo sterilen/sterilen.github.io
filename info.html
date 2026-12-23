@@ -59,7 +59,6 @@ a.ruta.rod { border-top-color:var(--rod); } a.ruta.gron { border-top-color:var(-
     <a class="ruta" id="s_dat" href="datorer.html"><div class="ik">🖥️</div><h2>Datorer och byggen</h2><p>Vilket bygge varje dator kör och vilka gamla datorer som låser exe-filen i G:.</p><div class="info"></div></a>
     <a class="ruta gron" id="s_status" href="status.html"><div class="ik">🩺</div><h2>Status</h2><p>Databasen, avvikelser, ändringar och datorerna som kör programmet.</p><div class="info"></div></a>
     <a class="ruta" id="s_vol" href="arbetsvolym.html"><div class="ik">📈</div><h2>Arbetsvolym</h2><p>Lagda och mottagna beställningar, etiketter, påfyllning, leveranser i tid och GD per vecka, och månadsrapporten.</p><div class="info"></div></a>
-    <a class="ruta" id="s_plock" href="plock.html"><div class="ik">🧺</div><h2>Plockade rader</h2><p>Rader på förrådets plocklistor per dag, vecka, månad och år.</p><div class="info"></div></a>
     <a class="ruta" id="s_galler" href="galler.html"><div class="ik">🧰</div><h2>Galler till operation</h2><p>Instrumentgaller som förrådet levererat till operation per dag, vecka, månad, år och klinik (ur Qlik).</p><div class="info"></div></a>
     <a class="ruta" id="s_wrap" href="wrapped/"><div class="ik">🎉</div><h2>Sterilen Wrapped</h2><p>Året som gick: rekorddagar, mest plockade grunddukningar, längsta svitar och mest sökt i Lagersök.</p><div class="info"></div></a>
     <a class="ruta" id="s_ar" href="arsoversikt.html"><div class="ik">📅</div><h2>Årsöversikt</h2><p>Året i siffror månad för månad och jämfört med året innan, med bokslut för avslutade år.</p><div class="info"></div></a>
@@ -73,7 +72,7 @@ a.ruta.rod { border-top-color:var(--rod); } a.ruta.gron { border-top-color:var(-
 <script src="admin.js?v=20261221a"></script>
 <script>
 testRad();
-for (const [id, s] of [['s_logg', 'logg.html'], ['s_status', 'status.html'], ['s_bev', 'leveransbevakning.html'], ['s_lev', 'leverantorer.html'], ['s_rest', 'restorder.html'], ['s_pci', 'pci.html'], ['s_vac', 'vac.html#3542'], ['s_uro', 'vac.html#39024'], ['s_gr', 'genomrackning.html'], ['s_cw', 'clockwork.html'], ['s_dat', 'datorer.html'], ['s_bild', 'bildbehov.html'], ['s_mejl', 'mejl.html'], ['s_etik', 'statistik.html#etiketter'], ['s_gd', 'gd.html'], ['s_ar', 'arsoversikt.html'], ['s_vol', 'arbetsvolym.html'], ['s_wrap', 'wrapped/'], ['s_galler', 'galler.html'], ['s_plock', 'plock.html']]) document.getElementById(id).href = lank(s);
+for (const [id, s] of [['s_logg', 'logg.html'], ['s_status', 'status.html'], ['s_bev', 'leveransbevakning.html'], ['s_lev', 'leverantorer.html'], ['s_rest', 'restorder.html'], ['s_pci', 'pci.html'], ['s_vac', 'vac.html#3542'], ['s_uro', 'vac.html#39024'], ['s_gr', 'genomrackning.html'], ['s_cw', 'clockwork.html'], ['s_dat', 'datorer.html'], ['s_bild', 'bildbehov.html'], ['s_mejl', 'mejl.html'], ['s_etik', 'statistik.html#etiketter'], ['s_gd', 'gd.html'], ['s_ar', 'arsoversikt.html'], ['s_vol', 'arbetsvolym.html'], ['s_wrap', 'wrapped/'], ['s_galler', 'galler.html']]) document.getElementById(id).href = lank(s);
 const $ = id => document.getElementById(id);
 function info(id, html) { document.querySelector('#' + id + ' .info').innerHTML = html; }
 // Minidiagram under texten i en ruta (2026-12-19): trenden i en blick.
