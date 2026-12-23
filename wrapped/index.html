@@ -319,6 +319,12 @@ for (const h of ['pointerdown', 'touchend', 'keydown']) addEventListener(h, fors
 document.addEventListener('visibilitychange', () => { if (document.hidden) MUSIK.av(); });
 
 (async () => {
+  // Wrapped syns bara i december (Pelle 2026-12-23). Året fryses vid årsskiftet (wrapped_arkiv.json, chefens sida /wrapped2026).
+  if (new Date().getMonth() !== 11 && !TEST) {
+    $('w').innerHTML = '<section class="s b8"><div class="inre" style="opacity:1"><p class="liten">Sterilen Wrapped</p><h2>Vi ses i december! ✨</h2>' +
+      '<p>Årets siffror räknas ihop hela året och visas här i december.</p></div></section>';
+    return;
+  }
   try {
     const r = await fetch(KALLA + '?t=' + Date.now(), { cache: 'no-store' });
     if (!r.ok) throw new Error(r.status === 404 ? 'årets siffror är inte upplagda än' : 'HTTP ' + r.status);
