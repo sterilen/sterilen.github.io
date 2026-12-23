@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Lagersök Info</title>
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="admin.css?v=20261220c">
+<style>
+/* Utkast till ny startsida för Lagersök Info (Pelle 2026-12-23). Samma underlag som info.html. */
+:root { --g1:#0f766e; --g2:#1e3a8a; --glas:rgba(255,255,255,.72); --skugga:0 1px 2px rgba(15,23,42,.06), 0 8px 24px rgba(15,23,42,.06); }
+@media (prefers-color-scheme: dark) { :root { --glas:rgba(30,41,59,.72); --skugga:0 1px 2px rgba(0,0,0,.4), 0 8px 24px rgba(0,0,0,.25); } }
+body { padding:0; }
+.hero { background:radial-gradient(1200px 400px at 10% -10%, #14b8a6 0%, transparent 60%), radial-gradient(900px 400px at 100% 0%, #3b82f6 0%, transparent 55%), linear-gradient(135deg, var(--g1), var(--g2));
+  color:#fff; padding:26px 20px 90px; position:relative; overflow:hidden; }
+.hero::after { content:''; position:absolute; inset:auto -10% -60px -10%; height:120px; background:var(--bg); border-radius:50% 50% 0 0 / 100% 100% 0 0; }
+.hero .inre { max-width:1280px; margin:0 auto; position:relative; z-index:1; }
+.hero .topprad { display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; }
+.hero .logga { font-weight:800; letter-spacing:.14em; font-size:12px; text-transform:uppercase; opacity:.85; }
+.hero h1 { font-size:clamp(26px, 4.4vw, 44px); font-weight:800; margin:18px 0 6px; letter-spacing:-.01em; }
+.hero .dag { font-size:16px; opacity:.9; }
+.sokknapp { display:flex; align-items:center; gap:10px; background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.3); color:#fff; border-radius:999px;
+  padding:9px 16px; font-size:14px; min-width:240px; cursor:pointer; backdrop-filter:blur(8px); font-weight:500; }
+.sokknapp kbd { margin-left:auto; font:12px system-ui; background:rgba(255,255,255,.2); border-radius:6px; padding:2px 6px; }
+.driftpill { display:inline-flex; align-items:center; gap:8px; margin-top:14px; background:rgba(0,0,0,.18); border-radius:999px; padding:6px 14px; font-size:13px; }
+.driftpill .p { width:10px; height:10px; border-radius:50%; background:#94a3b8; box-shadow:0 0 0 3px rgba(255,255,255,.18); }
+.driftpill .p.gron { background:#4ade80; animation:puls 2.4s infinite; } .driftpill .p.gul { background:#facc15; } .driftpill .p.rod { background:#f87171; animation:puls 1s infinite; }
+@keyframes puls { 0%,100% { box-shadow:0 0 0 3px rgba(255,255,255,.18); } 50% { box-shadow:0 0 0 7px rgba(255,255,255,0); } }
+.sida { position:relative; z-index:2; margin-top:-70px; padding:0 16px 30px; }
+.kpi { display:grid; grid-template-columns:repeat(3, 1fr); gap:14px; }
+@media (min-width:1250px) { .kpi { grid-template-columns:repeat(6, 1fr); } .k .v { font-size:34px; } }
+@media (max-width:600px) { .kpi { grid-template-columns:repeat(2, 1fr); gap:10px; } .k { padding:12px 12px 8px; } .k .u { font-size:12px; } }
+.k { background:var(--kort); border:1px solid var(--kant); border-radius:18px; padding:16px 18px 10px; box-shadow:var(--skugga); text-decoration:none; color:var(--text); display:block;
+  transition:transform .15s, box-shadow .15s; opacity:0; transform:translateY(12px); animation:in .5s forwards; position:relative; overflow:hidden; }
+.k:hover { transform:translateY(-3px); box-shadow:0 12px 32px rgba(15,23,42,.14); }
+.k .t { font-size:13px; color:var(--dim); font-weight:600; display:flex; align-items:center; gap:7px; }
+.k .t .ik { font-size:16px; }
+.k .v { font-size:clamp(28px, 3.6vw, 40px); font-weight:800; letter-spacing:-.02em; margin:6px 0 2px; font-variant-numeric:tabular-nums; }
+.k .u { font-size:13px; color:var(--dim); min-height:18px; }
+.k .md-plats { margin:6px -4px 0; }
+.k::before { content:''; position:absolute; left:0; top:0; bottom:0; width:4px; background:var(--f, var(--bla)); }
+@keyframes in { to { opacity:1; transform:none; } }
+.pil { font-size:12px; font-weight:700; border-radius:999px; padding:1px 7px; } .pil.upp { color:var(--gron); background:color-mix(in srgb, var(--gron) 14%, transparent); }
+.pil.ner { color:var(--rod); background:color-mix(in srgb, var(--rod) 14%, transparent); } .pil.lika { color:var(--dim); }
+h2.av { font-size:13px; letter-spacing:.12em; text-transform:uppercase; color:var(--dim); margin:28px 0 12px; display:flex; align-items:center; gap:10px; }
+h2.av::after { content:''; flex:1; height:1px; background:var(--kant); }
+.uppm { background:var(--kort); border:1px solid var(--kant); border-radius:18px; box-shadow:var(--skugga); padding:6px; }
+.uppm a { display:flex; align-items:center; gap:12px; padding:11px 14px; border-radius:12px; text-decoration:none; color:var(--text); font-size:15px; }
+.uppm a:hover { background:var(--rad); }
+.uppm .pr { width:10px; height:10px; border-radius:50%; flex:none; } .pr.rod { background:var(--rod); } .pr.gul { background:#ca8a04; } .pr.gron { background:var(--gron); }
+.uppm .pil2 { margin-left:auto; color:var(--dim); }
+.uppm .allt { padding:14px; color:var(--gron); font-weight:600; }
+.grupper { display:grid; grid-template-columns:repeat(3, 1fr); gap:18px; }
+@media (max-width:1000px) { .grupper { grid-template-columns:1fr; } }
+.grupp { min-width:0; }
+.grupp h3 { font-size:16px; margin:0 0 10px; display:flex; align-items:center; gap:8px; }
+.grupp h3 span { width:28px; height:28px; border-radius:9px; display:inline-grid; place-items:center; font-size:15px; color:#fff; }
+.s { display:flex; align-items:center; gap:12px; background:var(--kort); border:1px solid var(--kant); border-radius:14px; padding:11px 14px; margin-bottom:8px; text-decoration:none; color:var(--text);
+  transition:transform .12s, border-color .12s; }
+.s:hover { transform:translateX(3px); border-color:var(--bla); }
+.s .ik { font-size:20px; width:30px; text-align:center; flex:none; }
+.s .tx { flex:1; min-width:0; } .s .tx .nm { display:block; font-size:15px; font-weight:700; } .s .tx small { display:block; color:var(--dim); font-size:12.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.s .pr { width:9px; height:9px; border-radius:50%; flex:none; background:transparent; }
+.s .mini { width:70px; flex:none; } .s .mini svg { height:26px; }
+@media (max-width:480px) { .s .mini { display:none; } }
+/* sökrutan */
+#sok { position:fixed; inset:0; background:rgba(15,23,42,.45); backdrop-filter:blur(4px); display:none; align-items:flex-start; justify-content:center; padding:10vh 14px; z-index:50; }
+#sok.oppen { display:flex; }
+#sok .ruta { width:min(620px, 100%); background:var(--kort); border-radius:16px; box-shadow:0 20px 60px rgba(0,0,0,.35); overflow:hidden; border:1px solid var(--kant); }
+#sok input { width:100%; border:0; border-bottom:1px solid var(--kant); border-radius:0; padding:16px 18px; font-size:18px; outline:none; background:transparent; }
+#sok ul { list-style:none; margin:0; padding:6px; max-height:55vh; overflow:auto; }
+#sok li a { display:flex; gap:12px; align-items:center; padding:10px 12px; border-radius:10px; color:var(--text); text-decoration:none; }
+#sok li a small { color:var(--dim); margin-left:auto; font-size:12px; }
+#sok li.val a, #sok li a:hover { background:var(--rad); }
+#sok .tips { padding:10px 18px; font-size:12px; color:var(--dim); border-top:1px solid var(--kant); }
+.fot { text-align:center; color:var(--dim); font-size:12px; margin-top:26px; }
+.utkast { position:fixed; bottom:14px; left:50%; transform:translateX(-50%); background:#7c3aed; color:#fff; font-size:12px; font-weight:700; padding:6px 14px; border-radius:999px; z-index:40; box-shadow:var(--skugga); }
+</style>
+</head>
+<body>
+<div class="hero"><div class="inre">
+  <div class="topprad"><div class="logga">Lagersök Info · Sterilcentrum</div>
+    <button class="sokknapp" id="oppnaSok" type="button">🔍 Sök sida, SO-nummer, GD, lager … <kbd>Ctrl K</kbd></button></div>
+  <h1 id="halsning">Hej, Sterilen</h1>
+  <div class="dag" id="dag"></div>
+  <div class="driftpill"><span class="p" id="drift_p"></span><span id="drift_t">Hämtar driftläget …</span></div>
+</div></div>
+
+<div class="sida">
+  <div class="kpi" id="kpi"></div>
+
+  <h2 class="av">Kräver uppmärksamhet</h2>
+  <div class="uppm" id="uppm"><div class="allt dim">Kollar …</div></div>
+
+  <h2 class="av">Alla sidor</h2>
+  <div class="grupper" id="grupper"></div>
+  <div class="fot" id="fot"></div>
+</div>
+
+<div id="sok"><div class="ruta"><input id="sokf" placeholder="Sök sida, SO-nummer, grunddukning, lager eller sal …" autocomplete="off"><ul id="sokl"></ul>
+  <div class="tips">↑ ↓ för att välja · Enter för att öppna · Esc för att stänga</div></div></div>
+<div class="utkast">UTKAST – ny startsida</div>
+
+<script src="diagram.js?v=20261221a"></script>
+<script src="admin.js?v=20261221a"></script>
+<script>
+const $ = id => document.getElementById(id);
+const fmt = x => Math.round(x).toLocaleString('sv-SE');
+const MAN = ['januari', 'februari', 'mars', 'april', 'maj', 'juni', 'juli', 'augusti', 'september', 'oktober', 'november', 'december'];
+const VD = ['söndag', 'måndag', 'tisdag', 'onsdag', 'torsdag', 'fredag', 'lördag'];
+const nu = new Date();
+const dagarBakat = n => { const ut = []; for (let i = n - 1; i >= 0; i--) ut.push(dagNyckel(new Date(Date.now() - i * 864e5))); return ut; };
+const vardag = k => { const w = new Date(k + 'T12:00').getDay(); return w > 0 && w < 6; };
+const senasteVardag = () => { const d = new Date(); d.setDate(d.getDate() - 1); while (d.getDay() === 0 || d.getDay() === 6) d.setDate(d.getDate() - 1); return d; };
+function pil(n, f, battreUpp = true) {
+  if (!f) return ''; const p = Math.round((n - f) / f * 100);
+  if (!p) return '<span class="pil lika">± 0 %</span>';
+  return `<span class="pil ${(p > 0) === battreUpp ? 'upp' : 'ner'}">${p > 0 ? '▲ +' : '▼ '}${p} %</span>`;
+}
+// räknar upp siffran när kortet visas
+function rakna(el, mal, suffix = '') {
+  if (typeof mal !== 'number' || !isFinite(mal)) { el.textContent = mal; return; }
+  const t0 = performance.now(), T = 900;
+  const steg = t => { const p = Math.min(1, (t - t0) / T), e = 1 - Math.pow(1 - p, 3); el.textContent = fmt(mal * e) + suffix; if (p < 1) requestAnimationFrame(steg); };
+  requestAnimationFrame(steg);
+}
+
+// ---- hälsning
+const h = nu.getHours();
+$('halsning').textContent = (h < 10 ? 'God morgon' : h < 17 ? 'Hej' : 'God kväll') + ', Sterilen 👋';
+$('dag').textContent = VD[nu.getDay()][0].toUpperCase() + VD[nu.getDay()].slice(1) + ' ' + nu.getDate() + ' ' + MAN[nu.getMonth()] + ' ' + nu.getFullYear() + ' · vecka ' + isoVecka(nu)[1];
+
+// ---- sidorna i grupper (samma länkar som info.html)
+const GRUPPER = [
+  ['Operation', '🩺', '#0f766e', [
+    ['s_gd', 'gd.html', '🧑‍⚕️', 'Grunddukningar', 'GD per dag, vecka, månad och specialitet'],
+    ['s_galler', 'galler.html', '🧰', 'Galler till operation', 'Instrumentgaller per dag, klinik och år'],
+    ['s_gr', 'genomrackning.html', '🗄️', 'Genomräckningsskåp & förråd', 'Salar, sterilförråd, renförråd'],
+    ['s_pci', 'pci.html', '✅', 'PCI/PACE', 'Avläsningar och klockslag'],
+    ['s_vac', 'vac.html#3542', '🛒', 'VAC-vagnen', 'Påfyllda dagar, lager 3542'],
+    ['s_uro', 'vac.html#39024', '🛒', 'URO-vagnen', 'Påfyllda dagar, lager 39024']]],
+  ['Inköp & leveranser', '🚚', '#b45309', [
+    ['s_bev', 'leveransbevakning.html', '⏰', 'Leveransbevakning', 'Försenade beställningar'],
+    ['s_rest', 'restorder.html', '📋', 'Restorder', 'Restade artiklar och order'],
+    ['s_lev', 'leverantorer.html', '🚚', 'Leverantörer', 'Leveranstider och i tid'],
+    ['s_etik', 'statistik.html#etiketter', '🏷️', 'Etiketter och påfyllning', 'Utskrifter och följesedlar'],
+    ['s_vol', 'arbetsvolym.html', '📈', 'Arbetsvolym', 'Veckor, månader, månadsrapport']]],
+  ['Drift & året', '⚙️', '#1e3a8a', [
+    ['s_cw', 'clockwork.html', '🕰️', 'Clockwork', 'Frågor, svarstider, fel'],
+    ['s_mejl', 'mejl.html', '✉️', 'Mejl', 'Följesedlar, restnoteringar, veckomejl'],
+    ['s_dat', 'datorer.html', '🖥️', 'Datorer och byggen', 'Vilket bygge varje dator kör'],
+    ['s_status', 'status.html', '🩺', 'Status', 'Databasen och avvikelser'],
+    ['s_stat', 'statistik.html', '📊', 'Statistik', 'Sökningar i Lagersök och kameran'],
+    ['s_bild', 'bildbehov.html', '📷', 'Artiklar utan bild', 'Mest använda först'],
+    ['s_logg', 'logg.html', '📝', 'Logg', 'Programmets logg'],
+    ['s_ar', 'arsoversikt.html', '📅', 'Årsöversikt', 'Året månad för månad'],
+    ['s_wrap', 'wrapped/', '🎉', 'Sterilen Wrapped', 'Året som gick']]]];
+$('grupper').innerHTML = GRUPPER.map(([namn, ik, farg, sidor]) => `<div class="grupp"><h3><span style="background:${farg}">${ik}</span>${namn}</h3>` +
+  sidor.map(([id, url, ik2, t, u]) => `<a class="s" id="${id}" href="${lank(url)}"><div class="ik">${ik2}</div><div class="tx"><span class="nm">${esc(t)}</span><small data-u>${esc(u)}</small></div><div class="mini"></div><span class="pr"></span></a>`).join('') + '</div>').join('');
+function sida(id, text, prick, tal, farg) {
+  const e = $(id); if (!e) return;
+  if (text) e.querySelector('[data-u]').innerHTML = text;
+  if (prick) e.querySelector('.pr').style.background = prick === 'rod' ? 'var(--rod)' : prick === 'gul' ? '#ca8a04' : 'var(--gron)';
+  if (tal && tal.length > 1 && typeof minidiagram === 'function') minidiagram(e.querySelector('.mini'), tal, farg || 'var(--bla)', '');
+}
+
+// ---- nyckeltalen överst
+const KPI = [];
+function kpi(id, url, ik, titel, varde, under, farg, tal, suffix = '') { KPI.push({ id, url, ik, titel, varde, under, farg, tal, suffix }); }
+function ritaKpi() {
+  $('kpi').innerHTML = KPI.map((k, i) => `<a class="k" href="${lank(k.url)}" style="--f:${k.farg};animation-delay:${i * 70}ms"><div class="t"><span class="ik">${k.ik}</span>${esc(k.titel)}</div>
+    <div class="v" data-i="${i}">–</div><div class="u">${k.under || ''}</div><div class="md-plats"></div></a>`).join('');
+  KPI.forEach((k, i) => {
+    const el = $('kpi').querySelector(`[data-i="${i}"]`); rakna(el, k.varde, k.suffix);
+    if (k.tal && k.tal.length > 1) minidiagram(el.parentNode.querySelector('.md-plats'), k.tal, k.farg, k.titel);
+  });
+}
+
+// ---- galler: samma regler som galler.html (Lagersöks gallerfiler + galler_egna.json)
+const nyckel = s => String(s || '').toLowerCase().replace(/\*/g, '').replace(/modul\s*(\d)/g, 'modul$1').replace(/exaeres/g, 'exeres').replace(/[^a-zåäöéü0-9]+/g, '');
+async function gallerPerDag(g) {
+  const [t, e] = await Promise.all([fetch('data.js', { cache: 'no-store' }).then(r => r.text()), fetch('galler_egna.json', { cache: 'no-store' }).then(r => r.json()).catch(() => ({}))]);
+  const ls = new Set();
+  for (const rad of t.split('\n')) if (rad.startsWith(';;')) ls.add(nyckel(rad.split(';')[2]));
+  const eg = new Set((e.namn || []).map(nyckel)), k = [...ls];
+  const ok = g.namn.map(n => { const x = nyckel(n); return ls.has(x) || eg.has(x) || k.some(y => Math.min(y.length, x.length) >= 10 && (y.startsWith(x) || x.startsWith(y))); });
+  const dag = {}; for (const [d, l] of Object.entries(g.dagar || {})) for (const [i, , n] of l) if (ok[i]) dag[d] = (dag[d] || 0) + n;
+  return dag;
+}
+
+// ---- sökning: sidor, SO-nummer, GD, lager och salar
+let SOK = GRUPPER.flatMap(([, , , s]) => s.map(([, url, ik, t, u]) => ({ t: ik + ' ' + t, u, url, k: (t + ' ' + u).toLowerCase() })));
+function sokRita() {
+  const q = $('sokf').value.trim().toLowerCase(), ord = q.split(/\s+/).filter(Boolean);
+  const tr = SOK.filter(x => ord.every(o => x.k.includes(o))).slice(0, 40);
+  $('sokl').innerHTML = tr.map((x, i) => `<li class="${i ? '' : 'val'}"><a href="${lank(x.url)}">${esc(x.t)}<small>${esc(x.u)}</small></a></li>`).join('') || '<li class="dim" style="padding:12px">Inget hittades.</li>';
+}
+function sokOppna() { $('sok').classList.add('oppen'); $('sokf').value = ''; sokRita(); setTimeout(() => $('sokf').focus(), 30); }
+$('oppnaSok').onclick = sokOppna;
+$('sok').onclick = e => { if (e.target.id === 'sok') $('sok').classList.remove('oppen'); };
+$('sokf').oninput = sokRita;
+document.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k' || (e.key === '/' && document.activeElement.tagName !== 'INPUT')) { e.preventDefault(); sokOppna(); return; }
+  if (!$('sok').classList.contains('oppen')) return;
+  const li = [...$('sokl').querySelectorAll('li')], i = li.findIndex(x => x.classList.contains('val'));
+  if (e.key === 'Escape') $('sok').classList.remove('oppen');
+  else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (!li.length) return; li[i]?.classList.remove('val'); li[(i + (e.key === 'ArrowDown' ? 1 : li.length - 1)) % li.length].classList.add('val'); li.find(x => x.classList.contains('val')).scrollIntoView({ block: 'nearest' }); }
+  else if (e.key === 'Enter') { const a = li[Math.max(0, i)]?.querySelector('a'); if (a) location.href = a.href; }
+});
+
+async function las() {
+  let meta = { per: {}, datorer: [] };
+  try { meta = await hamtaMeta(); } catch (e) {}
+  const H = f => hamtaData(f).catch(() => null);
+  const [bev, rest, lev, logg, et, pci, cw, gd, vac, gr, dat, gal, mejl, gdn] = await Promise.all([
+    H('leveransbevakning.json'), H('restorder.json'), H('leverantorer.json'), H('logg.json'), hamtaEtikettlogg(400).catch(() => null), H('pci.json'), H('clockwork.json'),
+    H('gd.json'), H('vac.json'), H('genomrackning.json'), H('datorer.json'), H('galler.json'), H('mejl.json'), fetch('gd_namn.json').then(r => r.json()).catch(() => null)]);
+  const varn = [];   // [nivå, text, sida]
+
+  // Driftläget
+  if (cw) {
+    const hv = (cw.huvuddator || []).filter(x => /^Den här datorn sköter/.test(x[3] || '')), dator = hv.length ? hv[hv.length - 1][2] : (meta.datorer[0] || {}).dator;
+    const m = meta.datorer.find(x => x.dator === dator) || {}, bygge = m.bygge || (String(m.version || '').match(/bygge\s*(\d+)/i) || [])[1];
+    const best = (cw.jobb || [])[0] || {}, min = best.senast ? (Date.now() - new Date(best.senast)) / 6e4 : 1e9;
+    const v = nu.getDay(), hh = nu.getHours(), takt = (v === 5 && hh >= 21) || v === 6 || v === 0 || (v === 1 && hh < 6) ? 240 : hh >= 7 && hh < 16 ? 15 : hh >= 16 && hh < 21 ? 30 : 60;
+    const f = min <= 2 * takt + 10 ? 'gron' : min <= 4 * takt + 20 ? 'gul' : 'rod';
+    $('drift_p').className = 'p ' + f;
+    $('drift_t').innerHTML = (f === 'gron' ? 'Allt rullar' : f === 'gul' ? 'Hämtningen är sen' : 'Hämtningen har stannat') + ' · huvuddator ' + esc(dator || '?') + (bygge ? ' (bygge ' + esc(bygge) + ')' : '') + ' · Clockwork ' + esc(best.senast ? sedan(best.senast) : 'aldrig');
+    if (f !== 'gron') varn.push([f, 'Hämtningen ur Clockwork ' + (f === 'rod' ? 'har stannat' : 'är sen') + ' – kolla huvuddatorn ' + (dator || ''), 'clockwork.html']);
+    const d = (cw.dagar || {})[dagNyckel(nu)] || { n: 0, fel: 0 };
+    sida('s_cw', 'I dag <b>' + d.n + '</b> frågor' + (d.fel ? ', <b>' + d.fel + '</b> fel' : ''), d.fel > 20 ? 'gul' : 'gron', dagarBakat(14).map(k => ((cw.dagar || {})[k] || {}).n || 0));
+  } else $('drift_t').textContent = 'Driftläget saknas';
+
+  // GD
+  if (gd) {
+    const sm = k => Math.round(Object.values((gd.dagar || {})[k] || {}).reduce((a, b) => a + b, 0));
+    const idag = dagNyckel(nu), vd = dagarBakat(60).filter(k => vardag(k) && k < idag), sv = dagNyckel(senasteVardag()), snitt = vd.slice(-21, -1).reduce((a, k) => a + sm(k), 0) / 20;
+    kpi('k_gd', 'gd.html', '🧑‍⚕️', 'Grunddukningar ' + (sv === dagNyckel(new Date(Date.now() - 864e5)) ? 'i går' : VD[new Date(sv + 'T12:00').getDay()]), sm(sv), pil(sm(sv), snitt) + ' mot ett vanligt vardagssnitt (' + fmt(snitt) + ')', '#0f766e', vd.slice(-20).map(sm));
+    // topp-GD i går med namn
+    let topp = Object.entries((gd.dagar || {})[sv] || {}).sort((a, b) => b[1] - a[1])[0];
+    const bes = topp && gdn ? Object.values(gdn).find(x => x.namn && nyckel(x.namn.replace(/\bop\b/i, '')) === nyckel(topp[0].replace(/\bop\b/i, ''))) : null;
+    sida('s_gd', topp ? 'Mest plockat: <b>' + esc(topp[0]) + '</b>' + (bes && bes.besk ? ' (' + esc(bes.besk) + ')' : '') + ' · ' + Math.round(topp[1]) + ' st' : null, null, vd.slice(-20).map(sm), '#0f766e');
+  }
+  // Galler
+  if (gal) {
+    try {
+      const dag = await gallerPerDag(gal), sum = (f, t) => Object.entries(dag).reduce((a, [d, n]) => a + (d >= f && d <= t ? n : 0), 0);
+      const t1 = gal.till || dagNyckel(nu), s7 = sum(dagNyckel(new Date(new Date(t1) - 7 * 864e5)), t1), f7 = sum(dagNyckel(new Date(new Date(t1) - 14 * 864e5)), dagNyckel(new Date(new Date(t1) - 8 * 864e5)));
+      const veckor = Array.from({ length: 12 }, (_, i) => { const tt = new Date(new Date(t1) - (11 - i) * 7 * 864e5); return sum(dagNyckel(new Date(tt - 6 * 864e5)), dagNyckel(tt)); });
+      kpi('k_gal', 'galler.html', '🧰', 'Galler senaste veckan', s7, pil(s7, f7) + ' mot veckan innan', '#7c3aed', veckor);
+      const gammal = Date.now() - new Date(gal.hamtad) > 8 * 864e5;
+      sida('s_galler', 'I år <b>' + fmt(sum(nu.getFullYear() + '-01-01', t1)) + '</b> galler · läst ur Qlik ' + esc(sedan(gal.hamtad)), gammal ? 'gul' : 'gron', veckor, '#7c3aed');
+      if (gammal) varn.push(['gul', 'Gallersiffrorna är över en vecka gamla – kör bokmärket i Qlik', 'galler-bokmarke.html']);
+    } catch (e) {}
+  }
+  // Genomräckning
+  if (gr && gr.salar) {
+    const d = senasteVardag(), k = dagNyckel(d);
+    const klara = gr.salar.filter(s => s.klar && !(s.veckodagar && !s.veckodagar.includes(d.getDay())) && !(s.fran && k < s.fran));
+    const ok = klara.filter(s => (s.dagar || []).includes(k)), ej = klara.filter(s => !(s.dagar || []).includes(k));
+    const andel = klara.length ? Math.round(ok.length / klara.length * 100) : 0;
+    const hist = dagarBakat(40).filter(vardag).slice(-15).map(x => { const kl = gr.salar.filter(s => s.klar && !(s.fran && x < s.fran)); return kl.length ? Math.round(kl.filter(s => (s.dagar || []).includes(x)).length / kl.length * 100) : 0; });
+    kpi('k_gr', 'genomrackning.html', '🗄️', 'Avlästa skåp & förråd ' + VD[d.getDay()], andel, ok.length + ' av ' + klara.length + ' avlästa', '#2f7d32', hist, ' %');
+    sida('s_gr', esc(k.slice(5)) + ': <b>' + ok.length + '</b> av ' + klara.length + ' avlästa', ej.length > 3 ? 'gul' : 'gron', hist, '#2f7d32');
+    if (ej.length) varn.push([ej.length > 3 ? 'gul' : 'gron', ej.length + ' ' + (ej.length === 1 ? 'skåp/förråd lästes' : 'skåp/förråd lästes') + ' inte av ' + VD[d.getDay()] + ': ' + ej.slice(0, 6).map(s => s.sal || s.namn).join(', ') + (ej.length > 6 ? ' …' : ''), 'genomrackning.html#' + k]);
+  }
+  // PCI/PACE
+  if (pci && pci.dagar) {
+    const r = pci.dagar.filter(x => x[2] === 'a' || x[2] === 'n'), sist = r[r.length - 1], s20 = r.slice(-20);
+    kpi('k_pci', 'pci.html', '✅', 'PCI/PACE avläst ' + (sist ? VD[new Date(sist[0] + 'T12:00').getDay()] : ''), sist && sist[2] === 'a' ? String(sist[1]).replace(':', '.') : 'Nej', '<b>' + s20.filter(x => x[2] === 'a').length + '</b> av ' + s20.length + ' vardagar avlästa', sist && sist[2] === 'a' ? '#2f7d32' : '#b45309');
+    sida('s_pci', '<b>' + s20.filter(x => x[2] === 'a').length + '</b> av ' + s20.length + ' vardagar avlästa' + (sist && sist[2] === 'a' ? ' · senast kl. ' + esc(String(sist[1]).replace(':', '.')) : ''), sist && sist[2] === 'n' ? 'gul' : 'gron');
+    if (sist && sist[2] === 'n') varn.push(['gul', 'PCI/PACE lästes inte av ' + esc(sist[0].slice(5)), 'pci.html']);
+  }
+  // Vagnarna
+  for (const [id, lager] of [['s_vac', '3542'], ['s_uro', '39024']]) {
+    const v = vac ? (vac.vagnar || [{ lager: vac.lager, dagar: vac.dagar }]).find(x => x.lager === lager) : null; if (!v) continue;
+    const k = Object.keys(v.dagar || {}).sort(), g = dagNyckel(new Date(Date.now() - 29 * 864e5));
+    sida(id, '<b>' + k.filter(x => x >= g).length + '</b> dagar påfylld senaste 30 · senast ' + esc((k[k.length - 1] || '–').slice(5)), k.filter(x => x >= g).length ? 'gron' : 'gul', Array.from({ length: 8 }, (_, i) => { const f = dagNyckel(new Date(Date.now() - (8 - i) * 7 * 864e5)), tt = dagNyckel(new Date(Date.now() - (7 - i) * 7 * 864e5)); return k.filter(x => x > f && x <= tt).length; }), '#2f7d32');
+  }
+  // Inköp
+  if (bev) {
+    const v = bev.forsenade.filter(b => b.dagar >= 7).length;
+    kpi('k_bev', 'leveransbevakning.html', '⏰', 'Försenade beställningar', bev.forsenade.length, v ? '<b>' + v + '</b> av dem minst en vecka' : 'ingen över en vecka', '#c0392b');
+    sida('s_bev', '<b>' + bev.forsenade.length + '</b> försenade' + (v ? ', ' + v + ' över en vecka' : ''), v > 5 ? 'rod' : bev.forsenade.length ? 'gul' : 'gron');
+    if (v) varn.push([v > 5 ? 'rod' : 'gul', v + ' beställningar är mer än en vecka försenade', 'leveransbevakning.html']);
+    for (const b of bev.forsenade) if (b.so) SOK.push({ t: '⏰ ' + b.so + ' · ' + (b.lev || ''), u: 'försenad ' + b.dagar + ' d', url: 'leveransbevakning.html', k: (b.so + ' ' + (b.lev || '')).toLowerCase() });
+  }
+  if (rest) {
+    const o = new Set(rest.rader.map(r => r[7])).size;
+    sida('s_rest', '<b>' + rest.rader.length + '</b> restade artiklar på ' + o + ' order', rest.rader.length > 30 ? 'gul' : 'gron');
+  }
+  if (lev) {
+    const t = Array.from({ length: 12 }, (_, i) => { const t0 = new Date(Date.now() - (11 - i) * 7 * 864e5), f = dagNyckel(new Date(t0 - 6 * 864e5)), tt = dagNyckel(t0);
+      return lev.mottagna_dag ? Object.entries(lev.mottagna_dag).reduce((a, [d, n]) => a + (d >= f && d <= tt ? n : 0), 0) : 0; });
+    const med = lev.leverantorer.filter(l => l.n >= lev.min_order), alla = med.reduce((a, l) => a + l.n, 0), sena = med.reduce((a, l) => a + l.sena, 0);
+    sida('s_lev', '<b>' + (alla ? Math.round((alla - sena) / alla * 100) : '–') + ' %</b> hela ordern i tid · ' + med.length + ' leverantörer', null, t, '#b45309');
+    for (const o of lev.order || []) if (o[1]) SOK.push({ t: '🚚 ' + o[1] + ' · ' + o[0], u: (o[5] ? 'levererad ' + o[5] : 'beställd ' + o[3]), url: 'leverantorer.html', k: (o[1] + ' ' + o[0]).toLowerCase() });
+  }
+  if (et) {
+    const m0 = new Date(); m0.setHours(12, 0, 0, 0); m0.setDate(m0.getDate() - ((m0.getDay() + 6) % 7));
+    const v = Array.from({ length: 12 }, (_, i) => { const f = dagNyckel(new Date(m0 - (11 - i) * 7 * 864e5)), tt = dagNyckel(new Date(m0 - (11 - i) * 7 * 864e5 + 6 * 864e5)); return et.filter(r => r.datum >= f && r.datum <= tt).reduce((a, r) => a + r.n, 0); });
+    const igar = new Date(); igar.setDate(igar.getDate() - 7);
+    const samma = et.filter(r => r.datum >= dagNyckel(new Date(m0 - 7 * 864e5)) && r.datum <= dagNyckel(igar)).reduce((a, r) => a + r.n, 0);
+    kpi('k_et', 'statistik.html#etiketter', '🏷️', 'Etiketter den här veckan', v[11], pil(v[11], samma) + ' mot samma dagar förra veckan', '#4687b0', v);
+    sida('s_etik', 'Den här veckan <b>' + v[11] + '</b>, förra <b>' + v[10] + '</b>', null, v, '#4687b0');
+    sida('s_vol', 'Veckor, månader och månadsrapporten', null, v, '#4687b0');
+  }
+  // Drift
+  if (mejl) { const L = mejlLage(mejl); sida('s_mejl', esc(L.samlat.f === 'gron' ? L.hamt.t : L.samlat.t), L.samlat.f); if (L.samlat.f !== 'gron') varn.push([L.samlat.f === 'rod' ? 'rod' : 'gul', 'Mejl: ' + L.samlat.t, 'mejl.html']); }
+  if (dat && dat.datorer) {
+    const mappen = dat.mappen || Math.max(...dat.datorer.map(r => r.bygge || 0)), gamla = dat.datorer.filter(r => r.bygge && r.bygge < mappen && r.hord && Date.now() - new Date(r.hord) < 3 * 864e5);
+    sida('s_dat', '<b>' + dat.datorer.length + '</b> datorer' + (gamla.length ? ' · ' + gamla.length + ' med äldre bygge' : ' · alla uppdaterade'), gamla.length ? 'gul' : 'gron');
+  }
+  if (logg) {
+    const igar = new Date(Date.now() - 864e5).toISOString().slice(0, 10), f = logg.rader.filter(x => x[0] >= igar && x[4] === 'fel').length;
+    sida('s_logg', 'Senaste dygnet <b>' + f + '</b> fel', f > 5 ? 'gul' : 'gron');
+  }
+  // sökbart: GD och lager/salar
+  if (gdn) for (const [k, v] of Object.entries(gdn)) SOK.push({ t: '🧑‍⚕️ ' + k + ' ' + v.namn + (v.besk ? ' (' + v.besk + ')' : ''), u: v.forrad || '', url: 'gd.html', k: (k + ' ' + v.namn + ' ' + v.besk + ' ' + v.forrad).toLowerCase() });
+  if (gr && gr.salar) for (const s of gr.salar) SOK.push({ t: '🗄️ ' + (s.sal || ''), u: (s.grupp || '') + ' · ' + [].concat(s.op || [], s.set || []).join(' '), url: 'genomrackning.html', k: ((s.sal || '') + ' ' + (s.grupp || '') + ' ' + JSON.stringify(s.op || '') + ' ' + JSON.stringify(s.set || '')).toLowerCase() });
+
+  ritaKpi();
+  const ordning = { rod: 0, gul: 1, gron: 2 };
+  varn.sort((a, b) => ordning[a[0]] - ordning[b[0]]);
+  $('uppm').innerHTML = varn.length ? varn.map(([n, t, u]) => `<a href="${lank(u)}"><span class="pr ${n}"></span><span>${t}</span><span class="pil2">›</span></a>`).join('') : '<div class="allt">✓ Inget som kräver uppmärksamhet just nu. Bra jobbat!</div>';
+  $('fot').textContent = meta.datorer.length ? 'Underlaget senast uppladdat från ' + meta.datorer[0].dator + ', ' + sedan(meta.datorer[0].tid) + '.' : '';
+}
+las();
+</script>
+</body>
+</html>
