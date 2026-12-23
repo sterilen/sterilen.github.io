@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Lagersök Info – Plockade rader</title>
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="admin.css?v=20261220c">
+<style>
+  .forlopp { height:10px; border-radius:5px; background:var(--kant); overflow:hidden; margin:6px 0 2px; }
+  .forlopp > div { height:100%; border-radius:5px; background:var(--gron); }
+  .rull { overflow-x:auto; -webkit-overflow-scrolling:touch; }
+  .andring { font-size:12px; } .upp { color:var(--gron); } .ner { color:var(--rod); }
+  .gd-stapel { height:8px; border-radius:4px; background:var(--bla); }
+  @media (max-width:640px) { .dolj-smal { display:none; } table { font-size:13px; } th, td { padding:6px 6px; } }
+</style>
+</head>
+<body>
+<div class="sida">
+  <div class="topp">
+    <div class="rubrik"><a class="tillbaka" href="info.html">← Alla sidor</a><h1>Plockade rader</h1><small>Rader på förrådets plocklistor (internordrar från 3350), efter registreringsdag</small></div>
+    <label class="dim">År <select id="pl_arval"></select></label>
+    <button id="uppd" type="button" class="sek">↻ Uppdatera</button>
+  </div>
+  <div class="status" id="pl_status"></div>
+  <div class="rad k4" id="pl_tal" style="margin-bottom:12px"></div>
+  <div class="kort diagram"><h3>Plockade rader per dag</h3><div class="under">de 30 senaste dagarna</div><div id="pl_dag" class="tom">Hämtar…</div></div>
+  <div class="rad k2">
+    <div class="kort gron diagram"><h3>Per vecka</h3><div class="under">de 26 senaste veckorna</div><div id="pl_vecka" class="tom">–</div></div>
+    <div class="kort lila diagram"><h3>Per månad</h3><div class="under" id="pl_manad_under">–</div><div id="pl_manad" class="tom">–</div></div>
+    <div class="kort varn diagram"><h3>Per veckodag</h3><div class="under">snitt per dag, de 12 senaste veckorna</div><div id="pl_vd" class="tom">–</div></div>
+    <div class="kort diagram"><h3>Rader per plocklista</h3><div class="under">snitt per vecka</div><div id="pl_per" class="tom">–</div></div>
+  </div>
+  <div class="kort gron"><h2>År för år</h2><div class="under">Plockade rader per månad och år.</div><div id="pl_arfor" class="tom">–</div></div>
+  <p class="dim" style="font-size:12px;margin:8px 0 0">Räknas när restorderhämtningen öppnar plocklistorna (inga extra frågor mot Clockwork). Plockad rad = en rad där något har plockats; annullerade plocklistor räknas inte. Sparas från december 2026 och framåt.</p>
+</div>
+<script src="export.js?v=20261219e"></script>
+<script src="diagram.js?v=20261221a"></script>
+<script src="admin.js?v=20261221a"></script>
+<script>
+testRad();
+document.querySelector('.tillbaka').href = lank('info.html');
+const mandag = d => { d = new Date(d); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return d; };
+const vnr = d => { d = new Date(d); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + 3 - (d.getDay() + 6) % 7); const f = new Date(d.getFullYear(), 0, 4); return 1 + Math.round(((d - f) / 864e5 - 3 + (f.getDay() + 6) % 7) / 7); };
+const fmt = x => Math.round(x).toLocaleString('sv-SE');
+async function lasPlock() {
+  const $ = id => document.getElementById(id);
+  let p = null;
+  try { p = await hamtaData('plock.json'); } catch (e) {}
+  if (!p || !p.dagar || !Object.keys(p.dagar).length) { $('pl_status').textContent = 'Plockade rader har inte lagts upp än. De börjar räknas när bygge 262 körs på huvuddatorn.'; return; }
+  const D = p.dagar, sum = (k, i = 2) => (D[k] || [0, 0, 0])[i];
+  const idag = new Date(), ig = new Date(Date.now() - 864e5);
+  const intervall = (fran, till, i = 2) => { let s = 0; for (let d = new Date(fran); dagNyckel(d) <= dagNyckel(till); d.setDate(d.getDate() + 1)) s += sum(dagNyckel(d), i); return s; };
+  const forstaAr = Math.min(idag.getFullYear(), ...Object.keys(D).map(k => +k.slice(0, 4))), sel = $('pl_arval');
+  if (sel.options.length !== idag.getFullYear() - forstaAr + 1) { sel.innerHTML = ''; for (let a = idag.getFullYear(); a >= forstaAr; a--) sel.add(new Option(a, a)); }
+  const valtAr = +sel.value || idag.getFullYear(), arNu = valtAr === idag.getFullYear();
+  const fjol = d => { d = new Date(d); d.setFullYear(d.getFullYear() - 1); return d; };
+  const jfr = (a, b, t) => { if (!b) return t; const q = Math.round((a - b) / b * 100); return `<span class="andring ${q >= 0 ? 'upp' : 'ner'}">${q >= 0 ? '+' : ''}${q} %</span> ${t}`; };
+  const tal = (r, v, u, k) => `<div class="kort ${k || ''}" style="margin:0"><div class="stor">${esc(String(v))}</div><div class="under">${esc(r)}</div>${u ? `<div class="under">${u}</div>` : ''}</div>`;
+  const vS = mandag(idag), fvS = new Date(vS - 7 * 864e5), fvT = new Date(vS - 864e5), mS = new Date(idag.getFullYear(), idag.getMonth(), 1), aS = new Date(idag.getFullYear(), 0, 1);
+  const iDag = sum(dagNyckel(idag)), iGar = sum(dagNyckel(ig)), v = intervall(vS, idag), fv = intervall(fvS, fvT), m = intervall(mS, idag), a = intervall(aS, idag);
+  $('pl_tal').innerHTML = tal('i dag hittills', fmt(iDag), sum(dagNyckel(idag), 0) + ' plocklistor') + tal('denna vecka (v. ' + vnr(idag) + ')', fmt(v), jfr(v, intervall(fvS, new Date(idag - 7 * 864e5)), 'mot samma dagar förra veckan'), 'gron') +
+    tal('denna månad', fmt(m), fmt(intervall(mS, idag, 0)) + ' plocklistor', 'lila') + tal('i år', fmt(a), jfr(a, intervall(fjol(aS), fjol(idag)), 'mot samma period i fjol'), 'varn');
+  const d30 = []; for (let i = 29; i >= 0; i--) { const d = new Date(Date.now() - i * 864e5); d30.push([d.getDate() + '/' + (d.getMonth() + 1), sum(dagNyckel(d))]); }
+  staplar($('pl_dag'), d30, 'var(--bla)', 'rader', true, { medel: 7 });
+  const v26 = [], per = []; for (let i = 25; i >= 0; i--) { const m0 = new Date(vS - i * 7 * 864e5), s = new Date(m0.getTime() + 6 * 864e5), t = s < idag ? s : idag;
+    v26.push(['v' + vnr(m0), intervall(m0, t)]); const l = intervall(m0, t, 0); per.push(['v' + vnr(m0), l ? Math.round(intervall(m0, t, 1) / l * 10) / 10 : 0]); }
+  staplar($('pl_vecka'), v26, 'var(--gron)', 'rader', true, { medel: 4, medelNamn: 'veckor' });
+  staplar($('pl_per'), per, 'var(--bla)', 'rader per lista', true);
+  const mn = ['jan', 'feb', 'mar', 'apr', 'maj', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'], ml = [];
+  for (let k = 0; k <= (arNu ? idag.getMonth() : 11); k++) { const f = new Date(valtAr, k, 1), t = new Date(valtAr, k + 1, 0); ml.push([mn[k], intervall(f, t < idag ? t : idag)]); }
+  staplar($('pl_manad'), ml, 'var(--lila)', 'rader', arNu);
+  $('pl_manad_under').textContent = valtAr + ' · ' + fmt(ml.reduce((s, x) => s + x[1], 0)) + ' plockade rader';
+  const vs = Array(7).fill(0), va = Array(7).fill(0);
+  for (let i = 1; i <= 84; i++) { const d = new Date(Date.now() - i * 864e5), w = (d.getDay() + 6) % 7; if (dagNyckel(d) < p.fran) continue; vs[w] += sum(dagNyckel(d)); va[w]++; }
+  staplar($('pl_vd'), ['mån', 'tis', 'ons', 'tor', 'fre', 'lör', 'sön'].map((n, w) => [n, va[w] ? Math.round(vs[w] / va[w]) : 0]), 'var(--varn)', 'rader per dag', false);
+  const arn = []; for (let y = forstaAr; y <= idag.getFullYear(); y++) arn.push(y);
+  let at = '<div class="rull"><table><tr><th>Månad</th>' + arn.map(y => `<th class="num">${y}</th>`).join('') + '</tr>';
+  for (let k = 0; k < 12; k++) at += `<tr><td>${mn[k]}</td>` + arn.map(y => { const f = new Date(y, k, 1); return `<td class="num">${f > idag || dagNyckel(new Date(y, k + 1, 0)) < p.fran ? '<span class="dim">–</span>' : fmt(intervall(f, new Date(y, k + 1, 0) < idag ? new Date(y, k + 1, 0) : idag))}</td>`; }).join('') + '</tr>';
+  at += '<tr><td><b>Hela året</b></td>' + arn.map(y => `<td class="num"><b>${fmt(intervall(new Date(y, 0, 1), y === idag.getFullYear() ? idag : new Date(y, 11, 31)))}</b></td>`).join('') + '</tr></table></div>';
+  $('pl_arfor').className = ''; $('pl_arfor').innerHTML = at;
+  $('pl_status').textContent = 'Räknas sedan ' + p.fran + (p.skapad ? ' · uppdaterad ' + sedan(p.skapad) : '') + '.';
+}
+document.getElementById('uppd').onclick = lasPlock;
+document.getElementById('pl_arval').onchange = lasPlock;
+lasPlock();
+</script>
+</body>
+</html>
