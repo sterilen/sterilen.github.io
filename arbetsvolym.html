@@ -52,7 +52,7 @@ h2.avsnitt { font-size:16px; margin:18px 0 10px; }
 </div>
 <script src="export.js?v=20261224a"></script>
 <script src="diagram.js?v=20261221a"></script>
-<script src="admin.js?v=20261224a"></script>
+<script src="admin.js?v=20261224b"></script>
 <script>
 // Arbetsvolym per vecka och månadsrapporten (flyttade från info.html 2026-12-20, Pelle).
 testRad();
@@ -88,7 +88,7 @@ async function las() {
     hamtaEtikettlogg(400).catch(() => null), hamtaPafyllning(400).catch(() => null), hamtaData('pci.json').catch(() => null),
     hamtaData('gd.json').catch(() => null), hamtaData('vac.json').catch(() => null)]);
   bev = giltig(bev, 'forsenade'); rest = giltig(rest, 'rader'); lev = giltig(lev, 'order'); pci = giltig(pci, 'dagar'); gd = giltig(gd, 'dagar'); vac = giltig(vac);
-  if (et && !Array.isArray(et)) et = null; if (paf && !Array.isArray(paf)) paf = null;   // konstig fil = tom ruta (granskningen 2026-12-24)
+  if (et && !Array.isArray(et)) et = null; if (paf && (typeof paf !== "object" || Array.isArray(paf))) paf = null;   // påfyllningen är {datum: {artiklar}}   // konstig fil = tom ruta (granskningen 2026-12-24)
   D = { bev, rest, lev, et, paf, sok: null, sokDagar: 0, gd, pci, vac };
   testRad();
 
