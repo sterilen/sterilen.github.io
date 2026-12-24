@@ -481,8 +481,19 @@ function renderHist(){
   fill('histListVecka','histCountVecka',vecka);
 }
 // Skickar en rad till statistiken. kod i sista fältet: 0 = vanlig sökning, 1 = sökning via kameran, 2 = kameran öppnades.
+// Ser sökordet ut som ett personnummer (giltigt datum och kontrollsiffra) skickas det inte till statistiken (granskningen 2026-12-24).
+function liknarPnr(q){
+  const s = String(q||'').replace(/[\s\-+]/g,'');
+  if(!/^(\d{2})?\d{10}$/.test(s)) return false;
+  const t = s.slice(-10), m = +t.slice(2,4), d = +t.slice(4,6);
+  if(m<1 || m>12 || d<1 || d>91 || (d>31 && d<61)) return false;          // 61–91 = samordningsnummer
+  let sum = 0;
+  for(let i=0;i<9;i++){ let x = +t[i] * (i%2 ? 1 : 2); sum += x>9 ? x-9 : x; }
+  return (10 - sum%10)%10 === +t[9];
+}
 function skickaStat(q, hasHit, kod){
   try{
+    if(liknarPnr(q)) return;
     const ts = Date.now();
     const isMobile = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? 'Mobil' : 'Dator';
     const isPWA = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ? true : false;
