@@ -16,6 +16,11 @@
   .salar th { position:static !important; top:auto !important; text-align:left; font-size:12px; color:var(--dim); font-weight:600; padding:4px 6px; }
   .salar td { padding:5px 6px; border-top:1px solid var(--kant); }
   .salar td:last-child, .salar th:last-child { text-align:center; width:60px; }
+  @media (max-width:560px) {
+    .kolumner { gap:10px; } .salar { font-size:13px; }
+    .salar td:first-child, .salar th:first-child { min-width:0; padding-right:8px; white-space:nowrap; }
+    .salar td:last-child, .salar th:last-child { width:44px; } .salar .ruta2 { width:40px; }
+  }
   .ruta2 { display:inline-block; width:46px; height:18px; border-radius:5px; vertical-align:middle; }
   .ruta2.g { background:#639922; } .ruta2.r { background:#E24B4A; } .ruta2.x { background:#e2e8f0; }
   @media (prefers-color-scheme: dark) { .ruta2.x { background:#334155; } }
@@ -66,11 +71,21 @@ function rita() {
     if (klar) { tot++; if (ok) avl++; }
     const cls = ok ? 'g' : (klar ? 'r' : 'x');
     const tips = ingenDag ? ' title="Ingen avläsningsdag"' : '';
-    return `<tr data-sal="${esc(s.sal)}"${tips}><td>${esc(s.sal)}</td><td><span class="ruta2 ${cls}"></span></td></tr>`;
+    return `<tr data-sal="${esc(s.sal)}"${tips}><td>${esc(kort(s))}</td><td><span class="ruta2 ${cls}"></span></td></tr>`;
+  };
+  // Kortare namn när gruppens rubrik redan säger det (Pelle 2026-12-24: två kolumner även för de långa grupperna)
+  const kort = s => {
+    let n = String(s.sal);
+    if (s.grupp === 'PCI/PACE') n = n.replace(/^(PCI|PACE) sal/, 'Sal');
+    if (s.grupp === 'Renförråd') n = n.replace(/ Renförråd$/, '');
+    if (s.grupp === 'Sterilförråd') n = n.replace(/ Förråd$/, '');
+    return n;
   };
   const tab = g => {
     const rader = D.salar.filter(x => grupp(x) === g), sal = g.startsWith('Plan');
-    const delar = sal ? [rader.slice(0, 6), rader.slice(6)].filter(d => d.length) : [rader];   // salarna i två kolumner om 6
+    const halv = Math.ceil(rader.length / 2);
+    const delar = sal ? [rader.slice(0, 6), rader.slice(6)].filter(d => d.length)        // salarna i två kolumner om 6
+      : rader.length >= 5 ? [rader.slice(0, halv), rader.slice(halv)] : [rader];          // övriga grupper i två kolumner
     return `<div><h3>${esc(g)}</h3><div class="kolumner">` + delar.map(d =>
       `<table class="salar"><tr><th>${sal ? 'Sal' : ''}</th><th>Avläst</th></tr>${d.map(rad).join('')}</table>`).join('') + '</div></div>';
   };
