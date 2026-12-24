@@ -1,5 +1,5 @@
 // Skapad automatiskt av uppdatera_databas.py - ändra inte för hand.
-window.LAGER_UPPDATERAD = '2026-12-23 05:56';
+window.LAGER_UPPDATERAD = '2026-12-24 05:45';
 window.LAGER_CSV = `Artikelnummer;Leverantörsnummer;Produktnamn;Plats;Bulkplats;Bild;Alternativa
 100082;97122501-03;Röntgen Nefrostomi SÖS,ProcedurePak®;B-21-01-01;BPA-31
 100132;87470;Endotrakealtub SHILEY HI-LO ID 7.0mm;D-13-03-01
@@ -187,7 +187,7 @@ window.LAGER_CSV = `Artikelnummer;Leverantörsnummer;Produktnamn;Plats;Bulkplats
 107992;900727;Injektionskanyl KD-FINE 27G 0,4x20mm grå;D-24-07-01
 108004;110023;Uppdragningskanyl trubbig/tvärslipad uta;D-17-01-01;BD-02-04
 108017;10625;Infusionskran 3-vägs evercare 100cm slan;D-27-03-01;BD-05-04;;71.4841
-108022;-;Backventil transparent L-L och honluerko;D-21-01-01;BD-01-02
+108022;165250;Backventil transparent L-L och honluerko;D-21-01-01;BD-01-02
 108031;10040007;Spruta injektion förfylld 20ml NaCl dubb;G-29-07-01;BG-06-01;;90325
 108043;792101;Spruta injektion Luer Lock 3-komp Bluebi;G-11-05-02;;;21IN-0103000012
 1089;6066500208;Öronsugkanyl metall engångs 14G, 2,0x70mm grön;E-26-08-02
@@ -384,7 +384,6 @@ window.LAGER_CSV = `Artikelnummer;Leverantörsnummer;Produktnamn;Plats;Bulkplats
 62694;294600;Polyuretanskumförband vätsketransporterande 7,5x8,5cm Mepilex Transfer;C-30-05-01
 62695;294700;Polyuretanskumförband vätsketransporterande 10x12cm Mepilex Transfer;G-27-07-01
 62936;4031200;Tappningskateter hydrofil Nelaton utan vätska 20cm Ch 12 vit Lofric;E-25-01-01;;;108412
-63382;1340.10;Magsond dubbellumen 10Fr 90cm PUR;D-14-01-01
 63466;10038708;Urinpåse för blåssköljning 4L slang 120cm;G-03-03-01;;;673053-000000
 63659;226516;Urinkateter Nelaton 2-v 10ml 16Ch 40cm rosa;G-09-04-01
 63783;4617100V;Spruta injektions Luer Lock 3-komp 10mlgraderad 0,5ml;H-05-01-01
@@ -443,7 +442,6 @@ window.LAGER_CSV = `Artikelnummer;Leverantörsnummer;Produktnamn;Plats;Bulkplats
 68066;10001677;Urinkateter Nelaton 2v 40cm Ch14 10ml ff spruta silikon;E-01-01-01;;;178000-000140
 68067;10001695;Urinkateter Nelaton 2v 40cm Ch16 10ml ff spruta silikon;G-15-08-01;;;178000-000160
 68136;852.01;Antirefluxventil till magsond dubbellumen;D-15-02-01
-68143;1340.21;Magsond dubbellumen 21Fr 120cm PUR;D-18-07-02
 68470;444822;Infusionskranblock 5-ingångar MultiflowSWAN-LOCK 150cm slang;G-18-01-01
 68617;956-623;Blodgasspruta 0,7-1,5 ml 25G x 16 mm med blandningskula Radiometer;G-14-06-01
 68622;97005829-27;Operationsset Aortaset SÖS;B-27-01-01
