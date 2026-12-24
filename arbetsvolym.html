@@ -50,9 +50,9 @@ h2.avsnitt { font-size:16px; margin:18px 0 10px; }
   </div>
   <div class="status" id="status"></div>
 </div>
-<script src="export.js?v=20261219e"></script>
+<script src="export.js?v=20261224a"></script>
 <script src="diagram.js?v=20261221a"></script>
-<script src="admin.js?v=20261221a"></script>
+<script src="admin.js?v=20261224a"></script>
 <script>
 // Arbetsvolym per vecka och månadsrapporten (flyttade från info.html 2026-12-20, Pelle).
 testRad();
@@ -83,10 +83,12 @@ async function las() {
   $('status').textContent = '';
   let meta = { per: {}, datorer: [] };
   try { meta = await hamtaMeta(); } catch (e) {}
-  const [bev, rest, lev, et, paf, pci, gd, vac] = await Promise.all([
+  let [bev, rest, lev, et, paf, pci, gd, vac] = await Promise.all([
     hamtaData('leveransbevakning.json').catch(() => null), hamtaData('restorder.json').catch(() => null), hamtaData('leverantorer.json').catch(() => null),
     hamtaEtikettlogg(400).catch(() => null), hamtaPafyllning(400).catch(() => null), hamtaData('pci.json').catch(() => null),
     hamtaData('gd.json').catch(() => null), hamtaData('vac.json').catch(() => null)]);
+  bev = giltig(bev, 'forsenade'); rest = giltig(rest, 'rader'); lev = giltig(lev, 'order'); pci = giltig(pci, 'dagar'); gd = giltig(gd, 'dagar'); vac = giltig(vac);
+  if (et && !Array.isArray(et)) et = null; if (paf && !Array.isArray(paf)) paf = null;   // konstig fil = tom ruta (granskningen 2026-12-24)
   D = { bev, rest, lev, et, paf, sok: null, sokDagar: 0, gd, pci, vac };
   testRad();
 

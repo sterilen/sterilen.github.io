@@ -15,7 +15,10 @@ function _exportRubrik(el) {
     let s = n.previousElementSibling;
     while (s) {
       const h = s.matches && s.matches('h1,h2,h3,.dim[style*="font-weight:700"]') ? s : (s.querySelector ? s.querySelector('h2,h3') : null);
-      if (h && h.textContent.trim()) return h.textContent.trim();
+      if (h && h.textContent.trim()) {   // utan etiketter i rubriken (t.ex. "bokslut" på årsöversikten)
+        const c = h.cloneNode(true); c.querySelectorAll('.bokslut, .etikett, .badge, small').forEach(x => x.remove());
+        return (c.textContent.trim() || h.textContent.trim()).replace(/\s+/g, ' ');
+      }
       s = s.previousElementSibling;
     }
     n = n.parentElement;

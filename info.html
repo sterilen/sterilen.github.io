@@ -67,9 +67,9 @@ a.ruta.rod { border-top-color:var(--rod); } a.ruta.gron { border-top-color:var(-
 
   <div class="status" id="status"></div>
 </div>
-<script src="export.js?v=20261219e"></script>
+<script src="export.js?v=20261224a"></script>
 <script src="diagram.js?v=20261221a"></script>
-<script src="admin.js?v=20261221a"></script>
+<script src="admin.js?v=20261224a"></script>
 <script>
 testRad();
 for (const [id, s] of [['s_logg', 'logg.html'], ['s_status', 'status.html'], ['s_bev', 'leveransbevakning.html'], ['s_lev', 'leverantorer.html'], ['s_rest', 'restorder.html'], ['s_pci', 'pci.html'], ['s_vac', 'vac.html#3542'], ['s_uro', 'vac.html#39024'], ['s_gr', 'genomrackning.html'], ['s_cw', 'clockwork.html'], ['s_dat', 'datorer.html'], ['s_bild', 'bildbehov.html'], ['s_mejl', 'mejl.html'], ['s_etik', 'statistik.html#etiketter'], ['s_gd', 'gd.html'], ['s_ar', 'arsoversikt.html'], ['s_vol', 'arbetsvolym.html'], ['s_wrap', 'wrapped/'], ['s_galler', 'galler.html']]) document.getElementById(id).href = lank(s);
@@ -129,11 +129,15 @@ async function las() {
   let meta = { per: {}, datorer: [] };
   try { meta = await hamtaMeta(); } catch (e) {}
   const t = f => meta.per[f] ? 'Uppdaterad ' + sedan(meta.per[f].tid) : 'Inte uppladdad än';
-  const [bev, rest, lev, logg, status, et, paf, pci, cw, gd, vac, gr, dat] = await Promise.all([
+  let [bev, rest, lev, logg, status, et, paf, pci, cw, gd, vac, gr, dat] = await Promise.all([
     hamtaData('leveransbevakning.json').catch(() => null), hamtaData('restorder.json').catch(() => null), hamtaData('leverantorer.json').catch(() => null),
     hamtaData('logg.json').catch(() => null),
     fetch((TEST ? 'testlage/' : '') + 'status.json?t=' + Date.now()).then(r => r.ok ? r.json() : null).catch(() => null),
     hamtaEtikettlogg(400).catch(() => null), hamtaPafyllning(400).catch(() => null), hamtaData('pci.json').catch(() => null), hamtaData('clockwork.json').catch(() => null), hamtaData('gd.json').catch(() => null), hamtaData('vac.json').catch(() => null), hamtaData('genomrackning.json').catch(() => null), hamtaData('datorer.json').catch(() => null)]);
+  bev = giltig(bev, 'forsenade'); rest = giltig(rest, 'rader'); lev = giltig(lev, 'order'); logg = giltig(logg, 'rader');
+  pci = giltig(pci, 'dagar'); cw = giltig(cw, 'jobb'); gd = giltig(gd, 'dagar'); vac = giltig(vac); gr = giltig(gr, 'salar'); dat = giltig(dat, 'datorer');
+  if (et && !Array.isArray(et)) et = null;   // en konstig fil ska bara ge en tom ruta, inte en tom sida (granskningen 2026-12-24)
+  if (paf && !Array.isArray(paf)) paf = null;
   D = { bev, rest, lev, et, paf, sok: null, sokDagar: 0, gd, pci, vac };
 
   // ---- läget just nu

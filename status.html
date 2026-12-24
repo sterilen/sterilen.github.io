@@ -25,7 +25,7 @@
 
 </div>
 <script src="diagram.js?v=20261221a"></script>
-<script src="admin.js?v=20261221a"></script>
+<script src="admin.js?v=20261224a"></script>
 <script>
 testRad();
 document.querySelector('.tillbaka').href = lank('info.html');
@@ -35,7 +35,7 @@ async function las() {
   const [s, meta, logg] = await Promise.all([
     fetch((TEST ? 'testlage/' : '') + 'status.json?t=' + Date.now()).then(r => r.ok ? r.json() : null).catch(() => null),
     hamtaMeta().catch(() => ({ per: {}, datorer: [] })),
-    hamtaData('logg.json').catch(() => ({ rader: [] }))]);
+    hamtaData('logg.json').then(l => giltig(l, 'rader') || { rader: [] }).catch(() => ({ rader: [] }))]);
   st.textContent = '';
   if (s) {
     document.getElementById('stamp').textContent = 'Databasen uppdaterad ' + s.stampel + (s.forra_stampel ? ' (förra ' + s.forra_stampel + ')' : '');

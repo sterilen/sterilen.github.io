@@ -107,6 +107,13 @@ async function hamtaMeta() {
   datorer.sort((a, b) => (b.tid || '').localeCompare(a.tid || ''));
   return { per, datorer };
 }
+// Underlag som saknar det sidan behöver räknas som saknat (granskningen 2026-12-24): annars kraschar hela översikten
+// på en enda konstig fil och alla rutor försvinner. giltig(d, 'rader') → d om d.rader är en lista, annars null.
+function giltig(d, ...nycklar) {
+  if (!d || typeof d !== 'object') return null;
+  for (const k of nycklar) { const v = d[k]; if (v == null || (k !== 'dagar' && k !== 'per' && typeof v !== 'object')) return null; }
+  return d;
+}
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 function sedan(iso) {
   if (!iso) return '–';

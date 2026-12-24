@@ -87,7 +87,7 @@ h2.av::after { content:''; flex:1; height:1px; background:var(--kant); }
 <div class="utkast">UTKAST – ny startsida</div>
 
 <script src="diagram.js?v=20261221a"></script>
-<script src="admin.js?v=20261221a"></script>
+<script src="admin.js?v=20261224a"></script>
 <script>
 const $ = id => document.getElementById(id);
 const fmt = x => Math.round(x).toLocaleString('sv-SE');
@@ -178,9 +178,13 @@ async function las() {
   let meta = { per: {}, datorer: [] };
   try { meta = await hamtaMeta(); } catch (e) {}
   const H = f => hamtaData(f).catch(() => null);
-  const [bev, rest, lev, logg, et, pci, cw, gd, vac, gr, dat, gal, mejl, gdn] = await Promise.all([
+  let [bev, rest, lev, logg, et, pci, cw, gd, vac, gr, dat, gal, mejl, gdn] = await Promise.all([
     H('leveransbevakning.json'), H('restorder.json'), H('leverantorer.json'), H('logg.json'), hamtaEtikettlogg(400).catch(() => null), H('pci.json'), H('clockwork.json'),
     H('gd.json'), H('vac.json'), H('genomrackning.json'), H('datorer.json'), H('galler.json'), H('mejl.json'), fetch('gd_namn.json').then(r => r.json()).catch(() => null)]);
+  bev = giltig(bev, 'forsenade'); rest = giltig(rest, 'rader'); lev = giltig(lev, 'order'); logg = giltig(logg, 'rader');
+  pci = giltig(pci, 'dagar'); cw = giltig(cw, 'jobb'); gd = giltig(gd, 'dagar'); vac = giltig(vac); gr = giltig(gr, 'salar'); dat = giltig(dat, 'datorer');
+  if (et && !Array.isArray(et)) et = null;   // en konstig fil ska bara ge en tom ruta, inte en tom sida (granskningen 2026-12-24)
+  gal = giltig(gal, 'namn', 'dagar');
   const varn = [];   // [nivå, text, sida]
 
   // Driftläget

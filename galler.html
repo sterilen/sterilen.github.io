@@ -37,9 +37,9 @@
   <div class="kort"><h2>Inte i Lagersök</h2><div class="under">Galler i Qlik som varken finns i Lagersöks gallerfiler eller i listan över förrådets egna galler (galler_egna.json). De står troligen på operation och räknas inte ovan. Är ett av dem förrådets: säg till, så läggs det i listan.</div><div id="ga_ej" class="tom">–</div></div>
   <p class="dim" style="font-size:12px;margin:8px 0 0">Siffrorna kommer ur sjukhusets Qlik Sense (artikeltyp Galler (SterilCentrum), samma räkning som Qlik: galler registrerade på en operation). Bara förrådets galler räknas: de som finns i Lagersöks gallerfiler och de i listan över egna galler som inte står där. Siffrorna uppdateras när någon kört <a id="bmlank" href="galler-bokmarke.html">bokmärket Galler till Lagersök</a> i Qlik och flyttat filen till Lagersök-data. Bara antal per dag, klinik och galler hämtas, inga uppgifter om operationer eller patienter.</p>
 </div>
-<script src="export.js?v=20261219e"></script>
+<script src="export.js?v=20261224a"></script>
 <script src="diagram.js?v=20261221a"></script>
-<script src="admin.js?v=20261221a"></script>
+<script src="admin.js?v=20261224a"></script>
 <script>
 testRad();
 document.querySelector('.tillbaka').href = lank('info.html');
@@ -65,6 +65,7 @@ async function lasGaller() {
   const $ = id => document.getElementById(id);
   let g = null, ls = null;
   try { [g, ls] = await Promise.all([hamtaData('galler.json'), lagersokGaller()]); } catch (e) { if (!g) g = null; }
+  g = giltig(g, 'namn', 'dagar');
   if (!g || !ls) { $('ga_status').textContent = !g ? 'Gallerstatistiken har inte lagts upp än. Kör bokmärket Galler till Lagersök i Qlik (se länken längst ner).' : 'Lagersöks gallerlista kunde inte läsas.'; return; }
   const nycklar = [...ls.keys()].filter(k => !k.startsWith('q:'));
   const traff = g.namn.map(n => { const k = nyckel(n); const al = ls.alias && ls.alias.get(k); if (al && ls.has(al)) return al; if (ls.has(k)) return k; if (ls.has('q:' + k)) return 'q:' + k; return nycklar.find(x => Math.min(x.length, k.length) >= 10 && (x.startsWith(k) || k.startsWith(x))) || null; });
