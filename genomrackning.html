@@ -76,6 +76,7 @@ function rita() {
   // Kortare namn när gruppens rubrik redan säger det (Pelle 2026-12-24: två kolumner även för de långa grupperna)
   const kort = s => {
     let n = String(s.sal);
+    if (/^Plan /.test(s.grupp || 'Plan') && /^\d+$/.test(n)) n = 'Sal ' + n;          // Plan 2 och 4: "Sal 201" (Pelle 2026-12-24)
     if (s.grupp === 'PCI/PACE') n = n.replace(/^(PCI|PACE) sal/, 'Sal');
     if (s.grupp === 'Renförråd') n = n.replace(/ Renförråd$/, '');
     if (s.grupp === 'Sterilförråd') n = n.replace(/ Förråd$/, '');
@@ -87,7 +88,7 @@ function rita() {
     const delar = sal ? [rader.slice(0, 6), rader.slice(6)].filter(d => d.length)        // salarna i två kolumner om 6
       : rader.length >= 5 ? [rader.slice(0, halv), rader.slice(halv)] : [rader];          // övriga grupper i två kolumner
     return `<div><h3>${esc(g)}</h3><div class="kolumner">` + delar.map(d =>
-      `<table class="salar"><tr><th>${sal ? 'Sal' : ''}</th><th>Avläst</th></tr>${d.map(rad).join('')}</table>`).join('') + '</div></div>';
+      `<table class="salar"><tr><th></th><th>Avläst</th></tr>${d.map(rad).join('')}</table>`).join('') + '</div></div>';
   };
   document.getElementById('plan').innerHTML = [...new Set(D.salar.map(grupp))].map(tab).join('');
   document.getElementById('dag').textContent = VD[DAG.getDay()] + ' ' + DAG.getDate() + ' ' + MAN[DAG.getMonth()].toLowerCase() + ' ' + DAG.getFullYear();
