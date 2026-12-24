@@ -150,11 +150,11 @@ async function lasCw() {
     if (kvar == null || !tot) return `<tr><td>${n}</td><td class="dim">okänt</td><td></td></tr>`;
     const p = Math.round((tot - kvar) / tot * 100);
     return `<tr><td>${n}</td><td>${kvar ? kvar + ' ' + enh + ' kvar' : '<b>klart</b>'}</td><td><div class="forlopp"><div style="width:${p}%"></div></div><span class="dim" style="font-size:12px">${p} % av ${tot} ${enh}</span></td></tr>`; };
-  $('cw_bakat').className = ''; $('cw_bakat').innerHTML = '<table class="cwbakat">' + rad('Beställningar (dagslistor), från 1 januari', b.dagar_kvar, b.dagar_tot, 'dagar') +
-    rad('Mottagna (Spåra ankomst), från 1 januari', b.veckor_kvar, b.veckor_tot, 'veckor') + rad('PCI/PACE: sändningstid och inköpare, från 1 januari', b.pci_kvar, b.pci_tot, 'beställningar') + rad('Grunddukningar (plocklistor), från 1 januari', b.gd_kvar, b.gd_tot, 'dagar') +
-    (b.gr_tot ? rad('Genomräckningsskåpen (plocklistor), från 1 januari', b.gr_kvar, b.gr_tot, 'lager') : '') +
-    (b.ren_tot ? rad('Renförråden (beställningar), från 1 januari', b.ren_kvar, b.ren_tot, 'lager-månader') : '') +
-    (b.in_tot ? rad('Inleveranser (artiklarnas historik), från 1 januari', b.in_kvar, b.in_tot, 'artiklar') : '') +
+  $('cw_bakat').className = ''; $('cw_bakat').innerHTML = '<table class="cwbakat">' + rad('Beställningar (dagslistor), från 1 januari 2026', b.dagar_kvar, b.dagar_tot, 'dagar') +
+    rad('Mottagna (Spåra ankomst), från 1 januari 2026', b.veckor_kvar, b.veckor_tot, 'veckor') + rad('PCI/PACE: sändningstid och inköpare, från 1 januari 2026', b.pci_kvar, b.pci_tot, 'beställningar') + rad('Grunddukningar (plocklistor), från 1 januari 2026', b.gd_kvar, b.gd_tot, 'dagar') +
+    (b.gr_tot ? rad('Genomräckningsskåpen (plocklistor), från 1 januari 2026', b.gr_kvar, b.gr_tot, 'lager') : '') +
+    (b.ren_tot ? rad('Renförråden (beställningar), från 1 januari 2026', b.ren_kvar, b.ren_tot, 'lager-månader') : '') +
+    (b.in_tot ? rad('Inleveranser (artiklarnas historik), från 1 januari 2026', b.in_kvar, b.in_tot, 'artiklar') : '') +
     (b.sal_tot ? rad('Genomräckning: vem som plockade (säljaren), bakåt', b.sal_kvar, b.sal_tot, 'sal-dagar') : '') + '</table>' +
     '<p class="dim" style="font-size:12px;margin:8px 0 0">Görs kvällar, nätter och helger, lite i taget, så att Clockwork inte belastas på dagtid.</p>';
   const i = c.idag || {}, h = D(idag);
