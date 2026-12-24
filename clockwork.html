@@ -11,6 +11,8 @@
   .prick { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:8px; vertical-align:-1px; }
   .forlopp { height:10px; border-radius:5px; background:var(--kant); overflow:hidden; margin:6px 0 2px; }
   .forlopp > div { height:100%; border-radius:5px; background:var(--gron); }
+  .cwinlast { width:100%; border-collapse:collapse; font-size:14px; } .cwinlast td, .cwinlast th { padding:5px 6px; border-bottom:1px solid var(--kant); text-align:left; }
+  .ilp { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:7px; vertical-align:middle; }
   .cwbakat td { vertical-align:middle; } .cwbakat td:last-child { width:45%; }
   .rull { overflow-x:auto; -webkit-overflow-scrolling:touch; }
   .fel2 { display:block; font-size:12px; color:var(--dim); margin-top:2px; }
@@ -47,7 +49,7 @@
     <div class="kort"><h2>Frågor per dator</h2><div id="cw_datorer" class="tom">–</div></div>
   </div>
   <div class="rad k2">
-    <div class="kort lila" id="bakat"><h2>Arbetet bakåt</h2><div id="cw_bakat" class="tom">–</div></div>
+    <div class="kort lila" id="bakat"><h2>Inläst</h2><div id="cw_inlast" class="tom">–</div><div id="cw_bakat" class="tom" style="margin-top:14px">–</div></div>
     <div class="kort gron"><h2>Vad hämtningarna gav i dag</h2><div id="cw_nytta" class="tom">–</div></div>
   </div>
   <div class="kort lila"><h2>Schema</h2><div class="under">När programmet frågar Clockwork och laddar upp webben. Det mesta görs av huvuddatorn.</div>
@@ -145,18 +147,27 @@ async function lasCw() {
   const dl = (c.datorer || []).filter(d => d.vecka).sort((a, b) => b.vecka - a.vecka);
   $('cw_datorer').className = ''; $('cw_datorer').innerHTML = dl.length ? '<div class="rull"><table><tr><th>Dator</th><th class="num">I dag</th><th class="num">7 d</th></tr>' +
     dl.map(d => `<tr><td>${esc(d.dator)}${d.senast_fel ? `<span class="fel2">Senaste fel ${esc(sedan(d.senast_fel[0]))}: ${esc(d.senast_fel[1])}</span>` : ''}</td><td class="num">${d.idag}</td><td class="num">${d.vecka}</td></tr>`).join('') + '</table></div>' : 'Ingen dator har frågat Clockwork senaste veckan.';
-  // bakåt
-  const b = c.bakat || {}, rad = (n, kvar, tot, enh) => {
+  // inläst: hur färskt allt är (Pelle 2026-12-24)
+  const il = Array.isArray(c.inlast) ? c.inlast : [];
+  const pl = { ok: 'var(--gron)', gul: 'var(--varn)', rod: 'var(--rod)' };
+  $('cw_inlast').className = ''; $('cw_inlast').innerHTML = il.length ? '<table class="cwinlast"><tr><th>Uppgifter</th><th>Läge</th><th class="dolj-smal">Sedan</th></tr>' +
+    il.map(r => `<tr><td><span class="ilp" style="background:${pl[r[1]] || 'var(--dim)'}"></span>${esc(r[0])}</td><td${r[1] === 'rod' ? ' style="color:var(--rod)"' : ''}>${esc(r[2])}</td><td class="dolj-smal dim">${esc(r[3] || '')}</td></tr>`).join('') + '</table>'
+    : '';                                                          // äldre bygge: bara kvar-räkningen som förut
+  // bakåt: bara det som återstår av 2026 (försvinner när allt är klart)
+  const b = c.bakat || {}, rad = (n, kvar, tot, enh, normal = 0) => {
+    if (kvar != null && kvar <= normal) return '';                   // klart, eller bara det som läses som vanligt i kväll
     if (kvar == null || !tot) return `<tr><td>${n}</td><td class="dim">okänt</td><td></td></tr>`;
     const p = Math.round((tot - kvar) / tot * 100);
     return `<tr><td>${n}</td><td>${kvar ? kvar + ' ' + enh + ' kvar' : '<b>klart</b>'}</td><td><div class="forlopp"><div style="width:${p}%"></div></div><span class="dim" style="font-size:12px">${p} % av ${tot} ${enh}</span></td></tr>`; };
-  $('cw_bakat').className = ''; $('cw_bakat').innerHTML = '<table class="cwbakat">' + rad('Beställningar (dagslistor), från 1 januari 2026', b.dagar_kvar, b.dagar_tot, 'dagar') +
-    rad('Mottagna (Spåra ankomst), från 1 januari 2026', b.veckor_kvar, b.veckor_tot, 'veckor') + rad('PCI/PACE: sändningstid och inköpare, från 1 januari 2026', b.pci_kvar, b.pci_tot, 'beställningar') + rad('Grunddukningar (plocklistor), från 1 januari 2026', b.gd_kvar, b.gd_tot, 'dagar') +
+  $('cw_bakat').className = ''; $('cw_bakat').innerHTML = '<table class="cwbakat">' + rad('Beställningar (dagslistor), från 1 januari 2026', b.dagar_kvar, b.dagar_tot, 'dagar', 2) +
+    rad('Mottagna (Spåra ankomst), från 1 januari 2026', b.veckor_kvar, b.veckor_tot, 'veckor', 1) + rad('PCI/PACE: sändningstid och inköpare, från 1 januari 2026', b.pci_kvar, b.pci_tot, 'beställningar') + rad('Grunddukningar (plocklistor), från 1 januari 2026', b.gd_kvar, b.gd_tot, 'dagar', 2) +
     (b.gr_tot ? rad('Genomräckningsskåpen (plocklistor), från 1 januari 2026', b.gr_kvar, b.gr_tot, 'lager') : '') +
     (b.ren_tot ? rad('Renförråden (beställningar), från 1 januari 2026', b.ren_kvar, b.ren_tot, 'lager-månader') : '') +
     (b.in_tot ? rad('Inleveranser (artiklarnas historik), från 1 januari 2026', b.in_kvar, b.in_tot, 'artiklar') : '') +
     (b.sal_tot ? rad('Genomräckning: vem som plockade (säljaren), bakåt', b.sal_kvar, b.sal_tot, 'sal-dagar') : '') + '</table>' +
     '<p class="dim" style="font-size:12px;margin:8px 0 0">Görs kvällar, nätter och helger, lite i taget, så att Clockwork inte belastas på dagtid.</p>';
+  if (!$('cw_bakat').querySelector('tr')) { $('cw_bakat').innerHTML = ''; }
+  else $('cw_bakat').insertAdjacentHTML('afterbegin', '<h3 style="font-size:14px;margin:0 0 6px">Kvar att läsa bakåt</h3>');
   const i = c.idag || {}, h = D(idag);
   $('cw_nytta').className = ''; $('cw_nytta').innerHTML = '<table>' +
     `<tr><td>Nya beställningar upptäckta</td><td class="num"><b>${i.nya_order ?? 0}</b></td></tr>` +
