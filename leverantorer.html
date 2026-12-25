@@ -114,10 +114,10 @@ async function las() {
     ritaMc(d.mc);
   } catch (e) { st.className = 'status fel'; st.textContent = 'Kunde inte hämta leverantörerna (' + e.message + '). De läggs upp av Lagersök Admin på en dator på sjukhuset.'; }
 }
-// MediCarriers servicegrad ur följesedlarna (Pelle 2026-12-25, från 2027): d.mc från programmet (flik_mcservice.py)
+// MediCarriers servicegrad ur följesedlarna (Pelle 2026-12-25, hela 2026 och framåt): d.mc från programmet (flik_mcservice.py)
 async function ritaMc(mc) {
   const el = document.getElementById('mc_inne');
-  if (!mc || !mc.tot || !mc.tot.order) { el.textContent = 'Räknas från följesedlarna från 1 januari 2027. Det första syns här när MediCarrier har levererat i januari.'; return; }
+  if (!mc || !mc.tot || !mc.tot.order) { el.textContent = 'Räknas från MediCarriers följesedlar från 1 januari 2026. Syns här när programmet har hämtat dem.'; return; }
   const p = (a, b) => b ? Math.round(a / b * 100) + ' %' : '–', t = mc.tot, v = x => x == null ? '–' : String(x).replace('.', ',');
   let h = '<div class="rad k4" style="margin:10px 0">' +
     tal('Order kompletta på första leveransen', p(t.order_komplett, t.order), t.order + ' order', 'gron') +
