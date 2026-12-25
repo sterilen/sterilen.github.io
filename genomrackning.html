@@ -53,7 +53,7 @@
   </div>
 </div>
 <script src="export.js?v=20261224a"></script>
-<script src="diagram.js?v=20261225a"></script>
+<script src="diagram.js?v=20261225c"></script>
 <script src="admin.js?v=20261225a"></script>
 <script>
 testRad();
@@ -100,7 +100,7 @@ function rita() {
   document.getElementById('summa').textContent = (k === idag ? 'I dag (pågår) · ' : '') + avl + ' av ' + tot + ' avlästa';
   document.getElementById('bak').disabled = iso(vardag(DAG, -1)) < D.fran;
   document.getElementById('fram').disabled = iso(vardag(DAG, 1)) > idag;
-  document.querySelectorAll('#plan tr[data-sal]').forEach(tr => tr.onclick = () => visaSal(tr.dataset.sal));
+  document.querySelectorAll('#plan tr[data-sal]').forEach(tr => tr.onclick = () => overgang(() => visaSal(tr.dataset.sal)));
   if (VALD) markeraSal();
   exportRegistrera(document.getElementById('plan'), D.salar.map(s => [(s.op ? 'Sal ' : '') + s.sal, s.set.has(k) ? 'Avläst' : (s.klar ? 'Inte avläst' : 'Läses in')]), ['Sal', 'Avläst ' + k]);
 }
@@ -145,7 +145,7 @@ async function las() {
 document.getElementById('bak').onclick = () => { DAG = vardag(DAG, -1); overgang(rita); };
 document.getElementById('fram').onclick = () => { DAG = vardag(DAG, 1); overgang(rita); };
 document.getElementById('uppd').onclick = las;
-document.getElementById('salstang').onclick = () => { document.getElementById('salkort').hidden = true; VALD = null; markeraSal(); };
+document.getElementById('salstang').onclick = () => overgang(() => { document.getElementById('salkort').hidden = true; VALD = null; markeraSal(); });
 las();
 </script>
 </body>

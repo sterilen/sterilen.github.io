@@ -25,9 +25,11 @@ window.addEventListener('resize', () => {
 let _dgNr = 0;
 // Övergång mellan vyer (Pelle 2026-12-25): webbläsarens View Transitions (mjuk övertoning) där det finns och rörelse är tillåten, annars direkt.
 const _dgRorelse = () => !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
-function overgang(fn) {
+function overgang(fn) {                 // väntar högst 600 ms på en hämtning, så att sidan aldrig står still länge
   if (!document.startViewTransition || !_dgRorelse()) return fn();
-  try { return document.startViewTransition(fn); } catch (e) { return fn(); }
+  try { const vt = document.startViewTransition(() => Promise.race([Promise.resolve(fn()).catch(() => {}), new Promise(r => setTimeout(r, 600))]));
+    [vt.ready, vt.finished, vt.updateCallbackDone].forEach(q => q && q.catch(() => {})); }   // ett nytt byte avbryter det förra: inget fel
+  catch (e) { return fn(); }
 }
 function _dgSteg(mx) {                                  // runda steg (1, 2, 2,5, 5 × 10^n), ungefär fyra intervall
   const ra = Math.max(mx, 1) / 4, pot = Math.pow(10, Math.floor(Math.log10(ra)));

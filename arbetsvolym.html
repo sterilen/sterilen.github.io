@@ -56,7 +56,7 @@ h2.avsnitt { font-size:16px; margin:18px 0 10px; }
   <div class="status" id="status"></div>
 </div>
 <script src="export.js?v=20261224a"></script>
-<script src="diagram.js?v=20261225a"></script>
+<script src="diagram.js?v=20261225c"></script>
 <script src="admin.js?v=20261225a"></script>
 <script>
 // Arbetsvolym per vecka och månadsrapporten (flyttade från info.html 2026-12-20, Pelle).
@@ -214,7 +214,7 @@ async function rapport() {
     levTab + (lage.length ? `<p class="dim" style="font-size:14px;margin:14px 0 0">Just nu (${new Date().toLocaleDateString('sv-SE')}): ${lage.join(', ')}.</p>` : '') +
     `<p class="dim" style="font-size:12px;margin:8px 0 0">Etiketter, beställningar och sökningar från statistiktjänsten. Påfyllning och leveranser från Clockwork via Lagersök Admin. Lagda = registrerade i Clockwork av lager 3350. Mottagna = registrerade som mottagna i Clockwork (lager 3350), delleveranser på sista dagen. Sena leveranser = levererade efter förväntat datum.</p>`;
 }
-$('manad').onchange = rapport;
+$('manad').onchange = () => overgang(rapport);
 $('uppd').onclick = las;
 las();
 </script>

@@ -41,7 +41,7 @@
   <div class="status" id="status"></div>
   <div class="logg" id="logg"></div>
 </div>
-<script src="diagram.js?v=20261225a"></script>
+<script src="diagram.js?v=20261225c"></script>
 <script src="admin.js?v=20261225a"></script>
 <script>
 testRad();
@@ -50,7 +50,7 @@ let RADER = [], KALLA = 'Alla';
 const KALLOR = ['Alla', 'Databas', 'Bilder', 'Program', 'Meddelanden'];
 document.getElementById('kallor').innerHTML = KALLOR.map(k => `<button type="button" data-k="${k}" class="${k === 'Alla' ? 'val' : ''}">${k}</button>`).join('');
 document.getElementById('kallor').onclick = e => { const b = e.target.closest('button'); if (!b) return; KALLA = b.dataset.k; document.querySelectorAll('#kallor button').forEach(x => x.classList.toggle('val', x === b)); rita(); };
-for (const id of ['dator', 'barafel']) document.getElementById(id).onchange = rita;
+for (const id of ['dator', 'barafel']) document.getElementById(id).onchange = () => overgang(rita);
 document.getElementById('sok').oninput = rita;
 function rita() {
   const dator = document.getElementById('dator').value, bara = document.getElementById('barafel').checked, q = document.getElementById('sok').value.trim().toLowerCase();

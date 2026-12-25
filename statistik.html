@@ -154,7 +154,7 @@ body.et .vy-sok, body:not(.et) .vy-et { display: none !important; }
 </div>
 
 <script src="export.js?v=20261224a"></script>
-<script src="diagram.js?v=20261225a"></script>
+<script src="diagram.js?v=20261225c"></script>
 <script>
 // Adress till statistik-tjänsten. Läsnyckeln står inte längre här (Pelle 2026-12-21): den hämtas av Lagersök Info efter lösenordet
 // (nycklar.json) och sparas i webbläsaren, så sidan fungerar när man har låst upp Info en gång i samma webbläsare.
@@ -675,7 +675,7 @@ function visaNyckel(fel) { $('nyckelFel').textContent = fel || ''; $('lager').hi
 $('nyckelForm').addEventListener('submit', (e) => { e.preventDefault(); const v = $('nyckelFalt').value.trim(); if (!v) return; lagra('statnyckel', v); $('lager').hidden = true; hamta(); });
 $('nyckelAvbryt').addEventListener('click', () => { $('lager').hidden = true; });
 $('hamta').addEventListener('click', hamta);
-$('period').addEventListener('change', hamta);
+$('period').addEventListener('change', () => overgang(() => hamta()));
 hamta();
 // Utskrift: rad överst med period och när den skrevs ut (gäller även Ctrl+P)
 function utskriftInfo() {

@@ -43,7 +43,7 @@
   <p class="dim" style="font-size:12px;margin:8px 0 0">Siffrorna kommer ur sjukhusets Qlik Sense (artikeltyp Galler (SterilCentrum), samma räkning som Qlik: galler registrerade på en operation). Bara förrådets galler räknas: de som finns i Lagersöks gallerfiler och de i listan över egna galler som inte står där. Siffrorna uppdateras när någon kört <a id="bmlank" href="galler-bokmarke.html">bokmärket Galler till Lagersök</a> i Qlik och flyttat filen till Lagersök-data. Bara antal per dag, klinik och galler hämtas, inga uppgifter om operationer eller patienter.</p>
 </div>
 <script src="export.js?v=20261224a"></script>
-<script src="diagram.js?v=20261225a"></script>
+<script src="diagram.js?v=20261225c"></script>
 <script src="admin.js?v=20261225a"></script>
 <script>
 testRad();
@@ -140,7 +140,7 @@ async function lasGaller() {
       visa.map(([k, p]) => `<tr><td>${esc(ls.get(k).namn)}</td><td class="dolj-smal dim">${ls.get(k).egen ? 'inte i gallerfilerna' : esc([...new Set(ls.get(k).plats)].slice(0, 3).map(x => 'rad ' + x.replace(':', ', reol ')).join(' · '))}</td>` +
         (arNu ? `<td class="num">${p.man ? fmt(p.man) : '<span class="dim">–</span>'}</td>` : '') + `<td class="num"><b>${fmt(p.ar)}</b></td></tr>`).join('') + '</table></div>' +
       (al.length > 15 ? `<button class="sek" id="ga_alla" type="button" style="margin-top:8px">${visaAlla ? 'Visa färre' : 'Visa alla ' + al.length}</button>` : '');
-    const b = $('ga_alla'); if (b) b.onclick = () => { visaAlla = !visaAlla; ritaLista(); };
+    const b = $('ga_alla'); if (b) b.onclick = () => { visaAlla = !visaAlla; overgang(ritaLista); };
   };
   ritaLista();
   const el = Object.entries(ej).sort((a, b) => b[1] - a[1]), ejTot = el.reduce((s, [, n]) => s + n, 0);
@@ -152,7 +152,7 @@ async function lasGaller() {
 }
 document.getElementById('bmlank').href = lank('galler-bokmarke.html');
 document.getElementById('uppd').onclick = lasGaller;
-document.getElementById('ga_arval').onchange = lasGaller;
+document.getElementById('ga_arval').onchange = () => overgang(() => lasGaller());
 lasGaller();
 </script>
 </body>

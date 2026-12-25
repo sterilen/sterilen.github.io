@@ -41,7 +41,7 @@
   <p class="dim" style="font-size:12px;margin:8px 0 0">Räknas när restorderhämtningen öppnar plocklistorna (inga extra frågor mot Clockwork). Plockad rad = en rad där något har plockats; annullerade plocklistor och plocklistor med grunddukningar (som bara debiterar GD:n) räknas inte. Räknas från 1 januari 2027.</p>
 </div>
 <script src="export.js?v=20261224a"></script>
-<script src="diagram.js?v=20261225a"></script>
+<script src="diagram.js?v=20261225c"></script>
 <script src="admin.js?v=20261225a"></script>
 <script>
 testRad();
@@ -88,7 +88,7 @@ async function lasPlock() {
   $('pl_status').textContent = 'Räknas sedan ' + p.fran + (p.skapad ? ' · uppdaterad ' + sedan(p.skapad) : '') + '.';
 }
 document.getElementById('uppd').onclick = lasPlock;
-document.getElementById('pl_arval').onchange = lasPlock;
+document.getElementById('pl_arval').onchange = () => overgang(() => lasPlock());
 lasPlock();
 </script>
 </body>

@@ -43,7 +43,7 @@
   </div>
 </div>
 <script src="export.js?v=20261224a"></script>
-<script src="diagram.js?v=20261225a"></script>
+<script src="diagram.js?v=20261225c"></script>
 <script src="admin.js?v=20261225a"></script>
 <script>
 testRad();
@@ -109,7 +109,7 @@ async function las() {
     st.textContent = ''; rita();
   } catch (e) { st.className = 'status fel'; st.textContent = 'Kunde inte hämta listan (' + e.message + '). Den läggs upp av huvuddatorn när den har räknat påfyllningen.'; }
 }
-document.getElementById('fler').onclick = () => { visaAlla = !visaAlla; rita(); };
+document.getElementById('fler').onclick = () => { visaAlla = !visaAlla; overgang(rita); };
 document.getElementById('uppd').onclick = las;
 las();
 </script>

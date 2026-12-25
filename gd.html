@@ -44,7 +44,7 @@
   <p class="dim" style="font-size:12px;margin:8px 0 0">En grunddukning (GD) är en sammansättning av artiklar som debiteras på plocklistan. Siffran är antal plockade grunddukningar (en rad med antal 3 räknas som 3). Datumet är dagen GD:n debiterades. De senaste 7 dagarna läses med restorderhämtningen; äldre dagar läses kvällar, nätter och helger (hur långt den kommit står under <a id="bakatlank" href="clockwork.html#bakat">Arbetet bakåt</a> på Clockwork-sidan).</p>
 </div>
 <script src="export.js?v=20261224a"></script>
-<script src="diagram.js?v=20261225a"></script>
+<script src="diagram.js?v=20261225c"></script>
 <script src="admin.js?v=20261225a"></script>
 <script>
 testRad();
@@ -154,7 +154,7 @@ async function lasGd() {
       visa.map(r => `<tr><td class="dim">${esc(r.gd)}</td><td><b>${esc(r.namn)}</b>${r.besk ? `<br><span class="dim">${esc(r.besk)}</span>` : ''}</td>` +
         (arNu ? `<td class="num">${r.m ? fmt(r.m) : '<span class="dim">–</span>'}</td>` : '') + `<td class="num"><b>${r.n ? fmt(r.n) : '<span class="dim">–</span>'}</b></td></tr>`).join('') + '</table></div>' +
       (urval.length > 15 ? `<button class="knapp" id="gd_alla" type="button" style="margin-top:8px">${visaAlla ? 'Visa färre' : 'Visa alla ' + urval.length}</button>` : '') ;
-    const k = $('gd_alla'); if (k) k.onclick = () => { visaAlla = !visaAlla; ritaLista(); };
+    const k = $('gd_alla'); if (k) k.onclick = () => { visaAlla = !visaAlla; overgang(ritaLista); };
   };
   ritaLista();
   $('gd_status').textContent = g.skapad ? 'Uppdaterad ' + sedan(g.skapad) + '.' : '';

@@ -30,7 +30,7 @@
   <div class="tabell"><table id="tab"></table></div>
   <p class="dim" style="font-size:13px">Restade artiklar för lager 3350 i perioden som senast hämtades i fliken RESTORDER (även den automatiska hämtningen). Kollad och kommentar är samma som i programmet.</p>
 </div>
-<script src="diagram.js?v=20261225a"></script>
+<script src="diagram.js?v=20261225c"></script>
 <script src="admin.js?v=20261225a"></script>
 <script>
 testRad();
@@ -52,7 +52,7 @@ function rita() {
   document.getElementById('antal').textContent = r.length + ' av ' + R.length;
 }
 document.getElementById('tab').onclick = e => { const th = e.target.closest('th[data-i]'); if (!th) return; const i = +th.dataset.i; SORT = SORT[0] === i ? [i, !SORT[1]] : [i, i === 4]; rita(); };
-document.getElementById('sok').oninput = rita; document.getElementById('ejkollade').onchange = rita;
+document.getElementById('sok').oninput = rita; document.getElementById('ejkollade').onchange = () => overgang(rita);
 function tal(r, v, u, k) { return `<div class="kort ${k || ''}" style="margin:0"><div class="stor">${esc(v)}</div><div class="under">${esc(r)}</div>${u ? `<div class="under">${esc(u)}</div>` : ''}</div>`; }
 async function las() {
   const st = document.getElementById('status'); st.className = 'status'; st.textContent = 'Hämtar…';

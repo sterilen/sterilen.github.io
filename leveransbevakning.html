@@ -56,7 +56,7 @@ details summary { cursor:pointer; color:var(--bla); font-size:13px; }
   <div class="status" id="status"></div>
   <div id="lista"></div>
 </div>
-<script src="diagram.js?v=20261225a"></script>
+<script src="diagram.js?v=20261225c"></script>
 <script src="admin.js?v=20261225a"></script>
 <script>
 testRad();
@@ -105,7 +105,7 @@ function rita() {
   document.getElementById('lista').innerHTML = ut.join('') || '<div class="kort gron"><div class="tom">Inga försenade beställningar.</div></div>';
   document.getElementById('antal').textContent = r.length + ' av ' + D.forsenade.length + ' försenade';
 }
-document.getElementById('sok').oninput = rita; document.getElementById('vecka').onchange = rita;
+document.getElementById('sok').oninput = rita; document.getElementById('vecka').onchange = () => overgang(rita);
 async function las() {
   const st = document.getElementById('status'); st.className = 'status'; st.textContent = 'Hämtar…';
   try {
