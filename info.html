@@ -1,11 +1,16 @@
 <!DOCTYPE html>
 <html lang="sv">
 <head>
+<link rel="manifest" href="manifest-info.webmanifest">
+<link rel="apple-touch-icon" href="info-apple-touch-icon.png">
+<meta name="theme-color" content="#3a4d8d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Lagersök Info">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>Lagersök Info</title>
-<link rel="icon" href="icon-192.png">
+<link rel="icon" href="info-icon-192.png">
 <link rel="stylesheet" href="admin.css?v=20261220c">
 <style>
 h2.avsnitt { font-size:16px; margin:18px 0 10px; }
@@ -69,7 +74,7 @@ a.ruta.rod { border-top-color:var(--rod); } a.ruta.gron { border-top-color:var(-
 </div>
 <script src="export.js?v=20261224a"></script>
 <script src="diagram.js?v=20261221a"></script>
-<script src="admin.js?v=20261224b"></script>
+<script src="admin.js?v=20261225a"></script>
 <script>
 testRad();
 for (const [id, s] of [['s_logg', 'logg.html'], ['s_status', 'status.html'], ['s_bev', 'leveransbevakning.html'], ['s_lev', 'leverantorer.html'], ['s_rest', 'restorder.html'], ['s_pci', 'pci.html'], ['s_vac', 'vac.html#3542'], ['s_uro', 'vac.html#39024'], ['s_gr', 'genomrackning.html'], ['s_cw', 'clockwork.html'], ['s_dat', 'datorer.html'], ['s_bild', 'bildbehov.html'], ['s_mejl', 'mejl.html'], ['s_etik', 'statistik.html#etiketter'], ['s_gd', 'gd.html'], ['s_ar', 'arsoversikt.html'], ['s_vol', 'arbetsvolym.html'], ['s_wrap', 'wrapped/'], ['s_galler', 'galler.html']]) document.getElementById(id).href = lank(s);

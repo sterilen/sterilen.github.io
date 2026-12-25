@@ -1,4 +1,4 @@
-// sw.js v10 – räknarna längst ner
+// sw.js v11 – räknarna längst ner
 const CACHE = 'sterilsok-v24';
 const ASSETS = ['./', './index.html', './data.js', './manifest.webmanifest', './sok.css', './sok.js', './sok-kamera.js', './sok-stad.js', './sok-ovrigt.js'];
 // Textläsaren för kameran (tesseract/ och tesseract-snabb/): sparas i telefonen första gången den används och hämtas sedan därifrån.
@@ -7,7 +7,9 @@ const TEXTLASARE = 'textlasare-v1';
 // Produktbilderna (bilder/): visas direkt från telefonen och hämtas samtidigt på nytt i bakgrunden, så att en utbytt bild syns nästa gång.
 const BILDER = 'bilder-v1';
 const BILDER_MAX = 3000;            // ungefär 3000 bilder (alla miniatyrer sparas i förväg, se 'tummar') (miniatyrer är 5–15 kB, stora bilder 50–150 kB); de äldsta tas bort först
-const BEHALL = [CACHE, TEXTLASARE, BILDER];
+// Lagersök Info som app (2026-12-25): admin-sidorna och deras underlag hämtas färska, och den senaste kopian visas utan nät.
+const INFO = 'info-v1';
+const BEHALL = [CACHE, TEXTLASARE, BILDER, INFO];
 
 self.addEventListener('install', e => {
   self.skipWaiting();
@@ -65,6 +67,28 @@ self.addEventListener('fetch', e => {
       if (sparad) { e.waitUntil(natet.catch(()=>{})); return sparad; }
       return natet;
     })));
+    return;
+  }
+  // Lagersök Info: underlaget (krypterat, grenen webbdata) färskt från nätet, senaste kopian utan nät (märkt så att sidan kan säga det)
+  if (url.hostname === 'raw.githubusercontent.com' && url.pathname.includes('/webbdata/')) {
+    const nyckel = new Request(url.origin + url.pathname);
+    e.respondWith(fetch(e.request).then(r => {
+      if (r.ok) { const k = r.clone(); caches.open(INFO).then(c => c.put(nyckel, k)).catch(()=>{}); }
+      return r;
+    }).catch(() => caches.open(INFO).then(c => c.match(nyckel)).then(r => {
+      if (!r) return Response.error();
+      const h = new Headers(r.headers); h.set('X-Lagersok-Sparad', r.headers.get('date') || '1');
+      return r.blob().then(b => new Response(b, { status: 200, headers: h }));
+    })));
+    return;
+  }
+  // Lagersök Info: sidorna, admin.js, diagram.js m.fl. (allt eget utom söksidan och bilderna) färska, sparad kopia utan nät
+  if (egen && /\.(html|js|css|webmanifest|png)$/.test(url.pathname) && !/\/sok[^/]*\.(js|css)$/.test(url.pathname) && !url.pathname.endsWith('sw.js')) {
+    const nyckel = new Request(url.origin + url.pathname);
+    e.respondWith(fetch(e.request).then(r => {
+      if (r.ok) { const k = r.clone(); caches.open(INFO).then(c => c.put(nyckel, k)).catch(()=>{}); }
+      return r;
+    }).catch(() => caches.open(INFO).then(c => c.match(nyckel)).then(r => r || caches.match(e.request))));
     return;
   }
   // Söksidans egna filer (sok.css, sok*.js, 2026-12-19): färska från nätet, sparad kopia utan nät

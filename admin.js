@@ -54,6 +54,7 @@ function fragaLosen(kuvert) {
 async function hamtaData(fil, fraga = true) {
   const r = await fetch(DATA_BAS + fil + '?t=' + Date.now(), { cache: 'no-store' });
   if (!r.ok) throw new Error(r.status === 404 ? 'finns inte än' : 'HTTP ' + r.status);
+  if (r.headers.get('X-Lagersok-Sparad')) utanNat(r.headers.get('X-Lagersok-Sparad'));   // appen utan nät: senaste sparade kopian
   const j = await r.json();
   if (!(j && j.v === 1 && j.data)) return j;            // okrypterat (gammalt underlag)
   if (!fraga) {                                        // statusfiler: bara om de har samma nyckel som underlaget (en dator
@@ -252,3 +253,20 @@ function mejlLage(m, nu = new Date()) {
     .observe(document.documentElement, { childList: true, subtree: true, characterData: true });
   document.addEventListener('DOMContentLoaded', () => strossla(document.body));
 })();
+
+
+// ---- Lagersök Info som app (2026-12-25) ----
+// Samma service worker som söksidan (sw.js, samma adress så att den inte byts ut): sidorna och underlaget sparas i telefonen
+// och visas utan nät, med en rad överst som säger det.
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js?v=11').catch(() => {}); });
+}
+function utanNat(datum) {
+  if (document.getElementById('utan-nat')) return;
+  const d = new Date(datum), nar = isNaN(d) ? '' : ' (hämtat ' + d.toLocaleString('sv-SE', { dateStyle: 'short', timeStyle: 'short' }) + ')';
+  const el = document.createElement('div');
+  el.id = 'utan-nat';
+  el.textContent = 'Utan nät – visar det som hämtades senast' + nar + '.';
+  el.style.cssText = 'position:sticky;top:0;z-index:50;background:#fef3c7;color:#92400e;padding:7px 12px;font-size:13px;text-align:center;border-bottom:1px solid #fcd34d';
+  (document.body || document.documentElement).prepend(el);
+}
