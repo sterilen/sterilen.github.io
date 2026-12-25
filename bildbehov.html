@@ -22,8 +22,9 @@
   .forkl { font-size:13px; color:var(--dim); margin-top:10px; line-height:1.5; }
   .fler { margin-top:12px; }
   .dt td b { overflow-wrap:anywhere; }
+  .dt .rkort { display:none; }
   @media (max-width:760px) { .dt { font-size:13px; table-layout:fixed; } .dt td, .dt th { padding:6px 4px; } .dt td.plats { white-space:normal; overflow-wrap:anywhere; }
-    .dt th:nth-child(1) { width:26px; } .dt th:nth-child(3) { width:82px; } .dt th:nth-child(4), .dt th:nth-child(5) { width:44px; font-size:10px; } }
+    .dt th:nth-child(1) { width:26px; } .dt th:nth-child(3) { width:82px; } .dt th:nth-child(4), .dt th:nth-child(5) { width:44px; font-size:11px; } .dt .rlang { display:none; } .dt .rkort { display:inline; } }
   @media print { #uppd, .fler { display:none; } }
 </style>
 </head>
@@ -77,7 +78,7 @@ function rita() {
   const dgr = B.dagar || 90;
   document.getElementById('sum').innerHTML =
     `<b>${utan.length}</b> av ${db.length} fabrikssterila artiklar saknar bild. <b>${rorliga.length}</b> av dem har fyllts på eller tagits emot de senaste ${dgr} dagarna och står först, flest först.`;
-  let h = '<tr><th class="n">#</th><th>Artikel</th><th>Plats</th><th class="n" title="Påfyllningar från bulkplatsen">Påfyllda</th><th class="n" title="Inleveranser (beställningar som tagits emot)">Mottagna</th></tr>';
+  let h = '<tr><th class="n">#</th><th>Artikel</th><th>Plats</th><th class="n" title="Påfyllningar från bulkplatsen"><span class="rlang">Påfyllda</span><span class="rkort">Påf.</span></th><th class="n" title="Inleveranser (beställningar som tagits emot)"><span class="rlang">Mottagna</span><span class="rkort">Mott.</span></th></tr>';
   visas.forEach((a, i) => {
     h += `<tr><td class="n">${i + 1}</td><td><b>${esc(a.namn)}</b><br><small>Art. ${esc(a.artnr)}${a.lev ? ' · Lev. ' + esc(a.lev) : ''}</small></td>` +
          `<td class="plats">${esc(a.plats || '–')}${a.bulk ? '<br><small>Bulk ' + esc(a.bulk) + '</small>' : ''}</td>` +
