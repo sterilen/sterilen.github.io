@@ -159,7 +159,8 @@ function hanteraCSV(text) {
             plats: hämtaCell(3) || '-',
             bulk: hämtaCell(4),
             bild: hämtaCell(5) || '',
-            alt: hämtaCell(6)          // alternativa nummer (t.ex. numret på lådan), åtskilda med |
+            alt: hämtaCell(6),         // alternativa nummer (t.ex. numret på lådan), åtskilda med |
+            fp: hämtaCell(7)           // antal per förpackning ur Clockworks skåplistor (Pelle 2026-12-25)
         });
     }
     return resultat;
@@ -642,7 +643,7 @@ function sökLager() {
         hittade.forEach((artikel, radNr) => {
             const gallerPlats = /^\d+:\d+$/.test(artikel.plats);
             const tvilling = gallerPlats ? 0 : sammaNamnAntal(artikel);          // andra artiklar med exakt samma namn
-            const artInfo = gallerPlats ? '' : `<div class="art-info-block"><span class="art-no-wrap">Art. Nr: ${esc(artikel.artnr)}</span><span class="art-no-wrap${tvilling ? ' lev-viktig' : ''}">Lev. Art Nr: ${esc(artikel.lev_artnr)}</span>${artikel.alt ? `<span class="art-no-wrap">Även: ${esc(artikel.alt.split('|').join(' · '))}</span>` : ''}</div>`;
+            const artInfo = gallerPlats ? '' : `<div class="art-info-block"><span class="art-no-wrap">Art. Nr: ${esc(artikel.artnr)}</span><span class="art-no-wrap${tvilling ? ' lev-viktig' : ''}">Lev. Art Nr: ${esc(artikel.lev_artnr)}</span>${artikel.alt ? `<span class="art-no-wrap">Även: ${esc(artikel.alt.split('|').join(' · '))}</span>` : ''}${artikel.fp ? `<span class="art-no-wrap">Förp: ${esc(artikel.fp)} st</span>` : ''}</div>`;
             const tvillingVarning = tvilling ? `<div class="samma-namn">⚠ ${tvilling === 1 ? 'En annan artikel' : tvilling + ' andra artiklar'} har exakt samma namn – kontrollera Lev. Art Nr</div>` : '';
             const typ = gallerPlats ? 'galler' : 'forbruk';
             const typText = gallerPlats ? 'Instrumentgaller' : 'Fabrikssterilt';
