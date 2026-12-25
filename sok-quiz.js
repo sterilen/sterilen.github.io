@@ -1,11 +1,12 @@
 // sok-quiz.js – Fredagsquiz (Pelle 2026-12-25).
+// Öppnar 2027-01-01 (Pelle 2026-12-25). Varje omgång räknas anonymt i /quiz/spel (start, slut, antal rätt, poäng, rätt per frågetyp) till statistiken på quiz.html.
 // Knappen 🏆 Quiz syns bara fredagar 07–20 (svensk tid) och kollas varje minut, som Gunilla-knappen i programmet.
 // 10 frågor om förrådet ur databasen (data.js) och bildlistan, 4 svar, 15 sekunder per fråga; snabbare rätt svar ger fler poäng (högst 100).
 // Nya frågor varje gång (övning lär ut platserna), bästa resultatet per namn och vecka räknas. Topplistan finns i sterilsok-stat (/quiz):
 // bara namn (förnamn eller smeknamn), poäng och antal rätt sparas. ?quiztest visar knappen när som helst men skickar inget.
 (function () {
     'use strict';
-    var FRAGOR = 10, SEK = 15, MAX = 100;
+    var FRAGOR = 10, SEK = 15, MAX = 100, FRAN = '2027-01-01';
     var URL_Q = (typeof STAT_URL !== 'undefined' ? STAT_URL : 'https://sterilsok-stat.pelle-holmstrom.workers.dev').replace(/\/$/, '') + '/quiz';
     var TEST = /[?&]quiztest\b/.test(location.search);
 
@@ -15,7 +16,11 @@
             .formatToParts(new Date()).forEach(function (x) { p[x.type] = x.value; });
         return { dag: p.year + '-' + p.month + '-' + p.day, tim: +p.hour + (+p.minute) / 60, fredag: p.weekday === 'Fri' };
     }
-    function oppet() { var n = sthlm(); return n.fredag && n.tim >= 7 && n.tim < 20; }
+    function oppet() { var n = sthlm(); return n.dag >= FRAN && n.fredag && n.tim >= 7 && n.tim < 20; }
+    function rakna(o) {   // anonymt; skickas bara när quizet är öppet (inte i provläget)
+        if (!oppet()) return;
+        try { fetch(URL_Q + '/spel', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(o), keepalive: true }).catch(function () {}); } catch (e) {}
+    }
     function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
     function las(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
     function spara(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
@@ -106,20 +111,20 @@
             var a;
             if (t === 'plats') {
                 a = ny(pool);
-                return { fraga: 'Var står den?', del: kortNamn(a.namn), svar: blanda([a.plats].concat(narPlatser(a.plats))), ratt: a.plats };
+                return { typ: 'plats', fraga: 'Var står den?', del: kortNamn(a.namn), svar: blanda([a.plats].concat(narPlatser(a.plats))), ratt: a.plats };
             }
             if (t === 'artikel') {
                 a = ny(pool);
-                return { fraga: 'Vilken artikel står på ' + a.plats + '?', svar: blanda([a.namn].concat(valj(allaNamn, 3, [a.namn]))).map(kortNamn), ratt: kortNamn(a.namn) };
+                return { typ: 'artikel', fraga: 'Vilken artikel står på ' + a.plats + '?', svar: blanda([a.namn].concat(valj(allaNamn, 3, [a.namn]))).map(kortNamn), ratt: kortNamn(a.namn) };
             }
             if (t === 'ref') {
                 a = ny(medRef);
-                return { fraga: 'Vilken artikel har REF ' + a.lev_artnr + '?', svar: blanda([a.namn].concat(valj(allaNamn, 3, [a.namn]))).map(kortNamn), ratt: kortNamn(a.namn) };
+                return { typ: 'ref', fraga: 'Vilken artikel har REF ' + a.lev_artnr + '?', svar: blanda([a.namn].concat(valj(allaNamn, 3, [a.namn]))).map(kortNamn), ratt: kortNamn(a.namn) };
             }
             a = ny(medBild);
             var andra = valj(medBild.map(function (x) { return x.namn; }), 3, [a.namn]);
             if (andra.length < 3) andra = valj(allaNamn, 3, [a.namn]);
-            return { fraga: 'Vad är det här?', bild: 'bilder/' + encodeURIComponent(a.artnr) + '_thumb.webp', svar: blanda([a.namn].concat(andra)).map(kortNamn), ratt: kortNamn(a.namn) };
+            return { typ: 'bild', fraga: 'Vad är det här?', bild: 'bilder/' + encodeURIComponent(a.artnr) + '_thumb.webp', svar: blanda([a.namn].concat(andra)).map(kortNamn), ratt: kortNamn(a.namn) };
         });
         ut.push(bonus(data));
         return ut;
@@ -130,13 +135,13 @@
         data.forEach(function (a) { if (a && riktig(a.plats)) hyllor[a.plats[0]] = (hyllor[a.plats[0]] || 0) + 1; });
         var lista = Object.keys(hyllor).sort(function (x, y) { return hyllor[y] - hyllor[x]; });
         if (Math.random() < 0.5 && lista.length >= 4 && hyllor[lista[0]] > hyllor[lista[1]]) {
-            return { fraga: 'Vilken hylla har flest artiklar?', del: 'Bonusfråga om hela förrådet', svar: blanda(lista.slice(0, 4).map(function (h) { return 'Hylla ' + h; })), ratt: 'Hylla ' + lista[0] };
+            return { typ: 'bonus', fraga: 'Vilken hylla har flest artiklar?', del: 'Bonusfråga om hela förrådet', svar: blanda(lista.slice(0, 4).map(function (h) { return 'Hylla ' + h; })), ratt: 'Hylla ' + lista[0] };
         }
         var n = data.length, avr = function (x) { return Math.round(x / 50) * 50; };
         var r = avr(n), alt = [r, avr(n * 0.6), avr(n * 1.45), avr(n * 2.1)];
         if (alt.some(function (x, i) { return alt.indexOf(x) !== i; })) alt = [r, r + 500, r + 1000, Math.max(50, r - 700)];
         var fmt = function (x) { return 'Ungefär ' + x.toLocaleString('sv-SE'); };
-        return { fraga: 'Hur många artiklar finns i Lagersök?', del: 'Bonusfråga om hela förrådet', svar: blanda(alt.map(fmt)), ratt: fmt(r) };
+        return { typ: 'bonus', fraga: 'Hur många artiklar finns i Lagersök?', del: 'Bonusfråga om hela förrådet', svar: blanda(alt.map(fmt)), ratt: fmt(r) };
     }
 
     // ---- rutan ----
@@ -163,12 +168,13 @@
             'Spela hur många gånger du vill: ditt bästa resultat i veckan räknas. Öppet fredagar 07–20.</p>' +
             '<button type="button" class="quiz-stor" data-q="spela">Starta</button>' +
             '<button type="button" class="quiz-stor sek" data-q="lista">Topplistan</button>' +
-            (TEST && !oppet() ? '<p class="quiz-info">Provläge: resultatet skickas inte.</p>' : '');
+            (TEST && !oppet() ? '<p class="quiz-info">Provläge: resultatet skickas inte.' + (sthlm().dag < FRAN ? ' Quizet öppnar fredagen 1 januari 2027.' : '') + '</p>' : '');
     }
     function spela() {
         var f = byggFragor();
         if (!f) { ruta.innerHTML = topp('🏆 Fredagsquiz') + '<p class="quiz-info">Databasen är inte inläst än. Försök igen om en stund.</p>'; return; }
-        spel = { fragor: f, i: 0, poang: 0, ratt: 0, pagar: true, dag: sthlm().dag };
+        spel = { fragor: f, i: 0, poang: 0, ratt: 0, pagar: true, dag: sthlm().dag, typer: {} };
+        rakna({ steg: 'start' });
         // förladda bilderna
         f.forEach(function (q) { if (q.bild) { var im = new Image(); im.src = q.bild; } });
         visaFraga();
@@ -199,7 +205,10 @@
         var knappar = ruta.querySelectorAll('.quiz-svar button');
         var rattN = q.svar.indexOf(q.ratt);
         knappar.forEach(function (b, i) { b.disabled = true; if (i === rattN) b.classList.add('ratt'); else if (i === n) b.classList.add('fel'); });
+        var ty = spel.typer[q.typ] = spel.typer[q.typ] || [0, 0];
+        ty[1]++;
         if (n === rattN) {
+            ty[0]++;
             spel.ratt++;
             spel.poang += Math.max(50, Math.round(MAX - 50 * Math.min(1, sek / SEK)));
         }
@@ -211,6 +220,7 @@
     }
     function klar() {
         spel.pagar = false;
+        rakna({ steg: 'slut', ratt: spel.ratt, poang: spel.poang, typer: spel.typer });
         var namn = las('quizNamn');
         var stangt = !oppet();
         ruta.innerHTML = topp('Klart!') +

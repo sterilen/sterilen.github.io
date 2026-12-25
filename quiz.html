@@ -4,6 +4,8 @@
 <link rel="manifest" href="manifest-info.webmanifest">
 <link rel="apple-touch-icon" href="info-apple-touch-icon.png">
 <meta name="theme-color" content="#3a4d8d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Lagersök Info">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
@@ -12,27 +14,49 @@
 <link rel="stylesheet" href="admin.css?v=20261220c">
 <style>
   .qlista { list-style:none; margin:0; padding:0; }
-  .qlista li { display:flex; align-items:center; gap:10px; padding:8px 4px; border-bottom:1px solid var(--kant, #dde3ea); }
+  .qlista li { display:flex; align-items:center; gap:10px; padding:7px 2px; border-bottom:1px solid var(--kant); }
   .qlista li span.n { flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .qlista button { padding:4px 10px; border-radius:8px; border:1px solid #c9a3a3; background:transparent; color:#9b2828; cursor:pointer; }
-  .qtom { color:#6b7785; padding:8px 4px; }
+  .qlista button { padding:3px 10px; border-radius:8px; border:1px solid var(--rod); background:transparent; color:var(--rod); cursor:pointer; }
+  .qtyp { display:flex; align-items:center; gap:10px; padding:6px 0; }
+  .qtyp span:first-child { width:150px; flex:0 0 auto; }
+  .qtyp .bar { flex:1; height:12px; border-radius:6px; background:var(--kant); overflow:hidden; }
+  .qtyp .bar i { display:block; height:100%; background:var(--gron); }
+  .qtyp span:last-child { width:110px; text-align:right; flex:0 0 auto; }
+  .kort { margin-bottom:12px; }
+  @media (max-width:700px) { .rad.k4 { grid-template-columns:repeat(2,1fr); } .rad.k2 { grid-template-columns:1fr; } .qtyp span:first-child { width:105px; } .qtyp span:last-child { width:88px; } }
 </style>
 </head>
 <body>
-<div class="wrap" style="max-width:640px;margin:0 auto;padding:16px">
-  <p><a href="info.html">← Lagersök Info</a></p>
-  <h1>Fredagsquiz</h1>
-  <p class="qtom">Topplistan från söksidans quiz (fredagar 07–20). Bara namn, poäng och antal rätt sparas; veckans lista raderas efter en månad, veckovinnarna sparas.
-  Ta bort ett olämpligt namn med knappen – det kräver bildtjänstens adminnyckel (samma som i programmet), som sparas i den här webbläsaren.</p>
-  <h2 id="rVecka">Veckan</h2>
-  <ol class="qlista" id="vecka"></ol>
-  <h2 id="rAr">Quizmästare</h2>
-  <ol class="qlista" id="ar"></ol>
-  <p class="qtom" id="status"></p>
+<div class="sida">
+  <div class="topp">
+    <div class="rubrik"><a class="tillbaka" href="info.html">← Alla sidor</a><h1>Fredagsquiz</h1><small>Quizet i Lagersök, fredagar 07–20 från 1 januari 2027</small></div>
+    <button id="uppd" type="button" class="sek">↻ Uppdatera</button>
+  </div>
+  <div class="status" id="status"></div>
+  <div class="rad k4" id="tal"></div>
+  <div class="kort diagram"><h3>Omgångar per fredag</h3><div class="under">påbörjade omgångar</div><div id="d_dag" class="tom">–</div></div>
+  <div class="rad k2">
+    <div class="kort gron diagram"><h3>Per timme</h3><div class="under">påbörjade omgångar, alla fredagar</div><div id="d_tim" class="tom">–</div></div>
+    <div class="kort lila diagram"><h3>Antal rätt</h3><div class="under">spelade omgångar efter antal rätt av 10</div><div id="d_ratt" class="tom">–</div></div>
+  </div>
+  <div class="kort varn"><h3>Andel rätt per slags fråga</h3><div class="under">vilka frågor som är svårast</div><div id="typer" class="tom">–</div></div>
+  <div class="rad k2">
+    <div class="kort"><h3 id="rVecka">Veckans topplista</h3><div class="under">Bästa resultat per namn. Ta bort ett olämpligt namn med knappen (bildtjänstens adminnyckel, sparas i webbläsaren).</div><ol class="qlista" id="vecka"></ol></div>
+    <div class="kort gron"><h3 id="rAr">Quizmästare</h3><div class="under">flest veckovinster under året</div><ol class="qlista" id="ar"></ol></div>
+  </div>
+  <div class="kort lila"><h3>Veckovinnare</h3><div class="under">vinnaren varje vecka; deltagare (namn på topplistan) finns kvar en månad</div><div id="vinnare" class="tom">–</div></div>
+  <p class="dim">Bara namn (förnamn eller smeknamn), poäng och antal rätt sparas för topplistan, och veckans lista raderas efter en månad. Omgångarna räknas utan namn: dag, timme, antal rätt, poäng och rätt per slags fråga.</p>
 </div>
+<script src="diagram.js?v=20261221a"></script>
 <script>
-const URL_Q = 'https://sterilsok-stat.pelle-holmstrom.workers.dev/quiz';
+const BAS = 'https://sterilsok-stat.pelle-holmstrom.workers.dev/quiz';
+const $ = id => document.getElementById(id);
 const e = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = n => (+n || 0).toLocaleString('sv-SE');
+const TYPNAMN = { plats: 'Var står den?', artikel: 'Artikel på plats', ref: 'REF-nummer', bild: 'Bild', bonus: 'Bonusfrågan' };
+const tal = (rubrik, v, under, farg) => `<div class="kort ${farg || ''}"><div class="dim">${rubrik}</div><div class="stor">${v}</div><div class="under">${under || ''}</div></div>`;
+const kortDag = d => { const [, m, dd] = d.split('-'); return +dd + '/' + +m; };
+
 function nyckel(ny) {
   let k = '';
   try { k = ny ? '' : (localStorage.getItem('quizAdminNyckel') || ''); } catch (x) {}
@@ -42,29 +66,68 @@ function nyckel(ny) {
 async function bort(vecka, namn, ny) {
   const k = nyckel(ny);
   if (!k) return;
-  const r = await fetch(URL_Q + '/bort', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Admin-Key': k }, body: JSON.stringify({ vecka, namn }) });
+  const r = await fetch(BAS + '/bort', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Admin-Key': k }, body: JSON.stringify({ vecka, namn }) });
   if (r.status === 401) { try { localStorage.removeItem('quizAdminNyckel'); } catch (x) {} if (!ny && confirm('Nyckeln godtogs inte. Skriva in den igen?')) return bort(vecka, namn, true); return; }
-  document.getElementById('status').textContent = r.ok ? namn + ' är borttagen.' : 'Kunde inte ta bort (' + r.status + ').';
+  $('status').textContent = r.ok ? namn + ' är borttagen.' : 'Kunde inte ta bort (' + r.status + ').';
   ladda();
 }
+
 async function ladda() {
+  let q, s;
   try {
-    const d = await (await fetch(URL_Q, { cache: 'no-store' })).json();
-    document.getElementById('rVecka').textContent = 'Vecka ' + d.vecka.slice(-2) + (d.oppet ? ' (öppet nu)' : '');
-    document.getElementById('rAr').textContent = 'Quizmästare ' + d.vecka.slice(0, 4) + ' (veckovinster)';
-    document.getElementById('vecka').innerHTML = (d.topp || []).map(r =>
-      `<li><span class="n">${e(r.namn)}</span><span>${r.poang} p · ${r.ratt}/10</span><button type="button" data-v="${e(d.vecka)}" data-n="${e(r.namn)}">Ta bort</button></li>`).join('') ||
-      '<li class="qtom">Ingen har spelat den här veckan.</li>';
-    document.getElementById('ar').innerHTML = (d.ar || []).map(r =>
-      `<li><span class="n">${e(r.namn)}</span><span>${r.vinster} ${r.vinster === 1 ? 'vinst' : 'vinster'} · bäst ${r.basta} p</span></li>`).join('') ||
-      '<li class="qtom">Inga veckovinnare än.</li>';
-    document.querySelectorAll('button[data-n]').forEach(b => b.onclick = () => {
-      if (confirm('Ta bort ' + b.dataset.n + ' från veckans lista?')) bort(b.dataset.v, b.dataset.n);
-    });
-  } catch (x) {
-    document.getElementById('status').textContent = 'Kunde inte hämta topplistan.';
-  }
+    [q, s] = await Promise.all([fetch(BAS, { cache: 'no-store' }).then(r => r.json()), fetch(BAS + '/stat', { cache: 'no-store' }).then(r => r.json())]);
+  } catch (x) { $('status').textContent = 'Kunde inte hämta quizets statistik (ingen anslutning?).'; return; }
+  const idag = q.dag || '';
+  if (idag && idag < '2027-01-01') $('status').textContent = 'Quizet öppnar fredagen 1 januari 2027. Statistiken fylls på från då.';
+  else $('status').textContent = q.oppet ? 'Quizet är öppet nu.' : '';
+
+  // korten
+  const dagar = s.dagar || [];
+  const sum = k => dagar.reduce((a, d) => a + (+d[k] || 0), 0);
+  const start = sum('start'), slut = sum('slut'), skick = sum('skickad');
+  const snittP = slut ? Math.round(dagar.reduce((a, d) => a + (+d.snitt || 0) * (+d.slut || 0), 0) / slut) : 0;
+  const basta = Math.max(0, ...dagar.map(d => +d.basta || 0));
+  const senast = dagar.length ? dagar[dagar.length - 1] : null;
+  $('tal').innerHTML =
+    tal('omgångar', fmt(start), senast ? 'senaste fredagen (' + kortDag(senast.dag) + '): ' + fmt(senast.start) : 'inga än') +
+    tal('spelade klart', start ? Math.round(slut / start * 100) + ' %' : '–', fmt(slut) + ' omgångar', 'gron') +
+    tal('skickade till topplistan', fmt(skick), slut ? Math.round(skick / slut * 100) + ' % av de klara' : '', 'lila') +
+    tal('snittpoäng', slut ? fmt(snittP) : '–', basta ? 'bästa: ' + fmt(basta) + ' av 1 000' : '', 'varn');
+
+  // diagrammen
+  if (dagar.length) staplar($('d_dag'), dagar.map(d => [kortDag(d.dag), +d.start || 0]), 'var(--bla)', 'omgångar', !!q.oppet);
+  else $('d_dag').textContent = 'Inga omgångar än.';
+  const tim = {}; (s.tim || []).forEach(r => tim[r.tim] = r.n);
+  if ((s.tim || []).length) staplar($('d_tim'), [7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20].map(h => [String(h).padStart(2, '0'), tim[h] || 0]), 'var(--gron)', 'omgångar', false);
+  else $('d_tim').textContent = 'Inga omgångar än.';
+  const ford = {}; (s.fordelning || []).forEach(r => ford[r.ratt] = r.n);
+  if ((s.fordelning || []).length) staplar($('d_ratt'), Array.from({ length: 11 }, (_, i) => [String(i), ford[i] || 0]), 'var(--lila)', 'omgångar', false);
+  else $('d_ratt').textContent = 'Inga omgångar än.';
+  const typer = Object.keys(TYPNAMN).filter(k => s.typer && s.typer[k]);
+  $('typer').innerHTML = typer.length ? typer.map(k => {
+    const [r, a] = s.typer[k], p = a ? Math.round(r / a * 100) : 0;
+    return `<div class="qtyp"><span>${TYPNAMN[k]}</span><span class="bar"><i style="width:${p}%"></i></span><span>${p} % <span class="dim">(${fmt(a)})</span></span></div>`;
+  }).join('') : 'Inga omgångar än.';
+
+  // topplistorna
+  $('rVecka').textContent = 'Veckans topplista (v. ' + String(q.vecka || '').slice(-2) + ')';
+  $('rAr').textContent = 'Quizmästare ' + String(q.vecka || '').slice(0, 4);
+  $('vecka').innerHTML = (q.topp || []).map(r =>
+    `<li><span class="n">${e(r.namn)}</span><span>${r.poang} p · ${r.ratt}/10</span><button type="button" data-v="${e(q.vecka)}" data-n="${e(r.namn)}">Ta bort</button></li>`).join('') ||
+    '<li class="dim">Ingen har spelat den här veckan.</li>';
+  $('ar').innerHTML = (q.ar || []).map(r =>
+    `<li><span class="n">${e(r.namn)}</span><span>${r.vinster} ${r.vinster === 1 ? 'vinst' : 'vinster'} · bäst ${r.basta} p</span></li>`).join('') ||
+    '<li class="dim">Inga veckovinnare än.</li>';
+  document.querySelectorAll('button[data-n]').forEach(b => b.onclick = () => {
+    if (confirm('Ta bort ' + b.dataset.n + ' från veckans lista?')) bort(b.dataset.v, b.dataset.n);
+  });
+  const delt = {}; (s.veckor || []).forEach(v => delt[v.vecka] = v);
+  const vin = (s.vinnare || []).slice().reverse();
+  $('vinnare').innerHTML = vin.length ? '<table class="tabell"><tr><th>Vecka</th><th>Vinnare</th><th class="num">Poäng</th><th class="num">Deltagare</th></tr>' +
+    vin.map(v => `<tr><td>${e(v.vecka.slice(-2))} (${e(v.vecka.slice(0, 4))})</td><td>${e(v.namn)}</td><td class="num">${v.poang}</td><td class="num">${delt[v.vecka] ? delt[v.vecka].deltagare : '–'}</td></tr>`).join('') + '</table>'
+    : 'Inga avslutade veckor än.';
 }
+$('uppd').onclick = ladda;
 ladda();
 </script>
 </body>
