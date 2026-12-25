@@ -27,6 +27,12 @@ a.ruta .info { margin-top:8px; font-size:13px; color:var(--dim); min-height:18px
 .mp { display:inline-block; width:11px; height:11px; border-radius:50%; margin-right:7px; vertical-align:1px; background:var(--dim); }
 .mp.gron { background:var(--gron); } .mp.gul { background:#ca8a04; } .mp.rod { background:var(--rod); }
 a.ruta.rod { border-top-color:var(--rod); } a.ruta.gron { border-top-color:var(--gron); } a.ruta.varn { border-top-color:var(--varn); } a.ruta.lila { border-top-color:var(--lila); }
+/* Rörelse när sidan öppnas (Pelle 2026-12-25: "överraska mig"): rutorna glider in, talen räknar upp, minidiagrammen ritas fram */
+@keyframes in-upp { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:none; } }
+@keyframes rita { from { clip-path:inset(0 100% 0 0); } to { clip-path:inset(0 0 0 0); } }
+.lage .kort, .sidor a.ruta { animation:in-upp .45s cubic-bezier(.2,.7,.3,1) both; animation-delay:calc(var(--i, 0) * 35ms); }
+.md-ny svg { animation:rita 1.2s cubic-bezier(.3,.6,.3,1) .2s both; }
+@media (prefers-reduced-motion: reduce) { .lage .kort, .sidor a.ruta, .md-ny svg { animation:none !important; } }
 </style>
 </head>
 <body>
@@ -83,11 +89,26 @@ function info(id, html) { document.querySelector('#' + id + ' .info').innerHTML 
 // Minidiagram under texten i en ruta (2026-12-19): trenden i en blick.
 function mini(id, tal, farg, titel) {
   const ruta = document.getElementById(id); if (!ruta || typeof minidiagram !== 'function') return;
-  let m = ruta.querySelector('.md-plats'); if (!m) { m = document.createElement('div'); m.className = 'md-plats'; ruta.appendChild(m); }
+  let m = ruta.querySelector('.md-plats'), forsta = false;
+  if (!m) { m = document.createElement('div'); m.className = 'md-plats md-ny'; ruta.appendChild(m); forsta = true; }
   minidiagram(m, tal, farg, titel);
+  if (forsta) setTimeout(() => m.classList.remove('md-ny'), 2000);   // ritas fram från vänster första gången
+  else m.classList.remove('md-ny');
 }
+const RORELSE = !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+function raknaUpp(el, text) {          // '94 %' → räknar 0 … 94 första gången talet visas; annars rakt in
+  const m = /^(\d+(?:\s\d{3})*)(.*)$/.exec(String(text)), forut = el.dataset.visad;
+  el.dataset.visad = '1';
+  if (!RORELSE || forut || !m) { el.textContent = text; return; }
+  const mal = parseInt(m[1].replace(/\s/g, ''), 10), rest = m[2], t0 = performance.now(), tid = 900;
+  if (!(mal > 1)) { el.textContent = text; return; }
+  const steg = nu => { const x = Math.min(1, (nu - t0) / tid), v = Math.round(mal * (1 - Math.pow(1 - x, 3)));
+    el.textContent = (x < 1 ? v.toLocaleString('sv-SE') + rest : text); if (x < 1) requestAnimationFrame(steg); };
+  requestAnimationFrame(steg);
+}
+document.querySelectorAll('.lage .kort, .sidor a.ruta').forEach((e, i) => e.style.setProperty('--i', i));
 function dagarBakat(n) { const ut = []; for (let i = n - 1; i >= 0; i--) ut.push(dagNyckel(new Date(Date.now() - i * 864e5))); return ut; }
-function tile(id, stor, under) { $(id).querySelector('.stor').textContent = stor; $(id).querySelector('[data-u]').innerHTML = under || ''; }
+function tile(id, stor, under) { const st = $(id).querySelector('.stor'); if (stor === '–' || stor === '' || stor == null) st.textContent = stor; else raknaUpp(st, stor); $(id).querySelector('[data-u]').innerHTML = under || ''; }
 function pil(nu, fore, battreUpp = true) {
   if (!fore && !nu) return '';
   if (!fore) return '<span class="pil lika">ny</span>';
