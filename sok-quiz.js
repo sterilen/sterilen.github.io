@@ -58,6 +58,7 @@
         '.quiz-svar button:disabled{cursor:default}',
         '.quiz-poang{font-size:44px;font-weight:900;text-align:center;margin:6px 0 0}',
         '.quiz-under{text-align:center;color:var(--text-dim,#5c727c);margin-bottom:10px}',
+        '.quiz-kul{text-align:center;font-size:16px;font-weight:700;line-height:1.4;margin:4px 8px 14px}',
         '.quiz-namn{width:100%;box-sizing:border-box;padding:12px;border-radius:12px;border:2px solid var(--kant,#d8e3e6);background:var(--yta,#fff);color:var(--text,#14272e);font-size:16px}',
         '.quiz-fel{color:var(--error-text,#9b2828);font-size:14px;margin-top:6px;min-height:1em}',
         '.quiz-flikar{display:flex;gap:6px;margin:14px 0 8px}',
@@ -290,6 +291,20 @@
             if (spel.i < FRAGOR) visaFraga(); else klar();
         }, n === rattN ? 900 : 1800);
     }
+    // kommentar efter antal rätt (Pelle 2026-12-25), en av flera på måfå
+    var KOMMENTARER = [
+        [10, ['Fullt hus! Du ÄR förrådet. 🏆', 'Tio av tio. Har du sovit på hyllan?', 'Perfekt! Lagersök kan ta ledigt i dag.', 'Felfritt. Skåpen bugar när du går förbi.']],
+        [9, ['Nästan perfekt – en liten restnotering bara.', 'Nio rätt! Den sista var säkert felmärkt.', 'Grymt! Du hittar i förrådet med förbundna ögon.']],
+        [7, ['Riktigt bra! Du hittar oftare än du letar.', 'Stabilt. Ungefär som en full GD-vagn.', 'Snyggt jobbat! Lite finputs, sen är du quizmästare.']],
+        [5, ['Godkänt! Men kanske ett varv till i förrådet?', 'Halvvägs där – som en delleverans.', 'Helt okej. Hyllorna är lite förvånade, men nöjda.']],
+        [3, ['Hmm, är du ny här? Välkommen! 👋', 'Några rätt – resten är restnoterade.', 'Det där var en promenad i fel gång. Försök igen!']],
+        [1, ['En rätt är bättre än ingen. Lagersök hjälper dig gärna!', 'Ojdå. Har någon flyttat alla hyllor?', 'Förrådet är stort. Nästa vecka sitter det!']],
+        [0, ['Noll rätt – det kräver nästan skicklighet. 😄', 'Inga rätt, men full poäng för modet!', 'Du har uppenbarligen bättre saker för dig än att memorera hyllplatser.']]
+    ];
+    function kommentar(ratt) {
+        for (var i = 0; i < KOMMENTARER.length; i++) if (ratt >= KOMMENTARER[i][0]) { var k = KOMMENTARER[i][1]; return k[Math.floor(Math.random() * k.length)]; }
+        return '';
+    }
     function klar() {
         spel.pagar = false;
         rakna({ steg: 'slut', ratt: spel.ratt, poang: spel.poang, typer: spel.typer });
@@ -298,6 +313,7 @@
         ruta.innerHTML = topp('Klart!') +
             '<div class="quiz-poang">' + spel.poang + '</div>' +
             '<div class="quiz-under">poäng · ' + spel.ratt + ' av ' + FRAGOR + ' rätt</div>' +
+            '<p class="quiz-kul">' + esc(kommentar(spel.ratt)) + '</p>' +
             (stangt ? '<p class="quiz-info">' + (TEST ? 'Provläge: resultatet skickas inte.' : 'Quizet har stängt för i dag, så resultatet kommer inte med på listan.') + '</p>' +
                 '<button type="button" class="quiz-stor" data-q="spela">Spela igen</button>' :
             '<label class="quiz-info" for="quizNamn">Ditt namn på topplistan (förnamn eller smeknamn):</label>' +
