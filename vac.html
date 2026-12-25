@@ -16,7 +16,10 @@
   .manad { display:flex; align-items:center; gap:10px; margin-bottom:12px; }
   .manad h2 { flex:1; text-align:center; margin:0; font-size:18px; }
   .forkl { font-size:13px; color:var(--dim); margin-top:10px; }
-  @media print { #uppd, .manad button { display:none; } }
+  .vagnval { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
+  .vagnval button { padding:7px 14px; border-radius:999px; border:1px solid var(--linje, #d0d7e2); background:var(--kort, #fff); color:inherit; font:inherit; font-size:14px; cursor:pointer; }
+  .vagnval button.vald { background:var(--bla, #3a4d8d); border-color:var(--bla, #3a4d8d); color:#fff; font-weight:600; }
+  @media print { #uppd, .manad button, .vagnval { display:none; } }
 </style>
 </head>
 <body>
@@ -25,6 +28,7 @@
     <div class="rubrik"><a class="tillbaka" href="info.html">← Alla sidor</a><h1 id="rubrik">Vagnarna – påfyllning</h1><small id="stamp">–</small></div>
     <button id="uppd" type="button" class="sek">↻ Uppdatera</button>
   </div>
+  <div class="vagnval" id="vagnval"></div>
   <div class="rad k4" id="tal" style="margin-bottom:14px"></div>
   <div class="status" id="status"></div>
   <div class="kort" style="margin-bottom:14px">
@@ -64,6 +68,9 @@ async function las() {
     ALLA = d.vagnar || [{ lager: d.lager, namn: d.namn, dagar: d.dagar }];      // bygge 228 hade bara VAC-vagnen
     const vald = decodeURIComponent(location.hash.slice(1)) || ALLA[0].lager;
     const v = ALLA.find(x => x.lager === vald) || ALLA[0];
+    const vv = document.getElementById('vagnval');          // en knapp per vagn (VAC och URO på samma sida, Pelle 2026-12-25)
+    vv.innerHTML = ALLA.length > 1 ? ALLA.map(x => `<button type="button" data-l="${esc(x.lager)}"${x.lager === v.lager ? ' class="vald"' : ''}>${esc(x.namn || x.lager)}</button>`).join('') : '';
+    vv.querySelectorAll('button').forEach(b => b.onclick = () => { location.hash = b.dataset.l; });
     P = { fran: d.fran, lager: v.lager, namn: v.namn, dagar: v.dagar || {} };
     START = Object.keys(P.dagar).sort()[0] || d.fran;   // dagarna före första plocklistan i Clockwork visas grå
     document.getElementById('rubrik').textContent = v.namn + ' – påfyllning';
