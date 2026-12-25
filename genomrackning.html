@@ -11,7 +11,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Lagersök Info – genomräckningsskåp &amp; förråd</title>
 <link rel="icon" href="info-icon-192.png">
-<link rel="stylesheet" href="admin.css?v=20261220c">
+<link rel="stylesheet" href="admin.css?v=20261225a">
 <style>
   .dagnav { display:flex; align-items:center; gap:10px; margin-bottom:14px; }
   .dagnav div { flex:1; text-align:center; } .dagnav h2 { margin:0; font-size:18px; } .dagnav small { color:var(--dim); }
@@ -53,7 +53,7 @@
   </div>
 </div>
 <script src="export.js?v=20261224a"></script>
-<script src="diagram.js?v=20261221a"></script>
+<script src="diagram.js?v=20261225a"></script>
 <script src="admin.js?v=20261225a"></script>
 <script>
 testRad();
@@ -142,8 +142,8 @@ async function las() {
     st.textContent = ''; rita();
   } catch (e) { st.className = 'status fel'; st.textContent = 'Kunde inte hämta genomräckningsskåpen (' + e.message + '). De läggs upp av huvuddatorn när den läst Clockwork.'; }
 }
-document.getElementById('bak').onclick = () => { DAG = vardag(DAG, -1); rita(); };
-document.getElementById('fram').onclick = () => { DAG = vardag(DAG, 1); rita(); };
+document.getElementById('bak').onclick = () => { DAG = vardag(DAG, -1); overgang(rita); };
+document.getElementById('fram').onclick = () => { DAG = vardag(DAG, 1); overgang(rita); };
 document.getElementById('uppd').onclick = las;
 document.getElementById('salstang').onclick = () => { document.getElementById('salkort').hidden = true; VALD = null; markeraSal(); };
 las();

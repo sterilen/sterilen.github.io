@@ -11,7 +11,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Lagersök Info – Årsöversikt</title>
 <link rel="icon" href="info-icon-192.png">
-<link rel="stylesheet" href="admin.css?v=20261220c">
+<link rel="stylesheet" href="admin.css?v=20261225a">
 <style>
   .rull { overflow-x: auto; -webkit-overflow-scrolling: touch; }
   .andring { font-size: 12px; } .upp { color: var(--gron); } .ner { color: var(--rod); }
@@ -39,7 +39,7 @@
   </p>
 </div>
 <script src="export.js?v=20261224a"></script>
-<script src="diagram.js?v=20261221a"></script>
+<script src="diagram.js?v=20261225a"></script>
 <script src="admin.js?v=20261225a"></script>
 <script>
 testRad();
@@ -156,7 +156,7 @@ async function las() {
   $('status').textContent = 'Hämtar…';
   try { await hamtaAllt(); rita(); } catch (e) { $('status').textContent = 'Kunde inte hämta (' + e.message + ').'; }
 }
-$('ar').onchange = () => underlag && rita();
+$('ar').onchange = () => underlag && overgang(rita);
 $('uppd').onclick = las;
 las();
 </script>

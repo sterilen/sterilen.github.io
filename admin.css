@@ -130,3 +130,15 @@ circle.dg-punkt { transition: r .15s; cursor: pointer; } circle.dg-punkt.dg-vald
 .kalv .c.idag { outline:2px solid var(--bla); outline-offset:1px; } .kalv .c[title] { cursor:pointer; } .kalv .c.vald { outline:2px solid var(--text); outline-offset:1px; }
 .kalv .kdetalj { margin:10px 0 0; font-size:13px; background:var(--spar); border-radius:8px; padding:8px 12px; }
 @media (max-width:600px) { .kalv .k7 .c small { display:none; } .kalv .k7 .c { min-height:38px; } .kalv .c { min-height:44px; padding:4px 5px; } .kalv .c small { font-size:10px; } .kalv .kgrid { gap:3px; } @media print { .kalv .nav, .kalv .kdetalj { display:none !important; } }
+
+/* Diagram som växer fram och övergångar (Pelle 2026-12-25) */
+.sl .fyll { animation: dgVaxX .7s cubic-bezier(.2,.8,.2,1) backwards; }
+@keyframes dgVaxX { from { transform: scaleX(0); } }
+.kol .c .s { animation: dgVax .55s cubic-bezier(.2,.8,.2,1) backwards; }
+.kol .c:nth-child(n) .s { animation-delay: calc(min(var(--i, 0), 30) * 12ms); }
+.kalv .kgrid.kin-fram { animation: kalFram .32s cubic-bezier(.2,.7,.3,1); }
+.kalv .kgrid.kin-bak { animation: kalBak .32s cubic-bezier(.2,.7,.3,1); }
+@keyframes kalFram { from { opacity: 0; transform: translateX(28px); } }
+@keyframes kalBak { from { opacity: 0; transform: translateX(-28px); } }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .28s; }
+@media (prefers-reduced-motion: reduce) { .sl .fyll, .kol .c .s, .kalv .kgrid { animation: none !important; } }

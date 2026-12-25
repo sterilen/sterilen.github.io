@@ -23,6 +23,12 @@ window.addEventListener('resize', () => {
 // Stapeldiagram (SVG). Putsat 2026-12-19: runda steg på axeln, rundade stapeltoppar med svag tonad fyllning, streckad snittlinje,
 // högsta värdet utskrivet, en rad med snitt och högsta överst och en egen ruta med värdet när man pekar eller trycker (fungerar på telefon).
 let _dgNr = 0;
+// Övergång mellan vyer (Pelle 2026-12-25): webbläsarens View Transitions (mjuk övertoning) där det finns och rörelse är tillåten, annars direkt.
+const _dgRorelse = () => !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+function overgang(fn) {
+  if (!document.startViewTransition || !_dgRorelse()) return fn();
+  try { return document.startViewTransition(fn); } catch (e) { return fn(); }
+}
 function _dgSteg(mx) {                                  // runda steg (1, 2, 2,5, 5 × 10^n), ungefär fyra intervall
   const ra = Math.max(mx, 1) / 4, pot = Math.pow(10, Math.floor(Math.log10(ra)));
   const st = [1, 2, 2.5, 5, 10].map(f => f * pot).find(x => x >= ra);
@@ -236,6 +242,7 @@ function kalender(el, o) {
     m.setDate(m.getDate() + 7);
   }
   g += '</div>';
+  if (el._kalSteg) { g = g.replace('class="kgrid ', 'class="kgrid ' + (el._kalSteg > 0 ? 'kin-fram ' : 'kin-bak ')); el._kalSteg = 0; }   // glider in åt bläddringsriktningen
   const [ok, tot] = _kalRakna(o, o.ar, o.man, idag);
   const fm = o.fran ? (+o.fran.slice(0, 4)) * 12 + (+o.fran.slice(5, 7) - 1) : 0, n = new Date(), nu = o.ar * 12 + o.man;
   el.innerHTML = `<div class="kh"><h2>${_dgEsc(o.titel || '')}</h2><span class="chip"><b>${ok}</b> av ${tot} ${_dgEsc(o.enhet || '')}</span>` +
@@ -245,7 +252,7 @@ function kalender(el, o) {
     `<div class="leg">${(o.forklaring || []).map(([k, t]) => `<span><i class="${k}"></i>${_dgEsc(t)}</span>`).join('')}<span><i class="idag"></i>i dag</span></div>` +
     g + `<div class="kdetalj" hidden></div>`;
   const byt = (ar, man) => { o.ar = ar; o.man = man; if (o.byt) o.byt(ar, man); kalender(el, o); };
-  el.querySelectorAll('.nav button').forEach(b => b.onclick = () => { let mm = o.man + (+b.dataset.steg), aa = o.ar; if (mm < 0) { mm = 11; aa--; } if (mm > 11) { mm = 0; aa++; } byt(aa, mm); });
+  el.querySelectorAll('.nav button').forEach(b => b.onclick = () => { el._kalSteg = +b.dataset.steg; let mm = o.man + (+b.dataset.steg), aa = o.ar; if (mm < 0) { mm = 11; aa--; } if (mm > 11) { mm = 0; aa++; } byt(aa, mm); });
   const det = el.querySelector('.kdetalj');
   el.querySelectorAll('.c[title]').forEach(c => { const visa = () => { const d = new Date(c.dataset.k + 'T12:00:00');
     det.textContent = _KAL_VD[d.getDay()] + ' ' + d.getDate() + ' ' + _KAL_MAN[d.getMonth()] + ': ' + c.getAttribute('title'); det.hidden = false;

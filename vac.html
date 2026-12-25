@@ -11,7 +11,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Lagersök Info – vagnarna</title>
 <link rel="icon" href="info-icon-192.png">
-<link rel="stylesheet" href="admin.css?v=20261220c">
+<link rel="stylesheet" href="admin.css?v=20261225a">
 <style>
   .manad { display:flex; align-items:center; gap:10px; margin-bottom:12px; }
   .manad h2 { flex:1; text-align:center; margin:0; font-size:18px; }
@@ -37,7 +37,7 @@
   </div>
 </div>
 <script src="export.js?v=20261224a"></script>
-<script src="diagram.js?v=20261221a"></script>
+<script src="diagram.js?v=20261225a"></script>
 <script src="admin.js?v=20261225a"></script>
 <script>
 testRad();
@@ -91,7 +91,7 @@ async function las() {
   } catch (e) { st.className = 'status fel'; st.textContent = 'Kunde inte hämta VAC-vagnen (' + e.message + '). Den läggs upp av huvuddatorn efter nattens läsning ur Clockwork.'; }
 }
 document.getElementById('uppd').onclick = las;
-addEventListener('hashchange', () => { AR = 0; las(); });
+addEventListener('hashchange', () => { AR = 0; overgang(() => las()); });
 las();
 </script>
 </body>

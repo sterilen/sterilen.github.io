@@ -11,7 +11,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>Lagersök Info – Grunddukningar</title>
 <link rel="icon" href="info-icon-192.png">
-<link rel="stylesheet" href="admin.css?v=20261220c">
+<link rel="stylesheet" href="admin.css?v=20261225a">
 <style>
   .forlopp { height:10px; border-radius:5px; background:var(--kant); overflow:hidden; margin:6px 0 2px; }
   .forlopp > div { height:100%; border-radius:5px; background:var(--gron); }
@@ -44,7 +44,7 @@
   <p class="dim" style="font-size:12px;margin:8px 0 0">En grunddukning (GD) är en sammansättning av artiklar som debiteras på plocklistan. Siffran är antal plockade grunddukningar (en rad med antal 3 räknas som 3). Datumet är dagen GD:n debiterades. De senaste 7 dagarna läses med restorderhämtningen; äldre dagar läses kvällar, nätter och helger (hur långt den kommit står under <a id="bakatlank" href="clockwork.html#bakat">Arbetet bakåt</a> på Clockwork-sidan).</p>
 </div>
 <script src="export.js?v=20261224a"></script>
-<script src="diagram.js?v=20261221a"></script>
+<script src="diagram.js?v=20261225a"></script>
 <script src="admin.js?v=20261225a"></script>
 <script>
 testRad();
@@ -161,7 +161,7 @@ async function lasGd() {
 }
 document.getElementById('bakatlank').href = lank('clockwork.html#bakat');
 document.getElementById('uppd').onclick = lasGd;
-document.getElementById('gd_arval').onchange = lasGd;
+document.getElementById('gd_arval').onchange = () => overgang(() => lasGd());
 lasGd();
 </script>
 </body>
