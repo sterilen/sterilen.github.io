@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<link rel="manifest" href="manifest-info.webmanifest">
+<link rel="apple-touch-icon" href="info-apple-touch-icon.png">
+<meta name="theme-color" content="#3a4d8d">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Lagersök Info – Fredagsquiz</title>
+<link rel="icon" href="info-icon-192.png">
+<link rel="stylesheet" href="admin.css?v=20261220c">
+<style>
+  .qlista { list-style:none; margin:0; padding:0; }
+  .qlista li { display:flex; align-items:center; gap:10px; padding:8px 4px; border-bottom:1px solid var(--kant, #dde3ea); }
+  .qlista li span.n { flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .qlista button { padding:4px 10px; border-radius:8px; border:1px solid #c9a3a3; background:transparent; color:#9b2828; cursor:pointer; }
+  .qtom { color:#6b7785; padding:8px 4px; }
+</style>
+</head>
+<body>
+<div class="wrap" style="max-width:640px;margin:0 auto;padding:16px">
+  <p><a href="info.html">← Lagersök Info</a></p>
+  <h1>Fredagsquiz</h1>
+  <p class="qtom">Topplistan från söksidans quiz (fredagar 07–20). Bara namn, poäng och antal rätt sparas; veckans lista raderas efter en månad, veckovinnarna sparas.
+  Ta bort ett olämpligt namn med knappen – det kräver bildtjänstens adminnyckel (samma som i programmet), som sparas i den här webbläsaren.</p>
+  <h2 id="rVecka">Veckan</h2>
+  <ol class="qlista" id="vecka"></ol>
+  <h2 id="rAr">Quizmästare</h2>
+  <ol class="qlista" id="ar"></ol>
+  <p class="qtom" id="status"></p>
+</div>
+<script>
+const URL_Q = 'https://sterilsok-stat.pelle-holmstrom.workers.dev/quiz';
+const e = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function nyckel(ny) {
+  let k = '';
+  try { k = ny ? '' : (localStorage.getItem('quizAdminNyckel') || ''); } catch (x) {}
+  if (!k) { k = (prompt('Bildtjänstens adminnyckel:') || '').trim(); if (k) try { localStorage.setItem('quizAdminNyckel', k); } catch (x) {} }
+  return k;
+}
+async function bort(vecka, namn, ny) {
+  const k = nyckel(ny);
+  if (!k) return;
+  const r = await fetch(URL_Q + '/bort', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Admin-Key': k }, body: JSON.stringify({ vecka, namn }) });
+  if (r.status === 401) { try { localStorage.removeItem('quizAdminNyckel'); } catch (x) {} if (!ny && confirm('Nyckeln godtogs inte. Skriva in den igen?')) return bort(vecka, namn, true); return; }
+  document.getElementById('status').textContent = r.ok ? namn + ' är borttagen.' : 'Kunde inte ta bort (' + r.status + ').';
+  ladda();
+}
+async function ladda() {
+  try {
+    const d = await (await fetch(URL_Q, { cache: 'no-store' })).json();
+    document.getElementById('rVecka').textContent = 'Vecka ' + d.vecka.slice(-2) + (d.oppet ? ' (öppet nu)' : '');
+    document.getElementById('rAr').textContent = 'Quizmästare ' + d.vecka.slice(0, 4) + ' (veckovinster)';
+    document.getElementById('vecka').innerHTML = (d.topp || []).map(r =>
+      `<li><span class="n">${e(r.namn)}</span><span>${r.poang} p · ${r.ratt}/10</span><button type="button" data-v="${e(d.vecka)}" data-n="${e(r.namn)}">Ta bort</button></li>`).join('') ||
+      '<li class="qtom">Ingen har spelat den här veckan.</li>';
+    document.getElementById('ar').innerHTML = (d.ar || []).map(r =>
+      `<li><span class="n">${e(r.namn)}</span><span>${r.vinster} ${r.vinster === 1 ? 'vinst' : 'vinster'} · bäst ${r.basta} p</span></li>`).join('') ||
+      '<li class="qtom">Inga veckovinnare än.</li>';
+    document.querySelectorAll('button[data-n]').forEach(b => b.onclick = () => {
+      if (confirm('Ta bort ' + b.dataset.n + ' från veckans lista?')) bort(b.dataset.v, b.dataset.n);
+    });
+  } catch (x) {
+    document.getElementById('status').textContent = 'Kunde inte hämta topplistan.';
+  }
+}
+ladda();
+</script>
+</body>
+</html>
