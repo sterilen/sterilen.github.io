@@ -1,12 +1,15 @@
 // sok-quiz.js – Fredagsquiz (Pelle 2026-12-25).
 // Öppnar 2027-01-01 (Pelle 2026-12-25). Varje omgång räknas anonymt i /quiz/spel (start, slut, antal rätt, poäng, rätt per frågetyp) till statistiken på quiz.html.
-// Knappen 🏆 Quiz syns bara fredagar 07–20 (svensk tid) och kollas varje minut, som Gunilla-knappen i programmet.
+// Veckofrågor (Pelle 2026-12-25): 3 av frågorna gäller den pågående veckan, ur quiz.json i webbdata (programmet räknar den; bara antal,
+// inga leverantörsnamn, inga sökord). Saknas filen eller är den från en annan vecka blir alla frågor om förrådet.
+// Knappen 🏆 Quiz syns bara fredagar 12–20 (svensk tid) och kollas varje minut, som Gunilla-knappen i programmet.
 // 10 frågor om förrådet ur databasen (data.js) och bildlistan, 4 svar, 15 sekunder per fråga; snabbare rätt svar ger fler poäng (högst 100).
 // Nya frågor varje gång (övning lär ut platserna), bästa resultatet per namn och vecka räknas. Topplistan finns i sterilsok-stat (/quiz):
 // bara namn (förnamn eller smeknamn), poäng och antal rätt sparas. ?quiztest visar knappen när som helst men skickar inget.
 (function () {
     'use strict';
     var FRAGOR = 10, SEK = 15, MAX = 100, FRAN = '2027-01-01';
+    var URL_V = 'https://raw.githubusercontent.com/sterilen/sterilen.github.io/webbdata/quiz.json', VECKOFRAGOR = 3;
     var URL_Q = (typeof STAT_URL !== 'undefined' ? STAT_URL : 'https://sterilsok-stat.pelle-holmstrom.workers.dev').replace(/\/$/, '') + '/quiz';
     var TEST = /[?&]quiztest\b/.test(location.search);
 
@@ -16,7 +19,7 @@
             .formatToParts(new Date()).forEach(function (x) { p[x.type] = x.value; });
         return { dag: p.year + '-' + p.month + '-' + p.day, tim: +p.hour + (+p.minute) / 60, fredag: p.weekday === 'Fri' };
     }
-    function oppet() { var n = sthlm(); return n.dag >= FRAN && n.fredag && n.tim >= 7 && n.tim < 20; }
+    function oppet() { var n = sthlm(); return n.dag >= FRAN && n.fredag && n.tim >= 12 && n.tim < 20; }
     function rakna(o) {   // anonymt; skickas bara när quizet är öppet (inte i provläget)
         if (!oppet()) return;
         try { fetch(URL_Q + '/spel', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(o), keepalive: true }).catch(function () {}); } catch (e) {}
@@ -104,8 +107,10 @@
         var typer = ['plats', 'plats', 'plats', 'artikel', 'artikel', 'ref'];
         var bilder = Math.min(3, medBild.length >= 4 ? 3 : 0);
         for (var b = 0; b < bilder; b++) typer.push('bild');
-        while (typer.length < FRAGOR - 1) typer.push('plats');
-        typer = blanda(typer).slice(0, FRAGOR - 1);
+        var vecka = veckoFragor(veckoData).slice(0, VECKOFRAGOR);
+        var antal = FRAGOR - 1 - vecka.length;
+        while (typer.length < antal) typer.push('plats');
+        typer = blanda(typer).slice(0, antal);
         if (!medRef.length) typer = typer.map(function (t) { return t === 'ref' ? 'plats' : t; });
         var ut = typer.map(function (t) {
             var a;
@@ -126,8 +131,64 @@
             if (andra.length < 3) andra = valj(allaNamn, 3, [a.namn]);
             return { typ: 'bild', fraga: 'Vad är det här?', bild: 'bilder/' + encodeURIComponent(a.artnr) + '_thumb.webp', svar: blanda([a.namn].concat(andra)).map(kortNamn), ratt: kortNamn(a.namn) };
         });
+        ut = blanda(ut.concat(vecka));
         ut.push(bonus(data));
         return ut;
+    }
+    // ---- frågor om den pågående veckan (quiz.json) ----
+    function steg(n) { return n < 30 ? 1 : n < 60 ? 5 : n < 300 ? 10 : n < 1500 ? 50 : 100; }
+    function ungefar(n) {                   // rätt svar avrundat och tre felsvar en bit ifrån
+        var st = steg(n), r = Math.max(st, Math.round(n / st) * st), alt = [r], f = [0.55, 1.5, 2.1, 0.75, 1.3, 2.8];
+        for (var i = 0; i < f.length && alt.length < 4; i++) { var x = Math.max(st, Math.round(r * f[i] / st) * st); if (alt.indexOf(x) < 0) alt.push(x); }
+        for (var k = 1; alt.length < 4; k++) if (alt.indexOf(r + k * st) < 0) alt.push(r + k * st);
+        var fmt = function (x) { return (st > 1 ? 'Ungefär ' : '') + x.toLocaleString('sv-SE'); };
+        return { svar: alt.sort(function (a, b) { return a - b; }).map(fmt), ratt: fmt(r) };
+    }
+    function stor(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+    function hela(dag, till) {              // veckodagar före i dag (i dag pågår)
+        var idag = ['söndag', 'måndag', 'tisdag', 'onsdag', 'torsdag', 'fredag', 'lördag'][new Date(till + 'T12:00:00').getDay()];
+        var i = (dag || []).findIndex(function (x) { return x[0] === idag; });
+        return i < 0 ? (dag || []).slice() : dag.slice(0, i);
+    }
+    function flestDag(dag) {                // vilken dag hade flest (bara om det finns 4 hela dagar och en klar etta)
+        if (!dag || dag.length < 4) return null;
+        var d = dag.slice(-4), s = d.slice().sort(function (a, b) { return b[1] - a[1]; });
+        if (!s[0][1] || s[0][1] === s[1][1]) return null;
+        return { svar: d.map(function (x) { return stor(x[0]); }), ratt: stor(s[0][0]) };
+    }
+    function veckoFragor(v) {
+        if (!v) return [];
+        var f = [], q = function (fraga, s) { if (s) f.push({ typ: 'vecka', del: 'Den här veckan', fraga: fraga, svar: s.svar, ratt: s.ratt }); };
+        var g = v.gd, b = v.best, till = v.till;
+        if (g && g.topp && g.topp.length >= 4 && g.topp[0][1] > g.topp[1][1]) {
+            var andra = blanda(g.topp.slice(1)).slice(0, 3).map(function (x) { return x[0]; });
+            q('Vilken grunddukning har plockats mest?', { svar: blanda([g.topp[0][0]].concat(andra)), ratt: g.topp[0][0] });
+        }
+        if (g && g.tot >= 20) q('Ungefär hur många grunddukningar har plockats?', ungefar(g.tot));
+        if (g) q('Vilken dag plockades flest grunddukningar?', flestDag(hela(g.dag, till)));
+        if (b && b.mottagna >= 10) q('Ungefär hur många beställningar har tagits emot?', ungefar(b.mottagna));
+        if (b && b.i_tid != null) {
+            var r = b.i_tid, alt = [r];
+            [-27, -14, 12, -41, 23].forEach(function (d) { var x = Math.min(100, Math.max(0, r + d)); if (alt.length < 4 && alt.indexOf(x) < 0) alt.push(x); });
+            if (alt.length === 4) q('Hur stor andel av beställningarna som kommit fram kom i tid?', { svar: alt.sort(function (a, b) { return a - b; }).map(function (x) { return x + ' %'; }), ratt: r + ' %' });
+        }
+        if (v.pci && v.pci.dagar >= 3) {
+            var opts = [v.pci.avlasta].concat(blanda(Array.from({ length: v.pci.dagar + 1 }, function (_, i) { return i; }).filter(function (i) { return i !== v.pci.avlasta; })).slice(0, 3));
+            q('Hur många av veckans vardagar före i dag har PCI/PACE-förrådet lästs av?', { svar: opts.sort(function (a, b) { return a - b; }).map(String), ratt: String(v.pci.avlasta) });
+        }
+        if (v.gr && v.gr.salar >= 10) {
+            var hd = hela(v.gr.dag, till).filter(function (x) { return x[1] > 0; });
+            if (hd.length) {
+                var dg = hd[Math.floor(Math.random() * hd.length)], n = dg[1], al = [n];
+                [-2, -4, 3, -6, 1, -1].forEach(function (d) { var x = n + d; if (al.length < 4 && x >= 0 && x <= v.gr.salar && al.indexOf(x) < 0) al.push(x); });
+                q('Hur många av de ' + v.gr.salar + ' salarna (201–212, 401–412) lästes av i ' + dg[0] + 's?', { svar: al.sort(function (a, b) { return a - b; }).map(String), ratt: String(n) });
+            }
+        }
+        if (v.et && v.et.tot >= 50) q('Ungefär hur många etiketter har skrivits ut?', ungefar(v.et.tot));
+        if (v.sok && v.sok.tot >= 20) q('Ungefär hur många sökningar har gjorts i Lagersök?', ungefar(v.sok.tot));
+        if (v.sok) q('Vilken dag söktes det mest i Lagersök?', flestDag(hela(v.sok.dag, till)));
+        if (v.rest && v.rest.artiklar >= 3) q('Ungefär hur många artiklar är restade just nu?', ungefar(v.rest.artiklar));
+        return blanda(f);
     }
     // sista frågan: något om hela förrådet, räknat ur databasen
     function bonus(data) {
@@ -158,14 +219,25 @@
     function topp(rubrik, stangbar) {
         return '<div class="quiz-topp"><h2 id="quizRubrik">' + rubrik + '</h2>' + (stangbar === false ? '' : '<button type="button" class="quiz-stang" data-q="stang" aria-label="Stäng">✕</button>') + '</div>';
     }
-    function oppna() { bygg(); lager.hidden = false; start(); }
+    function oppna() { bygg(); lager.hidden = false; start(); hamtaVecka(); }
+    var veckoData = null;
+    function hamtaVecka() {
+        fetch(URL_V + '?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (d) { veckoData = d && d.vecka === isoVecka(sthlm().dag) ? d : null; }).catch(function () {});
+    }
+    function isoVecka(dag) {
+        var p = dag.split('-'), t = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])), vd = t.getUTCDay() || 7;
+        t.setUTCDate(t.getUTCDate() + 4 - vd);
+        var ar = t.getUTCFullYear();
+        return ar + '-V' + String(Math.ceil(((t - Date.UTC(ar, 0, 1)) / 864e5 + 1) / 7)).padStart(2, '0');
+    }
     function stang() { clearInterval(timer); spel = null; if (lager) lager.hidden = true; }
 
     function start() {
         clearInterval(timer); spel = null;
         ruta.innerHTML = topp('🏆 Fredagsquiz') +
             '<p class="quiz-info">10 frågor om förrådet. Du har 15 sekunder på dig per fråga – ju snabbare rätt svar, desto fler poäng (högst 100 per fråga). ' +
-            'Spela hur många gånger du vill: ditt bästa resultat i veckan räknas. Öppet fredagar 07–20.</p>' +
+            'Några frågor gäller den här veckan. Spela hur många gånger du vill: ditt bästa resultat i veckan räknas. Öppet fredagar 12–20.</p>' +
             '<button type="button" class="quiz-stor" data-q="spela">Starta</button>' +
             '<button type="button" class="quiz-stor sek" data-q="lista">Topplistan</button>' +
             (TEST && !oppet() ? '<p class="quiz-info">Provläge: resultatet skickas inte.' + (sthlm().dag < FRAN ? ' Quizet öppnar fredagen 1 januari 2027.' : '') + '</p>' : '');
@@ -294,7 +366,7 @@
             if (!c) return;
             knapp = document.createElement('button');
             knapp.type = 'button'; knapp.className = 'quiz-knapp'; knapp.id = 'quizKnapp';
-            knapp.setAttribute('aria-label', 'Fredagsquiz'); knapp.title = 'Fredagsquiz – öppet fredagar 07–20';
+            knapp.setAttribute('aria-label', 'Fredagsquiz'); knapp.title = 'Fredagsquiz – öppet fredagar 12–20';
             knapp.innerHTML = '<span aria-hidden="true">🏆</span>';
             knapp.addEventListener('click', oppna);
             c.appendChild(knapp);

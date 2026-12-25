@@ -29,7 +29,7 @@
 <body>
 <div class="sida">
   <div class="topp">
-    <div class="rubrik"><a class="tillbaka" href="info.html">← Alla sidor</a><h1>Fredagsquiz</h1><small>Quizet i Lagersök, fredagar 07–20 från 1 januari 2027</small></div>
+    <div class="rubrik"><a class="tillbaka" href="info.html">← Alla sidor</a><h1>Fredagsquiz</h1><small>Quizet i Lagersök, fredagar 12–20 från 1 januari 2027</small></div>
     <button id="uppd" type="button" class="sek">↻ Uppdatera</button>
   </div>
   <div class="status" id="status"></div>
@@ -53,7 +53,7 @@ const BAS = 'https://sterilsok-stat.pelle-holmstrom.workers.dev/quiz';
 const $ = id => document.getElementById(id);
 const e = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fmt = n => (+n || 0).toLocaleString('sv-SE');
-const TYPNAMN = { plats: 'Var står den?', artikel: 'Artikel på plats', ref: 'REF-nummer', bild: 'Bild', bonus: 'Bonusfrågan' };
+const TYPNAMN = { plats: 'Var står den?', artikel: 'Artikel på plats', ref: 'REF-nummer', bild: 'Bild', bonus: 'Bonusfrågan', vecka: 'Den här veckan' };
 const tal = (rubrik, v, under, farg) => `<div class="kort ${farg || ''}"><div class="dim">${rubrik}</div><div class="stor">${v}</div><div class="under">${under || ''}</div></div>`;
 const kortDag = d => { const [, m, dd] = d.split('-'); return +dd + '/' + +m; };
 
