@@ -36,6 +36,7 @@
   </div>
   <div class="status" id="status"></div>
   <div class="omst-rad" id="omstRad" hidden></div>
+  <div class="kort" id="felruta" hidden style="border-left:4px solid #a32d2d;border-radius:0"></div>
   <div class="kort" id="vantar" hidden style="border-left:4px solid #a32d2d;border-radius:0"></div>
   <div class="kort">
     <table class="dt" id="tab"></table>
@@ -62,11 +63,18 @@ function rita(D) {
     else if (mappen && b < mappen) lapp = '<span class="lapp gul">Äldre än ' + mappen + '</span>';
     else lapp = '<span class="lapp ok">' + (mappen && b > mappen ? 'Nyare än ' + mappen : 'Senaste') + '</span>';   // förut 'Uppdaterar sig' (Pelle 2026-12-25: lät som att det pågick)
     const ar = huvud && huvud.dator === r.dator ? '<span class="lapp huvud">Huvuddator</span>' : '';
+    const fd = r.fel ? dagarSedan(r.fel[0]) : null;                  // startvakten: krasch eller återgång de senaste 14 dagarna
+    if (fd !== null && fd <= 14) lapp += ' <span class="lapp rod" title="' + esc(r.fel[1]) + '">' + (r.fel[1].startsWith('Återgång') ? 'Återgång' : 'Krasch') + '</span>';
     h += `<tr class="${d !== null && d > 14 ? 'gammal' : ''}"><td><b>${esc(r.dator)}</b>${ar}</td><td class="n">${b || '–'}</td><td>${lapp}</td>` +
          `<td class="n dolj">${esc(tid(r.startad))}</td><td class="n">${esc(tid(r.sist))}${d !== null && d > 0 ? ' <small style="color:var(--dim)">(' + d + ' d)</small>' : ''}</td>` +
          `<td>${d !== null && d <= 14 ? `<button type="button" class="sek omst" data-d="${esc(r.dator)}" title="Starta om ${esc(r.dator)} med senaste bygget">⟳ Starta om</button>` : ''}</td></tr>`;
   }
   document.getElementById('tab').innerHTML = h;
+  const fel = rader.filter(r => r.fel && dagarSedan(r.fel[0]) !== null && dagarSedan(r.fel[0]) <= 14).sort((a, b) => b.fel[0].localeCompare(a.fel[0]));
+  const fr = document.getElementById('felruta');
+  fr.hidden = !fel.length;
+  fr.innerHTML = fel.length ? '<b>Krascher och återgångar de senaste 14 dagarna</b>' + fel.map(r => '<div style="margin-top:6px;font-size:13px"><b>' + esc(r.dator) + '</b> ' +
+    esc(tid(r.fel[0])) + ': ' + esc(r.fel[1]) + '</div>').join('') : '';
   document.querySelectorAll('.omst').forEach(b => b.onclick = () => omstart(b.dataset.d));
   // Sedan IT låste upp exe-filen i G: (2026-12-22) låser äldre byggen den inte längre: de visas som vilket äldre bygge som helst.
   const misstankt = rader.filter(r => r.bygge && r.bygge < las && dagarSedan(r.sist) !== null && dagarSedan(r.sist) <= 3).map(r => r.dator);
