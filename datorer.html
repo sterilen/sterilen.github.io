@@ -22,7 +22,7 @@
   .lapp.huvud { background:#e6f1fb; color:#185fa5; margin-left:6px; }
   .forkl { font-size:13px; color:var(--dim); margin-top:10px; line-height:1.5; }
   .gammal td { color:var(--dim); }
-  @media (max-width:760px) { .dt .dolj { display:none; } .dt { font-size:13px; } .dt td, .dt th { padding:6px 4px; } .dt small { display:block; } .lapp.huvud { margin-left:0; } }
+  @media (max-width:760px) { .dt .dolj { display:none; } .dt { font-size:13px; } .dt td, .dt th { padding:6px 4px; } .dt small { display:block; } .lapp.huvud { margin-left:0; } .smal-dolj { display:none; } .dt td.tid { white-space:normal; min-width:44px; } .dt td:last-child { padding-right:0; } .omst { padding:4px 10px; font-size:15px; } }
   @media print { #uppd, #omstartAlla, .omst { display:none; } }
   .omst { font-size:12px; padding:3px 9px; }
   .omst-rad { margin:0 0 10px; padding:9px 12px; border-radius:8px; background:var(--kort, #fff); border-left:4px solid var(--bla, #4687b0); font-size:14px; }
@@ -60,14 +60,14 @@ function rita(D) {
     const b = r.bygge, d = dagarSedan(r.sist);
     let lapp;
     if (!b) lapp = '<span class="lapp gul">Okänt bygge</span>';
-    else if (mappen && b < mappen) lapp = '<span class="lapp gul">Äldre än ' + mappen + '</span>';
+    else if (mappen && b < mappen) lapp = '<span class="lapp gul">Äldre<span class="smal-dolj"> än ' + mappen + '</span></span>';
     else lapp = '<span class="lapp ok">' + (mappen && b > mappen ? 'Nyare än ' + mappen : 'Senaste') + '</span>';   // förut 'Uppdaterar sig' (Pelle 2026-12-25: lät som att det pågick)
     const ar = huvud && huvud.dator === r.dator ? '<span class="lapp huvud">Huvuddator</span>' : '';
     const fd = r.fel ? dagarSedan(r.fel[0]) : null;                  // startvakten: krasch eller återgång de senaste 14 dagarna
     if (fd !== null && fd <= 14) lapp += ' <span class="lapp rod" title="' + esc(r.fel[1]) + '">' + (r.fel[1].startsWith('Återgång') ? 'Återgång' : 'Krasch') + '</span>';
     h += `<tr class="${d !== null && d > 14 ? 'gammal' : ''}"><td><b>${esc(r.dator)}</b>${ar}</td><td class="n">${b || '–'}</td><td>${lapp}</td>` +
-         `<td class="n dolj">${esc(tid(r.startad))}</td><td class="n">${esc(tid(r.sist))}${d !== null && d > 0 ? ' <small style="color:var(--dim)">(' + d + ' d)</small>' : ''}</td>` +
-         `<td>${d !== null && d <= 14 ? `<button type="button" class="sek omst" data-d="${esc(r.dator)}" title="Starta om ${esc(r.dator)} med senaste bygget">⟳ Starta om</button>` : ''}</td></tr>`;
+         `<td class="n dolj">${esc(tid(r.startad))}</td><td class="n tid">${esc(tid(r.sist))}${d !== null && d > 0 ? ' <small style="color:var(--dim)">(' + d + ' d)</small>' : ''}</td>` +
+         `<td>${d !== null && d <= 14 ? `<button type="button" class="sek omst" data-d="${esc(r.dator)}" title="Starta om ${esc(r.dator)} med senaste bygget" aria-label="Starta om ${esc(r.dator)}">⟳<span class="smal-dolj"> Starta om</span></button>` : ''}</td></tr>`;
   }
   document.getElementById('tab').innerHTML = h;
   const fel = rader.filter(r => r.fel && dagarSedan(r.fel[0]) !== null && dagarSedan(r.fel[0]) <= 14).sort((a, b) => b.fel[0].localeCompare(a.fel[0]));
