@@ -23,16 +23,19 @@
   .forkl { font-size:13px; color:var(--dim); margin-top:10px; line-height:1.5; }
   .gammal td { color:var(--dim); }
   @media (max-width:760px) { .dt .dolj { display:none; } .dt { font-size:13px; } .dt td, .dt th { padding:6px 4px; } .dt small { display:block; } .lapp.huvud { margin-left:0; } }
-  @media print { #uppd { display:none; } }
+  @media print { #uppd, #omstartAlla, .omst { display:none; } }
+  .omst { font-size:12px; padding:3px 9px; }
+  .omst-rad { margin:0 0 10px; padding:9px 12px; border-radius:8px; background:var(--kort, #fff); border-left:4px solid var(--bla, #4687b0); font-size:14px; }
 </style>
 </head>
 <body>
 <div class="sida">
   <div class="topp">
     <div class="rubrik"><a class="tillbaka" href="info.html">← Alla sidor</a><h1>Datorer och byggen</h1><small id="stamp">–</small></div>
-    <button id="uppd" type="button" class="sek">↻ Uppdatera</button>
+    <span><button id="omstartAlla" type="button" class="sek">⟳ Starta om alla</button> <button id="uppd" type="button" class="sek">↻ Uppdatera</button></span>
   </div>
   <div class="status" id="status"></div>
+  <div class="omst-rad" id="omstRad" hidden></div>
   <div class="kort" id="vantar" hidden style="border-left:4px solid #a32d2d;border-radius:0"></div>
   <div class="kort">
     <table class="dt" id="tab"></table>
@@ -51,7 +54,7 @@ function rita(D) {
   const las = D.las_fran || 192, mappen = D.mappen;
   const rader = (D.datorer || []).slice().sort((a, b) => (b.sist || '').localeCompare(a.sist || ''));
   const huvud = rader.filter(r => r.huvud).sort((a, b) => b.huvud.localeCompare(a.huvud))[0];
-  let h = '<tr><th>Dator</th><th>Bygge</th><th>Status</th><th class="dolj">Startad</th><th>Senast hörd</th></tr>';
+  let h = '<tr><th>Dator</th><th>Bygge</th><th>Status</th><th class="dolj">Startad</th><th>Senast hörd</th><th></th></tr>';
   for (const r of rader) {
     const b = r.bygge, d = dagarSedan(r.sist);
     let lapp;
@@ -60,9 +63,11 @@ function rita(D) {
     else lapp = '<span class="lapp ok">' + (mappen && b > mappen ? 'Nyare än ' + mappen : 'Senaste') + '</span>';   // förut 'Uppdaterar sig' (Pelle 2026-12-25: lät som att det pågick)
     const ar = huvud && huvud.dator === r.dator ? '<span class="lapp huvud">Huvuddator</span>' : '';
     h += `<tr class="${d !== null && d > 14 ? 'gammal' : ''}"><td><b>${esc(r.dator)}</b>${ar}</td><td class="n">${b || '–'}</td><td>${lapp}</td>` +
-         `<td class="n dolj">${esc(tid(r.startad))}</td><td class="n">${esc(tid(r.sist))}${d !== null && d > 0 ? ' <small style="color:var(--dim)">(' + d + ' d)</small>' : ''}</td></tr>`;
+         `<td class="n dolj">${esc(tid(r.startad))}</td><td class="n">${esc(tid(r.sist))}${d !== null && d > 0 ? ' <small style="color:var(--dim)">(' + d + ' d)</small>' : ''}</td>` +
+         `<td>${d !== null && d <= 14 ? `<button type="button" class="sek omst" data-d="${esc(r.dator)}" title="Starta om ${esc(r.dator)} med senaste bygget">⟳ Starta om</button>` : ''}</td></tr>`;
   }
   document.getElementById('tab').innerHTML = h;
+  document.querySelectorAll('.omst').forEach(b => b.onclick = () => omstart(b.dataset.d));
   // Sedan IT låste upp exe-filen i G: (2026-12-22) låser äldre byggen den inte längre: de visas som vilket äldre bygge som helst.
   const misstankt = rader.filter(r => r.bygge && r.bygge < las && dagarSedan(r.sist) !== null && dagarSedan(r.sist) <= 3).map(r => r.dator);
   const vb = document.getElementById('vantar');
@@ -86,8 +91,40 @@ async function las() {
     st.textContent = ''; rita(d);
   } catch (e) { st.className = 'status fel'; st.textContent = 'Kunde inte hämta listan (' + e.message + '). Den läggs upp av huvuddatorn ur programmets logg.'; }
 }
-document.getElementById('uppd').onclick = las;
+// Fjärromstart (Pelle 2026-12-26): sparar en begäran i statistiktjänsten (bildtjänstens adminnyckel). Datorerna läser den inom 15 minuter,
+// hämtar bygget som är Latest och startar om; sitter någon vid datorn får hen en ruta med nedräkning och kan vänta 10 minuter.
+async function omstart(dator, ny) {
+  const vem = dator === 'alla' ? 'alla datorer som har programmet igång' : dator;
+  if (!ny && !confirm('Starta om ' + vem + ' med senaste bygget?\n\nDet sker inom 15 minuter. Sitter någon vid datorn får hen en ruta med nedräkning och kan vänta 10 minuter.')) return;
+  let k = '';
+  try { k = ny ? '' : (localStorage.getItem('quizAdminNyckel') || ''); } catch (x) {}
+  if (!k) { k = (prompt('Bildtjänstens adminnyckel (samma som i programmet):') || '').trim(); if (!k) return; try { localStorage.setItem('quizAdminNyckel', k); } catch (x) {} }
+  let r;
+  try {
+    r = await fetch(STAT_URL + '/admin/omstart' + (testlage() ? '?test=1' : ''), { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Admin-Key': k }, body: JSON.stringify({ dator }) });
+  } catch (e) { alert('Kunde inte nå statistiktjänsten: ' + e.message); return; }
+  if (r.status === 401) { try { localStorage.removeItem('quizAdminNyckel'); } catch (x) {} if (confirm('Nyckeln godtogs inte. Skriva in den igen?')) return omstart(dator, true); return; }
+  if (!r.ok) { alert('Det gick inte (HTTP ' + r.status + ').'); return; }
+  visaOmstart((await r.json()).varde);
+}
+function visaOmstart(v) {
+  const el = document.getElementById('omstRad');
+  if (!v || !v.id || Date.now() - v.id > 12 * 3600e3) { el.hidden = true; return; }
+  const t = new Date(v.id), hh = String(t.getHours()).padStart(2, '0') + '.' + String(t.getMinutes()).padStart(2, '0');
+  el.hidden = false;
+  el.innerHTML = '⟳ Omstart begärd kl. ' + hh + ' för <b>' + (v.dator === 'alla' ? 'alla datorer' : esc(v.dator)) + '</b>. ' +
+    'Datorerna gör den inom 15 minuter (raden "bygge N startad" i loggen visar när). Begäran gäller i 12 timmar.';
+}
+function testlage() { try { return new URLSearchParams(location.search).get('test') === '1'; } catch (e) { return false; } }
+async function lasOmstart() {             // visar en pågående begäran om nyckeln redan finns sparad (frågar inte efter den)
+  let k = ''; try { k = localStorage.getItem('quizAdminNyckel') || ''; } catch (x) {}
+  if (!k) return;
+  try { const r = await fetch(STAT_URL + '/admin/omstart' + (testlage() ? '?test=1' : ''), { headers: { 'X-Admin-Key': k } }); if (r.ok) visaOmstart((await r.json()).varde); } catch (e) {}
+}
+document.getElementById('omstartAlla').onclick = () => omstart('alla');
+document.getElementById('uppd').onclick = () => { las(); lasOmstart(); };
 las();
+lasOmstart();
 </script>
 </body>
 </html>
