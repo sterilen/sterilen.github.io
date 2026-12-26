@@ -37,7 +37,7 @@
   <div class="kort diagram"><h3>Omgångar per fredag</h3><div class="under">påbörjade omgångar</div><div id="d_dag" class="tom">–</div></div>
   <div class="rad k2">
     <div class="kort gron diagram"><h3>Per timme</h3><div class="under">påbörjade omgångar, alla fredagar</div><div id="d_tim" class="tom">–</div></div>
-    <div class="kort lila diagram"><h3>Antal rätt</h3><div class="under">spelade omgångar efter antal rätt av 10</div><div id="d_ratt" class="tom">–</div></div>
+    <div class="kort lila diagram"><h3>Antal rätt</h3><div class="under">spelade omgångar efter antal rätt av 12</div><div id="d_ratt" class="tom">–</div></div>
   </div>
   <div class="kort varn"><h3>Andel rätt per slags fråga</h3><div class="under">vilka frågor som är svårast</div><div id="typer" class="tom">–</div></div>
   <div class="rad k2">
@@ -101,7 +101,7 @@ async function ladda() {
   if ((s.tim || []).length) staplar($('d_tim'), [7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20].map(h => [String(h).padStart(2, '0'), tim[h] || 0]), 'var(--gron)', 'omgångar', false);
   else $('d_tim').textContent = 'Inga omgångar än.';
   const ford = {}; (s.fordelning || []).forEach(r => ford[r.ratt] = r.n);
-  if ((s.fordelning || []).length) staplar($('d_ratt'), Array.from({ length: 11 }, (_, i) => [String(i), ford[i] || 0]), 'var(--lila)', 'omgångar', false);
+  if ((s.fordelning || []).length) staplar($('d_ratt'), Array.from({ length: 13 }, (_, i) => [String(i), ford[i] || 0]), 'var(--lila)', 'omgångar', false);
   else $('d_ratt').textContent = 'Inga omgångar än.';
   const typer = Object.keys(TYPNAMN).filter(k => s.typer && s.typer[k]);
   $('typer').innerHTML = typer.length ? typer.map(k => {
@@ -113,7 +113,7 @@ async function ladda() {
   $('rVecka').textContent = 'Veckans topplista (v. ' + String(q.vecka || '').slice(-2) + ')';
   $('rAr').textContent = 'Quizmästare ' + String(q.vecka || '').slice(0, 4);
   $('vecka').innerHTML = (q.topp || []).map(r =>
-    `<li><span class="n">${e(r.namn)}</span><span>${r.poang} p · ${r.ratt}/10</span><button type="button" data-v="${e(q.vecka)}" data-n="${e(r.namn)}">Ta bort</button></li>`).join('') ||
+    `<li><span class="n">${e(r.namn)}</span><span>${r.poang} p · ${r.ratt}/12</span><button type="button" data-v="${e(q.vecka)}" data-n="${e(r.namn)}">Ta bort</button></li>`).join('') ||
     '<li class="dim">Ingen har spelat den här veckan.</li>';
   $('ar').innerHTML = (q.ar || []).map(r =>
     `<li><span class="n">${e(r.namn)}</span><span>${r.vinster} ${r.vinster === 1 ? 'vinst' : 'vinster'} · bäst ${r.basta} p</span></li>`).join('') ||

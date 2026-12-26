@@ -1,15 +1,15 @@
 // sok-quiz.js – Fredagsquiz (Pelle 2026-12-25).
 // Öppnar 2027-01-01 (Pelle 2026-12-25). Varje omgång räknas anonymt i /quiz/spel (start, slut, antal rätt, poäng, rätt per frågetyp) till statistiken på quiz.html.
-// Veckofrågor (Pelle 2026-12-25): 3 av frågorna gäller den pågående veckan, ur quiz.json i webbdata (programmet räknar den; bara antal,
+// Veckofrågor (Pelle 2026-12-25; 5 av 12 i stället för 3 av 10 sedan 2026-12-26): 5 av frågorna gäller den pågående veckan, ur quiz.json i webbdata (programmet räknar den; bara antal,
 // inga leverantörsnamn, inga sökord). Saknas filen eller är den från en annan vecka blir alla frågor om förrådet.
 // Knappen 🏆 Quiz syns bara fredagar 12–20 (svensk tid) och kollas varje minut, som Gunilla-knappen i programmet.
-// 10 frågor om förrådet ur databasen (data.js) och bildlistan, 4 svar, 15 sekunder per fråga; snabbare rätt svar ger fler poäng (högst 100).
+// 12 frågor (FRAGOR; samma tal som QUIZ_FRAGOR i sterilsok-stat, annars nekas resultatet) om förrådet ur databasen (data.js) och bildlistan, 4 svar, 15 sekunder per fråga; snabbare rätt svar ger fler poäng (högst 100).
 // Nya frågor varje gång (övning lär ut platserna), bästa resultatet per namn och vecka räknas. Topplistan finns i sterilsok-stat (/quiz):
 // bara namn (förnamn eller smeknamn), poäng och antal rätt sparas. ?quiztest visar knappen när som helst men skickar inget.
 (function () {
     'use strict';
-    var FRAGOR = 10, SEK = 15, MAX = 100, FRAN = '2027-01-01';
-    var URL_V = 'https://raw.githubusercontent.com/sterilen/sterilen.github.io/webbdata/quiz.json', VECKOFRAGOR = 3;
+    var FRAGOR = 12, SEK = 15, MAX = 100, FRAN = '2027-01-01';
+    var URL_V = 'https://raw.githubusercontent.com/sterilen/sterilen.github.io/webbdata/quiz.json', VECKOFRAGOR = 5;
     var URL_Q = (typeof STAT_URL !== 'undefined' ? STAT_URL : 'https://sterilsok-stat.pelle-holmstrom.workers.dev').replace(/\/$/, '') + '/quiz';
     var TEST = /[?&]quiztest\b/.test(location.search);
 
@@ -237,7 +237,7 @@
     function start() {
         clearInterval(timer); spel = null;
         ruta.innerHTML = topp('🏆 Fredagsquiz') +
-            '<p class="quiz-info">10 frågor om förrådet. Du har 15 sekunder på dig per fråga – ju snabbare rätt svar, desto fler poäng (högst 100 per fråga). ' +
+            '<p class="quiz-info">' + FRAGOR + ' frågor om förrådet. Du har 15 sekunder på dig per fråga – ju snabbare rätt svar, desto fler poäng (högst 100 per fråga). ' +
             'Några frågor gäller den här veckan. Spela hur många gånger du vill: ditt bästa resultat i veckan räknas. Öppet fredagar 12–20.</p>' +
             '<button type="button" class="quiz-stor" data-q="spela">Starta</button>' +
             '<button type="button" class="quiz-stor sek" data-q="lista">Topplistan</button>' +
@@ -293,12 +293,12 @@
     }
     // kommentar efter antal rätt (Pelle 2026-12-25), en av flera på måfå
     var KOMMENTARER = [
-        [10, ['Fullt hus! Du ÄR förrådet. 🏆', 'Tio av tio. Har du sovit på hyllan?', 'Perfekt! Lagersök kan ta ledigt i dag.', 'Felfritt. Skåpen bugar när du går förbi.']],
-        [9, ['Nästan perfekt – en liten restnotering bara.', 'Nio rätt! Den sista var säkert felmärkt.', 'Grymt! Du hittar i förrådet med förbundna ögon.']],
-        [7, ['Riktigt bra! Du hittar oftare än du letar.', 'Stabilt. Ungefär som en full GD-vagn.', 'Snyggt jobbat! Lite finputs, sen är du quizmästare.']],
-        [5, ['Godkänt! Men kanske ett varv till i förrådet?', 'Halvvägs där – som en delleverans.', 'Helt okej. Hyllorna är lite förvånade, men nöjda.']],
+        [12, ['Fullt hus! Du ÄR förrådet. 🏆', 'Tolv av tolv. Har du sovit på hyllan?', 'Perfekt! Lagersök kan ta ledigt i dag.', 'Felfritt. Skåpen bugar när du går förbi.']],
+        [10, ['Nästan perfekt – en liten restnotering bara.', 'Så nära! Resten var säkert felmärkt.', 'Grymt! Du hittar i förrådet med förbundna ögon.']],
+        [8, ['Riktigt bra! Du hittar oftare än du letar.', 'Stabilt. Ungefär som en full GD-vagn.', 'Snyggt jobbat! Lite finputs, sen är du quizmästare.']],
+        [6, ['Godkänt! Men kanske ett varv till i förrådet?', 'Halvvägs där – som en delleverans.', 'Helt okej. Hyllorna är lite förvånade, men nöjda.']],
         [3, ['Hmm, är du ny här? Välkommen! 👋', 'Några rätt – resten är restnoterade.', 'Det där var en promenad i fel gång. Försök igen!']],
-        [1, ['En rätt är bättre än ingen. Lagersök hjälper dig gärna!', 'Ojdå. Har någon flyttat alla hyllor?', 'Förrådet är stort. Nästa vecka sitter det!']],
+        [1, ['Lite rätt är bättre än inget. Lagersök hjälper dig gärna!', 'Ojdå. Har någon flyttat alla hyllor?', 'Förrådet är stort. Nästa vecka sitter det!']],
         [0, ['Noll rätt – det kräver nästan skicklighet. 😄', 'Inga rätt, men full poäng för modet!', 'Du har uppenbarligen bättre saker för dig än att memorera hyllplatser.']]
     ];
     function kommentar(ratt) {
