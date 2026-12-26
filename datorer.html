@@ -99,17 +99,17 @@ async function las() {
     st.textContent = ''; rita(d);
   } catch (e) { st.className = 'status fel'; st.textContent = 'Kunde inte hämta listan (' + e.message + '). Den läggs upp av huvuddatorn ur programmets logg.'; }
 }
-// Fjärromstart (Pelle 2026-12-26): sparar en begäran i statistiktjänsten (bildtjänstens adminnyckel). Datorerna läser den inom 15 minuter,
+// Fjärromstart (Pelle 2026-12-26): sparar en begäran i statistiktjänsten (omstartsnyckeln ur nycklar.json, annars bildtjänstens adminnyckel). Datorerna läser den inom 15 minuter,
 // hämtar bygget som är Latest och startar om; sitter någon vid datorn får hen en ruta med nedräkning och kan vänta 10 minuter.
 async function omstart(dator, ny) {
   const vem = dator === 'alla' ? 'alla datorer som har programmet igång' : dator;
   if (!ny && !confirm('Starta om ' + vem + ' med senaste bygget?\n\nDet sker inom 15 minuter. Sitter någon vid datorn får hen en ruta med nedräkning och kan vänta 10 minuter.')) return;
+  const h = ny ? null : await omstartHuvud();
   let k = '';
-  try { k = ny ? '' : (localStorage.getItem('quizAdminNyckel') || ''); } catch (x) {}
-  if (!k) { k = (prompt('Bildtjänstens adminnyckel (samma som i programmet):') || '').trim(); if (!k) return; try { localStorage.setItem('quizAdminNyckel', k); } catch (x) {} }
+  if (!h) { k = (prompt('Bildtjänstens adminnyckel (samma som i programmet):') || '').trim(); if (!k) return; try { localStorage.setItem('quizAdminNyckel', k); } catch (x) {} }
   let r;
   try {
-    r = await fetch(STAT_URL + '/admin/omstart' + (testlage() ? '?test=1' : ''), { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Admin-Key': k }, body: JSON.stringify({ dator }) });
+    r = await fetch(STAT_URL + (h && h['X-Omstart-Key'] ? '/omstart' : '/admin/omstart') + (testlage() ? '?test=1' : ''), { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, h || { 'X-Admin-Key': k }), body: JSON.stringify({ dator }) });
   } catch (e) { alert('Kunde inte nå statistiktjänsten: ' + e.message); return; }
   if (r.status === 401) { try { localStorage.removeItem('quizAdminNyckel'); } catch (x) {} if (confirm('Nyckeln godtogs inte. Skriva in den igen?')) return omstart(dator, true); return; }
   if (!r.ok) { alert('Det gick inte (HTTP ' + r.status + ').'); return; }
@@ -124,10 +124,18 @@ function visaOmstart(v) {
     'Datorerna gör den inom 15 minuter (raden "bygge N startad" i loggen visar när). Begäran gäller i 12 timmar.';
 }
 function testlage() { try { return new URLSearchParams(location.search).get('test') === '1'; } catch (e) { return false; } }
-async function lasOmstart() {             // visar en pågående begäran om nyckeln redan finns sparad (frågar inte efter den)
+// Omstartsnyckeln (Pelle 2026-12-26) kommer krypterad i nycklar.json (programmet räknar fram den), så ingen nyckel behöver skrivas in.
+// Den ger bara rätt att begära omstart. Annars bildtjänstens adminnyckel som förut (sparad i webbläsaren).
+let _omstNyckel;
+async function omstartHuvud() {
+  if (_omstNyckel === undefined) { try { const n = await hamtaData('nycklar.json'); _omstNyckel = (n && n.omstart) || ''; } catch (e) { _omstNyckel = ''; } }
+  if (_omstNyckel) return { 'X-Omstart-Key': _omstNyckel };
   let k = ''; try { k = localStorage.getItem('quizAdminNyckel') || ''; } catch (x) {}
-  if (!k) return;
-  try { const r = await fetch(STAT_URL + '/admin/omstart' + (testlage() ? '?test=1' : ''), { headers: { 'X-Admin-Key': k } }); if (r.ok) visaOmstart((await r.json()).varde); } catch (e) {}
+  return k ? { 'X-Admin-Key': k } : null;
+}
+async function lasOmstart() {             // visar en pågående begäran (frågar inte efter någon nyckel)
+  const h = await omstartHuvud(); if (!h) return;
+  try { const r = await fetch(STAT_URL + (h['X-Omstart-Key'] ? '/omstart' : '/admin/omstart') + (testlage() ? '?test=1' : ''), { headers: h }); if (r.ok) visaOmstart((await r.json()).varde); } catch (e) {}
 }
 document.getElementById('omstartAlla').onclick = () => omstart('alla');
 document.getElementById('uppd').onclick = () => { las(); lasOmstart(); };
