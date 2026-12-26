@@ -43,15 +43,6 @@ a.ruta.rod { border-top-color:var(--rod); } a.ruta.gron { border-top-color:var(-
   </div>
   <div id="drift" class="kort" style="display:flex;align-items:center;gap:10px;padding:10px 14px;margin-bottom:14px;font-size:14px"><span class="prick" id="drift_p" style="width:12px;height:12px;border-radius:50%;background:var(--dim);flex:none"></span><span id="drift_t" class="dim">Hämtar driftläget…</span></div>
 
-  <h2 class="avsnitt">Läget just nu</h2>
-  <div class="lage">
-    <div class="kort rod" id="t_sen"><div class="stor">–</div><div class="under">försenade beställningar</div><div class="under" data-u></div></div>
-    <div class="kort varn" id="t_rest"><div class="stor">–</div><div class="under">restade artiklar</div><div class="under" data-u></div></div>
-    <div class="kort gron" id="t_et"><div class="stor">–</div><div class="under">etiketter den här veckan</div><div class="under" data-u></div></div>
-    <div class="kort" id="t_traff"><div class="stor">–</div><div class="under">hittar rätt i Lagersök (30 dagar)</div><div class="under" data-u></div></div>
-    <div class="kort lila" id="t_db"><div class="stor">–</div><div class="under">databasen uppdaterad</div><div class="under" data-u></div></div>
-  </div>
-
   <h2 class="avsnitt">Sidor</h2>
   <div class="sidor">
     <a class="ruta" id="s_gd" href="gd.html"><div class="ik">🧑‍⚕️</div><h2>Grunddukningar</h2><p>Plockade grunddukningar (GD) per dag, vecka, månad och år och per specialitet.</p><div class="info"></div></a>
@@ -108,7 +99,8 @@ function raknaUpp(el, text) {          // '94 %' → räknar 0 … 94 första g�
 }
 document.querySelectorAll('.lage .kort, .sidor a.ruta').forEach((e, i) => e.style.setProperty('--i', i));
 function dagarBakat(n) { const ut = []; for (let i = n - 1; i >= 0; i--) ut.push(dagNyckel(new Date(Date.now() - i * 864e5))); return ut; }
-function tile(id, stor, under) { const st = $(id).querySelector('.stor'); if (stor === '–' || stor === '' || stor == null) st.textContent = stor; else raknaUpp(st, stor); $(id).querySelector('[data-u]').innerHTML = under || ''; }
+function tile(id, stor, under) { if (!$(id)) return;   // rutorna Läget just nu är borttagna (Pelle 2026-12-26: allt finns på sidorna)
+  const st = $(id).querySelector('.stor'); if (stor === '–' || stor === '' || stor == null) st.textContent = stor; else raknaUpp(st, stor); $(id).querySelector('[data-u]').innerHTML = under || ''; }
 function pil(nu, fore, battreUpp = true) {
   if (!fore && !nu) return '';
   if (!fore) return '<span class="pil lika">ny</span>';
