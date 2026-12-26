@@ -31,7 +31,7 @@
     // ---- stil ----
     var css = document.createElement('style');
     css.textContent = [
-        '.quiz-knapp{position:absolute;top:12px;left:60px;width:40px;height:40px;padding:0;justify-content:center;border-radius:50%;border:1px solid var(--kant,#cbd5e1);background:var(--accent,#226f71);color:var(--accent-text,#fff);font-size:20px;line-height:1;cursor:pointer;display:flex;align-items:center;box-shadow:0 2px 7px rgba(15,23,42,.15);animation:quizPuls 2.4s ease-in-out infinite}',
+        '.quiz-knapp{position:absolute;top:60px;left:12px;width:40px;height:40px;padding:0;justify-content:center;border-radius:50%;border:1px solid var(--kant,#cbd5e1);background:var(--accent,#226f71);color:var(--accent-text,#fff);font-size:20px;line-height:1;cursor:pointer;display:flex;align-items:center;box-shadow:0 2px 7px rgba(15,23,42,.15);animation:quizPuls 2.4s ease-in-out infinite}',
         '.quiz-knapp[hidden]{display:none}',
         '@keyframes quizPuls{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}',
         '@media (prefers-reduced-motion:reduce){.quiz-knapp{animation:none}}',

@@ -437,6 +437,8 @@ function hjalpText() {
         </ul>
         <p>Bilden kontrolleras innan den visas i sökappen. Den nuvarande bilden ligger kvar tills den nya är godkänd.</p>`;
     }
+    h += `<h3>Förpackning</h3>
+        <p>Vid artikelnumren står <b>Förp: N st</b> när Clockwork vet hur många som finns i en förpackning, till exempel hur många handskar det är i en ask.</p>`;
     h += `<h3>Platsrutorna</h3>
         <ul>
           <li>${dot('#7fb046')}<b>Grön</b>: fabrikssterilt, med hyllplats som <b>E-05-04-01</b>.</li>
@@ -466,10 +468,12 @@ function hjalpText() {
         h += `<h3>Installera på datorn</h3>
         <p>I Chrome eller Edge kan du trycka på installationsikonen längst till höger i adressfältet för att få en egen ikon för appen.</p>`;
     }
+    h += `<h3>Fredagsquiz 🏆</h3>
+        <p>På fredagar kl. 12–20 syns pokalen 🏆 under hjälpknappen. Quizet har 10 frågor om var saker står, artikelnummer, bilder, veckans siffror i förrådet och en bonusfråga om hela förrådet. Du har 15 sekunder på dig per fråga och får mer poäng ju snabbare du svarar rätt. Varje gång kommer nya frågor. Skriver du ditt namn kommer du med på veckans lista, där ditt bästa resultat räknas. Den som vinner flest veckor under året blir årets quizmästare.</p>`;
     h += `<h3>Färgteman</h3>
         <p>Knappen med färgpaletten uppe till höger växlar mellan olika färgteman. Valet sparas på den här ${telefon ? 'telefonen' : 'datorn'}.</p>
         <h3>Start, uppdateringar och utan nät</h3>
-        <p>När appen startar visas en startbild en kort stund. Appen sparar sig själv och databasen, startar direkt från den sparade kopian och fungerar även utan täckning efter första besöket. Nyare version och ny databas hämtas i bakgrunden, och sidan laddas om av sig själv om du inte har börjat söka. Längst ner står när databasen senast uppdaterades. Databasen uppdateras automatiskt från Clockwork. Är den äldre än en vecka visas en röd varning högst upp, och då kan plats och bulkplats vara fel. Meddela i så fall administratören.</p>`;
+        <p>När appen startar visas en startbild en kort stund. Appen sparar sig själv, databasen och bildernas miniatyrer, startar direkt från den sparade kopian och fungerar även utan täckning efter första besöket. Saknas nät visas en gul rad överst. Nyare version och ny databas hämtas i bakgrunden, och sidan laddas om av sig själv om du inte har börjat söka. Längst ner står när databasen senast uppdaterades. Databasen uppdateras automatiskt från Clockwork. Är den äldre än en vecka visas en röd varning högst upp, och då kan plats och bulkplats vara fel. Meddela i så fall administratören.</p>`;
     return h;
 }
 function visaHjalp() {
