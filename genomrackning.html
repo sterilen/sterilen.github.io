@@ -49,7 +49,7 @@
   </div>
   <div class="kort" id="salkort" hidden>
     <div id="salkal"></div>
-    <div class="forkl">Grönt = avläst den dagen, rött = vardag utan avläsning, grått = helg, ingen avläsningsdag, i dag eller innan uppgifterna finns. <button type="button" class="sek" id="salstang" style="margin-left:6px">Stäng</button></div>
+    <div class="forkl">Grönt = avläst den dagen, rött = vardag utan avläsning, grått = helg utan avläsning, ingen avläsningsdag, i dag eller innan uppgifterna finns. <button type="button" class="sek" id="salstang" style="margin-left:6px">Stäng</button></div>
   </div>
 </div>
 <script src="export.js?v=20261224a"></script>
@@ -62,8 +62,12 @@ const MAN = ['Januari', 'Februari', 'Mars', 'April', 'Maj', 'Juni', 'Juli', 'Aug
 const VD = ['Söndag', 'Måndag', 'Tisdag', 'Onsdag', 'Torsdag', 'Fredag', 'Lördag'];
 let D = null, DAG = null;
 const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-function vardag(d, steg) { const x = new Date(d); do { x.setDate(x.getDate() + steg); } while (x.getDay() === 0 || x.getDay() === 6); return x; }
-function senasteVardag() { const x = new Date(); x.setHours(12, 0, 0, 0); x.setDate(x.getDate() - 1); while (x.getDay() === 0 || x.getDay() === 6) x.setDate(x.getDate() - 1); return x; }   // senaste hela vardagen (i dag pågår)
+// Helgerna visas (Pelle 2026-12-26: förrådet har öppet): avläst = grön, annars grå (räknas inte som missad).
+// IVA, Pre/Post-op, Hybridsal −1 och renförråden läses aldrig lördag–söndag.
+const helg = d => d.getDay() === 0 || d.getDay() === 6;
+const aldrigHelg = s => s.grupp === 'Renförråd' || s.grupp === 'IVA och Pre/Post-op' || /^Hybridsal/.test(s.sal);
+function vardag(d, steg) { const x = new Date(d); x.setDate(x.getDate() + steg); return x; }
+function senasteVardag() { const x = new Date(); x.setHours(12, 0, 0, 0); x.setDate(x.getDate() - 1); return x; }   // senaste hela dagen (i dag pågår)
 function rita() {
   const k = iso(DAG), idag = iso(new Date());
   try { history.replaceState(null, '', '#' + k); } catch (e) {}   // dagen står kvar vid omladdning
@@ -71,10 +75,10 @@ function rita() {
   const grupp = s => s.grupp || ('Plan ' + s.plan);
   const rad = s => {
     const ok = s.set.has(k);
-    const ingenDag = s.veckodagar && !s.veckodagar.includes(DAG.getDay());   // läses inte av den här veckodagen (t.ex. Sterilcentrum)
-    const klar = s.klar && !ingenDag && !(s.fran && k < s.fran);
+    const ingenDag = (s.veckodagar && !s.veckodagar.includes(DAG.getDay())) || (helg(DAG) && aldrigHelg(s));   // läses inte av den här dagen (t.ex. Sterilcentrum, helg)
+    const klar = s.klar && !ingenDag && !(s.fran && k < s.fran) && (!helg(DAG) || ok);   // helg: bara avlästa räknas
     if (klar) { tot++; if (ok) avl++; }
-    const cls = ok ? 'g' : (klar ? 'r' : 'x');
+    const cls = helg(DAG) && aldrigHelg(s) ? 'x' : ok ? 'g' : (klar ? 'r' : 'x');
     const tips = ingenDag ? ' title="Ingen avläsningsdag"' : '';
     return `<tr data-sal="${esc(s.sal)}"${tips}><td>${esc(kort(s))}</td><td><span class="ruta2 ${cls}"></span></td></tr>`;
   };
@@ -97,7 +101,7 @@ function rita() {
   };
   document.getElementById('plan').innerHTML = [...new Set(D.salar.map(grupp))].map(tab).join('');
   document.getElementById('dag').textContent = VD[DAG.getDay()] + ' ' + DAG.getDate() + ' ' + MAN[DAG.getMonth()].toLowerCase() + ' ' + DAG.getFullYear();
-  document.getElementById('summa').textContent = (k === idag ? 'I dag (pågår) · ' : '') + avl + ' av ' + tot + ' avlästa';
+  document.getElementById('summa').textContent = (k === idag ? 'I dag (pågår) · ' : '') + (helg(DAG) ? 'Helg · ' + avl + ' avlästa' : avl + ' av ' + tot + ' avlästa');
   document.getElementById('bak').disabled = iso(vardag(DAG, -1)) < D.fran;
   document.getElementById('fram').disabled = iso(vardag(DAG, 1)) > idag;
   document.querySelectorAll('#plan tr[data-sal]').forEach(tr => tr.onclick = () => overgang(() => visaSal(tr.dataset.sal)));
@@ -112,12 +116,13 @@ function visaSal(sal) {
   if (VALD !== sal) { SAR = DAG.getFullYear(); SMN = DAG.getMonth(); }
   VALD = sal; markeraSal();
   const idag = iso(new Date()), kort = document.getElementById('salkort'); kort.hidden = false;
-  kalender(document.getElementById('salkal'), { titel: (s.op ? 'Sal ' : '') + s.sal, ar: SAR, man: SMN, kolumner: 5, enhet: 'avlästa', fran: D.fran,
+  kalender(document.getElementById('salkal'), { titel: (s.op ? 'Sal ' : '') + s.sal, ar: SAR, man: SMN, kolumner: 7, enhet: 'avlästa', fran: D.fran,
     forklaring: [['ok', 'avläst'], ['nej', 'inte avläst'], ['gra', 'ingen avläsningsdag eller kommande']],
     byt: (a, m) => { SAR = a; SMN = m; },
     status: (k, d) => {
+      if (helg(d) && aldrigHelg(s)) return { k: 'gra' };
       if (s.set.has(k)) return { k: 'ok', t: 'avläst' };
-      if (k >= idag || !s.klar || (s.fran && k < s.fran) || (s.veckodagar && !s.veckodagar.includes(d.getDay()))) return { k: 'gra' };
+      if (k >= idag || !s.klar || (s.fran && k < s.fran) || (s.veckodagar && !s.veckodagar.includes(d.getDay())) || helg(d)) return { k: 'gra' };
       return { k: 'nej', t: 'inte avläst' };
     } });
   kort.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -131,7 +136,7 @@ async function las() {
     if (!DAG) {   // vald dag i adressen (#ÅÅÅÅ-MM-DD), annars i dag om något redan är avläst i dag, annars senaste hela vardagen (Pelle 2026-12-21)
       const h = location.hash.slice(1), nu = new Date(), idag = iso(nu);
       if (/^\d{4}-\d{2}-\d{2}$/.test(h) && h >= D.fran && h <= idag) DAG = new Date(h + 'T12:00:00');
-      else if (nu.getDay() % 6 && D.salar.some(s => s.set.has(idag))) { DAG = new Date(nu); DAG.setHours(12, 0, 0, 0); }
+      else if (D.salar.some(s => s.set.has(idag))) { DAG = new Date(nu); DAG.setHours(12, 0, 0, 0); }
       else DAG = senasteVardag();
       if (iso(DAG) < D.fran) DAG = new Date(D.fran + 'T12:00:00');
     }
