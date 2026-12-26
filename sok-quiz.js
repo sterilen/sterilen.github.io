@@ -135,13 +135,15 @@
             return { typ: 'bild', fraga: 'Vad är det här?', bild: 'bilder/' + encodeURIComponent(a.artnr) + '_thumb.webp', svar: blanda([a.namn].concat(andra)).map(kortNamn), ratt: kortNamn(a.namn) };
         });
         ut = blanda(ut.concat(vecka));
-        ut.push(bonus(data));
+        ut.push(bonus(data, pool, medBild));
         return ut;
     }
     // ---- frågor om den pågående veckan (quiz.json) ----
     function steg(n) { return n < 30 ? 1 : n < 60 ? 5 : n < 300 ? 10 : n < 1500 ? 50 : 100; }
+    // felsvaren ligger olika mycket över och under, så att rätt svar inte alltid är det näst minsta (Pelle 2026-12-26)
+    var FAKTORER = [[1.4, 1.9, 2.6], [0.55, 1.5, 2.1], [0.35, 0.6, 1.5], [0.3, 0.5, 0.72], [1.3, 1.7, 2.3], [0.45, 1.4, 1.9], [0.5, 0.75, 1.4], [0.4, 0.6, 0.8]];
     function ungefar(n) {                   // rätt svar avrundat och tre felsvar en bit ifrån
-        var st = steg(n), r = Math.max(st, Math.round(n / st) * st), alt = [r], f = [0.55, 1.5, 2.1, 0.75, 1.3, 2.8];
+        var st = steg(n), r = Math.max(st, Math.round(n / st) * st), alt = [r], f = FAKTORER[Math.floor(Math.random() * FAKTORER.length)].concat([0.75, 1.3, 2.8]);
         for (var i = 0; i < f.length && alt.length < 4; i++) { var x = Math.max(st, Math.round(r * f[i] / st) * st); if (alt.indexOf(x) < 0) alt.push(x); }
         for (var k = 1; alt.length < 4; k++) if (alt.indexOf(r + k * st) < 0) alt.push(r + k * st);
         var fmt = function (x) { return (st > 1 ? 'Ungefär ' : '') + x.toLocaleString('sv-SE'); };
@@ -193,20 +195,111 @@
         if (v.rest && v.rest.artiklar >= 3) q('Ungefär hur många artiklar är restade just nu?', ungefar(v.rest.artiklar));
         return blanda(f);
     }
-    // sista frågan: något om hela förrådet, räknat ur databasen
-    function bonus(data) {
+    // sista frågan: något om hela förrådet, räknat ur databasen. Många slags frågor, några lite knasiga (Pelle 2026-12-26), så att
+    // svaret inte går att lära sig utantill. Varje fråga räknas fram ur databasen; går en inte att ställa provas nästa.
+    function storUngefar(n) {               // stora tal: två värdesiffror ('Ungefär 150 000')
+        var avr = function (x) { var p = Math.pow(10, Math.max(0, String(Math.round(x)).length - 2)); return Math.max(p, Math.round(x / p) * p); };
+        var r = avr(n), alt = [r];
+        FAKTORER[Math.floor(Math.random() * FAKTORER.length)].concat([0.7, 1.3, 3.2]).forEach(function (f) { var x = avr(r * f); if (alt.length < 4 && alt.indexOf(x) < 0) alt.push(x); });
+        var fmt = function (x) { return 'Ungefär ' + x.toLocaleString('sv-SE'); };
+        return { svar: alt.sort(function (a, b) { return a - b; }).map(fmt), ratt: fmt(r) };
+    }
+    function bonus(data, pool, medBild) {
+        pool = pool || data.filter(function (a) { return a && a.namn && riktig(a.plats); });
+        var namn = data.filter(function (a) { return a && a.namn; }).map(function (a) { return String(a.namn); });
         var hyllor = {};
         data.forEach(function (a) { if (a && riktig(a.plats)) hyllor[a.plats[0]] = (hyllor[a.plats[0]] || 0) + 1; });
-        var lista = Object.keys(hyllor).sort(function (x, y) { return hyllor[y] - hyllor[x]; });
-        if (Math.random() < 0.5 && lista.length >= 4 && hyllor[lista[0]] > hyllor[lista[1]]) {
-            return { typ: 'bonus', fraga: 'Vilken hylla har flest artiklar?', del: 'Bonusfråga om hela förrådet', svar: blanda(lista.slice(0, 4).map(function (h) { return 'Hylla ' + h; })), ratt: 'Hylla ' + lista[0] };
+        var hyllLista = Object.keys(hyllor);
+        var DEL = '🎲 Bonusfråga om hela förrådet';
+        var B = function (fraga, s) { return s ? { typ: 'bonus', del: DEL, fraga: fraga, svar: s.svar, ratt: s.ratt } : null; };
+        var raknaOrd = function (ord) { var re = new RegExp('(^|[^a-zåäö])' + ord, 'i'); return namn.filter(function (n) { return re.test(n); }).length; };
+        var olika = function (lista, varde) {            // fyra med olika värden, största först i 'ratt'
+            if (lista.length < 4) return null;
+            for (var f = 0; f < 30; f++) {
+                var ix = valj(lista.map(function (_, i) { return i; }), 4), v = ix.map(function (i) { return lista[i]; }), tal = v.map(varde);
+                if (v.length === 4 && tal.every(function (x, i) { return tal.indexOf(x) === i; })) {
+                    var i = tal.indexOf(Math.max.apply(null, tal));
+                    return { v: v, ratt: v[i] };
+                }
+            }
+            return null;
+        };
+        var gen = [
+            function () {                                    // hur många på en slumpad hylla
+                var h = hyllLista.filter(function (x) { return hyllor[x] >= 15; });
+                if (!h.length) return null;
+                var x = h[Math.floor(Math.random() * h.length)];
+                return B('Hur många artiklar står på hylla ' + x + '?', ungefar(hyllor[x]));
+            },
+            function () {                                    // fyra slumpade hyllor
+                var o = olika(hyllLista, function (x) { return hyllor[x]; });
+                return o && B('Vilken av de här hyllorna har flest artiklar?', { svar: o.v.map(function (x) { return 'Hylla ' + x; }).sort(), ratt: 'Hylla ' + o.ratt });
+            },
+            function () {                                    // ett vanligt ord i namnen
+                var ord = blanda(['handske', 'kompress', 'spruta', 'kateter', 'sutur', 'nål', 'tejp', 'förband', 'drapering', 'skalpell', 'slang',
+                                  'filter', 'påse', 'rock', 'mössa', 'skydd', 'kanyl', 'tub', 'sond', 'clips', 'borste', 'duk']);
+                for (var i = 0; i < ord.length; i++) { var n = raknaOrd(ord[i]); if (n >= 5) return B('Hur många artiklar har ”' + ord[i] + '” i namnet?', ungefar(n)); }
+                return null;
+            },
+            function () {                                    // längst namn (knasig)
+                var kort = pool.filter(function (a) { return a.namn.length <= 68; });
+                var o = olika(kort, function (a) { return a.namn.trim().length; });
+                return o && B('Vilken av de här artiklarna har längst namn?', { svar: blanda(o.v.map(function (a) { return kortNamn(a.namn); })), ratt: kortNamn(o.ratt.namn) });
+            },
+            function () {                                    // vilken bokstav börjar flest namn på
+                var b = {};
+                namn.forEach(function (n) { var c = n.trim().charAt(0).toUpperCase(); if (/[A-ZÅÄÖ]/.test(c)) b[c] = (b[c] || 0) + 1; });
+                var l = Object.keys(b).sort(function (x, y) { return b[y] - b[x]; });
+                if (l.length < 8 || b[l[0]] === b[l[1]]) return null;
+                return B('Vilken bokstav börjar flest artikelnamn på?', { svar: [l[0]].concat(valj(l.slice(1, 12), 3)).sort(), ratt: l[0] });
+            },
+            function () {                                    // alla namn efter varandra (knasig)
+                var tecken = namn.reduce(function (s, n) { return s + n.length; }, 0);
+                return tecken > 1000 ? B('Om alla artikelnamn skrevs efter varandra – ungefär hur många bokstäver och tecken blir det?', storUngefar(tecken)) : null;
+            },
+            function () {                                    // vanligaste ordet
+                var o = {};
+                namn.forEach(function (n) {
+                    var sett = {};
+                    (n.toLowerCase().match(/[a-zåäöé]{5,}/g) || []).forEach(function (w) { if (!sett[w]) { sett[w] = 1; o[w] = (o[w] || 0) + 1; } });
+                });
+                var l = Object.keys(o).sort(function (x, y) { return o[y] - o[x]; });
+                if (l.length < 20 || o[l[0]] === o[l[1]]) return null;
+                return B('Vilket ord finns i flest artikelnamn?', { svar: blanda([l[0]].concat(valj(l.slice(4, 25), 3))).map(stor), ratt: stor(l[0]) });
+            },
+            function () {                                    // storlekar
+                var st = blanda(['XS', 'S', 'M', 'L', 'XL', 'XXL']);
+                for (var i = 0; i < st.length; i++) {
+                    var re = new RegExp('(^|[^A-Za-z])' + st[i] + '([^A-Za-z]|$)'), n = namn.filter(function (x) { return re.test(x); }).length;
+                    if (n >= 4) return B('Hur många artiklar har storlek ' + st[i] + ' i namnet?', ungefar(n));
+                }
+                return null;
+            },
+            function () {                                    // bilder
+                return medBild && medBild.length >= 20 ? B('Ungefär hur många artiklar har en bild i Lagersök?', ungefar(medBild.length)) : null;
+            },
+            function () {                                    // långa namn (knasig)
+                var n = namn.filter(function (x) { return x.length > 50; }).length;
+                return n >= 5 ? B('Hur många artiklar har ett namn som är längre än 50 tecken?', ungefar(n)) : null;
+            },
+            function () {                                    // störst förpackning (när databasen har förpackningen)
+                var med = pool.filter(function (a) { return parseInt(a.fp, 10) > 0 && a.namn.length <= 68; });
+                if (med.length < 8) return null;
+                var o = olika(med, function (a) { return parseInt(a.fp, 10); });
+                return o && B('Vilken av de här kommer i störst förpackning?', { svar: blanda(o.v.map(function (a) { return kortNamn(a.namn); })), ratt: kortNamn(o.ratt.namn) });
+            },
+            function () {                                    // hela databasen
+                return B('Hur många artiklar finns i Lagersök?', storUngefar(data.length));
+            }
+        ];
+        var ordning = blanda(gen.slice());
+        for (var i = 0; i < ordning.length; i++) {
+            try { var q = ordning[i](); if (q && q.svar && q.svar.length === 4 && q.svar.indexOf(q.ratt) >= 0) return q; } catch (e) {}
         }
-        var n = data.length, avr = function (x) { return Math.round(x / 50) * 50; };
-        var r = avr(n), alt = [r, avr(n * 0.6), avr(n * 1.45), avr(n * 2.1)];
-        if (alt.some(function (x, i) { return alt.indexOf(x) !== i; })) alt = [r, r + 500, r + 1000, Math.max(50, r - 700)];
-        var fmt = function (x) { return 'Ungefär ' + x.toLocaleString('sv-SE'); };
-        return { typ: 'bonus', fraga: 'Hur många artiklar finns i Lagersök?', del: 'Bonusfråga om hela förrådet', svar: blanda(alt.map(fmt)), ratt: fmt(r) };
+        return gen[gen.length - 1]();
     }
+
+    if (/[?&]quiztest/.test(location.search)) window.__quizBonus = function () { var d = lagerData || []; return bonus(d, null, []); };   // för prov
 
     // ---- rutan ----
     var lager, ruta, knapp, spel = null, timer = null, senast = null, flik = 'vecka';
