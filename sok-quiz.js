@@ -49,7 +49,9 @@
         '.quiz-tid{height:8px;border-radius:4px;background:var(--yta-dim,#edf3f4);overflow:hidden;margin-bottom:14px}',
         '.quiz-tid i{display:block;height:100%;background:var(--accent,#226f71);width:100%}',
         '.quiz-fraga{font-size:18px;font-weight:800;line-height:1.35;margin:0 0 12px}',
-        '.quiz-fraga small{display:block;font-size:13px;font-weight:600;color:var(--text-dim,#5c727c);margin-bottom:4px}',
+        '.quiz-fraga small{display:block;font-size:21px;font-weight:800;line-height:1.3;color:inherit;margin-bottom:6px}',   // artikelnamnet stort (Pelle 2026-12-26)
+        '.quiz-fraga.med-del .q{font-size:16px;font-weight:700;color:var(--text-dim,#5c727c)}',
+        '.quiz-fraga.liten-del small{font-size:13px;font-weight:600;color:var(--text-dim,#5c727c);margin-bottom:4px}',
         '.quiz-bild{display:block;max-width:100%;max-height:200px;margin:0 auto 12px;border-radius:12px;background:#fff;object-fit:contain}',
         '.quiz-svar{display:grid;gap:8px}',
         '.quiz-svar button{text-align:left;padding:12px 14px;border-radius:12px;border:2px solid var(--kant,#d8e3e6);background:var(--yta,#fff);color:var(--text,#14272e);font-size:15px;font-weight:650;line-height:1.3;cursor:pointer;min-height:48px}',
@@ -258,7 +260,7 @@
             '<div class="quiz-rad"><span>' + spel.poang + ' poäng</span><span id="quizSek">' + SEK + ' s</span></div>' +
             '<div class="quiz-tid"><i id="quizStapel"></i></div>' +
             (q.bild ? '<img class="quiz-bild" src="' + esc(q.bild) + '" alt="">' : '') +
-            '<p class="quiz-fraga">' + (q.del ? '<small>' + esc(q.del) + '</small>' : '') + esc(q.fraga) + '</p>' +
+            '<p class="quiz-fraga' + (q.del && q.typ !== 'vecka' ? ' med-del' : ' liten-del') + '">' + (q.del ? '<small>' + esc(q.del) + '</small><span class="q">' + esc(q.fraga) + '</span>' : esc(q.fraga)) + '</p>' +
             '<div class="quiz-svar">' + q.svar.map(function (s, n) { return '<button type="button" data-svar="' + n + '">' + esc(s) + '</button>'; }).join('') + '</div>';
         var t0 = Date.now();
         spel.t0 = t0; spel.svarat = false;
