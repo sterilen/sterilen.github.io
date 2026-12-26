@@ -1,4 +1,4 @@
-// sw.js v11 – räknarna längst ner
+// sw.js v12 – räknarna längst ner
 const CACHE = 'sterilsok-v24';
 const ASSETS = ['./', './index.html', './data.js', './manifest.webmanifest', './sok.css', './sok.js', './sok-kamera.js', './sok-stad.js', './sok-ovrigt.js'];
 // Textläsaren för kameran (tesseract/ och tesseract-snabb/): sparas i telefonen första gången den används och hämtas sedan därifrån.
@@ -22,6 +22,27 @@ self.addEventListener('activate', e => {
   );
 });
 
+// Nätet först, men högst VANTA_MS (Pelle 2026-12-26): med dålig täckning (nätet finns men svarar knappt) väntade sidan förut tills
+// hämtningen gav upp, ibland en halv minut. Nu visas den sparade kopian efter en kort stund, och den färska sparas när den kommer.
+const VANTA_MS = 2500;
+function natForst(e, cacheNamn, nyckel, ms, fetchOpt, markera) {
+  const nat = fetch(e.request, fetchOpt).then(r => {
+    if (r.ok) { const k = r.clone(); caches.open(cacheNamn).then(c => c.put(nyckel, k)).catch(() => {}); }
+    return r;
+  });
+  e.waitUntil(nat.catch(() => {}));
+  const sparad = () => caches.open(cacheNamn).then(c => c.match(nyckel, { ignoreSearch: true }))
+    .then(r => r || caches.match(nyckel, { ignoreSearch: true }))
+    .then(r => (r && markera) ? markera(r) : r);
+  return new Promise(klar => {
+    let svarat = false;
+    const ge = r => { if (!svarat && r) { svarat = true; klar(r); } };
+    const tid = setTimeout(() => sparad().then(ge), ms);
+    nat.then(r => { clearTimeout(tid); ge(r); })
+       .catch(() => { clearTimeout(tid); sparad().then(r => { if (r) ge(r); else { svarat = true; klar(Response.error()); } }); });
+    // (finns ingen sparad kopia när tiden gått väntar den på nätet: nat.then ovan)
+  });
+}
 let rensaVantar = false;
 function rensaBilder() {
   if (rensaVantar) return;
@@ -41,11 +62,7 @@ self.addEventListener('fetch', e => {
   const egen = url.origin === self.location.origin;
   // Hämta alltid färsk index.html och data.js
   if (egen && (url.pathname.endsWith('index.html') || url.pathname.endsWith('/') || url.pathname.endsWith('data.js'))) {
-    e.respondWith(fetch(e.request, {cache:'no-store'}).then(r => {
-      const clone = r.clone();
-      caches.open(CACHE).then(c => c.put(e.request, clone)).catch(()=>{});
-      return r;
-    }).catch(()=> caches.match(e.request, { ignoreSearch: true })));
+    e.respondWith(natForst(e, CACHE, e.request, VANTA_MS, { cache: 'no-store' }));
     return;
   }
   // Textläsaren: från telefonen om den finns där, annars från nätet (och sparas)
@@ -72,31 +89,21 @@ self.addEventListener('fetch', e => {
   // Lagersök Info: underlaget (krypterat, grenen webbdata) färskt från nätet, senaste kopian utan nät (märkt så att sidan kan säga det)
   if (url.hostname === 'raw.githubusercontent.com' && url.pathname.includes('/webbdata/')) {
     const nyckel = new Request(url.origin + url.pathname);
-    e.respondWith(fetch(e.request).then(r => {
-      if (r.ok) { const k = r.clone(); caches.open(INFO).then(c => c.put(nyckel, k)).catch(()=>{}); }
-      return r;
-    }).catch(() => caches.open(INFO).then(c => c.match(nyckel)).then(r => {
-      if (!r) return Response.error();
+    e.respondWith(natForst(e, INFO, nyckel, 4000, undefined, r => {
       const h = new Headers(r.headers); h.set('X-Lagersok-Sparad', r.headers.get('date') || '1');
       return r.blob().then(b => new Response(b, { status: 200, headers: h }));
-    })));
+    }));
     return;
   }
   // Lagersök Info: sidorna, admin.js, diagram.js m.fl. (allt eget utom söksidan och bilderna) färska, sparad kopia utan nät
   if (egen && /\.(html|js|css|webmanifest|png)$/.test(url.pathname) && !/\/sok[^/]*\.(js|css)$/.test(url.pathname) && !url.pathname.endsWith('sw.js')) {
     const nyckel = new Request(url.origin + url.pathname);
-    e.respondWith(fetch(e.request).then(r => {
-      if (r.ok) { const k = r.clone(); caches.open(INFO).then(c => c.put(nyckel, k)).catch(()=>{}); }
-      return r;
-    }).catch(() => caches.open(INFO).then(c => c.match(nyckel)).then(r => r || caches.match(e.request))));
+    e.respondWith(natForst(e, INFO, nyckel, VANTA_MS));
     return;
   }
   // Söksidans egna filer (sok.css, sok*.js, 2026-12-19): färska från nätet, sparad kopia utan nät
   if (egen && /\/sok[^/]*\.(js|css)$/.test(url.pathname)) {
-    e.respondWith(fetch(e.request).then(r => {
-      if (r.ok) { const k = r.clone(); caches.open(CACHE).then(c => c.put(new Request(url.pathname), k)).catch(()=>{}); }
-      return r;
-    }).catch(() => caches.match(new Request(url.pathname)).then(r => r || caches.match('.' + url.pathname.slice(url.pathname.lastIndexOf('/'))))));
+    e.respondWith(natForst(e, CACHE, new Request(url.pathname), VANTA_MS));
     return;
   }
   e.respondWith(caches.match(e.request).then(r => r || fetch(e.request).catch(()=> caches.match('./index.html'))));

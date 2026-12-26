@@ -16,6 +16,10 @@ async function nyckelUrLager(salt) {
 }
 async function dekryptera(kuvert, nyckel) {
   const klar = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(kuvert.iv) }, nyckel, b64(kuvert.data));
+  if (kuvert.z) {                                      // packat med gzip före krypteringen (från 2026-12-26: ca 10 gånger mindre att hämta)
+    if (typeof DecompressionStream === 'undefined') throw new Error('Webbläsaren är för gammal för att packa upp underlaget – uppdatera telefonen eller webbläsaren.');
+    return JSON.parse(await new Response(new Blob([klar]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
+  }
   return JSON.parse(new TextDecoder().decode(klar));
 }
 function fragaLosen(kuvert) {
@@ -57,6 +61,7 @@ async function hamtaData(fil, fraga = true) {
   if (r.headers.get('X-Lagersok-Sparad')) utanNat(r.headers.get('X-Lagersok-Sparad'));   // appen utan nät: senaste sparade kopian
   const j = await r.json();
   if (!(j && j.v === 1 && j.data)) return j;            // okrypterat (gammalt underlag)
+  if (j.z && typeof DecompressionStream === 'undefined') throw new Error('Webbläsaren är för gammal för att packa upp underlaget – uppdatera telefonen eller webbläsaren.');
   if (!fraga) {                                        // statusfiler: bara om de har samma nyckel som underlaget (en dator
     if (!NYCKEL || NYCKEL.salt !== j.salt) return null; // som inte startats sedan lösenordet byttes har kvar den gamla)
     try { return await dekryptera(j, await NYCKEL.n); } catch (e) { return null; }
@@ -259,7 +264,7 @@ function mejlLage(m, nu = new Date()) {
 // Samma service worker som söksidan (sw.js, samma adress så att den inte byts ut): sidorna och underlaget sparas i telefonen
 // och visas utan nät, med en rad överst som säger det.
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-  window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js?v=11').catch(() => {}); });
+  window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js?v=12').catch(() => {}); });
 }
 function utanNat(datum) {
   if (document.getElementById('utan-nat')) return;
