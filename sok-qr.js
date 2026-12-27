@@ -1,95 +1,8 @@
-// sok-stad.js – städning via QR på hyllraden (flyttat ur index.html 2026-12-19).
-// ======================= STÄDNING (QR på hyllraden) =======================
-// Kameran läser QR-koden på en hyllrad (adress med ?stad=E). Då öppnas en ruta där man skriver sitt namn och trycker Klar.
-// Registreringen skickas till samma tjänst som statistiken (POST /stad) och visas i fliken STÄDNING i Lagersök Admin.
+// sok-qr.js – QR-koder i kameran: besök i förråd (?forrad=ID). Städningen är borttagen (Pelle 2026-12-27).
+// ======================= QR-LÄSNING =======================
 (function () {
-    const URL_STAD = (typeof STAT_URL !== 'undefined' ? STAT_URL : 'https://sterilsok-stat.pelle-holmstrom.workers.dev').replace(/\/$/, '') + '/stad';
     const JSQR_CDN = 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js';
     const $ = id => document.getElementById(id);
-
-    function isoVecka(d) {
-        const t = new Date(d); t.setHours(0, 0, 0, 0);
-        t.setDate(t.getDate() + 3 - (t.getDay() + 6) % 7);
-        const v1 = new Date(t.getFullYear(), 0, 4);
-        const v = 1 + Math.round(((t - v1) / 86400000 - 3 + (v1.getDay() + 6) % 7) / 7);
-        return t.getFullYear() + '-W' + String(v).padStart(2, '0');
-    }
-    function lasLista(nyckel) { try { const l = JSON.parse(localStorage.getItem(nyckel) || '[]'); return Array.isArray(l) ? l : []; } catch (e) { return []; } }
-    function sparaLista(nyckel, l) { try { localStorage.setItem(nyckel, JSON.stringify(l)); } catch (e) {} }
-
-    // Vilken rad står i QR-koden? Godtar adressen ?stad=E (eller ?rad=E) och texten "STÄDNING:E".
-    function stadParse(txt) {
-        if (!txt) return null;
-        txt = String(txt).trim();
-        let m = txt.match(/[?&#](?:stad|rad)=([A-Za-z0-9]{1,8})(?![A-Za-z0-9])/);
-        if (m) return m[1].toUpperCase();
-        m = txt.match(/^ST[ÄA]DNING\s*[:=]\s*([A-Za-z0-9]{1,8})$/i);
-        return m ? m[1].toUpperCase() : null;
-    }
-    window.stadParse = stadParse;
-
-    // ---- ruta för namn ----
-    let aktuellRad = '', stangTimer = null;
-    function meddela(text, typ) { const m = $('stadMeddelande'); m.textContent = text || ''; m.className = 'stad-meddelande' + (typ ? ' ' + typ : ''); }
-    function oppnaStad(rad) {
-        clearTimeout(stangTimer);
-        aktuellRad = rad;
-        $('stadRad').textContent = rad;
-        $('stadVecka').textContent = 'Vecka ' + isoVecka(new Date()).split('-W')[1];
-        const dl = $('stadNamnLista'); dl.innerHTML = '';
-        lasLista('stad_namn').forEach(n => { const o = document.createElement('option'); o.value = n; dl.appendChild(o); });
-        let sen = ''; try { sen = localStorage.getItem('stad_senaste_namn') || ''; } catch (e) {}
-        $('stadNamn').value = sen;
-        $('stadKlar').disabled = false; $('stadKlar').textContent = 'Klar';
-        meddela('');
-        $('stadLager').hidden = false;
-        setTimeout(() => { const f = $('stadNamn'); f.focus(); f.select(); }, 60);
-    }
-    function stangStad() { clearTimeout(stangTimer); $('stadLager').hidden = true; }
-    window.oppnaStad = oppnaStad;
-
-    // ---- skicka (med kö om nätet saknas) ----
-    async function post(p) {
-        const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 15000);
-        try { return await fetch(URL_STAD, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(p), signal: ctl.signal }); }
-        finally { clearTimeout(t); }
-    }
-    async function skickaKo() {
-        let ko = lasLista('stad_ko');
-        while (ko.length) {
-            try { const r = await post(ko[0]); if (!r.ok && r.status >= 500) break; } catch (e) { break; }
-            ko.shift(); sparaLista('stad_ko', ko);
-        }
-    }
-    async function klar() {
-        const vem = $('stadNamn').value.trim();
-        if (!vem) { meddela('Skriv ditt namn', 'fel'); $('stadNamn').focus(); return; }
-        const nu = new Date();
-        const p = { rad: aktuellRad, plats: aktuellRad, vem: vem, vecka: isoVecka(nu), datum: nu.toISOString(), tid: nu.toISOString(), kalla: 'app' };
-        $('stadKlar').disabled = true; $('stadKlar').textContent = 'Sparar...'; meddela('');
-        let sparat = false, ko = false;
-        try {
-            const r = await post(p);
-            if (!r.ok) throw new Error('Servern svarade ' + r.status);
-            sparat = true;
-        } catch (e) {
-            if (e instanceof TypeError || e.name === 'AbortError') ko = true;   // inget nät: spara i telefonen och skicka senare
-            else { meddela('Kunde inte spara: ' + e.message, 'fel'); $('stadKlar').disabled = false; $('stadKlar').textContent = 'Försök igen'; return; }
-        }
-        if (ko) { const k = lasLista('stad_ko'); k.push(p); sparaLista('stad_ko', k.slice(-50)); }
-        sparaLista('stad_namn', [vem, ...lasLista('stad_namn').filter(x => x !== vem)].slice(0, 10));
-        try { localStorage.setItem('stad_senaste_namn', vem); } catch (e) {}
-        meddela(sparat ? '✓ Rad ' + aktuellRad + ' markerad som städad' : '✓ Sparad i telefonen, skickas när nätet är tillbaka', 'ok');
-        $('stadKlar').textContent = 'Klar ✓';
-        if (navigator.vibrate) navigator.vibrate([80, 40, 80]);
-        stangTimer = setTimeout(stangStad, 1800);
-    }
-    $('stadKlar').addEventListener('click', klar);
-    $('stadAvbryt').addEventListener('click', stangStad);
-    $('stadNamn').addEventListener('keydown', e => { if (e.key === 'Enter') klar(); });
-    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('stadLager').hidden) stangStad(); });
-    window.addEventListener('online', () => { skickaKo(); });
-    setTimeout(skickaKo, 3000);
 
     // ---- QR-läsning i kameran ----
     let qrAktiv = false, qrTimer = null, qrDet = null, qrCanvas = null;
@@ -141,28 +54,10 @@
                 window.oppnaNarvaro(forr);
                 return;
             }
-            const rad = text ? stadParse(text) : null;
-            if (rad) {
-                qrAktiv = false;
-                try { kamAktiv = false; } catch (e) {}
-                if (navigator.vibrate) navigator.vibrate(100);
-                stangKamera();
-                oppnaStad(rad);
-                return;
-            }
             qrTimer = setTimeout(tick, 150);
         };
         tick();
     };
-
-    // ---- QR scannad med telefonens vanliga kameraapp: sidan öppnas med ?stad=E ----
-    try {
-        const rad = new URLSearchParams(location.search).get('stad');
-        if (rad && /^[A-Za-z0-9]{1,8}$/.test(rad)) {
-            oppnaStad(rad.toUpperCase());
-            history.replaceState(null, '', location.pathname + location.hash);
-        }
-    } catch (e) {}
 })();
 
 // ======================= BESÖK I FÖRRÅD (QR i förrådet) =======================

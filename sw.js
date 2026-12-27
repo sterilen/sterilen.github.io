@@ -1,6 +1,6 @@
 // sw.js v12 – räknarna längst ner
-const CACHE = 'sterilsok-v24';
-const ASSETS = ['./', './index.html', './data.js', './manifest.webmanifest', './sok.css', './sok.js', './sok-kamera.js', './sok-stad.js', './sok-ovrigt.js'];
+const CACHE = 'sterilsok-v25';
+const ASSETS = ['./', './index.html', './data.js', './manifest.webmanifest', './sok.css', './sok.js', './sok-kamera.js', './sok-qr.js', './sok-ovrigt.js'];
 // Textläsaren för kameran (tesseract/ och tesseract-snabb/): sparas i telefonen första gången den används och hämtas sedan därifrån.
 // Byts versionen av textläsaren ändras namnet här, så att den gamla rensas bort.
 const TEXTLASARE = 'textlasare-v1';

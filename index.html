@@ -173,21 +173,6 @@
         </div>
     </div>
     <input type="file" id="kameraFil" accept="image/*" capture="environment" hidden>
-    <div id="stadLager" class="stad-lager" hidden>
-        <div class="stad-ruta" role="dialog" aria-modal="true" aria-labelledby="stadRubrik">
-            <div class="stad-topp" id="stadRubrik">STÄDNING</div>
-            <div class="stad-rad" id="stadRad">–</div>
-            <div class="stad-vecka" id="stadVecka"></div>
-            <label class="stad-etikett" for="stadNamn">Vem städade?</label>
-            <input id="stadNamn" class="stad-input" list="stadNamnLista" placeholder="Ditt namn" autocomplete="off" autocapitalize="words" enterkeyhint="done">
-            <datalist id="stadNamnLista"></datalist>
-            <div id="stadMeddelande" class="stad-meddelande" role="status"></div>
-            <div class="stad-knappar">
-                <button type="button" id="stadAvbryt" class="stad-sek">Avbryt</button>
-                <button type="button" id="stadKlar" class="stad-klar">Klar</button>
-            </div>
-        </div>
-    </div>
 
     
     <div id="bildLager" class="bild-lager" hidden onclick="if(event.target===this) stangBild()">
@@ -281,7 +266,7 @@
 
     <script src="sok.js?v=20261225a"></script>
     <script src="sok-kamera.js?v=20261219a"></script>
-    <script src="sok-stad.js?v=20261219a"></script>
+    <script src="sok-qr.js?v=20261227a"></script>
     <script src="sok-ovrigt.js?v=20261226a"></script>
     <script src="sok-quiz.js?v=20261226d"></script>
     <script>

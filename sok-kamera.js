@@ -506,7 +506,7 @@ async function oppnaKamera() {
     const video = document.getElementById('kameraVideo');
     video.srcObject = kamStrom;
     try { await video.play(); } catch (e) {}
-    if (window.qrStart) qrStart();   // läser städ-QR parallellt med textläsningen
+    if (window.qrStart) qrStart();   // läser QR-koder (besök i förråd) parallellt med textläsningen
     try { const sp = kamStrom.getVideoTracks()[0]; sp.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }).catch(() => {}); } catch (e) {}
     kamStatus('Hämtar textläsaren... (första gången tar det en stund)');
     try { await laddaTesseract(); }
