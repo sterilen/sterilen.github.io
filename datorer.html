@@ -25,6 +25,8 @@
   @media (max-width:760px) { .dt .dolj { display:none; } .dt { font-size:13px; } .dt td, .dt th { padding:6px 4px; } .dt small { display:block; } .lapp.huvud { margin-left:0; } .smal-dolj { display:none; } .dt td.tid { white-space:normal; min-width:44px; } .dt td:last-child { padding-right:0; } .omst { padding:4px 10px; font-size:15px; } }
   @media print { #uppd, #omstartAlla, .omst { display:none; } }
   .omst { font-size:12px; padding:3px 9px; }
+  .omst.vantar { border-color:var(--bla, #4687b0); color:var(--bla, #4687b0); }
+  .omst-rad.klar { border-left-color:#5b9a2f; }
   .omst-rad { margin:0 0 10px; padding:9px 12px; border-radius:8px; background:var(--kort, #fff); border-left:4px solid var(--bla, #4687b0); font-size:14px; }
 </style>
 </head>
@@ -51,7 +53,9 @@ testRad();
 document.querySelector('.tillbaka').href = lank('info.html');
 const tid = s => { if (!s) return '–'; const t = s.slice(0, 16).replace('T', ' '); return t.startsWith(String(new Date().getFullYear()) + '-') ? t.slice(5) : t; };   // årtalet bara om det är ett annat år
 function dagarSedan(s) { if (!s) return null; return Math.floor((Date.now() - new Date(s.replace(' ', 'T'))) / 86400000); }
+let DATA = null, OMST = null, _omstTimer = null;
 function rita(D) {
+  DATA = D;
   const las = D.las_fran || 192, mappen = D.mappen;
   const rader = (D.datorer || []).slice().sort((a, b) => (b.sist || '').localeCompare(a.sist || ''));
   const huvud = rader.filter(r => r.huvud).sort((a, b) => b.huvud.localeCompare(a.huvud))[0];
@@ -76,6 +80,7 @@ function rita(D) {
   fr.innerHTML = fel.length ? '<b>Krascher och återgångar de senaste 14 dagarna</b>' + fel.map(r => '<div style="margin-top:6px;font-size:13px"><b>' + esc(r.dator) + '</b> ' +
     esc(tid(r.fel[0])) + ': ' + esc(r.fel[1]) + '</div>').join('') : '';
   document.querySelectorAll('.omst').forEach(b => b.onclick = () => omstart(b.dataset.d));
+  markeraOmstart();
   // Sedan IT låste upp exe-filen i G: (2026-12-22) låser äldre byggen den inte längre: de visas som vilket äldre bygge som helst.
   const misstankt = rader.filter(r => r.bygge && r.bygge < las && dagarSedan(r.sist) !== null && dagarSedan(r.sist) <= 3).map(r => r.dator);
   const vb = document.getElementById('vantar');
@@ -103,7 +108,10 @@ async function las() {
 // hämtar bygget som är Latest och startar om; sitter någon vid datorn får hen en ruta med nedräkning och kan vänta 10 minuter.
 async function omstart(dator, ny) {
   const vem = dator === 'alla' ? 'alla datorer som har programmet igång' : dator;
-  if (!ny && !confirm('Starta om ' + vem + ' med senaste bygget?\n\nDet sker inom 15 minuter. Sitter någon vid datorn får hen en ruta med nedräkning och kan vänta 10 minuter.')) return;
+  const vant = omstVantar(dator);
+  if (!ny && vant && !confirm('En omstart av ' + (OMST.dator === 'alla' ? 'alla datorer' : OMST.dator) + ' begärdes redan kl. ' + klock(OMST.id) +
+      ' och har inte skett än.\n\nDatorn gör den inom 15 minuter. Vill du ändå begära en ny?')) return;
+  if (!ny && !vant && !confirm('Starta om ' + vem + ' med senaste bygget?\n\nDet sker inom 15 minuter. Sitter någon vid datorn får hen en ruta med nedräkning och kan vänta 10 minuter.')) return;
   const h = ny ? null : await omstartHuvud();
   let k = '';
   if (!h) { k = (prompt('Bildtjänstens adminnyckel (samma som i programmet):') || '').trim(); if (!k) return; try { localStorage.setItem('quizAdminNyckel', k); } catch (x) {} }
@@ -115,13 +123,47 @@ async function omstart(dator, ny) {
   if (!r.ok) { alert('Det gick inte (HTTP ' + r.status + ').'); return; }
   visaOmstart((await r.json()).varde);
 }
-function visaOmstart(v) {
+// Visar om en begäran väntar eller är gjord (Pelle 2026-12-27: inget talade om att man redan tryckt). Gjord = datorns 'startad' i
+// datorer.json är efter begäran (huvuddatorn lägger upp listan var 15:e minut). Sidan hämtar listan igen varje minut medan något väntar.
+const klock = ms => { const t = new Date(ms); return String(t.getHours()).padStart(2, '0') + '.' + String(t.getMinutes()).padStart(2, '0'); };
+const startadMs = s => { const t = s ? Date.parse(s.slice(0, 19).replace(' ', 'T')) : NaN; return isNaN(t) ? 0 : t; };
+function omstGjord(dator) {
+  if (!OMST || !DATA) return false;
+  const r = (DATA.datorer || []).find(x => x.dator === dator);
+  return !!r && startadMs(r.startad) >= OMST.id - 60e3;
+}
+function omstVantar(dator) {                       // true om en begäran som gäller datorn inte är gjord än
+  if (!OMST || !OMST.id || Date.now() - OMST.id > 12 * 3600e3) return false;
+  if (OMST.dator !== 'alla' && OMST.dator !== dator) return false;
+  if (dator === 'alla') return !(DATA && (DATA.datorer || []).filter(r => dagarSedan(r.sist) === 0).every(r => omstGjord(r.dator)));
+  return !omstGjord(dator);
+}
+function visaOmstart(v) { OMST = (v && v.id && Date.now() - v.id <= 12 * 3600e3) ? v : null; markeraOmstart(); }
+function markeraOmstart() {
   const el = document.getElementById('omstRad');
-  if (!v || !v.id || Date.now() - v.id > 12 * 3600e3) { el.hidden = true; return; }
-  const t = new Date(v.id), hh = String(t.getHours()).padStart(2, '0') + '.' + String(t.getMinutes()).padStart(2, '0');
+  document.querySelectorAll('.omst').forEach(b => {
+    const d = b.dataset.d, v = omstVantar(d), gjord = OMST && (OMST.dator === 'alla' || OMST.dator === d) && omstGjord(d);
+    b.classList.toggle('vantar', v);
+    b.innerHTML = v ? '⏳<span class="smal-dolj"> Begärd ' + klock(OMST.id) + '</span>' : gjord ? '✓<span class="smal-dolj"> Omstartad</span>' : '⟳<span class="smal-dolj"> Starta om</span>';
+    b.title = v ? 'Omstart begärd kl. ' + klock(OMST.id) + ', väntar på datorn' : 'Starta om ' + d + ' med senaste bygget';
+  });
+  const alla = document.getElementById('omstartAlla');
+  alla.textContent = omstVantar('alla') && OMST.dator === 'alla' ? '⏳ Omstart begärd ' + klock(OMST.id) : '⟳ Starta om alla';
+  if (!OMST) { el.hidden = true; clearInterval(_omstTimer); _omstTimer = null; return; }
+  const vem = OMST.dator === 'alla' ? 'alla datorer' : esc(OMST.dator);
+  const vantar = omstVantar(OMST.dator);
   el.hidden = false;
-  el.innerHTML = '⟳ Omstart begärd kl. ' + hh + ' för <b>' + (v.dator === 'alla' ? 'alla datorer' : esc(v.dator)) + '</b>. ' +
-    'Datorerna gör den inom 15 minuter (raden "bygge N startad" i loggen visar när). Begäran gäller i 12 timmar.';
+  if (vantar) {
+    el.className = 'omst-rad';
+    el.innerHTML = '⏳ Omstart begärd kl. ' + klock(OMST.id) + ' för <b>' + vem + '</b>. Väntar på datorn – den gör det inom 15 minuter. Sidan uppdateras av sig själv.';
+    if (!_omstTimer) _omstTimer = setInterval(() => { if (!document.hidden) las(); }, 60e3);
+  } else {
+    let n = '';
+    if (OMST.dator !== 'alla' && DATA) { const r = (DATA.datorer || []).find(x => x.dator === OMST.dator); if (r) n = ' kl. ' + tid(r.startad).slice(-5).replace(':', '.') + (r.bygge ? ' med bygge ' + r.bygge : ''); }
+    el.className = 'omst-rad klar';
+    el.innerHTML = '✓ <b>' + vem + '</b> har startat om' + n + ' (begärd kl. ' + klock(OMST.id) + ').';
+    clearInterval(_omstTimer); _omstTimer = null;
+  }
 }
 function testlage() { try { return new URLSearchParams(location.search).get('test') === '1'; } catch (e) { return false; } }
 // Omstartsnyckeln (Pelle 2026-12-26) kommer krypterad i nycklar.json (programmet räknar fram den), så ingen nyckel behöver skrivas in.
