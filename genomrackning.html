@@ -45,7 +45,7 @@
   <div class="kort" style="margin-bottom:14px">
     <div class="dagnav"><button type="button" class="sek" id="bak">‹<span class="lang"> Föregående</span></button><div><h2 id="dag">–</h2><small id="summa"></small></div><button type="button" class="sek" id="fram"><span class="lang">Nästa </span>›</button></div>
     <div class="plan" id="plan"></div>
-    <div class="forkl">Grönt = avläst: en plocklista (internorder) från 3350 till salens op-lager, anestesilager eller båda (övriga rader: något av deras lager) registrerades den dagen. Pre/Post-op och IVA blir gröna först när plocklistan är godkänd i Clockwork. Renförråd: en beställning hos MediCarrier till något av lagren registrerades den dagen; Sterilcentrum läses av måndag, onsdag och torsdag, modulerna måndag–fredag. Rött = inte avläst. Grått = ingen avläsningsdag eller läses fortfarande in. Tryck på en sal eller rad för att se hela månaden.</div>
+    <div class="forkl">Grönt = avläst: en plocklista (internorder) från 3350 till salens op-lager, anestesilager eller båda (övriga rader: något av deras lager) registrerades den dagen. Pre/Post-op, IVA och Ane MR blir gröna först när plocklistan är godkänd i Clockwork. Renförråd: en beställning hos MediCarrier till något av lagren registrerades den dagen; Sterilcentrum läses av måndag, onsdag och torsdag, modulerna måndag–fredag. Rött = inte avläst. Grått = ingen avläsningsdag eller läses fortfarande in. Tryck på en sal eller rad för att se hela månaden.</div>
   </div>
   <div class="kort" id="salkort" hidden>
     <div id="salkal"></div>
@@ -63,9 +63,9 @@ const VD = ['Söndag', 'Måndag', 'Tisdag', 'Onsdag', 'Torsdag', 'Fredag', 'Lör
 let D = null, DAG = null;
 const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 // Helgerna räknas som vardagar (Pelle 2026-12-26: förrådet har öppet): inte avläst = rött.
-// IVA, Pre/Post-op, Hybridsal −1 och renförråden läses aldrig lördag–söndag.
+// IVA, Pre/Post-op, Ane MR, Hybridsal −1 och renförråden läses aldrig lördag–söndag.
 const helg = d => d.getDay() === 0 || d.getDay() === 6;
-const aldrigHelg = s => s.grupp === 'Renförråd' || s.grupp === 'IVA och Pre/Post-op' || /^Hybridsal/.test(s.sal);
+const aldrigHelg = s => s.grupp === 'Renförråd' || /^IVA/.test(s.grupp || '') || /^Hybridsal/.test(s.sal);
 function vardag(d, steg) { const x = new Date(d); x.setDate(x.getDate() + steg); return x; }
 function senasteVardag() { const x = new Date(); x.setHours(12, 0, 0, 0); x.setDate(x.getDate() - 1); return x; }   // senaste hela dagen (i dag pågår)
 function rita() {
