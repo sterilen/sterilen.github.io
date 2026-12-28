@@ -54,6 +54,7 @@
   <div class="under" id="p_under" style="margin-bottom:10px">–</div>
   <div class="rad k4" id="p_tal" style="margin-bottom:14px"></div>
   <div class="kort diagram"><h3 id="p_man_rub">Per månad</h3><div class="under" id="p_man_under">alla kunder</div><div id="p_man" class="tom">–</div></div>
+  <div class="kort diagram" id="p_vecka_kort" style="display:none"><h3 id="p_vecka_rub">Per vecka</h3><div class="under" id="p_vecka_under">–</div><div id="p_vecka" class="tom">–</div></div>
   <div class="rad k2">
     <div class="kort"><h3>Per kund</h3><div class="under">tryck på en kund för att se den per månad</div><div id="p_kund" class="tom">–</div></div>
     <div class="kort gron diagram"><h3>Per modul</h3><div class="under">operationsmodulerna 1–5</div><div id="p_modul" class="tom">–</div></div>
@@ -149,6 +150,20 @@ function ritaProduktion() {
     $('p_man_rub').textContent = vald ? 'Per månad – ' + vald.replace('SÖS - ', '') : 'Per månad';
     $('p_man_under').innerHTML = vald ? esc(fmt(kund[vald]) + ' enheter ' + ar) + ' · <a href="#" id="p_alla">visa alla kunder</a>' : 'alla kunder, ' + fmt(tot) + ' enheter';
     const a = $('p_alla'); if (a) a.onclick = e => { e.preventDefault(); vald = null; overgang(ritaMan); markera(); };
+    const uv = man.filter(k => P.manader[k].ur_veckor).map(k => mn[+k.slice(5, 7) - 1]);
+    if (uv.length) $('p_man_under').innerHTML += esc(' · ' + uv.join(', ') + ' räknat ur veckorna');
+    ritaVecka();
+  };
+  const vk = Object.keys(P.veckor || {}).filter(k => k.startsWith(ar + '-V')).sort();
+  const ritaVecka = () => {
+    if (!vk.length) { $('p_vecka_kort').style.display = 'none'; return; }
+    $('p_vecka_kort').style.display = '';
+    const v = vk.map(k => ['v' + (+k.slice(6)), vald ? (P.veckor[k].kunder[vald] || 0) : P.veckor[k].tot]);
+    const sv = P.veckor[vk[vk.length - 1]];
+    const pagar = sv.till < dagNyckel(new Date(new Date(sv.fran + 'T12:00:00').getTime() + 6 * 864e5));
+    staplar($('p_vecka'), v, vald ? 'var(--gron)' : 'var(--bla)', 'enheter', pagar, { medel: 4, medelNamn: 'veckor' });
+    $('p_vecka_rub').textContent = vald ? 'Per vecka – ' + vald.replace('SÖS - ', '') : 'Per vecka';
+    $('p_vecka_under').textContent = vk.length + ' veckor med rapport' + (vald ? '' : ', alla kunder');
   };
   const lista = Object.entries(kund).sort((a, b) => b[1] - a[1]), max = lista.length ? lista[0][1] : 1;
   let allaKunder = false;
