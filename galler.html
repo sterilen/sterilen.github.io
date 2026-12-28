@@ -38,6 +38,14 @@
     <div class="kort diagram"><h3>Per klinik</h3><div class="under" id="ga_kl_under">i år</div><div id="ga_kl" class="tom">–</div></div>
   </div>
   <div class="kort gron"><h2>År för år</h2><div class="under">Galler per månad och år. Ändringen jämför med samma månad året innan.</div><div id="ga_arfor" class="tom">–</div></div>
+  <h2 style="margin:18px 0 8px">Vikt</h2>
+  <div class="under" id="gv_under" style="margin-bottom:8px">–</div>
+  <div class="rad k4" id="gv_tal" style="margin-bottom:12px"></div>
+  <div class="rad k2">
+    <div class="kort varn diagram"><h3>Kilo per månad</h3><div class="under" id="gv_manad_under">–</div><div id="gv_manad" class="tom">–</div></div>
+    <div class="kort diagram"><h3>Kilo per vecka</h3><div class="under">senaste 26 veckorna</div><div id="gv_vecka" class="tom">–</div></div>
+  </div>
+  <div class="kort varn"><h2>Mest kilo</h2><div class="under" id="gv_lista_under">–</div><div id="gv_lista" class="tom">–</div></div>
   <div class="kort lila"><h2>Gallren</h2><div class="under" id="ga_lista_under">Flest först.</div><div id="ga_lista" class="tom">–</div></div>
   <div class="kort"><h2>Inte i Lagersök</h2><div class="under">Galler i Qlik som varken finns i Lagersöks gallerfiler eller i listan över förrådets egna galler (galler_egna.json). De står troligen på operation och räknas inte ovan. Är ett av dem förrådets: säg till, så läggs det i listan.</div><div id="ga_ej" class="tom">–</div></div>
   <p class="dim" style="font-size:12px;margin:8px 0 0">Siffrorna kommer ur sjukhusets Qlik Sense (artikeltyp Galler (SterilCentrum), samma räkning som Qlik: galler registrerade på en operation). Bara förrådets galler räknas: de som finns i Lagersöks gallerfiler och de i listan över egna galler som inte står där. Siffrorna uppdateras när någon kört <a id="bmlank" href="galler-bokmarke.html">bokmärket Galler till Lagersök</a> i Qlik och flyttat filen till Lagersök-data. Bara antal per dag, klinik och galler hämtas, inga uppgifter om operationer eller patienter.</p>
@@ -64,6 +72,8 @@ async function lagersokGaller() {
   // galler_egna.json: förrådets egna galler som inte står i gallerfilerna (Pelle 2026-12-22); nyckel med 'q:' så de inte krockar
   try { const e = await (await fetch('galler_egna.json?t=' + Date.now(), { cache: 'no-store' })).json();
     for (const n of e.namn || []) { const k = 'q:' + nyckel(n); if (!ut.has(k)) ut.set(k, { namn: n, plats: [], egen: true }); } } catch (e) {}
+  // galler_vikt.json: vikten per galler (Pelle 2026-12-28, Galler att väga.xlsx); korgar och ej vägda saknar vikt
+  try { ut.vikt = await (await fetch('galler_vikt.json?t=' + Date.now(), { cache: 'no-store' })).json(); } catch (e) { ut.vikt = null; }
   return ut;
 }
 async function lasGaller() {
@@ -73,9 +83,13 @@ async function lasGaller() {
   g = giltig(g, 'namn', 'dagar');
   if (!g || !ls) { $('ga_status').textContent = !g ? 'Gallerstatistiken har inte lagts upp än. Kör bokmärket Galler till Lagersök i Qlik (se länken längst ner).' : 'Lagersöks gallerlista kunde inte läsas.'; return; }
   const nycklar = [...ls.keys()].filter(k => !k.startsWith('q:'));
-  const traff = g.namn.map(n => { const k = nyckel(n); const al = ls.alias && ls.alias.get(k); if (al && ls.has(al)) return al; if (ls.has(k)) return k; if (ls.has('q:' + k)) return 'q:' + k; return nycklar.find(x => Math.min(x.length, k.length) >= 10 && (x.startsWith(k) || k.startsWith(x))) || null; });
-  const dag = {}, rader = [];      // dag: datum -> summa (bara förrådets galler); rader: [datum, namnIdx, ställeIdx, antal]
-  for (const [d, lista] of Object.entries(g.dagar || {})) for (const [i, j, n] of lista) { rader.push([d, i, j, n]); if (traff[i]) dag[d] = (dag[d] || 0) + n; }
+  const hitta = n => { const k = nyckel(n); const al = ls.alias && ls.alias.get(k); if (al && ls.has(al)) return al; if (ls.has(k)) return k; if (ls.has('q:' + k)) return 'q:' + k; return nycklar.find(x => Math.min(x.length, k.length) >= 10 && (x.startsWith(k) || k.startsWith(x))) || null; };
+  const traff = g.namn.map(hitta);
+  const vikt = new Map(), ovagd = new Set();      // Lagersök-nyckel -> kg; galler som är korgar eller inte vägda
+  if (ls.vikt) { for (const [n, kg] of Object.entries(ls.vikt.vikt || {})) { const k = hitta(n); if (k && kg > 0 && !vikt.has(k)) vikt.set(k, kg); }
+    for (const n of [...(ls.vikt.korg || []), ...(ls.vikt.saknas || [])]) { const k = hitta(n); if (k && !vikt.has(k)) ovagd.add(k); } }
+  const dag = {}, dagKg = {}, rader = [];      // dag: datum -> summa (bara förrådets galler); dagKg: datum -> kilo; rader: [datum, namnIdx, ställeIdx, antal]
+  for (const [d, lista] of Object.entries(g.dagar || {})) for (const [i, j, n] of lista) { rader.push([d, i, j, n]); if (traff[i]) { dag[d] = (dag[d] || 0) + n; const kg = vikt.get(traff[i]); if (kg) dagKg[d] = (dagKg[d] || 0) + n * kg; } }
   const sum = k => dag[k] || 0;
   const idag = new Date();
   const intervall = (fran, till) => { let s = 0; for (let d = new Date(fran); dagNyckel(d) <= dagNyckel(till); d.setDate(d.getDate() + 1)) s += sum(dagNyckel(d)); return s; };
@@ -136,19 +150,54 @@ async function lasGaller() {
   const ritaLista = () => {
     const visa = visaAlla ? al : al.slice(0, 15);
     $('ga_lista').className = '';
-    $('ga_lista').innerHTML = '<div class="rull"><table><tr><th>Galler</th><th class="dolj-smal">Plats</th>' + (arNu ? '<th class="num">Denna månad</th>' : '') + `<th class="num">${arNu ? 'I år' : valtAr}</th></tr>` +
+    $('ga_lista').innerHTML = '<div class="rull"><table><tr><th>Galler</th><th class="dolj-smal">Plats</th><th class="num dolj-smal">Vikt</th>' + (arNu ? '<th class="num">Denna månad</th>' : '') + `<th class="num">${arNu ? 'I år' : valtAr}</th></tr>` +
       visa.map(([k, p]) => `<tr><td>${esc(ls.get(k).namn)}</td><td class="dolj-smal dim">${ls.get(k).egen ? 'inte i gallerfilerna' : esc([...new Set(ls.get(k).plats)].slice(0, 3).map(x => 'rad ' + x.replace(':', ', reol ')).join(' · '))}</td>` +
+        `<td class="num dolj-smal">${vikt.has(k) ? kgText(vikt.get(k)) + ' kg' : '<span class="dim">' + (ovagd.has(k) ? 'ej vägd' : '–') + '</span>'}</td>` +
         (arNu ? `<td class="num">${p.man ? fmt(p.man) : '<span class="dim">–</span>'}</td>` : '') + `<td class="num"><b>${fmt(p.ar)}</b></td></tr>`).join('') + '</table></div>' +
       (al.length > 15 ? `<button class="sek" id="ga_alla" type="button" style="margin-top:8px">${visaAlla ? 'Visa färre' : 'Visa alla ' + al.length}</button>` : '');
     const b = $('ga_alla'); if (b) b.onclick = () => { visaAlla = !visaAlla; overgang(ritaLista); };
   };
   ritaLista();
+  ritaVikt({ vikt, ovagd, dagKg, per, al, valtAr, arNu, idag, ig, vStart, mn, intervall, ls, vnr });
   const el = Object.entries(ej).sort((a, b) => b[1] - a[1]), ejTot = el.reduce((s, [, n]) => s + n, 0);
   $('ga_ej').className = '';
   $('ga_ej').innerHTML = el.length ? `<details><summary>${el.length} galler, ${fmt(ejTot)} st ${arNu ? 'i år' : valtAr}</summary><div class="rull"><table><tr><th>Namn i Qlik</th><th class="num">Antal</th></tr>` +
     el.map(([i, n]) => `<tr><td>${esc(g.namn[i])}</td><td class="num">${fmt(n)}</td></tr>`).join('') + '</table></div></details>' : '<span class="dim">Alla galler i Qlik finns i Lagersök.</span>';
   $('ga_status').innerHTML = (g.hamtad ? 'Läst ur Qlik ' + esc(sedan(g.hamtad)) + (g.till ? ' (till och med ' + esc(g.till) + ')' : '') + '.' : '') +
     (g.hamtad && Date.now() - new Date(g.hamtad) > 8 * 864e5 ? ' <b>Mer än en vecka gammalt</b> – kör <a href="' + lank('galler-bokmarke.html') + '">bokmärket</a> i Qlik igen.' : '');
+}
+const kgText = kg => kg.toLocaleString('sv-SE', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+function ritaVikt(o) {
+  const $ = id => document.getElementById(id);
+  const { vikt, ovagd, dagKg, per, al, valtAr, arNu, idag, ig, vStart, mn, ls } = o;
+  if (!ls.vikt || !vikt.size) { $('gv_under').textContent = 'Vikterna (galler_vikt.json) kunde inte läsas.'; return; }
+  const kgI = (fran, till) => { let s = 0; for (let d = new Date(fran); dagNyckel(d) <= dagNyckel(till); d.setDate(d.getDate() + 1)) s += dagKg[dagNyckel(d)] || 0; return s; };
+  const ar = String(valtAr), slut = arNu ? ig : new Date(valtAr, 11, 31);
+  let antal = 0, medVikt = 0, kgAr = 0, dagar = 0, tyngst = null;
+  for (const [k, p] of al) { antal += p.ar; if (vikt.has(k)) { medVikt += p.ar; kgAr += p.ar * vikt.get(k); } }
+  for (const [d, kg] of Object.entries(dagKg)) if (d.startsWith(ar) && d <= dagNyckel(slut)) { dagar++; if (!tyngst || kg > tyngst[1]) tyngst = [d, kg]; }
+  const tunga = [...vikt.entries()].sort((a, b) => b[1] - a[1])[0];
+  const tal = (r, v, u, k) => `<div class="kort ${k || ''}" style="margin:0"><div class="stor">${esc(String(v))}</div><div class="under">${esc(r)}</div>${u ? `<div class="under">${u}</div>` : ''}</div>`;
+  const datumText = d => (+d.slice(8, 10)) + ' ' + mn[+d.slice(5, 7) - 1];
+  $('gv_tal').innerHTML = tal('kilo galler ' + (arNu ? 'i år' : valtAr), fmt(kgAr), (kgAr / 1000).toLocaleString('sv-SE', { maximumFractionDigits: 1 }) + ' ton', 'varn') +
+    tal('kilo per dag', dagar ? fmt(kgAr / dagar) : '–', 'snitt de dagar galler gick till operation') +
+    tal('tyngsta dagen', tyngst ? fmt(tyngst[1]) + ' kg' : '–', tyngst ? esc(datumText(tyngst[0])) : '', 'lila') +
+    tal('tyngsta gallret', kgText(tunga[1]) + ' kg', esc(ls.get(tunga[0]).namn), 'gron');
+  const ovagdaAnv = al.filter(([k]) => !vikt.has(k));
+  $('gv_under').innerHTML = 'Antal galler till operation × gallrets vikt. ' + (antal ? Math.round(medVikt / antal * 100) + ' % av gallren ' + (arNu ? 'i år' : valtAr) + ' har en vikt' : '') +
+    (ovagdaAnv.length ? `; ${ovagdaAnv.length} galler (${fmt(antal - medVikt)} st) är korgar, inte vägda eller saknas i viktlistan och räknas inte.` : '.') +
+    ' Vikterna ur listan Galler att väga (' + esc(ls.vikt.uppdaterad || '') + ', ' + vikt.size + ' galler).';
+  const ml = [];
+  for (let m = 0; m <= (arNu ? idag.getMonth() : 11); m++) { const f = new Date(valtAr, m, 1), t = new Date(valtAr, m + 1, 0); ml.push([mn[m], Math.round(kgI(f, t < idag ? t : idag))]); }
+  staplar($('gv_manad'), ml, 'var(--varn)', 'kg', arNu, { medel: 3, medelNamn: 'månader' });
+  $('gv_manad_under').textContent = valtAr + ' · ' + fmt(kgAr) + ' kg';
+  const v26 = []; for (let i = 25; i >= 0; i--) { const m = new Date(vStart.getTime() - i * 7 * 864e5), s = new Date(m.getTime() + 6 * 864e5); v26.push(['v' + o.vnr(m), Math.round(kgI(m, s < idag ? s : idag))]); }
+  staplar($('gv_vecka'), v26, 'var(--bla)', 'kg', true, { medel: 4, medelNamn: 'veckor' });
+  const mest = al.filter(([k]) => vikt.has(k)).map(([k, p]) => [k, p.ar, vikt.get(k), p.ar * vikt.get(k)]).sort((a, b) => b[3] - a[3]);
+  $('gv_lista_under').textContent = 'Gallren som stått för flest kilo ' + (arNu ? 'i år' : valtAr) + ' (antal × vikt).';
+  $('gv_lista').className = '';
+  $('gv_lista').innerHTML = '<div class="rull"><table><tr><th>Galler</th><th class="num">Vikt</th><th class="num dolj-smal">Antal</th><th class="num">Kilo</th></tr>' +
+    mest.slice(0, 10).map(([k, n, kg, s]) => `<tr><td>${esc(ls.get(k).namn)}</td><td class="num">${kgText(kg)} kg</td><td class="num dolj-smal">${fmt(n)}</td><td class="num"><b>${fmt(s)}</b></td></tr>`).join('') + '</table></div>';
 }
 document.getElementById('bmlank').href = lank('galler-bokmarke.html');
 document.getElementById('uppd').onclick = lasGaller;
