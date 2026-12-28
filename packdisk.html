@@ -49,6 +49,17 @@
     <div class="kort diagram"><h3>Vatten per vecka</h3><div class="under">alla diskmaskiner, liter (uppskattat)</div><div id="f_vecka" class="tom">–</div></div>
     <div class="kort gron diagram"><h3>Diskmedel per månad</h3><div class="under">produkt 2, alla diskmaskiner, liter (uppskattat)</div><div id="f_manad" class="tom">–</div></div>
   </div>
+  <div id="prod" style="display:none">
+  <h2 style="margin:22px 0 4px">Produktion</h2>
+  <div class="under" id="p_under" style="margin-bottom:10px">–</div>
+  <div class="rad k4" id="p_tal" style="margin-bottom:14px"></div>
+  <div class="kort diagram"><h3 id="p_man_rub">Per månad</h3><div class="under" id="p_man_under">alla kunder</div><div id="p_man" class="tom">–</div></div>
+  <div class="rad k2">
+    <div class="kort"><h3>Per kund</h3><div class="under">tryck på en kund för att se den per månad</div><div id="p_kund" class="tom">–</div></div>
+    <div class="kort gron diagram"><h3>Per modul</h3><div class="under">operationsmodulerna 1–5</div><div id="p_modul" class="tom">–</div></div>
+  </div>
+  <div class="kort lila"><h2>Vanligaste produkterna</h2><div class="under" id="p_prod_under">–</div><div id="p_prod" class="tom">–</div></div>
+  </div>
   <p class="forkl" id="forkl">Cyklerna till och med 27 december 2026 kommer ur T-DOC (rapporten Maskinprocesser), därefter ur SteelcoData Live, som programmet läser en gång i timmen. Vagndiskarna K1 och K2 finns bara i T-DOC. Bara antal cykler per maskin och program räknas, inga personer. Godkända = andelen cykler som godkänts (frisläppts) i T-DOC, och efter 27 december de som fått resultatet Cykel OK i SteelcoData Live; SNABB-cyklerna godkänns nästan aldrig i T-DOC. Vatten och diskmedel gäller alla program i diskmaskinerna; vilket vatten och vilken produkt siffrorna står för är tolkat ur en cykelrapport (i vilket steg de används) och inte bekräftat.</p>
 </div>
 <script src="export.js?v=20261224a"></script>
@@ -111,6 +122,53 @@ function ritaDiagram() {
   staplar($('d_tim'), tim.map((x, i) => [String(i).padStart(2, '0'), x]), 'var(--lila)', 'cykler', false);
   document.querySelectorAll('#val button').forEach(b => b.classList.toggle('vald', b.dataset.v === valt));
 }
+function ritaProduktion() {
+  const P = PD.produktion, box = $('prod');
+  if (!P || !P.manader) { box.style.display = 'none'; return; }
+  const ar = String(PD.ar), man = Object.keys(P.manader).filter(k => k.startsWith(ar)).sort();
+  if (!man.length) { box.style.display = 'none'; return; }
+  box.style.display = '';
+  const mn = ['jan', 'feb', 'mar', 'apr', 'maj', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'];
+  const kund = {}; let tot = 0;
+  for (const m of man) { tot += P.manader[m].tot || 0; for (const [k, v] of Object.entries(P.manader[m].kunder || {})) kund[k] = (kund[k] || 0) + v; }
+  const grupp = k => /^Modul \d/.test(k) ? 'mod' : (/^SÖS|Södersjukhuset/i.test(k) ? 'sos' : 'ext');
+  const g = { mod: 0, sos: 0, ext: 0 }; for (const [k, v] of Object.entries(kund)) g[grupp(k)] += v;
+  const sista = P.manader[man[man.length - 1]].till, forsta = P.manader[man[0]].fran;
+  const pct = v => tot ? Math.round(v / tot * 100) + ' %' : '';
+  const kort = (r, v, u, k) => `<div class="kort ${k || ''}" style="margin:0"><div class="stor">${esc(String(v))}</div><div class="under">${esc(r)}</div>${u ? `<div class="under">${esc(u)}</div>` : ''}</div>`;
+  const veckor = Math.max(1, (new Date(sista) - new Date(forsta)) / 864e5 / 7 + 1 / 7);
+  $('p_tal').innerHTML = kort('enheter ' + ar, fmt(tot), 'cirka ' + fmt(tot / veckor) + ' per vecka') + kort('till modulerna', fmt(g.mod), pct(g.mod), 'gron') +
+    kort('övriga SÖS', fmt(g.sos), pct(g.sos), 'lila') + kort('utanför SÖS', fmt(g.ext), 'vårdcentraler m.fl.', 'varn');
+  $('p_under').textContent = 'Det Sterilcentrum packat och steriliserat till kunderna, ur T-DOC (rapporten Produktion Kunder per månad, ' + datum(forsta) + ' – ' + datum(sista) + '). Bara antal per kund och produkt.';
+  let vald = null;
+  const ritaMan = () => {
+    const v = [];
+    for (let i = 0; i < 12; i++) { const k = ar + '-' + String(i + 1).padStart(2, '0'); if (!P.manader[k]) continue; v.push([mn[i], vald ? (P.manader[k].kunder[vald] || 0) : P.manader[k].tot]); }
+    const pagar = sista.slice(0, 7) === dagNyckel(new Date()).slice(0, 7);
+    staplar($('p_man'), v, vald ? 'var(--gron)' : 'var(--bla)', 'enheter', pagar, { medel: 3, medelNamn: 'månader' });
+    $('p_man_rub').textContent = vald ? 'Per månad – ' + vald.replace('SÖS - ', '') : 'Per månad';
+    $('p_man_under').innerHTML = vald ? esc(fmt(kund[vald]) + ' enheter ' + ar) + ' · <a href="#" id="p_alla">visa alla kunder</a>' : 'alla kunder, ' + fmt(tot) + ' enheter';
+    const a = $('p_alla'); if (a) a.onclick = e => { e.preventDefault(); vald = null; overgang(ritaMan); markera(); };
+  };
+  const lista = Object.entries(kund).sort((a, b) => b[1] - a[1]), max = lista.length ? lista[0][1] : 1;
+  let allaKunder = false;
+  const markera = () => $('p_kund').querySelectorAll('tr[data-k]').forEach(tr => tr.style.background = tr.dataset.k === vald ? 'var(--valt, rgba(58,77,141,.12))' : '');
+  const ritaKund = () => {
+    const visa = allaKunder ? lista : lista.slice(0, 15);
+    $('p_kund').className = '';
+    $('p_kund').innerHTML = '<div class="rull"><table>' + visa.map(([n, v]) => `<tr data-k="${esc(n)}" style="cursor:pointer"><td>${esc(n.replace('SÖS - ', ''))}</td><td class="dolj-smal" style="width:40%"><span style="display:inline-block;height:10px;border-radius:5px;background:var(--bla);width:${Math.max(1, v / max * 100)}%"></span></td><td class="num">${fmt(v)}</td></tr>`).join('') + '</table></div>' +
+      (lista.length > 15 ? `<button class="sek" type="button" id="p_fler" style="margin-top:8px">${allaKunder ? 'Visa färre' : 'Visa alla ' + lista.length}</button>` : '');
+    $('p_kund').querySelectorAll('tr[data-k]').forEach(tr => tr.onclick = () => { vald = vald === tr.dataset.k ? null : tr.dataset.k; overgang(ritaMan); markera(); $('p_man').scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+    const b = $('p_fler'); if (b) b.onclick = () => { allaKunder = !allaKunder; overgang(ritaKund); };
+    markera();
+  };
+  ritaKund(); ritaMan();
+  staplar($('p_modul'), lista.filter(([n]) => /^Modul \d/.test(n)).sort((a, b) => a[0] < b[0] ? -1 : 1), 'var(--gron)', 'enheter', false);
+  const pr = P.produkter || [];
+  $('p_prod_under').textContent = fmt(P.nprod || pr.length) + ' olika produkter, flest först' + (P.produkter_period ? ' (' + datum(P.produkter_period[0]) + ' – ' + datum(P.produkter_period[1]) + ')' : '');
+  $('p_prod').className = '';
+  $('p_prod').innerHTML = '<div class="rull"><table><tr><th>Produkt</th><th class="num">Antal</th></tr>' + pr.slice(0, 10).map(([n, v]) => `<tr><td>${esc(n)}</td><td class="num"><b>${fmt(v)}</b></td></tr>`).join('') + '</table></div>';
+}
 function ritaForbrukning() {
   const f = PD.forbrukning; if (!f) return;
   $('f_under').textContent = 'Alla program, hela ' + PD.ar + '.';
@@ -170,6 +228,7 @@ async function las() {
   $('val').querySelectorAll('button').forEach(b => b.onclick = () => { valt = b.dataset.v; overgang(ritaDiagram); });
   ritaDiagram();
   ritaForbrukning();
+  ritaProduktion();
 }
 $('uppd').onclick = las;
 las();
