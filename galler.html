@@ -145,13 +145,13 @@ async function lasGaller() {
   staplar($('ga_kl'), kll.map(([k, n]) => [k.replace('Kvinnosjukvård och förlossning', 'Kvinnosjukv.').replace('Handkirurgi', 'Handkir.'), n]), 'var(--bla)', 'galler ' + valtAr, false);
   $('ga_kl_under').textContent = arNu ? 'i år' : valtAr;
   const al = Object.entries(per).sort((a, b) => b[1].ar - a[1].ar);
-  $('ga_lista_under').textContent = al.length + ' olika galler ' + (arNu ? 'i år' : valtAr) + ', flest först. Namn och plats ur Lagersök.';
+  $('ga_lista_under').textContent = al.length + ' olika galler ' + (arNu ? 'i år' : valtAr) + ', flest först. Namn ur Lagersök.';
   let visaAlla = false;
   const ritaLista = () => {
     const visa = visaAlla ? al : al.slice(0, 15);
     $('ga_lista').className = '';
-    $('ga_lista').innerHTML = '<div class="rull"><table><tr><th>Galler</th><th class="dolj-smal">Plats</th><th class="num dolj-smal">Vikt</th>' + (arNu ? '<th class="num">Denna månad</th>' : '') + `<th class="num">${arNu ? 'I år' : valtAr}</th></tr>` +
-      visa.map(([k, p]) => `<tr><td>${esc(ls.get(k).namn)}</td><td class="dolj-smal dim">${ls.get(k).egen ? 'inte i gallerfilerna' : esc([...new Set(ls.get(k).plats)].slice(0, 3).map(x => 'rad ' + x.replace(':', ', reol ')).join(' · '))}</td>` +
+    $('ga_lista').innerHTML = '<div class="rull"><table><tr><th>Galler</th><th class="num dolj-smal">Vikt</th>' + (arNu ? '<th class="num">Denna månad</th>' : '') + `<th class="num">${arNu ? 'I år' : valtAr}</th></tr>` +
+      visa.map(([k, p]) => `<tr><td>${esc(ls.get(k).namn)}</td>` +
         `<td class="num dolj-smal">${vikt.has(k) ? kgText(vikt.get(k)) + ' kg' : '<span class="dim">' + (ovagd.has(k) ? 'ej vägd' : '–') + '</span>'}</td>` +
         (arNu ? `<td class="num">${p.man ? fmt(p.man) : '<span class="dim">–</span>'}</td>` : '') + `<td class="num"><b>${fmt(p.ar)}</b></td></tr>`).join('') + '</table></div>' +
       (al.length > 15 ? `<button class="sek" id="ga_alla" type="button" style="margin-top:8px">${visaAlla ? 'Visa färre' : 'Visa alla ' + al.length}</button>` : '');
