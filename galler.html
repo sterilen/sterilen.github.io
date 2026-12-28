@@ -80,6 +80,7 @@ async function lasGaller() {
   const $ = id => document.getElementById(id);
   let g = null, ls = null;
   try { [g, ls] = await Promise.all([hamtaData('galler.json'), lagersokGaller()]); } catch (e) { if (!g) g = null; }
+  if (g && g.vikt && g.vikt.vikt && ls) ls.vikt = g.vikt;      // vikterna ur programmet (Excel-filen i Lagersök-data) går före galler_vikt.json
   g = giltig(g, 'namn', 'dagar');
   if (!g || !ls) { $('ga_status').textContent = !g ? 'Gallerstatistiken har inte lagts upp än. Kör bokmärket Galler till Lagersök i Qlik (se länken längst ner).' : 'Lagersöks gallerlista kunde inte läsas.'; return; }
   const nycklar = [...ls.keys()].filter(k => !k.startsWith('q:'));
@@ -170,7 +171,7 @@ const kgText = kg => kg.toLocaleString('sv-SE', { minimumFractionDigits: 1, maxi
 function ritaVikt(o) {
   const $ = id => document.getElementById(id);
   const { vikt, ovagd, dagKg, per, al, valtAr, arNu, idag, ig, vStart, mn, ls } = o;
-  if (!ls.vikt || !vikt.size) { $('gv_under').textContent = 'Vikterna (galler_vikt.json) kunde inte läsas.'; return; }
+  if (!ls.vikt || !vikt.size) { $('gv_under').textContent = 'Vikterna kunde inte läsas.'; return; }
   const kgI = (fran, till) => { let s = 0; for (let d = new Date(fran); dagNyckel(d) <= dagNyckel(till); d.setDate(d.getDate() + 1)) s += dagKg[dagNyckel(d)] || 0; return s; };
   const ar = String(valtAr), slut = arNu ? ig : new Date(valtAr, 11, 31);
   let antal = 0, medVikt = 0, kgAr = 0, dagar = 0, tyngst = null;
