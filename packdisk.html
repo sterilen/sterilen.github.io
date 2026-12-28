@@ -41,7 +41,14 @@
     <div class="kort varn diagram"><h3>Per veckodag</h3><div class="under">alla cykler 2026</div><div id="d_vd" class="tom">–</div></div>
   </div>
   <div class="kort lila diagram"><h3>Per timme</h3><div class="under">när cyklerna startade, 2026</div><div id="d_tim" class="tom">–</div></div>
-  <p class="forkl" id="forkl">Siffrorna kommer ur SteelcoData Live (maskinernas egen cykelhistorik). Bara antal cykler per maskin och program räknas, inga personer. Godkänd = resultatet ”1 - Cykel OK”. SteelcoData Live har cykler från februari–mars 2026 för de flesta maskinerna (se kolumnen Från), så januari och februari saknas för dem.</p>
+  <h2 style="margin:22px 0 10px">Vatten och diskmedel</h2>
+  <div class="rad k4" id="f_tal" style="margin-bottom:14px"></div>
+  <div class="kort"><h2>Per diskmaskin</h2><div class="under" id="f_under">Alla program, 2026.</div><div id="f_tab" class="tom">–</div></div>
+  <div class="rad k2">
+    <div class="kort diagram"><h3>Vatten per vecka</h3><div class="under">alla diskmaskiner, liter</div><div id="f_vecka" class="tom">–</div></div>
+    <div class="kort gron diagram"><h3>Diskmedel per månad</h3><div class="under">produkt 2, alla diskmaskiner, liter</div><div id="f_manad" class="tom">–</div></div>
+  </div>
+  <p class="forkl" id="forkl">Siffrorna kommer ur SteelcoData Live (maskinernas egen cykelhistorik). Bara antal cykler per maskin och program räknas, inga personer. Godkänd = resultatet ”1 - Cykel OK”. Vatten och diskmedel gäller alla program i diskmaskinerna; vilket vatten och vilken produkt siffrorna står för är tolkat ur en cykelrapport (i vilket steg de används) och inte bekräftat. SteelcoData Live har cykler från februari–mars 2026 för de flesta maskinerna (se kolumnen Från), så januari och februari saknas för dem.</p>
 </div>
 <script src="export.js?v=20261224a"></script>
 <script src="diagram.js?v=20261225c"></script>
@@ -101,6 +108,33 @@ function ritaDiagram() {
   staplar($('d_tim'), tim.map((x, i) => [String(i).padStart(2, '0'), x]), 'var(--lila)', 'cykler', false);
   document.querySelectorAll('#val button').forEach(b => b.classList.toggle('vald', b.dataset.v === valt));
 }
+function ritaForbrukning() {
+  const f = PD.forbrukning; if (!f) return;
+  const W = ['w1', 'w2', 'w3', 'w4'], ms = Object.entries(f.maskiner || {});
+  const vatten = summa(W, k => (f.serie[k] || { tot: 0 }).tot), disk = (f.serie.p2 || { tot: 0 }).tot, skolj = (f.serie.p3 || { tot: 0 }).tot;
+  const cykler = summa(ms, ([, m]) => m.snitt_vatten[0] ? m.vatten[0] / m.snitt_vatten[0] : 0);
+  const kort = (r, v, u, k) => `<div class="kort ${k || ''}" style="margin:0"><div class="stor">${esc(String(v))}</div><div class="under">${esc(r)}</div>${u ? `<div class="under">${u}</div>` : ''}</div>`;
+  $('f_tal').innerHTML = kort('m³ vatten ' + PD.ar, fmt(vatten / 1000), fmt(vatten) + ' liter') +
+    kort('liter vatten per cykel', cykler ? fmt(vatten / cykler) : '–', 'i snitt, alla program', 'gron') +
+    kort('liter diskmedel', fmt(disk / 1000), cykler ? fmt(disk / cykler) + ' ml per cykel (troligen)' : '', 'lila') +
+    kort('liter sköljmedel', fmt(skolj / 1000), cykler ? fmt(skolj / cykler) + ' ml per cykel (troligen)' : '', 'varn');
+  const kol = W.filter(k => ms.some(([, m]) => m.vatten[W.indexOf(k)]));
+  let h = '<div class="rull"><table><tr><th>Maskin</th>' + kol.map(k => `<th class="num dolj-smal" title="${esc(f.namn[k])}">${esc(f.namn[k].replace(/ \(.*/, ''))}</th>`).join('') +
+    '<th class="num">Vatten totalt</th><th class="num dolj-smal">Per cykel</th><th class="num">Diskmedel</th><th class="num dolj-smal">Sköljmedel</th></tr>';
+  for (const [n, m] of ms) {
+    const t = summa(m.vatten, x => x), pc = summa(m.snitt_vatten, x => x);
+    h += `<tr><td class="maskin">${esc(n)}</td>` + kol.map(k => { const v = m.vatten[W.indexOf(k)]; return `<td class="num dolj-smal">${v ? fmt(v) + ' l' : '<span class="dim">–</span>'}</td>`; }).join('') +
+      `<td class="num"><b>${fmt(t)} l</b></td><td class="num dolj-smal">${fmt(pc)} l</td><td class="num">${fmt(m.produkt[0] / 1000)} l</td><td class="num dolj-smal">${fmt(m.produkt[1] / 1000)} l</td></tr>`;
+  }
+  h += '</table></div>';
+  $('f_tab').className = ''; $('f_tab').innerHTML = h +
+    '<p class="forkl">' + W.concat(['p2', 'p3']).filter(k => f.namn[k]).map(k => '<b>' + esc(f.namn[k].replace(/ \(.*/, '')) + '</b> ' + esc((f.namn[k].match(/\((.*)\)/) || [, ''])[1])).join(' · ') + '. ' + esc(f.not || '') + '</p>';
+  const v = new Array(54).fill(0); for (const k of W) if (f.serie[k]) f.serie[k].vecka.forEach((x, i) => v[i] += x);
+  const forsta = Math.max(1, v.findIndex((x, i) => i > 0 && x > 0)), vv = [];
+  for (let i = forsta; i <= Math.min(53, vnrIdag()); i++) vv.push(['v' + i, v[i]]);
+  staplar($('f_vecka'), vv, 'var(--bla)', 'liter', true, { medel: 4, medelNamn: 'veckor' });
+  staplar($('f_manad'), MN.map((n, i) => [n, Math.round((f.serie.p2 ? f.serie.p2.manad[i] : 0) / 1000)]), 'var(--gron)', 'liter', true);
+}
 function vnrIdag() { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + 3 - (d.getDay() + 6) % 7); const f = new Date(d.getFullYear(), 0, 4); return d.getFullYear() > 2026 ? 53 : 1 + Math.round(((d - f) / 864e5 - 3 + (f.getDay() + 6) % 7) / 7); }
 async function las() {
   let d = null;
@@ -123,6 +157,7 @@ async function las() {
     d.maskiner.map(m => `<button type="button" data-v="${esc(m.namn)}">${esc(m.namn)}</button>`).join('');
   $('val').querySelectorAll('button').forEach(b => b.onclick = () => { valt = b.dataset.v; overgang(ritaDiagram); });
   ritaDiagram();
+  ritaForbrukning();
 }
 $('uppd').onclick = las;
 las();
