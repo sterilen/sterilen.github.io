@@ -12,11 +12,15 @@ ROT = os.environ.get('ROT', '.')
 BAS = 'http://localhost:8765/'
 SIDOR = sorted(os.path.basename(f) for f in glob.glob(os.path.join(ROT, '*.html')) if not os.path.basename(f).startswith('_'))
 CHROME = next((c for c in ('/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/bin/chromium') if os.path.exists(c)), None)
+STAT = 'https://sterilsok-stat.pelle-holmstrom.workers.dev'   # statistiktjänsten: loggningen stoppas under provet
+STOPPADE = []
 fel, varningar = [], []
 
 
 async def kolla(b, sida, bredd):
     ctx = await b.new_context(viewport={'width': bredd, 'height': 900})
+    # Provsökningarna ska inte hamna i statistiken (veckogenomgången 2026-12-28: 495 av 546 sökningar en vecka kom härifrån).
+    await ctx.route(STAT + '/log*', lambda r: STOPPADE.append(r.request.url) or r.abort())
     pg = await ctx.new_page()
     js, saknas = [], []
     pg.on('pageerror', lambda e: js.append(str(e)[:200]))
@@ -63,6 +67,7 @@ async def main():
         if f and not os.path.exists(os.path.join(ROT, f)):
             fel.append(f'{s}: länken {l} pekar på en sida som inte finns')
     print(f'{len(SIDOR)} sidor kontrollerade i mobil- och datorbredd.')
+    print(f'{len(STOPPADE)} anrop till statistiken stoppades.')
     for v in varningar:
         print('Varning:', v)
     for f in fel:
