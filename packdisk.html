@@ -39,9 +39,9 @@
   <div class="kort diagram"><h3 id="v_rub">Cykler per vecka</h3><div class="under" id="v_under">2026</div><div id="d_vecka" class="tom">–</div></div>
   <div class="rad k2">
     <div class="kort gron diagram"><h3>Per månad</h3><div class="under" id="m_under">2026</div><div id="d_manad" class="tom">–</div></div>
-    <div class="kort varn diagram"><h3>Per veckodag</h3><div class="under">alla cykler 2026</div><div id="d_vd" class="tom">–</div></div>
+    <div class="kort varn diagram"><h3>Per veckodag</h3><div class="under" id="vd_under">2026</div><div id="d_vd" class="tom">–</div></div>
   </div>
-  <div class="kort lila diagram"><h3>Per timme</h3><div class="under">när cyklerna startade, 2026</div><div id="d_tim" class="tom">–</div></div>
+  <div class="kort lila diagram"><h3>Per timme</h3><div class="under" id="tim_under">när cyklerna startade, 2026</div><div id="d_tim" class="tom">–</div></div>
   <h2 style="margin:22px 0 10px">Vatten och diskmedel</h2>
   <div class="rad k4" id="f_tal" style="margin-bottom:14px"></div>
   <div class="kort"><h2>Per diskmaskin</h2><div class="under" id="f_under">Alla program, hela 2026.</div><div id="f_tab" class="tom">–</div></div>
@@ -104,6 +104,8 @@ function ritaDiagram() {
   staplar($('d_vecka'), vv, farg, 'cykler', true, { medel: 4, medelNamn: 'veckor' });
   const mm = []; for (let i = 0; i < 12; i++) mm.push([MN[i], mn[i]]);
   $('m_under').textContent = '2026 · ' + namn;
+  $('vd_under').textContent = 'alla cykler 2026 · ' + namn;
+  $('tim_under').textContent = 'när cyklerna startade, 2026 · ' + namn;
   staplar($('d_manad'), mm, 'var(--gron)', 'cykler', true);
   staplar($('d_vd'), VD.map((n, i) => [n, vd[i]]), 'var(--varn)', 'cykler', false);
   staplar($('d_tim'), tim.map((x, i) => [String(i).padStart(2, '0'), x]), 'var(--lila)', 'cykler', false);
