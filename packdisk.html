@@ -27,13 +27,14 @@
 <body>
 <div class="sida">
   <div class="topp">
-    <div class="rubrik"><a class="tillbaka" href="info.html">← Alla sidor</a><h1>Pack &amp; Disk</h1><small id="stamp">Cykler i diskdesinfektorerna och autoklaverna 2026, ur SteelcoData Live</small></div>
+    <div class="rubrik"><a class="tillbaka" href="info.html">← Alla sidor</a><h1>Pack &amp; Disk</h1><small id="stamp">Cykler i diskmaskinerna, autoklaverna och vagndiskarna 2026</small></div>
     <button id="uppd" type="button" class="sek">↻ Uppdatera</button>
   </div>
   <div class="status" id="status"></div>
   <div class="rad k4" id="tal" style="margin-bottom:14px"></div>
   <div class="kort gron"><h2>Diskmaskinerna</h2><div class="under">Program STANDARD och SNABB, på Akutdisken STANDARD och ROBOPRO.</div><div id="disk" class="tom">Hämtar…</div></div>
   <div class="kort lila"><h2>Autoklaverna</h2><div class="under">Program STANDARD 134 SÖS och EJ CONTAINER134.</div><div id="klav" class="tom">–</div></div>
+  <div class="kort varn"><h2>Vagndiskarna</h2><div class="under">Kabinett 1 och 2, program VAGN/PLAST och CONTAINER.</div><div id="vagn" class="tom">–</div></div>
   <div class="val" id="val"></div>
   <div class="kort diagram"><h3 id="v_rub">Cykler per vecka</h3><div class="under" id="v_under">2026</div><div id="d_vecka" class="tom">–</div></div>
   <div class="rad k2">
@@ -48,7 +49,7 @@
     <div class="kort diagram"><h3>Vatten per vecka</h3><div class="under">alla diskmaskiner, liter</div><div id="f_vecka" class="tom">–</div></div>
     <div class="kort gron diagram"><h3>Diskmedel per månad</h3><div class="under">produkt 2, alla diskmaskiner, liter</div><div id="f_manad" class="tom">–</div></div>
   </div>
-  <p class="forkl" id="forkl">Siffrorna kommer ur SteelcoData Live (maskinernas egen cykelhistorik). Bara antal cykler per maskin och program räknas, inga personer. Godkänd = resultatet ”1 - Cykel OK”. Vatten och diskmedel gäller alla program i diskmaskinerna; vilket vatten och vilken produkt siffrorna står för är tolkat ur en cykelrapport (i vilket steg de används) och inte bekräftat. SteelcoData Live har cykler från februari–mars 2026 för de flesta maskinerna (se kolumnen Från), så januari och februari saknas för dem.</p>
+  <p class="forkl" id="forkl">Cyklerna kommer ur T-DOC (rapporten Maskinprocesser för hela 2026), vatten och diskmedel ur SteelcoData Live. Bara antal cykler per maskin och program räknas, inga personer. Godkända i T-DOC = andelen cykler som godkänts (frisläppts) i T-DOC; SNABB-cyklerna godkänns nästan aldrig där. Vatten och diskmedel gäller alla program i diskmaskinerna; vilket vatten och vilken produkt siffrorna står för är tolkat ur en cykelrapport (i vilket steg de används) och inte bekräftat.</p>
 </div>
 <script src="export.js?v=20261224a"></script>
 <script src="diagram.js?v=20261225c"></script>
@@ -74,7 +75,7 @@ function tabell(grupp) {
   const ms = PD.maskiner.filter(m => m.grupp === grupp);
   const pnamn = [...new Set(ms.flatMap(m => program(m).map(p => p.namn)))];
   // Diskmaskinerna: STANDARD, SNABB och ROBOPRO (bara Akutdisken) som egna kolumner; autoklaverna: de två programmen
-  let h = '<div class="rull"><table><tr><th>Maskin</th>' + pnamn.map(p => `<th class="num">${esc(p)}</th>`).join('') + '<th class="num">Totalt</th><th class="num dolj-smal">Godkända</th><th class="num dolj-smal" title="snitt per dag med cykler">Per dag</th><th class="dolj-smal">Rekorddag (cykler)</th><th class="dolj-smal">Från</th></tr>';
+  let h = '<div class="rull"><table><tr><th>Maskin</th>' + pnamn.map(p => `<th class="num">${esc(p)}</th>`).join('') + '<th class="num">Totalt</th><th class="num dolj-smal" title="andel som godkänts (frisläppts) i T-DOC">Godkända i T-DOC</th><th class="num dolj-smal" title="snitt per dag med cykler">Per dag</th><th class="dolj-smal">Rekorddag (cykler)</th><th class="dolj-smal">Från</th></tr>';
   const tot = {};
   for (const m of ms) {
     const ps = program(m), t = summa(ps, p => p.tot), ok = summa(ps, p => p.ok);
@@ -89,8 +90,8 @@ function tabell(grupp) {
   return h;
 }
 function ritaDiagram() {
-  const ps = urval(valt), namn = valt === 'disk' ? 'diskmaskinerna' : valt === 'autoklav' ? 'autoklaverna' : valt;
-  const farg = (PD.maskiner.find(m => m.namn === valt) || { grupp: valt }).grupp === 'autoklav' ? 'var(--lila)' : 'var(--bla)';
+  const ps = urval(valt), namn = valt === 'disk' ? 'diskmaskinerna' : valt === 'autoklav' ? 'autoklaverna' : valt === 'vagn' ? 'vagndiskarna' : valt;
+  const g = (PD.maskiner.find(m => m.namn === valt) || { grupp: valt }).grupp, farg = g === 'autoklav' ? 'var(--lila)' : g === 'vagn' ? 'var(--varn)' : 'var(--bla)';
   const v = ps.reduce((a, p) => addera(a, p.vecka), new Array(54).fill(0)), mn = ps.reduce((a, p) => addera(a, p.manad), new Array(12).fill(0));
   const vd = ps.reduce((a, p) => addera(a, p.veckodag), new Array(7).fill(0)), tim = ps.reduce((a, p) => addera(a, p.timme), new Array(24).fill(0));
   const tot = summa(mn, x => x), progtext = ochLista([...new Set(ps.map(p => p.namn))]);
@@ -142,18 +143,19 @@ async function las() {
   d = giltig(d, 'maskiner');
   if (!d) { $('disk').textContent = '–'; return; }
   PD = d;
-  $('stamp').textContent = 'Cykler i diskdesinfektorerna och autoklaverna ' + d.ar + ', ur SteelcoData Live · läst ' + sedan(d.hamtad);
-  const disk = d.maskiner.filter(m => m.grupp === 'disk').flatMap(program), klav = d.maskiner.filter(m => m.grupp === 'autoklav').flatMap(program);
-  const dt = summa(disk, p => p.tot), kt = summa(klav, p => p.tot), ok = summa(disk.concat(klav), p => p.ok);
+  $('stamp').textContent = 'Cykler i diskmaskinerna, autoklaverna och vagndiskarna ' + d.ar + ' · ' + (d.kalla || '') + ' · läst ' + sedan(d.hamtad);
+  const disk = d.maskiner.filter(m => m.grupp === 'disk').flatMap(program), klav = d.maskiner.filter(m => m.grupp === 'autoklav').flatMap(program), vagn = d.maskiner.filter(m => m.grupp === 'vagn').flatMap(program);
+  const dt = summa(disk, p => p.tot), kt = summa(klav, p => p.tot), vt = summa(vagn, p => p.tot);
   const mest = d.maskiner.map(m => [m.namn, summa(program(m), p => p.tot)]).sort((a, b) => b[1] - a[1])[0];
   const kort = (r, v, u, k) => `<div class="kort ${k || ''}" style="margin:0"><div class="stor">${esc(String(v))}</div><div class="under">${esc(r)}</div>${u ? `<div class="under">${u}</div>` : ''}</div>`;
   $('tal').innerHTML = kort('diskcykler ' + d.ar, fmt(dt), esc(d.maskiner.filter(m => m.grupp === 'disk').length + ' diskmaskiner'), 'gron') +
     kort('autoklavcykler ' + d.ar, fmt(kt), esc(d.maskiner.filter(m => m.grupp === 'autoklav').length + ' autoklaver'), 'lila') +
-    kort('godkända cykler', proc(ok, dt + kt), fmt(dt + kt - ok) + ' inte godkända') +
+    kort('vagndiskcykler ' + d.ar, fmt(vt), esc(d.maskiner.filter(m => m.grupp === 'vagn').length + ' vagndiskar')) +
     kort('flest cykler', mest ? mest[0] : '–', mest ? fmt(mest[1]) + ' cykler' : '', 'varn');
   $('disk').className = ''; $('disk').innerHTML = tabell('disk');
   $('klav').className = ''; $('klav').innerHTML = tabell('autoklav');
-  $('val').innerHTML = '<button type="button" data-v="disk">Alla diskmaskiner</button><button type="button" data-v="autoklav">Alla autoklaver</button><span class="sep"></span>' +
+  if (d.maskiner.some(m => m.grupp === 'vagn')) { $('vagn').className = ''; $('vagn').innerHTML = tabell('vagn'); } else $('vagn').closest('.kort').style.display = 'none';
+  $('val').innerHTML = '<button type="button" data-v="disk">Alla diskmaskiner</button><button type="button" data-v="autoklav">Alla autoklaver</button>' + (d.maskiner.some(m => m.grupp === 'vagn') ? '<button type="button" data-v="vagn">Alla vagndiskar</button>' : '') + '<span class="sep"></span>' +
     d.maskiner.map(m => `<button type="button" data-v="${esc(m.namn)}">${esc(m.namn)}</button>`).join('');
   $('val').querySelectorAll('button').forEach(b => b.onclick = () => { valt = b.dataset.v; overgang(ritaDiagram); });
   ritaDiagram();
