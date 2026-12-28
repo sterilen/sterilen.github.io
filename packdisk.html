@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<link rel="manifest" href="manifest-info.webmanifest">
+<link rel="apple-touch-icon" href="info-apple-touch-icon.png">
+<meta name="theme-color" content="#3a4d8d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Lagersök Info">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Lagersök Info – Pack &amp; Disk</title>
+<link rel="icon" href="info-icon-192.png">
+<link rel="stylesheet" href="admin.css?v=20261225a">
+<style>
+  .val { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
+  .val button { padding:7px 14px; border-radius:999px; border:1px solid var(--linje, #d0d7e2); background:var(--kort, #fff); color:inherit; font:inherit; font-size:14px; cursor:pointer; }
+  .val button.vald { background:var(--bla, #3a4d8d); border-color:var(--bla, #3a4d8d); color:#fff; font-weight:600; }
+  .val .sep { width:100%; height:0; }
+  td.maskin { font-weight:600; }
+  .forkl { font-size:12px; color:var(--dim); margin:8px 0 0; }
+  .rull { overflow-x:auto; -webkit-overflow-scrolling:touch; }
+  @media (max-width:640px) { .dolj-smal { display:none; } table { font-size:13px; } th, td { padding:5px 4px; } th.num { white-space:normal; vertical-align:bottom; } #tal { grid-template-columns:repeat(2,1fr) !important; gap:8px; } #tal .stor { font-size:24px; } }
+  @media print { #uppd, .val { display:none; } }
+</style>
+</head>
+<body>
+<div class="sida">
+  <div class="topp">
+    <div class="rubrik"><a class="tillbaka" href="info.html">← Alla sidor</a><h1>Pack &amp; Disk</h1><small id="stamp">Cykler i diskdesinfektorerna och autoklaverna 2026, ur SteelcoData Live</small></div>
+    <button id="uppd" type="button" class="sek">↻ Uppdatera</button>
+  </div>
+  <div class="status" id="status"></div>
+  <div class="rad k4" id="tal" style="margin-bottom:14px"></div>
+  <div class="kort gron"><h2>Diskmaskinerna</h2><div class="under">Program STANDARD och SNABB, på Akutdisken STANDARD och ROBOPRO.</div><div id="disk" class="tom">Hämtar…</div></div>
+  <div class="kort lila"><h2>Autoklaverna</h2><div class="under">Program STANDARD 134 SÖS och EJ CONTAINER134.</div><div id="klav" class="tom">–</div></div>
+  <div class="val" id="val"></div>
+  <div class="kort diagram"><h3 id="v_rub">Cykler per vecka</h3><div class="under" id="v_under">2026</div><div id="d_vecka" class="tom">–</div></div>
+  <div class="rad k2">
+    <div class="kort gron diagram"><h3>Per månad</h3><div class="under" id="m_under">2026</div><div id="d_manad" class="tom">–</div></div>
+    <div class="kort varn diagram"><h3>Per veckodag</h3><div class="under">alla cykler 2026</div><div id="d_vd" class="tom">–</div></div>
+  </div>
+  <div class="kort lila diagram"><h3>Per timme</h3><div class="under">när cyklerna startade, 2026</div><div id="d_tim" class="tom">–</div></div>
+  <p class="forkl" id="forkl">Siffrorna kommer ur SteelcoData Live (maskinernas egen cykelhistorik). Bara antal cykler per maskin och program räknas, inga personer. Godkänd = resultatet ”1 - Cykel OK”. SteelcoData Live har cykler från februari–mars 2026 för de flesta maskinerna (se kolumnen Från), så januari och februari saknas för dem.</p>
+</div>
+<script src="export.js?v=20261224a"></script>
+<script src="diagram.js?v=20261225c"></script>
+<script src="admin.js?v=20261226b"></script>
+<script>
+testRad();
+document.querySelector('.tillbaka').href = lank('info.html');
+const $ = id => document.getElementById(id);
+const fmt = x => Math.round(x).toLocaleString('sv-SE');
+const proc = (a, b) => b ? (Math.round(a / b * 1000) / 10).toLocaleString('sv-SE') + ' %' : '–';
+const ochLista = l => l.length > 1 ? l.slice(0, -1).join(', ') + ' och ' + l[l.length - 1] : (l[0] || '');
+const MN = ['jan', 'feb', 'mar', 'apr', 'maj', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'], VD = ['mån', 'tis', 'ons', 'tor', 'fre', 'lör', 'sön'];
+const datum = s => s ? (+s.slice(8, 10)) + ' ' + MN[+s.slice(5, 7) - 1] : '–';
+let PD = null, valt = 'disk';
+const summa = (lista, f) => lista.reduce((a, x) => a + f(x), 0);
+const addera = (a, b) => a.map((x, i) => x + (b[i] || 0));
+function program(m) { return m.program || []; }
+function urval(v) {                       // de program som ingår i valet: 'disk', 'autoklav' eller ett maskinnamn
+  const ms = PD.maskiner.filter(m => v === m.grupp || v === m.namn);
+  return ms.flatMap(program);
+}
+function tabell(grupp) {
+  const ms = PD.maskiner.filter(m => m.grupp === grupp);
+  const pnamn = [...new Set(ms.flatMap(m => program(m).map(p => p.namn)))];
+  // Diskmaskinerna: STANDARD, SNABB och ROBOPRO (bara Akutdisken) som egna kolumner; autoklaverna: de två programmen
+  let h = '<div class="rull"><table><tr><th>Maskin</th>' + pnamn.map(p => `<th class="num">${esc(p)}</th>`).join('') + '<th class="num">Totalt</th><th class="num dolj-smal">Godkända</th><th class="num dolj-smal" title="snitt per dag med cykler">Per dag</th><th class="dolj-smal">Rekorddag (cykler)</th><th class="dolj-smal">Från</th></tr>';
+  const tot = {};
+  for (const m of ms) {
+    const ps = program(m), t = summa(ps, p => p.tot), ok = summa(ps, p => p.ok);
+    const dagar = Math.max(0, ...ps.map(p => p.dagar || 0));
+    const rek = ps.filter(p => p.rekord).sort((a, b) => b.rekord[1] - a.rekord[1])[0];
+    h += `<tr><td class="maskin">${esc(m.namn)}</td>` + pnamn.map(n => { const p = ps.find(x => x.namn === n); tot[n] = (tot[n] || 0) + (p ? p.tot : 0); return `<td class="num">${p ? (p.tot ? fmt(p.tot) : '<span class="dim">0</span>') : '<span class="dim">–</span>'}</td>`; }).join('') +
+      `<td class="num"><b>${fmt(t)}</b></td><td class="num dolj-smal">${proc(ok, t)}</td><td class="num dolj-smal">${dagar ? (Math.round(t / dagar * 10) / 10).toLocaleString('sv-SE') : '–'}</td>` +
+      `<td class="dolj-smal">${rek ? datum(rek.rekord[0]) + ' (' + rek.rekord[1] + ')' : '–'}</td><td class="dolj-smal dim">${datum(m.fran)}${m.sista < PD.hamtad.slice(0, 10) && m.sista < '2026-12-24' ? ' · senast ' + datum(m.sista) : ''}</td></tr>`;
+  }
+  const T = summa(Object.values(tot), x => x), OK = summa(ms.flatMap(program), p => p.ok);
+  h += '<tr><td><b>Alla</b></td>' + pnamn.map(n => `<td class="num"><b>${fmt(tot[n] || 0)}</b></td>`).join('') + `<td class="num"><b>${fmt(T)}</b></td><td class="num dolj-smal"><b>${proc(OK, T)}</b></td><td class="dolj-smal"></td><td class="dolj-smal"></td><td class="dolj-smal"></td></tr></table></div>`;
+  return h;
+}
+function ritaDiagram() {
+  const ps = urval(valt), namn = valt === 'disk' ? 'diskmaskinerna' : valt === 'autoklav' ? 'autoklaverna' : valt;
+  const farg = (PD.maskiner.find(m => m.namn === valt) || { grupp: valt }).grupp === 'autoklav' ? 'var(--lila)' : 'var(--bla)';
+  const v = ps.reduce((a, p) => addera(a, p.vecka), new Array(54).fill(0)), mn = ps.reduce((a, p) => addera(a, p.manad), new Array(12).fill(0));
+  const vd = ps.reduce((a, p) => addera(a, p.veckodag), new Array(7).fill(0)), tim = ps.reduce((a, p) => addera(a, p.timme), new Array(24).fill(0));
+  const tot = summa(mn, x => x), progtext = ochLista([...new Set(ps.map(p => p.namn))]);
+  // veckorna 1–53 (vecka 0 = de dagar 2026 som hör till sista veckan 2025, inga cykler); bara veckor från den första med cykler
+  const forsta = Math.max(1, v.findIndex((x, i) => i > 0 && x > 0));
+  const sistaV = Math.min(53, vnrIdag());
+  const vv = []; for (let i = forsta; i <= sistaV; i++) vv.push(['v' + i, v[i] || 0]);
+  $('v_rub').textContent = 'Cykler per vecka – ' + namn;
+  $('v_under').textContent = '2026 · ' + fmt(tot) + ' cykler (' + progtext + ')';
+  staplar($('d_vecka'), vv, farg, 'cykler', true, { medel: 4, medelNamn: 'veckor' });
+  const mm = []; for (let i = 0; i < 12; i++) mm.push([MN[i], mn[i]]);
+  $('m_under').textContent = '2026 · ' + namn;
+  staplar($('d_manad'), mm, 'var(--gron)', 'cykler', true);
+  staplar($('d_vd'), VD.map((n, i) => [n, vd[i]]), 'var(--varn)', 'cykler', false);
+  staplar($('d_tim'), tim.map((x, i) => [String(i).padStart(2, '0'), x]), 'var(--lila)', 'cykler', false);
+  document.querySelectorAll('#val button').forEach(b => b.classList.toggle('vald', b.dataset.v === valt));
+}
+function vnrIdag() { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + 3 - (d.getDay() + 6) % 7); const f = new Date(d.getFullYear(), 0, 4); return d.getFullYear() > 2026 ? 53 : 1 + Math.round(((d - f) / 864e5 - 3 + (f.getDay() + 6) % 7) / 7); }
+async function las() {
+  let d = null;
+  try { d = await hamtaData('packdisk.json'); } catch (e) { $('status').textContent = e.message === 'finns inte än' ? 'Siffrorna har inte lagts upp än. De kommer med nästa bygge av programmet.' : 'Kunde inte hämta siffrorna: ' + e.message; }
+  d = giltig(d, 'maskiner');
+  if (!d) { $('disk').textContent = '–'; return; }
+  PD = d;
+  $('stamp').textContent = 'Cykler i diskdesinfektorerna och autoklaverna ' + d.ar + ', ur SteelcoData Live · läst ' + sedan(d.hamtad);
+  const disk = d.maskiner.filter(m => m.grupp === 'disk').flatMap(program), klav = d.maskiner.filter(m => m.grupp === 'autoklav').flatMap(program);
+  const dt = summa(disk, p => p.tot), kt = summa(klav, p => p.tot), ok = summa(disk.concat(klav), p => p.ok);
+  const mest = d.maskiner.map(m => [m.namn, summa(program(m), p => p.tot)]).sort((a, b) => b[1] - a[1])[0];
+  const kort = (r, v, u, k) => `<div class="kort ${k || ''}" style="margin:0"><div class="stor">${esc(String(v))}</div><div class="under">${esc(r)}</div>${u ? `<div class="under">${u}</div>` : ''}</div>`;
+  $('tal').innerHTML = kort('diskcykler ' + d.ar, fmt(dt), esc(d.maskiner.filter(m => m.grupp === 'disk').length + ' diskmaskiner'), 'gron') +
+    kort('autoklavcykler ' + d.ar, fmt(kt), esc(d.maskiner.filter(m => m.grupp === 'autoklav').length + ' autoklaver'), 'lila') +
+    kort('godkända cykler', proc(ok, dt + kt), fmt(dt + kt - ok) + ' inte godkända') +
+    kort('flest cykler', mest ? mest[0] : '–', mest ? fmt(mest[1]) + ' cykler' : '', 'varn');
+  $('disk').className = ''; $('disk').innerHTML = tabell('disk');
+  $('klav').className = ''; $('klav').innerHTML = tabell('autoklav');
+  $('val').innerHTML = '<button type="button" data-v="disk">Alla diskmaskiner</button><button type="button" data-v="autoklav">Alla autoklaver</button><span class="sep"></span>' +
+    d.maskiner.map(m => `<button type="button" data-v="${esc(m.namn)}">${esc(m.namn)}</button>`).join('');
+  $('val').querySelectorAll('button').forEach(b => b.onclick = () => { valt = b.dataset.v; overgang(ritaDiagram); });
+  ritaDiagram();
+}
+$('uppd').onclick = las;
+las();
+</script>
+</body>
+</html>
