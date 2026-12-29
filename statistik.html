@@ -623,7 +623,7 @@ async function hamta() {
   const nyckel = STAT_NYCKEL || las('statnyckel');
   if (!nyckel) {
     $('status').className = 'status';
-    $('status').innerHTML = 'Lås upp <a href="info.html">Lagersök Info</a> med lösenordet en gång i den här webbläsaren, så fungerar statistiken här.';
+    $('status').innerHTML = 'Lås upp <a href="info.html">Sterilcentrum i siffror</a> med lösenordet en gång i den här webbläsaren, så fungerar statistiken här.';
     return;
   }
   if (pagar) return; pagar = true;

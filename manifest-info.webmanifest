@@ -1,7 +1,7 @@
 {
   "id": "./info.html",
-  "name": "Lagersök Info – Sterilcentrum",
-  "short_name": "Lagersök Info",
+  "name": "Sterilcentrum i siffror",
+  "short_name": "Sterilcentrum",
   "lang": "sv",
   "start_url": "./info.html",
   "scope": "./",

@@ -5,11 +5,11 @@
 <link rel="apple-touch-icon" href="info-apple-touch-icon.png">
 <meta name="theme-color" content="#3a4d8d">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Lagersök Info">
+<meta name="apple-mobile-web-app-title" content="Sterilcentrum">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Lagersök Info – vagnarna</title>
+<title>Sterilcentrum i siffror – vagnarna</title>
 <link rel="icon" href="info-icon-192.png">
 <link rel="stylesheet" href="admin.css?v=20261225a">
 <style>
@@ -74,7 +74,7 @@ async function las() {
     P = { fran: d.fran, lager: v.lager, namn: v.namn, dagar: v.dagar || {} };
     START = Object.keys(P.dagar).sort()[0] || d.fran;   // dagarna före första plocklistan i Clockwork visas grå
     document.getElementById('rubrik').textContent = v.namn + ' – påfyllning';
-    document.title = 'Lagersök Info – ' + v.namn;
+    document.title = 'Sterilcentrum i siffror – ' + v.namn;
     if (!AR) { const n = new Date(); AR = n.getFullYear(); MN = n.getMonth(); }
     const m = meta.per['vac.json'];
     document.getElementById('stamp').textContent = 'Lager ' + P.lager + ' · läst ur Clockwork varje natt' + (m ? ' · uppladdad ' + sedan(m.tid) + ' från ' + m.dator : '');
