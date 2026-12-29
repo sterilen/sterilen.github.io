@@ -30,6 +30,18 @@
   <div class="status" id="status">Hämtar…</div>
   <div class="rad k4" id="tal" style="margin-bottom:12px"></div>
   <div class="kort"><h2 id="manRub">Månad för månad</h2><div class="under" id="manUnder"></div><div id="man" class="tom">–</div></div>
+  <div id="pd" style="display:none">
+    <h2 style="margin:22px 0 10px">Pack &amp; Disk <span id="pd_bok"></span></h2>
+    <div class="rad k4" id="pd_tal" style="margin-bottom:12px"></div>
+    <div class="rad k2">
+      <div class="kort"><h3>Per maskin</h3><div class="under" id="pd_under">Cykler i huvudprogrammen, drifttimmar och beläggning.</div><div id="pd_mask" class="tom">–</div></div>
+      <div class="kort lila"><h3>Månad för månad</h3><div class="under">Cykler per maskingrupp och producerade enheter.</div><div id="pd_man" class="tom">–</div></div>
+    </div>
+    <div class="rad k2">
+      <div class="kort gron"><h3>Största kunderna</h3><div class="under" id="pd_kund_under">Producerade enheter.</div><div id="pd_kund" class="tom">–</div></div>
+      <div class="kort varn"><h3>Vanligaste produkterna</h3><div class="under" id="pd_prod_under">–</div><div id="pd_prod" class="tom">–</div></div>
+    </div>
+  </div>
   <div class="kort gron"><h2>År för år</h2><div class="under">Hela åren. Innevarande år jämförs med samma datum året innan.</div><div id="arfor" class="tom">–</div></div>
   <p class="dim" style="font-size:12px;margin:8px 0 0">
     Grunddukningar ur plocklistorna, lagda och mottagna beställningar för lager 3350 (samma räkning som fliken STATISTIK),
@@ -57,6 +69,7 @@ const MATT = [
   ['sokningar', 'Sökningar i Lagersök', 'statistik.html'],
 ];
 const fmt = x => Math.round(x).toLocaleString('sv-SE');
+const datum = s => s ? (+s.slice(8, 10)) + ' ' + MAN[+s.slice(5, 7) - 1] : '–';
 (function fyllAr() { const s = $('ar'), nu = new Date().getFullYear(); for (let a = nu; a >= FORSTA_AR; a--) { const o = document.createElement('option'); o.value = a; o.textContent = a; s.appendChild(o); } })();
 
 let underlag = null;        // {matt: {'ÅÅÅÅ-MM-DD': antal}}, bokslut: {år: {...}}
@@ -148,9 +161,43 @@ function rita() {
     }).join('') + '</tr>';
   }
   $('arfor').className = ''; $('arfor').innerHTML = a2 + '</table></div>' + (aren.length < 2 ? '<span class="dim" style="font-size:12px">Fler kolumner kommer när ett nytt år börjar.</span>' : '');
+  ritaPackDisk(ar);
   const s = underlag.saknas;
   $('status').textContent = s.length ? 'Kunde inte hämta: ' + s.join(', ') + '. De visas som 0.' : '';
   $('status').className = s.length ? 'status varn' : 'status';
+}
+// Pack & Disk ur årsbokslutet (Pelle 2026-12-29); året innan bokslutet finns på packdisk.html
+function ritaPackDisk(ar) {
+  const b = underlag.bokslut[ar], p = b && b.packdisk;
+  $('pd').style.display = p ? '' : 'none';
+  if (!p) return;
+  $('pd_bok').innerHTML = '<span class="bokslut">bokslut ' + esc(String(b.skapad || '').slice(0, 10)) + '</span>';
+  const ms = p.maskiner || [], g = n => ms.filter(m => m.grupp === n), sum = (a, f) => a.reduce((x, y) => x + (f(y) || 0), 0);
+  const drift = sum(ms, m => m.drift), f = p.forbrukning || {}, pr = p.produktion || {};
+  const kort = (v, t, u, k) => `<div class="kort ${k || ''}" style="margin:0"><div class="stor">${esc(String(v))}</div><div class="under">${esc(t)}</div>${u ? `<div class="under">${esc(u)}</div>` : ''}</div>`;
+  $('pd_tal').innerHTML = kort(fmt(sum(g('disk'), m => m.tot)), 'diskcykler', g('disk').length + ' diskmaskiner', 'gron') +
+    kort(fmt(sum(g('autoklav'), m => m.tot)), 'autoklavcykler', g('autoklav').length + ' autoklaver', 'lila') +
+    kort(fmt(sum(g('vagn'), m => m.tot)), 'vagndiskcykler', g('vagn').length + ' vagndiskar') +
+    (pr.tot ? kort(fmt(pr.tot), 'producerade enheter', (pr.nkunder || 0) + ' kunder', 'varn') : drift ? kort(fmt(drift), 'drifttimmar', 'disk och autoklaver', 'varn') : '');
+  let h = '<div class="rull"><table><tr><th>Maskin</th><th class="num">Cykler</th><th class="num dolj-smal">Godkända</th><th class="num">Drifttimmar</th><th class="num dolj-smal">Beläggning</th></tr>';
+  for (const m of ms) h += `<tr><td>${esc(m.namn)}</td><td class="num">${fmt(m.tot)}</td><td class="num dolj-smal">${m.tot ? (Math.round(m.ok / m.tot * 1000) / 10).toLocaleString('sv-SE') + ' %' : '–'}</td><td class="num">${m.drift ? fmt(m.drift) + ' h' : '<span class="dim">–</span>'}</td><td class="num dolj-smal">${m.belaggning != null ? m.belaggning + ' %' : '<span class="dim">–</span>'}</td></tr>`;
+  h += `<tr><td><b>Alla</b></td><td class="num"><b>${fmt(sum(ms, m => m.tot))}</b></td><td class="dolj-smal"></td><td class="num"><b>${drift ? fmt(drift) + ' h' : ''}</b></td><td class="dolj-smal"></td></tr></table></div>`;
+  const ext = [];
+  if (f.vatten_l) ext.push('vatten ca ' + fmt(f.vatten_l / 1000) + ' m³, diskmedel ca ' + fmt(f.p2_ml / 1000) + ' l, sköljmedel ca ' + fmt(f.p3_ml / 1000) + ' l (uppskattat för hela året, uppmätt från ' + datum(f.matt_fran) + ')');
+  const upp = ms.map(m => m.drift_uppskattat_till).filter(Boolean).sort().pop();
+  if (upp) ext.push('drifttimmarna är uppskattade till ' + datum(upp));
+  $('pd_mask').className = ''; $('pd_mask').innerHTML = h + (ext.length ? '<p class="dim" style="font-size:12px;margin:6px 0 2px">' + esc(ext.join('; ')) + '.</p>' : '');
+  let t = '<div class="rull"><table><tr><th>Månad</th><th class="num">Disk</th><th class="num">Autoklav</th><th class="num">Vagndisk</th><th class="num">Enheter</th></tr>';
+  const mn = (a, i) => sum(a, m => (m.manad || [])[i]);
+  for (let i = 0; i < 12; i++) t += `<tr><td>${MAN[i]}</td><td class="num">${fmt(mn(g('disk'), i))}</td><td class="num">${fmt(mn(g('autoklav'), i))}</td><td class="num">${fmt(mn(g('vagn'), i))}</td><td class="num">${pr.manad && pr.manad[i] ? fmt(pr.manad[i]) : '<span class="dim">–</span>'}</td></tr>`;
+  $('pd_man').className = ''; $('pd_man').innerHTML = t + '</table></div>';
+  const k = pr.kunder || [];
+  $('pd_kund').className = k.length ? '' : 'tom';
+  $('pd_kund').innerHTML = k.length ? '<div class="rull"><table>' + k.slice(0, 15).map(([n, v]) => `<tr><td>${esc(n)}</td><td class="num">${fmt(v)}</td></tr>`).join('') + '</table></div>' : '–';
+  const pp = pr.produkter || [];
+  $('pd_prod_under').textContent = pp.length ? (pr.nprod ? fmt(pr.nprod) + ' olika produkter, ' : '') + datum(pr.produkter_period[0]) + ' – ' + datum(pr.produkter_period[1]) : 'Ingen produktrapport för året.';
+  $('pd_prod').className = pp.length ? '' : 'tom';
+  $('pd_prod').innerHTML = pp.length ? '<div class="rull"><table>' + pp.slice(0, 15).map(r => `<tr><td>${esc(r[0])}</td><td class="num">${fmt(r[1])}</td></tr>`).join('') + '</table></div>' : '–';
 }
 async function las() {
   $('status').textContent = 'Hämtar…';
