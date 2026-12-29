@@ -37,6 +37,7 @@
   <div class="kort varn"><h2>Vagndiskarna</h2><div class="under">Kabinett 1 och 2, program VAGN/PLAST och CONTAINER.</div><div id="vagn" class="tom">–</div></div>
   <div class="val" id="val"></div>
   <div class="kort diagram"><h3 id="v_rub">Cykler per vecka</h3><div class="under" id="v_under">2026</div><div id="d_vecka" class="tom">–</div></div>
+  <div class="kort varn diagram" id="dr_kort" style="display:none"><h3 id="dr_rub">Drifttimmar per vecka</h3><div class="under" id="dr_under">–</div><div id="d_drift" class="tom">–</div></div>
   <div class="rad k2">
     <div class="kort gron diagram"><h3>Per månad</h3><div class="under" id="m_under">2026</div><div id="d_manad" class="tom">–</div></div>
     <div class="kort varn diagram"><h3>Per veckodag</h3><div class="under" id="vd_under">2026</div><div id="d_vd" class="tom">–</div></div>
@@ -63,7 +64,7 @@
     <div class="kort lila"><h3>Vanligaste produkterna</h3><div class="under" id="p_prod_under">–</div><div id="p_prod" class="tom">–</div></div>
   </div>
   </div>
-  <p class="forkl" id="forkl">Cyklerna till och med 27 december 2026 kommer ur T-DOC (rapporten Maskinprocesser), därefter ur SteelcoData Live, som programmet läser en gång i timmen. Vagndiskarna K1 och K2 finns bara i T-DOC. Bara antal cykler per maskin och program räknas, inga personer. Godkända = andelen cykler som godkänts (frisläppts) i T-DOC, och efter 27 december de som fått resultatet Cykel OK i SteelcoData Live; SNABB-cyklerna godkänns nästan aldrig i T-DOC. Vatten och diskmedel gäller alla program i diskmaskinerna; vilket vatten och vilken produkt siffrorna står för är tolkat ur en cykelrapport (i vilket steg de används) och inte bekräftat.</p>
+  <p class="forkl" id="forkl">Cyklerna till och med 27 december 2026 kommer ur T-DOC (rapporten Maskinprocesser), därefter ur SteelcoData Live, som programmet läser en gång i timmen. Vagndiskarna K1 och K2 finns bara i T-DOC. Bara antal cykler per maskin och program räknas, inga personer. Godkända = andelen cykler som godkänts (frisläppts) i T-DOC, och efter 27 december de som fått resultatet Cykel OK i SteelcoData Live; SNABB-cyklerna godkänns nästan aldrig i T-DOC. Drifttimmar = tiden i maskinen från start till slut för alla cykler i SteelcoData Live (även testprogrammen), räknad på startdagen; där SteelcoData Live saknar sluttid (före mätningen) är den uppskattad som cyklerna i T-DOC × maskinens tid per program. Vagndiskarna har inga sluttider. Vatten och diskmedel gäller alla program i diskmaskinerna; vilket vatten och vilken produkt siffrorna står för är tolkat ur en cykelrapport (i vilket steg de används) och inte bekräftat.</p>
 </div>
 <script src="export.js?v=20261224a"></script>
 <script src="diagram.js?v=20261225c"></script>
@@ -89,7 +90,7 @@ function tabell(grupp) {
   const ms = PD.maskiner.filter(m => m.grupp === grupp);
   const pnamn = [...new Set(ms.flatMap(m => program(m).map(p => p.namn)))];
   // Diskmaskinerna: STANDARD, SNABB och ROBOPRO (bara Akutdisken) som egna kolumner; autoklaverna: de två programmen
-  let h = '<div class="rull"><table><tr><th>Maskin</th>' + pnamn.map(p => `<th class="num">${esc(p)}</th>`).join('') + '<th class="num">Totalt</th><th class="num dolj-smal" title="godkända i T-DOC till 27 december 2026, sedan Cykel OK i SteelcoData Live">Godkända</th><th class="num dolj-smal" title="snitt per dag med cykler">Per dag</th><th class="dolj-smal">Rekorddag (cykler)</th><th class="dolj-smal">Från</th></tr>';
+  let h = '<div class="rull"><table><tr><th>Maskin</th>' + pnamn.map(p => `<th class="num">${esc(p)}</th>`).join('') + '<th class="num">Totalt</th><th class="num dolj-smal" title="godkända i T-DOC till 27 december 2026, sedan Cykel OK i SteelcoData Live">Godkända</th><th class="num dolj-smal" title="snitt per dag med cykler">Per dag</th><th class="num dolj-smal" title="tid i maskinen (start till slut) i år, och andel av alla timmar sedan maskinen började användas i år">Drifttimmar</th><th class="dolj-smal">Rekorddag (cykler)</th><th class="dolj-smal">Från</th></tr>';
   const tot = {};
   for (const m of ms) {
     const ps = program(m), t = summa(ps, p => p.tot), ok = summa(ps, p => p.ok);
@@ -97,11 +98,30 @@ function tabell(grupp) {
     const rek = ps.filter(p => p.rekord).sort((a, b) => b.rekord[1] - a.rekord[1])[0];
     h += `<tr><td class="maskin">${esc(m.namn)}</td>` + pnamn.map(n => { const p = ps.find(x => x.namn === n); tot[n] = (tot[n] || 0) + (p ? p.tot : 0); return `<td class="num">${p ? (p.tot ? fmt(p.tot) : '<span class="dim">0</span>') : '<span class="dim">–</span>'}</td>`; }).join('') +
       `<td class="num"><b>${fmt(t)}</b></td><td class="num dolj-smal">${proc(ok, t)}</td><td class="num dolj-smal">${dagar ? (Math.round(t / dagar * 10) / 10).toLocaleString('sv-SE') : '–'}</td>` +
+      `<td class="num dolj-smal">${m.drift ? fmt(m.drift.tot) + ' h <span class="dim">' + belagg(m) + '</span>' : '<span class="dim">–</span>'}</td>` +
       `<td class="dolj-smal">${rek ? datum(rek.rekord[0]) + ' (' + rek.rekord[1] + ')' : '–'}</td><td class="dolj-smal dim">${datum(m.fran)}${m.sista && m.sista < dagarFore(PD.hamtad, 4) ? ' · senast ' + datum(m.sista) : ''}</td></tr>`;
   }
   const T = summa(Object.values(tot), x => x), OK = summa(ms.flatMap(program), p => p.ok);
-  h += '<tr><td><b>Alla</b></td>' + pnamn.map(n => `<td class="num"><b>${fmt(tot[n] || 0)}</b></td>`).join('') + `<td class="num"><b>${fmt(T)}</b></td><td class="num dolj-smal"><b>${proc(OK, T)}</b></td><td class="dolj-smal"></td><td class="dolj-smal"></td><td class="dolj-smal"></td></tr></table></div>`;
+  h += '<tr><td><b>Alla</b></td>' + pnamn.map(n => `<td class="num"><b>${fmt(tot[n] || 0)}</b></td>`).join('') + `<td class="num"><b>${fmt(T)}</b></td><td class="num dolj-smal"><b>${proc(OK, T)}</b></td><td class="dolj-smal"></td><td class="num dolj-smal"><b>${ms.some(m => m.drift) ? fmt(summa(ms, m => m.drift ? m.drift.tot : 0)) + ' h' : ''}</b></td><td class="dolj-smal"></td><td class="dolj-smal"></td></tr></table></div>`;
   return h;
+}
+function belagg(m) {                       // andel av alla timmar från första till senaste dagen med cykler i år
+  if (!m.drift || !m.fran) return '';
+  const dagar = (new Date((m.sista || PD.hamtad).slice(0, 10)) - new Date(m.fran)) / 864e5 + 1;
+  return dagar > 0 ? Math.round(m.drift.tot / (dagar * 24) * 100) + ' %' : '';
+}
+function ritaDrift(namn, forsta, sistaV) {
+  const ms = PD.maskiner.filter(m => m.drift && (valt === m.grupp || valt === m.namn));
+  if (!ms.length) { $('dr_kort').style.display = 'none'; return; }
+  $('dr_kort').style.display = '';
+  const v = ms.reduce((a, m) => addera(a, m.drift.vecka), new Array(54).fill(0));
+  const vv = []; for (let i = forsta; i <= sistaV; i++) vv.push(['v' + i, Math.round(v[i] || 0)]);
+  const tot = summa(ms, m => m.drift.tot), upp = ms.map(m => m.drift.uppskattat_till).filter(Boolean).sort().pop();
+  const fulla = vv.slice(0, -1).filter(x => x[1] > 0), snitt = fulla.length ? summa(fulla, x => x[1]) / fulla.length : 0;
+  $('dr_rub').textContent = 'Drifttimmar per vecka – ' + namn;
+  $('dr_under').textContent = PD.ar + ' · ' + fmt(tot) + ' timmar i maskin' + (ms.length > 1 ? 'erna' : 'en') + (snitt ? ' · i snitt ' + Math.round(snitt / (ms.length * 168) * 100) + ' % av veckans timmar' + (ms.length > 1 ? ' per maskin' : '') : '') +
+    (upp ? ' · till ' + datum(upp) + ' uppskattat (cyklerna i T-DOC × maskinens tid per program)' : '');
+  staplar($('d_drift'), vv, 'var(--varn)', 'timmar', true, { medel: 4, medelNamn: 'veckor' });
 }
 function ritaDiagram() {
   const ps = urval(valt), namn = valt === 'disk' ? 'diskmaskinerna' : valt === 'autoklav' ? 'autoklaverna' : valt === 'vagn' ? 'vagndiskarna' : valt;
@@ -116,6 +136,7 @@ function ritaDiagram() {
   $('v_rub').textContent = 'Cykler per vecka – ' + namn;
   $('v_under').textContent = PD.ar + ' · ' + fmt(tot) + ' cykler (' + progtext + ')';
   staplar($('d_vecka'), vv, farg, 'cykler', true, { medel: 4, medelNamn: 'veckor' });
+  ritaDrift(namn, forsta, sistaV);
   const mm = []; for (let i = 0; i < 12; i++) mm.push([MN[i], mn[i]]);
   $('m_under').textContent = PD.ar + ' · ' + namn;
   $('vd_under').textContent = 'alla cykler ' + PD.ar + ' · ' + namn;
