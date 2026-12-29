@@ -90,7 +90,7 @@ function tabell(grupp) {
   const ms = PD.maskiner.filter(m => m.grupp === grupp);
   const pnamn = [...new Set(ms.flatMap(m => program(m).map(p => p.namn)))];
   // Diskmaskinerna: STANDARD, SNABB och ROBOPRO (bara Akutdisken) som egna kolumner; autoklaverna: de två programmen
-  let h = '<div class="rull"><table><tr><th>Maskin</th>' + pnamn.map(p => `<th class="num">${esc(p)}</th>`).join('') + '<th class="num">Totalt</th><th class="num dolj-smal" title="godkända i T-DOC till 27 december 2026, sedan Cykel OK i SteelcoData Live">Godkända</th><th class="num dolj-smal" title="snitt per dag med cykler">Per dag</th><th class="num dolj-smal" title="tid i maskinen (start till slut) i år, och andel av alla timmar sedan maskinen började användas i år">Drifttimmar</th><th class="dolj-smal">Rekorddag (cykler)</th><th class="dolj-smal">Från</th></tr>';
+  let h = '<div class="rull"><table><tr><th>Maskin</th>' + pnamn.map(p => `<th class="num">${esc(p)}</th>`).join('') + '<th class="num">Totalt</th><th class="num dolj-smal" title="godkända i T-DOC till 27 december 2026, sedan Cykel OK i SteelcoData Live">Godkända</th><th class="num dolj-smal" title="snitt per dag med cykler">Per dag</th><th class="num dolj-smal" title="tid i maskinen (start till slut) i år, och andel av alla timmar sedan maskinen började användas i år">Drifttimmar</th><th class="dolj-smal">Rekorddag (cykler)</th></tr>';
   const tot = {};
   for (const m of ms) {
     const ps = program(m), t = summa(ps, p => p.tot), ok = summa(ps, p => p.ok);
@@ -99,10 +99,10 @@ function tabell(grupp) {
     h += `<tr><td class="maskin">${esc(m.namn)}</td>` + pnamn.map(n => { const p = ps.find(x => x.namn === n); tot[n] = (tot[n] || 0) + (p ? p.tot : 0); return `<td class="num">${p ? (p.tot ? fmt(p.tot) : '<span class="dim">0</span>') : '<span class="dim">–</span>'}</td>`; }).join('') +
       `<td class="num"><b>${fmt(t)}</b></td><td class="num dolj-smal">${proc(ok, t)}</td><td class="num dolj-smal">${dagar ? (Math.round(t / dagar * 10) / 10).toLocaleString('sv-SE') : '–'}</td>` +
       `<td class="num dolj-smal">${m.drift ? fmt(m.drift.tot) + ' h <span class="dim">' + belagg(m) + '</span>' : '<span class="dim">–</span>'}</td>` +
-      `<td class="dolj-smal">${rek ? datum(rek.rekord[0]) + ' (' + rek.rekord[1] + ')' : '–'}</td><td class="dolj-smal dim">${datum(m.fran)}${m.sista && m.sista < dagarFore(PD.hamtad, 4) ? ' · senast ' + datum(m.sista) : ''}</td></tr>`;
+      `<td class="dolj-smal">${rek ? datum(rek.rekord[0]) + ' (' + rek.rekord[1] + ')' : '–'}</td></tr>`;
   }
   const T = summa(Object.values(tot), x => x), OK = summa(ms.flatMap(program), p => p.ok);
-  h += '<tr><td><b>Alla</b></td>' + pnamn.map(n => `<td class="num"><b>${fmt(tot[n] || 0)}</b></td>`).join('') + `<td class="num"><b>${fmt(T)}</b></td><td class="num dolj-smal"><b>${proc(OK, T)}</b></td><td class="dolj-smal"></td><td class="num dolj-smal"><b>${ms.some(m => m.drift) ? fmt(summa(ms, m => m.drift ? m.drift.tot : 0)) + ' h' : ''}</b></td><td class="dolj-smal"></td><td class="dolj-smal"></td></tr></table></div>`;
+  h += '<tr><td><b>Alla</b></td>' + pnamn.map(n => `<td class="num"><b>${fmt(tot[n] || 0)}</b></td>`).join('') + `<td class="num"><b>${fmt(T)}</b></td><td class="num dolj-smal"><b>${proc(OK, T)}</b></td><td class="dolj-smal"></td><td class="num dolj-smal"><b>${ms.some(m => m.drift) ? fmt(summa(ms, m => m.drift ? m.drift.tot : 0)) + ' h' : ''}</b></td><td class="dolj-smal"></td></tr></table></div>`;
   return h;
 }
 function belagg(m) {                       // andel av alla timmar från första till senaste dagen med cykler i år
