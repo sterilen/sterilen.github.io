@@ -643,7 +643,7 @@ function sökLager() {
         hittade.forEach((artikel, radNr) => {
             const gallerPlats = /^\d+:\d+$/.test(artikel.plats);
             const tvilling = gallerPlats ? 0 : sammaNamnAntal(artikel);          // andra artiklar med exakt samma namn
-            const artInfo = gallerPlats ? '' : `<div class="art-info-block"><span class="art-no-wrap">Art. Nr: ${esc(artikel.artnr)}</span><span class="art-no-wrap${tvilling ? ' lev-viktig' : ''}">Lev. Art Nr: ${esc(artikel.lev_artnr)}</span>${artikel.alt ? `<span class="art-no-wrap">Även: ${esc(artikel.alt.split('|').join(' · '))}</span>` : ''}${artikel.fp ? `<span class="art-no-wrap">Förp: ${esc(artikel.fp)} st</span>` : ''}</div>`;
+            const artInfo = gallerPlats ? '' : `<div class="art-info-block"><span class="art-no-wrap">Art. Nr: ${esc(artikel.artnr)}</span><span class="art-no-wrap${tvilling ? ' lev-viktig' : ''}">Lev. Art Nr: ${esc(artikel.lev_artnr)}</span>${artikel.alt ? `<span class="art-no-wrap">Även: ${esc(artikel.alt.split('|').join(' · '))}</span>` : ''}${artikel.fp ? `<span class="art-no-wrap">Förp: ${esc(artikel.fp)} st</span>` : ''}</div>${artikel.plats && artikel.plats !== '-' ? streckkod39(LAGER_ID + '/' + artikel.plats + '/') : ''}`;
             const tvillingVarning = tvilling ? `<div class="samma-namn">⚠ ${tvilling === 1 ? 'En annan artikel' : tvilling + ' andra artiklar'} har exakt samma namn – kontrollera Lev. Art Nr</div>` : '';
             const typ = gallerPlats ? 'galler' : 'forbruk';
             const typText = gallerPlats ? 'Instrumentgaller' : 'Fabrikssterilt';
@@ -677,3 +677,36 @@ function sökLager() {
 document.getElementById('searchInput').addEventListener('keypress', function(e) {
     if (e.key === 'Enter') sökLager();
 });
+
+// Streckkod (Code 39) under förpackningen i träfflistan, att skanna direkt från skärmen (Pelle 2026-12-29): samma innehåll som
+// den riktiga etiketten på hyllan, lager id/plats/ (t.ex. 3350/B-21-01-01/). Platsen är Clockworks plockplats som den står i data.js.
+const LAGER_ID = '3350';
+// Mönstren är kontrollerade mot reportlabs Code 39-tabell. Smal = 1, bred = 2,5; tyst zon 10 moduler.
+const C39 = {'0':'nnnwwnwnn','1':'wnnwnnnnw','2':'nnwwnnnnw','3':'wnwwnnnnn','4':'nnnwwnnnw','5':'wnnwwnnnn','6':'nnwwwnnnn','7':'nnnwnnwnw','8':'wnnwnnwnn','9':'nnwwnnwnn','A':'wnnnnwnnw','B':'nnwnnwnnw','C':'wnwnnwnnn','D':'nnnnwwnnw','E':'wnnnwwnnn','F':'nnwnwwnnn','G':'nnnnnwwnw','H':'wnnnnwwnn','I':'nnwnnwwnn','J':'nnnnwwwnn','K':'wnnnnnnww','L':'nnwnnnnww','M':'wnwnnnnwn','N':'nnnnwnnww','O':'wnnnwnnwn','P':'nnwnwnnwn','Q':'nnnnnnwww','R':'wnnnnnwwn','S':'nnwnnnwwn','T':'nnnnwnwwn','U':'wwnnnnnnw','V':'nwwnnnnnw','W':'wwwnnnnnn','X':'nwnnwnnnw','Y':'wwnnwnnnn','Z':'nwwnwnnnn','-':'nwnnnnwnw','.':'wwnnnnwnn',' ':'nwwnnnwnn','*':'nwnnwnwnn','$':'nwnwnwnnn','/':'nwnwnnnwn','+':'nwnnnwnwn','%':'nnnwnwnwn'};
+function streckkod39(text) {
+    const t = String(text || '').trim().toUpperCase();
+    if (!t || t.length > 20 || [...t].some(c => !C39[c] || c === '*')) return '';
+    const W = 2.5, Q = 10, H = 34;
+    let x = Q, staplar = '';
+    for (const ch of '*' + t + '*') {
+        [...C39[ch]].forEach((e, i) => {
+            const b = e === 'w' ? W : 1;
+            if (i % 2 === 0) staplar += `<rect x="${x}" y="0" width="${b}" height="${H}"/>`;
+            x += b;
+        });
+        x += 1;                                   // mellanrum mellan tecknen
+    }
+    const bredd = x - 1 + Q;
+    return `<div class="streckkod" title="Tryck för stor streckkod" role="button" tabindex="0" onclick="streckkodStor(this)"><svg viewBox="0 0 ${bredd} ${H}" style="width:min(100%,${Math.round(bredd * 2.6)}px)" role="img" aria-label="Streckkod ${esc(t)}" preserveAspectRatio="none"><rect width="${bredd}" height="${H}" fill="#fff"/><g fill="#000">${staplar}</g></svg><div class="streckkod-text">${esc(t)}</div></div>`;
+}
+// Liten kod i listan är för smal att skanna på en telefon: trycket visar den på hela skärmen, vriden på längden (bredare streck).
+function streckkodStor(el) {
+    const svg = el.querySelector('svg');
+    if (!svg) return;
+    const ruta = document.createElement('div');
+    ruta.className = 'streckkod-stor';
+    ruta.innerHTML = `<div class="streckkod-stor-in">${svg.outerHTML}<div class="streckkod-text">${el.querySelector('.streckkod-text').textContent}</div></div><div class="streckkod-stang">Tryck för att stänga</div>`;
+    const s2 = ruta.querySelector('svg'); s2.removeAttribute('style');
+    ruta.onclick = () => ruta.remove();
+    document.body.appendChild(ruta);
+}
