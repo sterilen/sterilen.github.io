@@ -697,9 +697,9 @@ function streckkod39(text) {
         x += 1;                                   // mellanrum mellan tecknen
     }
     const bredd = x - 1 + Q;
-    return `<div class="streckkod" title="Tryck för stor streckkod" role="button" tabindex="0" onclick="streckkodStor(this)"><svg viewBox="0 0 ${bredd} ${H}" style="width:min(100%,${Math.round(bredd * 2.6)}px)" role="img" aria-label="Streckkod ${esc(t)}" preserveAspectRatio="none"><rect width="${bredd}" height="${H}" fill="#fff"/><g fill="#000">${staplar}</g></svg><div class="streckkod-text">${esc(t)}</div></div>`;
+    return `<div class="streckkod" title="Tryck för stor streckkod" role="button" tabindex="0" onclick="streckkodStor(this)"><svg viewBox="0 0 ${bredd} ${H}" style="width:min(100%,${Math.round(bredd * 0.75)}px)" role="img" aria-label="Streckkod ${esc(t)}" preserveAspectRatio="none"><rect width="${bredd}" height="${H}" fill="#fff"/><g fill="#000">${staplar}</g></svg><div class="streckkod-text">${esc(t)}</div></div>`;
 }
-// Liten kod i listan är för smal att skanna på en telefon: trycket visar den på hela skärmen, vriden på längden (bredare streck).
+// Trycket visar koden ensam på vit skärm i ungefär etikettens storlek (Pelle 2026-12-29: mycket mindre än hela skärmen).
 function streckkodStor(el) {
     const svg = el.querySelector('svg');
     if (!svg) return;
