@@ -55,11 +55,11 @@
   <div class="rad k4" id="p_tal" style="margin-bottom:14px"></div>
   <div class="kort diagram"><h3 id="p_man_rub">Per månad</h3><div class="under" id="p_man_under">alla kunder</div><div id="p_man" class="tom">–</div></div>
   <div class="kort diagram" id="p_vecka_kort" style="display:none"><h3 id="p_vecka_rub">Per vecka</h3><div class="under" id="p_vecka_under">–</div><div id="p_vecka" class="tom">–</div></div>
+  <div class="kort gron diagram"><h3>Per modul</h3><div class="under">operationsmodulerna 1–5</div><div id="p_modul" class="tom">–</div></div>
   <div class="rad k2">
     <div class="kort"><h3>Per kund</h3><div class="under">tryck på en kund för att se den per månad</div><div id="p_kund" class="tom">–</div></div>
-    <div class="kort gron diagram"><h3>Per modul</h3><div class="under">operationsmodulerna 1–5</div><div id="p_modul" class="tom">–</div></div>
+    <div class="kort lila"><h3>Vanligaste produkterna</h3><div class="under" id="p_prod_under">–</div><div id="p_prod" class="tom">–</div></div>
   </div>
-  <div class="kort lila"><h2>Vanligaste produkterna</h2><div class="under" id="p_prod_under">–</div><div id="p_prod" class="tom">–</div></div>
   </div>
   <p class="forkl" id="forkl">Cyklerna till och med 27 december 2026 kommer ur T-DOC (rapporten Maskinprocesser), därefter ur SteelcoData Live, som programmet läser en gång i timmen. Vagndiskarna K1 och K2 finns bara i T-DOC. Bara antal cykler per maskin och program räknas, inga personer. Godkända = andelen cykler som godkänts (frisläppts) i T-DOC, och efter 27 december de som fått resultatet Cykel OK i SteelcoData Live; SNABB-cyklerna godkänns nästan aldrig i T-DOC. Vatten och diskmedel gäller alla program i diskmaskinerna; vilket vatten och vilken produkt siffrorna står för är tolkat ur en cykelrapport (i vilket steg de används) och inte bekräftat.</p>
 </div>
@@ -182,7 +182,7 @@ function ritaProduktion() {
   const pr = P.produkter || [];
   $('p_prod_under').textContent = fmt(P.nprod || pr.length) + ' olika produkter, flest först' + (P.produkter_period ? ' (' + datum(P.produkter_period[0]) + ' – ' + datum(P.produkter_period[1]) + ')' : '');
   $('p_prod').className = '';
-  $('p_prod').innerHTML = '<div class="rull"><table><tr><th>Produkt</th><th class="num">Antal</th></tr>' + pr.slice(0, 10).map(([n, v]) => `<tr><td>${esc(n)}</td><td class="num"><b>${fmt(v)}</b></td></tr>`).join('') + '</table></div>';
+  $('p_prod').innerHTML = '<div class="rull"><table><tr><th>Produkt</th><th class="num">Antal</th></tr>' + pr.slice(0, 15).map(([n, v]) => `<tr><td>${esc(n)}</td><td class="num"><b>${fmt(v)}</b></td></tr>`).join('') + '</table></div>';
 }
 function ritaForbrukning() {
   const f = PD.forbrukning; if (!f) return;
