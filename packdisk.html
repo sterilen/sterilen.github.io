@@ -64,7 +64,7 @@
     <div class="kort lila"><h3>Vanligaste produkterna</h3><div class="under" id="p_prod_under">–</div><div id="p_prod" class="tom">–</div></div>
   </div>
   </div>
-  <p class="forkl" id="forkl">Cyklerna till och med 27 december 2026 kommer ur T-DOC (rapporten Maskinprocesser), därefter ur SteelcoData Live, som programmet läser en gång i timmen. Vagndiskarna K1 och K2 finns bara i T-DOC. Bara antal cykler per maskin och program räknas, inga personer. Godkända = andelen cykler som godkänts (frisläppts) i T-DOC, och efter 27 december de som fått resultatet Cykel OK i SteelcoData Live; SNABB-cyklerna godkänns nästan aldrig i T-DOC. Drifttimmar = tiden i maskinen från start till slut för cyklerna i SteelcoData Live utom autoklavernas tester, räknad på startdagen; där SteelcoData Live saknar sluttid (före mätningen) är den uppskattad som cyklerna i T-DOC × maskinens tid per program. Vagndiskarna har inga sluttider: där är det cyklerna × den programmerade tiden (vagn 56 min, container 1 h 21 min). Vatten och diskmedel gäller alla program i diskmaskinerna; vilket vatten och vilken produkt siffrorna står för är tolkat ur en cykelrapport (i vilket steg de används) och inte bekräftat.</p>
+  <p class="forkl" id="forkl">Cyklerna till och med 27 december 2026 kommer ur T-DOC (rapporten Maskinprocesser), därefter ur SteelcoData Live, som programmet läser en gång i timmen. Vagndiskarna K1 och K2 finns bara i T-DOC. Bara antal cykler per maskin och program räknas, inga personer. Godkända = andelen cykler som godkänts (frisläppts) i T-DOC, och efter 27 december de som fått resultatet Cykel OK i SteelcoData Live; SNABB-cyklerna godkänns nästan aldrig i T-DOC. Drifttimmar = tiden i maskinen från start till slut för cyklerna i SteelcoData Live utom autoklavernas tester, räknad på startdagen; där SteelcoData Live saknar sluttid (före mätningen) är den uppskattad som cyklerna i T-DOC × maskinens tid per program. Vagndiskarna har inga sluttider: där är det cyklerna × den programmerade tiden (vagn 56 min, container 1 h 21 min). Vatten och diskmedel gäller alla program i diskmaskinerna; vattnet är allt vatten tillsammans; vilken produkt som är diskmedel och sköljmedel är tolkat ur en cykelrapport (i vilket steg de används) och inte bekräftat.</p>
 </div>
 <script src="export.js?v=20261224a"></script>
 <script src="diagram.js?v=20261225c"></script>
@@ -220,19 +220,19 @@ function ritaForbrukning() {
     kort('liter vatten per cykel', cykler ? fmt(vatten / cykler) : '–', 'i snitt, alla program', 'gron') +
     kort('liter diskmedel' + (u ? ', uppskattat' : ''), fmt(disk / 1000), cykler ? fmt(disk / cykler) + ' ml per cykel (troligen diskmedel)' : '', 'lila') +
     kort('liter sköljmedel' + (u ? ', uppskattat' : ''), fmt(skolj / 1000), cykler ? fmt(skolj / cykler) + ' ml per cykel (troligen sköljmedel)' : '', 'varn');
-  const kol = W.filter(k => ms.some(([, m]) => m.vatten[W.indexOf(k)]));
-  let h = '<div class="rull"><table><tr><th>Maskin</th>' + kol.map(k => `<th class="num dolj-smal" title="${esc(f.namn[k])}">${esc(f.namn[k].replace(/ \(.*/, ''))} (uppmätt)</th>`).join('') +
+  let h = '<div class="rull"><table><tr><th>Maskin</th><th class="num dolj-smal">Vatten (uppmätt)</th>' +
     '<th class="num dolj-smal">Per cykel</th>' + (u ? '<th class="num">Cykler ' + PD.ar + '</th><th class="num">Vatten ' + PD.ar + '</th><th class="num">Diskmedel</th><th class="num dolj-smal">Sköljmedel</th>' : '<th class="num">Vatten totalt</th><th class="num">Diskmedel</th><th class="num dolj-smal">Sköljmedel</th>') + '</tr>';
   for (const [n, m] of ms) {
     const pc = summa(m.snitt_vatten, x => x), e = u && u.per_maskin[n];
-    h += `<tr><td class="maskin">${esc(n)}</td>` + kol.map(k => { const v = m.vatten[W.indexOf(k)]; return `<td class="num dolj-smal">${v ? fmt(v) + ' l' : '<span class="dim">–</span>'}</td>`; }).join('') +
+    const mv = summa(m.vatten, x => x);
+    h += `<tr><td class="maskin">${esc(n)}</td><td class="num dolj-smal">${mv ? fmt(mv / 1000) + ' m³' : '<span class="dim">–</span>'}</td>` +
       `<td class="num dolj-smal">${fmt(pc)} l</td>` + (e ? `<td class="num">${fmt(e.cykler)}</td><td class="num"><b>${fmt(e.vatten / 1000)} m³</b></td><td class="num">${fmt(e.p2 / 1000)} l</td><td class="num dolj-smal">${fmt(e.p3 / 1000)} l</td>`
         : `<td class="num"><b>${fmt(summa(m.vatten, x => x))} l</b></td><td class="num">${fmt(m.produkt[0] / 1000)} l</td><td class="num dolj-smal">${fmt(m.produkt[1] / 1000)} l</td>`) + '</tr>';
   }
   h += '</table></div>';
   $('f_tab').className = ''; $('f_tab').innerHTML = h +
-    '<p class="forkl">' + (u ? '<b>Hela året är uppskattat:</b> cyklerna i T-DOC (alla program) till och med 27 december × det uppmätta snittet per cykel för varje maskin i SteelcoData Live, därefter uppmätt. Där båda har samma cykler (Caesar, David) stämmer uppskattningen inom 0,5 %; de andra maskinerna saknar cykler i SteelcoData Live i början av året (mätningen började i februari–mars). Kolumnerna Vatten 1–4 är uppmätta från ' + datum(f.matt_fran || '2026-02-27') + '. ' : '') +
-    W.concat(['p2', 'p3']).filter(k => f.namn[k]).map(k => '<b>' + esc(f.namn[k].replace(/ \(.*/, '')) + '</b> ' + esc((f.namn[k].match(/\((.*)\)/) || [, ''])[1])).join(' · ') + '.</p>';
+    '<p class="forkl">' + (u ? '<b>Hela året är uppskattat:</b> cyklerna i T-DOC (alla program) till och med 27 december × det uppmätta snittet per cykel för varje maskin i SteelcoData Live, därefter uppmätt. Där båda har samma cykler (Caesar, David) stämmer uppskattningen inom 0,5 %; de andra maskinerna saknar cykler i SteelcoData Live i början av året (mätningen började i februari–mars). Vatten (uppmätt) är allt vatten i maskinen tillsammans från ' + datum(f.matt_fran || '2026-02-27') + '. ' : '') +
+    ['p2', 'p3'].filter(k => f.namn[k]).map(k => '<b>' + esc(f.namn[k].replace(/ \(.*/, '')) + '</b> ' + esc((f.namn[k].match(/\((.*)\)/) || [, ''])[1])).join(' · ') + '.</p>';
   let v;
   if (u) v = u.serie.vatten.vecka.slice(); else { v = new Array(54).fill(0); for (const k of W) if (f.serie[k]) f.serie[k].vecka.forEach((x, i) => v[i] += x); }
   const forsta = Math.max(1, v.findIndex((x, i) => i > 0 && x > 0)), vv = [];
