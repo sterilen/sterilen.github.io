@@ -522,13 +522,3 @@ html[data-tema="mork"] #startbild .sol { fill: #e9c46a; }
 
 /* ===== Utan nät (2026-12-19) ===== */
 .nat-banner { background:var(--warn-bg,#fff6ce); color:var(--warn-text,#654b13); border-bottom:2px solid var(--warn-border,#e8d988); padding:9px 14px; text-align:center; font:600 14px/1.4 system-ui,sans-serif; }
-
-/* Streckkod (lager id/plats) i träfflistan (Pelle 2026-12-29); alltid svart på vitt, även i mörkt läge. Liten i listan, ungefär etikettstorlek vid tryck. */
-.streckkod { margin: 6px 0 0; background: #fff; border-radius: 4px; padding: 4px 6px 2px; display: inline-block; max-width: 100%; box-sizing: border-box; cursor: zoom-in; }
-.streckkod svg { display: block; height: 22px; }
-.streckkod-text { font: 10px/1.2 ui-monospace, Menlo, Consolas, monospace; color: #000; text-align: center; letter-spacing: 1px; }
-.streckkod-stor { position: fixed; inset: 0; z-index: 9999; background: #fff; display: flex; align-items: center; justify-content: center; }
-.streckkod-stor-in { width: min(80vw, 340px); }
-.streckkod-stor-in svg { display: block; width: 100%; height: 64px; }
-.streckkod-stor .streckkod-text { font-size: 14px; margin-top: 6px; }
-.streckkod-stang { position: absolute; bottom: 24px; left: 0; right: 0; text-align: center; color: #666; font: 14px system-ui, sans-serif; }
