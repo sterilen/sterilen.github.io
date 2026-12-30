@@ -228,8 +228,8 @@ document.addEventListener('keydown', e => {
 
 // ---------------------------------------------------------------- musiken: en mp3 som spelas i slinga (Pelle 2026-12-22: den syntade låten hackade i telefonen)
 // LAT_FIL byts mot den låt som väljs. Fade in och ut, tystnar när man byter app.
-const LAT_FIL = 'ljud/musik.mp3';   // Pelle letar fram musik (2026-12-30). Saknas filen döljs musikknappen.
-const MUSIK_KREDIT = '';            // t.ex. 'Musik: Artist – Låt, via Pixabay.'
+const LAT_FIL = 'ljud/musik.mp3';   // Aurec – Vocal House (Pixabay, Pelle 2026-12-30). Saknas filen döljs musikknappen.
+const MUSIK_KREDIT = 'Musik: Aurec – Vocal House, via Pixabay.';   // Pelle 2026-12-30
 const MUSIK = (() => {
   const a = new Audio(LAT_FIL); a.loop = true; a.preload = 'auto'; a.volume = 0;
   let pa = false, fade = null;
