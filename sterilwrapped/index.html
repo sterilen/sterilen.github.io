@@ -255,7 +255,13 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) MUSIK
 // Musikfilen saknas (inte vald än): dölj knappen och raden om musik
 fetch(LAT_FIL, { method: 'HEAD' }).then(r => { if (!r.ok) throw 0; if (MUSIK_KREDIT) { const e = $('musikkredit'); e.textContent = MUSIK_KREDIT; e.hidden = false; } })
   .catch(() => { avstangd = true; MUSIK.av(); $('ljud').hidden = true; const r = $('musikrad'); if (r) r.hidden = true; });
-rita();
+// Syns till och med 31 januari året efter (Pelle 2026-12-30); ?test visar den alltid. Från 2027 tänkt att räknas av programmet.
+const SYNS_TILL = new Date(D.ar + 1, 1, 1);
+if (new Date() >= SYNS_TILL && !new URLSearchParams(location.search).has('test')) {
+  $('w').innerHTML = '<section class="s b8"><div class="inre" style="opacity:1"><p class="liten">Sterilcentrum Wrapped</p><h2>Vi ses i december! ✨</h2>' +
+    '<p>Årets siffror från disken, packen och steriliseringen visas här i december.</p></div></section>';
+  $('ljud').hidden = true; avstangd = true; MUSIK.av();
+} else rita();
 </script>
 </body>
 </html>
