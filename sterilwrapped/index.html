@@ -129,7 +129,7 @@ function kort() {
     <p>Ungefär <b>${fmt(perDagProd)}</b> om dagen: galler och enskilda instrument, till <b>${D.kunder}</b> olika kunder på sjukhuset och utanför.</p>
     <div class="skamt">Ett galler kan innehålla många tiotals instrument. Saknas ett enda får operationen vänta. Därför räknar vi. Varje gång. 🔍</div>`]);
   ut.push(['b6', `<p class="liten">Kunskapen</p><h2>${fmt(D.olika)} olika produkter</h2>
-    <p>Från en ensam pincett till ett komplett höftgaller. Alla har sin egen lista, sin egen ordning och sina egna knep.</p>
+    <p>Från en ensam pincett till ett avancerat lånegaller. Alla har sin egen lista, sin egen ordning och sina egna knep.</p>
     <div class="skamt">Vet du skillnaden mellan en <b>Pincett Ewald klo</b> och en <b>Pincett anatom</b>? Det gör alla i packen. Att lära sig tar månader, att bli riktigt bra tar år. 🎓</div>`]);
   ut.push(['b7', `<p class="liten">Gissa!</p><h2>Vilket instrument packades flest gånger i år?</h2>
     <div class="gissa" data-ratt="a">${[['b', 'Sax Mayo böjd'], ['a', 'Tång Hak Schröder'], ['c', 'Nålförare Hegar']].map(([v, t]) => `<button class="knapp" type="button" data-v="${v}">${t}</button>`).join('')}</div>
@@ -160,7 +160,7 @@ function kort() {
     <div class="skamt">Operationerna tog sommarlov. Diskmaskinerna fick inget. ☀️</div></div>`]);
   ut.push(['b7', `<p class="liten">Om man räknar lite</p><h2>Om varje produkt tar tio minuter att kontrollera och packa…</h2><div class="jatte">${fmt(D.prod * 10 / 60)}</div><h2>timmar</h2>
     <p>Det är ungefär <b>${fmt(D.prod * 10 / 60 / 40)}</b> arbetsveckor, bara i packen. Och då har ingenting diskats eller steriliserats än.</p>
-    <div class="skamt">Tio minuter är en gissning. Ett höftgaller tar betydligt längre, en pincett betydligt kortare. Den som vet bättre får gärna säga till. ⏱️</div>`]);
+    <div class="skamt">Tio minuter är en gissning. Ett avancerat lånegaller tar betydligt längre, en pincett betydligt kortare. Den som vet bättre får gärna säga till. ⏱️</div>`]);
   ut.push(['b2', `<p class="liten">Vattnet</p><h2>Vi använde ungefär</h2><div class="jatte" data-tal="${D.vatten_m3}">${fmt(D.vatten_m3)}</div><h2>kubikmeter vatten</h2>
     <p>Det är runt <b>${fmt(D.vatten_m3 * 1000 / 150)}</b> fyllda badkar, eller lika mycket som <b>${fmt(D.vatten_m3 / 51.1)}</b> personer gör av med hemma på ett helt år.</p>
     <div class="skamt">Plus <b>${fmt(D.diskmedel_l)}</b> liter diskmedel och <b>${fmt(D.torkmedel_l)}</b> liter torkmedel. Det som kom in smutsigt gick ut skinande. ✨</div>`]);
