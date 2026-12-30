@@ -35,6 +35,7 @@
   <div class="kort gron"><h2>Diskmaskinerna</h2><div class="under">Program STANDARD och SNABB, på Akutdisken STANDARD och ROBOPRO.</div><div id="disk" class="tom">Hämtar…</div></div>
   <div class="kort lila"><h2>Autoklaverna</h2><div class="under">Program STANDARD 134 SÖS och EJ CONTAINER134.</div><div id="klav" class="tom">–</div></div>
   <div class="kort varn"><h2>Vagndiskarna</h2><div class="under">Kabinett 1 och 2, program VAGN/PLAST och CONTAINER.</div><div id="vagn" class="tom">–</div></div>
+  <div class="kort" id="lag_kort" style="display:none"><h2>Lågtemperaturautoklaverna</h2><div class="under">Hans och Greta (Sterrad), program STANDARD, DUO och EXPRESS.</div><div id="lag" class="tom">–</div></div>
   <div class="val" id="val"></div>
   <div class="kort diagram"><h3 id="v_rub">Cykler per vecka</h3><div class="under" id="v_under">2026</div><div id="d_vecka" class="tom">–</div></div>
   <div class="kort varn diagram" id="dr_kort" style="display:none"><h3 id="dr_rub">Drifttimmar per vecka</h3><div class="under" id="dr_under">–</div><div id="d_drift" class="tom">–</div></div>
@@ -64,7 +65,7 @@
     <div class="kort lila"><h3>Vanligaste produkterna</h3><div class="under" id="p_prod_under">–</div><div id="p_prod" class="tom">–</div></div>
   </div>
   </div>
-  <p class="forkl" id="forkl">Cyklerna till och med 27 december 2026 kommer ur T-DOC (rapporten Maskinprocesser), därefter ur SteelcoData Live, som programmet läser en gång i timmen. Vagndiskarna K1 och K2 finns bara i T-DOC. Bara antal cykler per maskin och program räknas, inga personer. Godkända = andelen cykler som godkänts (frisläppts) i T-DOC, och efter 27 december de som fått resultatet Cykel OK i SteelcoData Live; SNABB-cyklerna godkänns nästan aldrig i T-DOC. Drifttimmar = tiden i maskinen från start till slut för cyklerna i SteelcoData Live utom autoklavernas tester, räknad på startdagen; där SteelcoData Live saknar sluttid (före mätningen) är den uppskattad som cyklerna i T-DOC × maskinens tid per program. Vagndiskarna har inga sluttider: där är det cyklerna × den programmerade tiden (vagn 56 min, container 1 h 21 min). Vatten och diskmedel gäller alla program i diskmaskinerna; vattnet är allt vatten tillsammans; vilken produkt som är diskmedel och sköljmedel är tolkat ur en cykelrapport (i vilket steg de används) och inte bekräftat.</p>
+  <p class="forkl" id="forkl">Cyklerna till och med 27 december 2026 kommer ur T-DOC (rapporten Maskinprocesser), därefter ur SteelcoData Live, som programmet läser en gång i timmen. Vagndiskarna K1 och K2 och lågtemperaturautoklaverna Hans och Greta finns bara i T-DOC. Bara antal cykler per maskin och program räknas, inga personer. Godkända = andelen cykler som godkänts (frisläppts) i T-DOC, och efter 27 december de som fått resultatet Cykel OK i SteelcoData Live; SNABB-cyklerna godkänns nästan aldrig i T-DOC. Drifttimmar = tiden i maskinen från start till slut för cyklerna i SteelcoData Live utom autoklavernas tester, räknad på startdagen; där SteelcoData Live saknar sluttid (före mätningen) är den uppskattad som cyklerna i T-DOC × maskinens tid per program. Vagndiskarna och lågtemperaturautoklaverna har inga sluttider: där är det cyklerna × den programmerade tiden (vagndiskarna: vagn 56 min, container 1 h 21 min; Hans och Greta: tillverkarens tider för Sterrad 100NX, STANDARD 47 min, DUO 60 min, EXPRESS 24 min). Vatten och diskmedel gäller alla program i diskmaskinerna; vattnet är allt vatten tillsammans; vilken produkt som är diskmedel och sköljmedel är tolkat ur en cykelrapport (i vilket steg de används) och inte bekräftat.</p>
 </div>
 <script src="export.js?v=20261224a"></script>
 <script src="diagram.js?v=20261225c"></script>
@@ -124,8 +125,8 @@ function ritaDrift(namn, forsta, sistaV) {
   staplar($('d_drift'), vv, 'var(--varn)', 'timmar', true, { medel: 4, medelNamn: 'veckor' });
 }
 function ritaDiagram() {
-  const ps = urval(valt), namn = valt === 'disk' ? 'diskmaskinerna' : valt === 'autoklav' ? 'autoklaverna' : valt === 'vagn' ? 'vagndiskarna' : valt;
-  const g = (PD.maskiner.find(m => m.namn === valt) || { grupp: valt }).grupp, farg = g === 'autoklav' ? 'var(--lila)' : g === 'vagn' ? 'var(--varn)' : 'var(--bla)';
+  const ps = urval(valt), namn = valt === 'disk' ? 'diskmaskinerna' : valt === 'autoklav' ? 'autoklaverna' : valt === 'vagn' ? 'vagndiskarna' : valt === 'lagtemp' ? 'lågtemperaturautoklaverna' : valt;
+  const g = (PD.maskiner.find(m => m.namn === valt) || { grupp: valt }).grupp, farg = g === 'autoklav' ? 'var(--lila)' : g === 'vagn' ? 'var(--varn)' : g === 'lagtemp' ? 'var(--gron)' : 'var(--bla)';
   const v = ps.reduce((a, p) => addera(a, p.vecka), new Array(54).fill(0)), mn = ps.reduce((a, p) => addera(a, p.manad), new Array(12).fill(0));
   const vd = ps.reduce((a, p) => addera(a, p.veckodag), new Array(7).fill(0)), tim = ps.reduce((a, p) => addera(a, p.timme), new Array(24).fill(0));
   const tot = summa(mn, x => x), progtext = ochLista([...new Set(ps.map(p => p.namn))]);
@@ -268,17 +269,19 @@ async function las() {
   PD = d;
   $('stamp').textContent = 'Cykler i diskmaskinerna, autoklaverna och vagndiskarna ' + d.ar + ' · ' + (d.kalla || '') + ' · läst ' + sedan(d.hamtad);
   const disk = d.maskiner.filter(m => m.grupp === 'disk').flatMap(program), klav = d.maskiner.filter(m => m.grupp === 'autoklav').flatMap(program), vagn = d.maskiner.filter(m => m.grupp === 'vagn').flatMap(program);
-  const dt = summa(disk, p => p.tot), kt = summa(klav, p => p.tot), vt = summa(vagn, p => p.tot);
+  const dt = summa(disk, p => p.tot), kt = summa(klav, p => p.tot), vt = summa(vagn, p => p.tot), lt = summa(d.maskiner.filter(m => m.grupp === 'lagtemp').flatMap(program), p => p.tot);
   const mest = d.maskiner.map(m => [m.namn, summa(program(m), p => p.tot)]).sort((a, b) => b[1] - a[1])[0];
   const kort = (r, v, u, k) => `<div class="kort ${k || ''}" style="margin:0"><div class="stor">${esc(String(v))}</div><div class="under">${esc(r)}</div>${u ? `<div class="under">${u}</div>` : ''}</div>`;
   $('tal').innerHTML = kort('diskcykler ' + d.ar, fmt(dt), esc(d.maskiner.filter(m => m.grupp === 'disk').length + ' diskmaskiner'), 'gron') +
-    kort('autoklavcykler ' + d.ar, fmt(kt), esc(d.maskiner.filter(m => m.grupp === 'autoklav').length + ' autoklaver'), 'lila') +
+    kort('autoklavcykler ' + d.ar, fmt(kt + lt), esc(d.maskiner.filter(m => m.grupp === 'autoklav').length + ' autoklaver') + (lt ? ' · varav lågtemperatur ' + fmt(lt) : ''), 'lila') +
     kort('vagndiskcykler ' + d.ar, fmt(vt), esc(d.maskiner.filter(m => m.grupp === 'vagn').length + ' vagndiskar')) +
     kort('flest cykler', mest ? mest[0] : '–', mest ? fmt(mest[1]) + ' cykler' : '', 'varn');
   $('disk').className = ''; $('disk').innerHTML = tabell('disk');
   $('klav').className = ''; $('klav').innerHTML = tabell('autoklav');
   if (d.maskiner.some(m => m.grupp === 'vagn')) { $('vagn').className = ''; $('vagn').innerHTML = tabell('vagn'); } else $('vagn').closest('.kort').style.display = 'none';
-  $('val').innerHTML = '<button type="button" data-v="disk">Alla diskmaskiner</button><button type="button" data-v="autoklav">Alla autoklaver</button>' + (d.maskiner.some(m => m.grupp === 'vagn') ? '<button type="button" data-v="vagn">Alla vagndiskar</button>' : '') + '<span class="sep"></span>' +
+  const harLag = d.maskiner.some(m => m.grupp === 'lagtemp');
+  $('lag_kort').style.display = harLag ? '' : 'none'; if (harLag) { $('lag').className = ''; $('lag').innerHTML = tabell('lagtemp'); }
+  $('val').innerHTML = '<button type="button" data-v="disk">Alla diskmaskiner</button><button type="button" data-v="autoklav">Alla autoklaver</button>' + (d.maskiner.some(m => m.grupp === 'vagn') ? '<button type="button" data-v="vagn">Alla vagndiskar</button>' : '') + (harLag ? '<button type="button" data-v="lagtemp">Lågtemperatur</button>' : '') + '<span class="sep"></span>' +
     d.maskiner.map(m => `<button type="button" data-v="${esc(m.namn)}">${esc(m.namn)}</button>`).join('');
   $('val').querySelectorAll('button').forEach(b => b.onclick = () => { valt = b.dataset.v; overgang(ritaDiagram); });
   ritaDiagram();

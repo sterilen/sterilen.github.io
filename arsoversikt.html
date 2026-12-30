@@ -176,7 +176,7 @@ function ritaPackDisk(ar) {
   const drift = sum(ms, m => m.drift), f = p.forbrukning || {}, pr = p.produktion || {};
   const kort = (v, t, u, k) => `<div class="kort ${k || ''}" style="margin:0"><div class="stor">${esc(String(v))}</div><div class="under">${esc(t)}</div>${u ? `<div class="under">${esc(u)}</div>` : ''}</div>`;
   $('pd_tal').innerHTML = kort(fmt(sum(g('disk'), m => m.tot)), 'diskcykler', g('disk').length + ' diskmaskiner', 'gron') +
-    kort(fmt(sum(g('autoklav'), m => m.tot)), 'autoklavcykler', g('autoklav').length + ' autoklaver', 'lila') +
+    kort(fmt(sum(g('autoklav').concat(g('lagtemp')), m => m.tot)), 'autoklavcykler', g('autoklav').length + ' autoklaver' + (g('lagtemp').length ? ' och ' + g('lagtemp').length + ' för lågtemperatur' : ''), 'lila') +
     kort(fmt(sum(g('vagn'), m => m.tot)), 'vagndiskcykler', g('vagn').length + ' vagndiskar') +
     (pr.tot ? kort(fmt(pr.tot), 'producerade enheter', (pr.nkunder || 0) + ' kunder', 'varn') : drift ? kort(fmt(drift), 'drifttimmar', 'disk och autoklaver', 'varn') : '');
   let h = '<div class="rull"><table><tr><th>Maskin</th><th class="num">Cykler</th><th class="num dolj-smal">Godkända</th><th class="num">Drifttimmar</th><th class="num dolj-smal">Beläggning</th></tr>';
@@ -187,9 +187,9 @@ function ritaPackDisk(ar) {
   const upp = ms.map(m => m.drift_uppskattat_till).filter(Boolean).sort().pop();
   if (upp) ext.push('drifttimmarna är uppskattade till ' + datum(upp));
   $('pd_mask').className = ''; $('pd_mask').innerHTML = h + (ext.length ? '<p class="dim" style="font-size:12px;margin:6px 0 2px">' + esc(ext.join('; ')) + '.</p>' : '');
-  let t = '<div class="rull"><table><tr><th>Månad</th><th class="num">Disk</th><th class="num">Autoklav</th><th class="num">Vagndisk</th><th class="num">Enheter</th></tr>';
+  let t = '<div class="rull"><table><tr><th>Månad</th><th class="num">Disk</th><th class="num">Autoklav</th><th class="num">Vagndisk</th><th class="num">Lågtemp.</th><th class="num">Enheter</th></tr>';
   const mn = (a, i) => sum(a, m => (m.manad || [])[i]);
-  for (let i = 0; i < 12; i++) t += `<tr><td>${MAN[i]}</td><td class="num">${fmt(mn(g('disk'), i))}</td><td class="num">${fmt(mn(g('autoklav'), i))}</td><td class="num">${fmt(mn(g('vagn'), i))}</td><td class="num">${pr.manad && pr.manad[i] ? fmt(pr.manad[i]) : '<span class="dim">–</span>'}</td></tr>`;
+  for (let i = 0; i < 12; i++) t += `<tr><td>${MAN[i]}</td><td class="num">${fmt(mn(g('disk'), i))}</td><td class="num">${fmt(mn(g('autoklav'), i))}</td><td class="num">${fmt(mn(g('vagn'), i))}</td><td class="num">${fmt(mn(g('lagtemp'), i))}</td><td class="num">${pr.manad && pr.manad[i] ? fmt(pr.manad[i]) : '<span class="dim">–</span>'}</td></tr>`;
   $('pd_man').className = ''; $('pd_man').innerHTML = t + '</table></div>';
   const k = pr.kunder || [];
   $('pd_kund').className = k.length ? '' : 'tom';
