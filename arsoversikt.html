@@ -183,7 +183,7 @@ function ritaPackDisk(ar) {
   for (const m of ms) h += `<tr><td>${esc(m.namn)}</td><td class="num">${fmt(m.tot)}</td><td class="num dolj-smal">${m.tot ? (Math.round(m.ok / m.tot * 1000) / 10).toLocaleString('sv-SE') + ' %' : '–'}</td><td class="num">${m.drift ? fmt(m.drift) + ' h' : '<span class="dim">–</span>'}</td><td class="num dolj-smal">${m.belaggning != null ? m.belaggning + ' %' : '<span class="dim">–</span>'}</td></tr>`;
   h += `<tr><td><b>Alla</b></td><td class="num"><b>${fmt(sum(ms, m => m.tot))}</b></td><td class="dolj-smal"></td><td class="num"><b>${drift ? fmt(drift) + ' h' : ''}</b></td><td class="dolj-smal"></td></tr></table></div>`;
   const ext = [];
-  if (f.vatten_l) ext.push('vatten ca ' + fmt(f.vatten_l / 1000) + ' m³, diskmedel ca ' + fmt(f.p2_ml / 1000) + ' l, sköljmedel ca ' + fmt(f.p3_ml / 1000) + ' l (uppskattat för hela året, uppmätt från ' + datum(f.matt_fran) + ')');
+  if (f.vatten_l) ext.push('vatten ca ' + fmt(f.vatten_l / 1000) + ' m³' + (f.vagndisk_l ? ' (varav vagndiskarna ca ' + fmt(f.vagndisk_l / 1000) + ' m³)' : '') + ', diskmedel ca ' + fmt(f.p2_ml / 1000) + ' l, sköljmedel ca ' + fmt(f.p3_ml / 1000) + ' l (uppskattat för hela året, uppmätt från ' + datum(f.matt_fran) + ')');
   const upp = ms.map(m => m.drift_uppskattat_till).filter(Boolean).sort().pop();
   if (upp) ext.push('drifttimmarna är uppskattade till ' + datum(upp));
   $('pd_mask').className = ''; $('pd_mask').innerHTML = h + (ext.length ? '<p class="dim" style="font-size:12px;margin:6px 0 2px">' + esc(ext.join('; ')) + '.</p>' : '');

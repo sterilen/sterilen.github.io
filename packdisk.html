@@ -47,7 +47,7 @@
   <div class="rad k4" id="f_tal" style="margin-bottom:14px"></div>
   <div class="kort"><h2>Per diskmaskin</h2><div class="under" id="f_under">Alla program, hela 2026.</div><div id="f_tab" class="tom">–</div></div>
   <div class="rad k2">
-    <div class="kort diagram"><h3>Vatten per vecka</h3><div class="under">alla diskmaskiner, liter (uppskattat)</div><div id="f_vecka" class="tom">–</div></div>
+    <div class="kort diagram"><h3>Vatten per vecka</h3><div class="under">alla diskmaskiner och vagndiskarna, liter (uppskattat)</div><div id="f_vecka" class="tom">–</div></div>
     <div class="kort gron diagram"><h3>Diskmedel per månad</h3><div class="under">produkt 2, alla diskmaskiner, liter (uppskattat)</div><div id="f_manad" class="tom">–</div></div>
   </div>
   <div id="prod" style="display:none">
@@ -211,12 +211,14 @@ function ritaForbrukning() {
   $('f_under').textContent = 'Alla program, hela ' + PD.ar + '.';
   const u = f.uppskattat || null, W = ['w1', 'w2', 'w3', 'w4'], ms = Object.entries(f.maskiner || {});
   const matt = summa(W, k => (f.serie[k] || { tot: 0 }).tot);
-  const vatten = u ? summa(u.serie.vatten.manad, x => x) : matt;
+  const vd = Object.values(f.vagndisk || {});        // vagndiskarna: cykler × liter per program (inte uppmätt; Pelle 2026-12-30)
+  const vdV = summa(vd, m => m.vatten), vdC = summa(vd, m => m.cykler);
+  const vattenDisk = u ? summa(u.serie.vatten.manad, x => x) : matt, vatten = vattenDisk + vdV;
   const disk = u ? summa(u.serie.p2.manad, x => x) : (f.serie.p2 || { tot: 0 }).tot, skolj = u ? summa(u.serie.p3.manad, x => x) : (f.serie.p3 || { tot: 0 }).tot;
   const cykler = u ? summa(Object.values(u.per_maskin), m => m.cykler) : summa(ms, ([, m]) => m.snitt_vatten[0] ? m.vatten[0] / m.snitt_vatten[0] : 0);
   const kort = (r, v, un, k) => `<div class="kort ${k || ''}" style="margin:0"><div class="stor">${esc(String(v))}</div><div class="under">${esc(r)}</div>${un ? `<div class="under">${un}</div>` : ''}</div>`;
-  $('f_tal').innerHTML = kort('m³ vatten ' + PD.ar + (u ? ', uppskattat' : ''), fmt(vatten / 1000), u ? 'varav ' + fmt(matt / 1000) + ' m³ uppmätt från ' + datum(f.matt_fran || '2026-02-27') : fmt(vatten) + ' liter') +
-    kort('liter vatten per cykel', cykler ? fmt(vatten / cykler) : '–', 'i snitt, alla program', 'gron') +
+  $('f_tal').innerHTML = kort('m³ vatten ' + PD.ar + (u || vdV ? ', uppskattat' : ''), fmt(vatten / 1000), (u ? 'varav ' + fmt(matt / 1000) + ' m³ uppmätt från ' + datum(f.matt_fran || '2026-02-27') : fmt(matt / 1000) + ' m³ uppmätt') + (vdV ? ' · vagndiskarna ' + fmt(vdV / 1000) + ' m³' : '')) +
+    kort('liter vatten per cykel', cykler + vdC ? fmt(vatten / (cykler + vdC)) : '–', 'i snitt, alla program' + (vdV ? ' (diskmaskinerna ' + (cykler ? fmt(vattenDisk / cykler) : '–') + ', vagndiskarna ' + fmt(vdV / vdC) + ')' : ''), 'gron') +
     kort('liter diskmedel' + (u ? ', uppskattat' : ''), fmt(disk / 1000), cykler ? fmt(disk / cykler) + ' ml per cykel (troligen diskmedel)' : '', 'lila') +
     kort('liter sköljmedel' + (u ? ', uppskattat' : ''), fmt(skolj / 1000), cykler ? fmt(skolj / cykler) + ' ml per cykel (troligen sköljmedel)' : '', 'varn');
   let h = '<div class="rull"><table><tr><th>Maskin</th><th class="num dolj-smal">Vatten (uppmätt)</th>' +
@@ -228,12 +230,19 @@ function ritaForbrukning() {
       `<td class="num dolj-smal">${fmt(pc)} l</td>` + (e ? `<td class="num">${fmt(e.cykler)}</td><td class="num"><b>${fmt(e.vatten / 1000)} m³</b></td><td class="num">${fmt(e.p2 / 1000)} l</td><td class="num dolj-smal">${fmt(e.p3 / 1000)} l</td>`
         : `<td class="num"><b>${fmt(summa(m.vatten, x => x))} l</b></td><td class="num">${fmt(m.produkt[0] / 1000)} l</td><td class="num dolj-smal">${fmt(m.produkt[1] / 1000)} l</td>`) + '</tr>';
   }
+  for (const m of vd) {
+    h += `<tr><td class="maskin">${esc(m.namn)}</td><td class="num dolj-smal"><span class="dim">–</span></td><td class="num dolj-smal">${fmt(m.vatten / m.cykler)} l</td>` +
+      (u ? `<td class="num">${fmt(m.cykler)}</td><td class="num"><b>${fmt(m.vatten / 1000)} m³</b></td><td class="num"><span class="dim">–</span></td><td class="num dolj-smal"><span class="dim">–</span></td>`
+         : `<td class="num"><b>${fmt(m.vatten / 1000)} m³</b></td><td class="num"><span class="dim">–</span></td><td class="num dolj-smal"><span class="dim">–</span></td>`) + '</tr>';
+  }
   h += '</table></div>';
+  const vdTxt = vd.length ? '<b>Vagndiskarna</b> (K1, K2) finns inte i SteelcoData Live: cyklerna i T-DOC × ca 160 liter per fas, CONTAINER 3 faser = 480 liter och VAGN/PLAST 2 faser = 320 liter. Diskmedel och sköljmedel för dem saknas. ' : '';
   $('f_tab').className = ''; $('f_tab').innerHTML = h +
-    '<p class="forkl">' + (u ? '<b>Hela året är uppskattat:</b> cyklerna i T-DOC (alla program) till och med 27 december × det uppmätta snittet per cykel för varje maskin i SteelcoData Live, därefter uppmätt. Där båda har samma cykler (Caesar, David) stämmer uppskattningen inom 0,5 %; de andra maskinerna saknar cykler i SteelcoData Live i början av året (mätningen började i februari–mars). Vatten (uppmätt) är allt vatten i maskinen tillsammans från ' + datum(f.matt_fran || '2026-02-27') + '. ' : '') +
+    '<p class="forkl">' + vdTxt + (u ? '<b>Hela året är uppskattat:</b> cyklerna i T-DOC (alla program) till och med 27 december × det uppmätta snittet per cykel för varje maskin i SteelcoData Live, därefter uppmätt. Där båda har samma cykler (Caesar, David) stämmer uppskattningen inom 0,5 %; de andra maskinerna saknar cykler i SteelcoData Live i början av året (mätningen började i februari–mars). Vatten (uppmätt) är allt vatten i maskinen tillsammans från ' + datum(f.matt_fran || '2026-02-27') + '. ' : '') +
     ['p2', 'p3'].filter(k => f.namn[k]).map(k => '<b>' + esc(f.namn[k].replace(/ \(.*/, '')) + '</b> ' + esc((f.namn[k].match(/\((.*)\)/) || [, ''])[1])).join(' · ') + '.</p>';
   let v;
   if (u) v = u.serie.vatten.vecka.slice(); else { v = new Array(54).fill(0); for (const k of W) if (f.serie[k]) f.serie[k].vecka.forEach((x, i) => v[i] += x); }
+  for (const m of vd) (m.vecka || []).forEach((x, i) => v[i] = (v[i] || 0) + x);
   const [forsta, sistaV] = veckoSpann(v), vv = [];
   for (let i = forsta; i <= sistaV; i++) vv.push([vNamn(i), Math.round(v[i] || 0)]);
   staplar($('f_vecka'), vv, 'var(--bla)', 'liter', true, { medel: 4, medelNamn: 'veckor' });
