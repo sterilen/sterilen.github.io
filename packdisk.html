@@ -115,7 +115,7 @@ function ritaDrift(namn, forsta, sistaV) {
   if (!ms.length) { $('dr_kort').style.display = 'none'; return; }
   $('dr_kort').style.display = '';
   const v = ms.reduce((a, m) => addera(a, m.drift.vecka), new Array(54).fill(0));
-  const vv = []; for (let i = forsta; i <= sistaV; i++) vv.push(['v' + i, Math.round(v[i] || 0)]);
+  const vv = []; for (let i = forsta; i <= sistaV; i++) vv.push([vNamn(i), Math.round(v[i] || 0)]);
   const tot = summa(ms, m => m.drift.tot), upp = ms.map(m => m.drift.uppskattat_till).filter(Boolean).sort().pop();
   const fulla = vv.slice(0, -1).filter(x => x[1] > 0), snitt = fulla.length ? summa(fulla, x => x[1]) / fulla.length : 0;
   $('dr_rub').textContent = 'Drifttimmar per vecka – ' + namn;
@@ -129,10 +129,9 @@ function ritaDiagram() {
   const v = ps.reduce((a, p) => addera(a, p.vecka), new Array(54).fill(0)), mn = ps.reduce((a, p) => addera(a, p.manad), new Array(12).fill(0));
   const vd = ps.reduce((a, p) => addera(a, p.veckodag), new Array(7).fill(0)), tim = ps.reduce((a, p) => addera(a, p.timme), new Array(24).fill(0));
   const tot = summa(mn, x => x), progtext = ochLista([...new Set(ps.map(p => p.namn))]);
-  // veckorna 1–53 (vecka 0 = de dagar 2026 som hör till sista veckan 2025, inga cykler); bara veckor från den första med cykler
-  const forsta = Math.max(1, v.findIndex((x, i) => i > 0 && x > 0));
-  const sistaV = Math.min(53, vnrIdag());
-  const vv = []; for (let i = forsta; i <= sistaV; i++) vv.push(['v' + i, v[i] || 0]);
+  // veckorna (vecka 0 = årets första dagar som hör till förra årets sista vecka, t.ex. 1–3 januari 2027 = v53 2026); bara veckor från den första med cykler
+  const [forsta, sistaV] = veckoSpann(v);
+  const vv = []; for (let i = forsta; i <= sistaV; i++) vv.push([vNamn(i), v[i] || 0]);
   $('v_rub').textContent = 'Cykler per vecka – ' + namn;
   $('v_under').textContent = PD.ar + ' · ' + fmt(tot) + ' cykler (' + progtext + ')';
   staplar($('d_vecka'), vv, farg, 'cykler', true, { medel: 4, medelNamn: 'veckor' });
@@ -235,14 +234,23 @@ function ritaForbrukning() {
     ['p2', 'p3'].filter(k => f.namn[k]).map(k => '<b>' + esc(f.namn[k].replace(/ \(.*/, '')) + '</b> ' + esc((f.namn[k].match(/\((.*)\)/) || [, ''])[1])).join(' · ') + '.</p>';
   let v;
   if (u) v = u.serie.vatten.vecka.slice(); else { v = new Array(54).fill(0); for (const k of W) if (f.serie[k]) f.serie[k].vecka.forEach((x, i) => v[i] += x); }
-  const forsta = Math.max(1, v.findIndex((x, i) => i > 0 && x > 0)), vv = [];
-  for (let i = forsta; i <= Math.min(53, vnrIdag()); i++) vv.push(['v' + i, Math.round(v[i])]);
+  const [forsta, sistaV] = veckoSpann(v), vv = [];
+  for (let i = forsta; i <= sistaV; i++) vv.push([vNamn(i), Math.round(v[i] || 0)]);
   staplar($('f_vecka'), vv, 'var(--bla)', 'liter', true, { medel: 4, medelNamn: 'veckor' });
   const pm = u ? u.serie.p2.manad : (f.serie.p2 ? f.serie.p2.manad : []);
   staplar($('f_manad'), MN.map((n, i) => [n, Math.round((pm[i] || 0) / 1000)]), 'var(--gron)', 'liter', true);
 }
 function dagarFore(s, n) { const d = new Date(s.slice(0, 10) + 'T12:00:00'); d.setDate(d.getDate() - n); return d.toISOString().slice(0, 10); }
-function vnrIdag() { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + 3 - (d.getDay() + 6) % 7); const f = new Date(d.getFullYear(), 0, 4); return d.getFullYear() > (PD ? PD.ar : 2026) ? 53 : 1 + Math.round(((d - f) / 864e5 - 3 + (f.getDay() + 6) % 7) / 7); }
+// ISO-veckor i ett år (52 eller 53) och veckorna som ska visas: index 0 = årets första dagar i förra årets sista vecka (Pelle 2026-12-30, nyårsprovet)
+function veckorIAr(ar) { const d = new Date(ar, 11, 28, 12); d.setDate(d.getDate() + 3 - (d.getDay() + 6) % 7); const f = new Date(d.getFullYear(), 0, 4); return 1 + Math.round(((d - f) / 864e5 - 3 + (f.getDay() + 6) % 7) / 7); }
+function vNamn(i) { return 'v' + (i || veckorIAr((PD ? PD.ar : 2026) - 1)); }
+function veckoSpann(v) {
+  const nu = vnrIdag(), sista = Math.min(veckorIAr(PD ? PD.ar : 2026), nu);
+  let f = v.findIndex((x, i) => i > 0 && x > 0);
+  if (v[0] > 0 || nu === 0) f = 0; else if (f < 0) f = Math.max(1, sista);
+  return [f, Math.max(f, sista)];
+}
+function vnrIdag() { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + 3 - (d.getDay() + 6) % 7); const f = new Date(d.getFullYear(), 0, 4); return d.getFullYear() > (PD ? PD.ar : 2026) ? 53 : d.getFullYear() < (PD ? PD.ar : 2026) ? 0 : 1 + Math.round(((d - f) / 864e5 - 3 + (f.getDay() + 6) % 7) / 7); }
 async function las() {
   let d = null;
   try { d = await hamtaData('packdisk.json'); } catch (e) { $('status').textContent = e.message === 'finns inte än' ? 'Siffrorna har inte lagts upp än. De kommer med nästa bygge av programmet.' : 'Kunde inte hämta siffrorna: ' + e.message; }
