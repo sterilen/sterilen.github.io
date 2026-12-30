@@ -162,6 +162,7 @@ function kort() {
     <p>Det är ungefär <b>${fmt(D.prod * 10 / 60 / 40)}</b> arbetsveckor, bara i packen. Och då har ingenting diskats eller steriliserats än.</p>
     <div class="skamt">Tio minuter är en gissning. Ett avancerat lånegaller tar betydligt längre, en pincett betydligt kortare. Den som vet bättre får gärna säga till. ⏱️</div>`]);
   ut.push(['b2', `<p class="liten">Vattnet</p><h2>Vi använde ungefär</h2><div class="jatte" data-tal="${D.vatten_m3}">${fmt(D.vatten_m3)}</div><h2>kubikmeter vatten</h2>
+    <p>Det är <b>${(D.vatten_m3 / 1000).toLocaleString('sv-SE', { maximumFractionDigits: 2 })} miljoner liter</b>.</p>
     <p>Det är runt <b>${fmt(D.vatten_m3 * 1000 / 150)}</b> fyllda badkar, eller lika mycket som <b>${fmt(D.vatten_m3 / 51.1)}</b> personer gör av med hemma på ett helt år.</p>
     <div class="skamt">Plus <b>${fmt(D.diskmedel_l)}</b> liter diskmedel och <b>${fmt(D.torkmedel_l)}</b> liter torkmedel. Det som kom in smutsigt gick ut skinande. ✨</div>`]);
   ut.push(['b3', `<p class="liten">Det som inte syns</p><h2>Ingen operation utan Sterilcentrum</h2>
