@@ -72,6 +72,9 @@ body.et .vy-sok, body:not(.et) .vy-et { display: none !important; }
 .larttab td { padding: 6px; border-bottom: 1px solid var(--kant); font-variant-numeric: tabular-nums; vertical-align: middle; }
 .larttab tr:nth-child(even) td { background: none; }
 .larttab .vantar td { color: var(--dim); }
+.lartbox { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.larttab th, .larttab td { white-space: nowrap; }
+@media (max-width: 600px) { .larttab .smal { display: none; } .larttab { font-size: 13px; } .larttab th, .larttab td { padding: 5px 4px; } }
 .larttab button { font: inherit; font-size: 12px; padding: 3px 10px; border-radius: 8px; border: 1px solid var(--kant); background: transparent; color: var(--rod); cursor: pointer; }
 @media print {
   :root { --bla: #3c7aa3; --rod: #b8352a; --gron: #2f7d32; --varn: #a54f0a; }
@@ -548,12 +551,12 @@ async function hamtaLart(nyckel) {
     const lista = d.lista || [];
     if (!lista.length) { ruta.innerHTML = '<div class="dim">Inget inlärt än. Listan fylls på när personalen väljer bland kamerans förslag.</div>'; return; }
     const e = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-    let h = '<table class="larttab"><tr><th>Kameran läste</th><th>Valt nummer</th><th>Antal</th><th>Telefoner</th><th>Dagar</th><th>Andel</th><th>Används</th><th></th></tr>';
+    let h = '<div class="lartbox"><table class="larttab"><tr><th>Kameran läste</th><th>Valt nummer</th><th>Antal</th><th class="smal">Telefoner</th><th class="smal">Dagar</th><th>Andel</th><th class="smal">Används</th><th></th></tr>';
     lista.forEach(x => {
-      h += `<tr class="${x.anvands ? '' : 'vantar'}"><td>${e(x.t)}</td><td><b>${e(x.n)}</b></td><td>${x.antal}</td><td>${x.telefoner}</td><td>${x.dagar}</td><td>${x.andel} %</td>` +
-           `<td>${x.anvands ? 'Ja' : 'Inte än'}</td><td><button type="button" data-t="${e(x.t)}" data-n="${e(x.n)}">Ta bort</button></td></tr>`;
+      h += `<tr class="${x.anvands ? '' : 'vantar'}"><td>${e(x.t)}</td><td><b>${e(x.n)}</b></td><td>${x.antal}</td><td class="smal">${x.telefoner}</td><td class="smal">${x.dagar}</td><td>${x.andel} %</td>` +
+           `<td class="smal">${x.anvands ? 'Ja' : 'Inte än'}</td><td><button type="button" data-t="${e(x.t)}" data-n="${e(x.n)}">Ta bort</button></td></tr>`;
     });
-    ruta.innerHTML = h + '</table>';
+    ruta.innerHTML = h + '</table></div>';
     ruta.querySelectorAll('button[data-t]').forEach(b => b.onclick = async () => {
       if (!confirm('Ta bort kopplingen ' + b.dataset.t + ' → ' + b.dataset.n + '?\n\nDen används inte längre och sparas inte igen.')) return;
       b.disabled = true;
