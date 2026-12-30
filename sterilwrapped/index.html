@@ -119,11 +119,11 @@ function kort() {
     <div class="skamt">Och nej, vi diskar inte personalrummets kaffekoppar. Det har vi fått frågan om. ☕</div>`]);
   ut.push(['b1', `<p class="liten">Maskinerna</p><h2>I år körde vi</h2><div class="jatte" data-tal="${D.cykler}">${fmt(D.cykler)}</div><h2>cykler</h2>
     <p>Det är <b>${fmt(perDag)}</b> om dagen, alla årets dagar. Diskmaskiner, autoklaver, vagndiskar och lågtemperatur.</p>
-    <div class="skamt">Varje cykel har någon som lastat, startat, kontrollerat och tömt den. Maskinerna sköter tvätten, vi sköter allt annat. 💪</div>`]);
+    <div class="skamt">Varje cykel har någon som lastat, startat, kontrollerat och tömt den. Maskinerna sköter disk och sterilisering, vi sköter allt annat. 💪</div>`]);
   ut.push(['b3', `<p class="liten">Disken</p><h2>Diskligan ${D.ar}</h2><div class="jatte" data-tal="${D.disk}">${fmt(D.disk)}</div><h2>diskcykler i sex maskiner</h2>
     ${lista(D.disklig)}<div class="skamt">🥇 Adam tar guldet. Caesar missade med 19 cykler och har begärt videogranskning.</div>`]);
   ut.push(['b4', `<p class="liten">Årets arbetshäst</p><h2>Flitigast av alla maskiner på Sterilcentrum</h2><div class="mellan">K2, vagndisken</div>
-    <p><b>${fmt(D.vagnlig[0][1])}</b> varv på ett år. K1 kom tvåa med ${fmt(D.vagnlig[1][1])}. Tillsammans tvättade de vagnar och containrar ${fmt(D.vagn)} gånger.</p>
+    <p><b>${fmt(D.vagnlig[0][1])}</b> varv på ett år. K1 kom tvåa med ${fmt(D.vagnlig[1][1])}. Tillsammans diskade de vagnar och containrar ${fmt(D.vagn)} gånger.</p>
     <div class="skamt">Vagnar, containrar och korgar: allt som rullar och bär instrument ska också vara rent. Ingen vagn lämnas kvar. 🛒</div>`]);
   ut.push(['b5', `<p class="liten">Packen</p><h2>Vi packade och steriliserade</h2><div class="jatte" data-tal="${D.prod}">${fmt(D.prod)}</div><h2>produkter</h2>
     <p>Ungefär <b>${fmt(perDagProd)}</b> om dagen: galler, set och enskilda instrument, till <b>${D.kunder}</b> olika kunder på sjukhuset.</p>
