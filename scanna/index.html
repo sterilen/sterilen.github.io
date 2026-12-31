@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b2239">
+<title>Scanna order</title>
+<link rel="icon" href="../icon-192.png">
+<!-- Testsida (Pelle 2026-12-31): ersätter handscannerns Order-program (Datalogic Skorpio). Läser hyllornas Code 39-streckkod
+     'LAGER/PLATS/' med kameran, antal knappas in, och gör filen cwm_order.imp i exakt samma format som handscannern:
+     ORD<tab>LAGER/PLATS/<tab>WHS<tab>LAGER<tab>PLATS<tab>A<tab><tab>ANTAL,00<CRLF>. Sidan skickar ingenting någonstans:
+     filen läses in i Clockwork av personalen precis som i dag. Listan sparas bara i telefonen (localStorage). -->
+<style>
+:root { --bg:#0b2239; --kort:#13304f; --ink:#f4f7fa; --dim:#a9b8c8; --gron:#4be3a0; --ora:#ffb547; --rod:#ff7a7a; --linje:#244a70; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+header { padding: 14px 16px 6px; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+h1 { margin: 0; font-size: 22px; }
+.dim { color: var(--dim); font-size: 14px; }
+main { padding: 0 12px 120px; max-width: 640px; margin: 0 auto; }
+.kamera { position: relative; background: #000; border-radius: 14px; overflow: hidden; aspect-ratio: 4 / 3; }
+.kamera video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.kamera .sikte { position: absolute; left: 8%; right: 8%; top: 38%; height: 24%; border: 3px solid var(--gron); border-radius: 10px; box-shadow: 0 0 0 999px rgba(0,0,0,.25); pointer-events: none; }
+.kamera .status { position: absolute; left: 0; right: 0; bottom: 0; padding: 8px 12px; background: rgba(0,0,0,.55); font-size: 15px; }
+.kamera.traff .sikte { border-color: var(--ora); }
+.rad { display: flex; gap: 8px; margin-top: 10px; }
+button, .knapp { font: inherit; font-size: 17px; border: 0; border-radius: 12px; padding: 12px 14px; background: var(--kort); color: var(--ink); min-height: 48px; cursor: pointer; }
+button.stor { flex: 1; }
+button.gron { background: var(--gron); color: #062; font-weight: 700; }
+button.ora { background: var(--ora); color: #432; font-weight: 700; }
+button.rod { background: transparent; color: var(--rod); border: 2px solid var(--rod); }
+button:disabled { opacity: .45; }
+input { font: inherit; font-size: 20px; padding: 10px 12px; border-radius: 10px; border: 2px solid var(--linje); background: #fff; color: #000; width: 100%; }
+label { display: block; font-size: 14px; color: var(--dim); margin: 10px 0 4px; }
+.manuell { display: flex; gap: 8px; }
+.manuell input { flex: 1; font-size: 17px; }
+table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 17px; }
+th { text-align: left; color: var(--dim); font-weight: 600; font-size: 13px; padding: 6px; border-bottom: 1px solid var(--linje); }
+td { padding: 10px 6px; border-bottom: 1px solid var(--linje); }
+td.num, th.num { text-align: right; }
+tr.ny td { background: rgba(75,227,160,.15); }
+tr { cursor: pointer; }
+.tom { color: var(--dim); padding: 18px 6px; text-align: center; }
+.botten { position: fixed; left: 0; right: 0; bottom: 0; background: var(--bg); border-top: 1px solid var(--linje); padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); }
+.botten .rad { margin: 0 auto; max-width: 640px; }
+dialog { border: 0; border-radius: 16px; padding: 18px; width: min(92vw, 420px); background: var(--kort); color: var(--ink); }
+dialog::backdrop { background: rgba(0,0,0,.6); }
+dialog h2 { margin: 0 0 4px; font-size: 20px; }
+.storsiffra { font-size: 30px; text-align: right; font-weight: 700; }
+.fel { color: var(--rod); font-size: 14px; min-height: 18px; margin-top: 6px; }
+.lagerplats { font-size: 18px; margin: 4px 0 0; }
+.lagerplats b { color: var(--gron); }
+</style>
+</head>
+<body>
+<header><h1>Scanna order</h1><span class="dim" id="antalrader">0 rader</span></header>
+<main>
+  <div class="kamera" id="kamera">
+    <video id="video" playsinline muted></video>
+    <div class="sikte" aria-hidden="true"></div>
+    <div class="status" id="status">Tryck på Starta kameran och rikta den mot streckkoden på hyllkanten.</div>
+  </div>
+  <div class="rad"><button class="stor gron" id="kameraknapp" type="button">📷 Starta kameran</button></div>
+
+  <label for="manuell">Eller skriv streckkoden (till exempel 39000/02670101/)</label>
+  <div class="manuell"><input id="manuell" inputmode="text" autocomplete="off" autocapitalize="off" placeholder="LAGER/PLATS/"><button type="button" id="manuellok">Lägg till</button></div>
+  <div class="fel" id="manuellfel"></div>
+
+  <table aria-label="Scannade rader">
+    <thead><tr><th>Lager</th><th>Plats</th><th class="num">Antal</th></tr></thead>
+    <tbody id="lista"><tr><td colspan="3" class="tom">Inget scannat än.</td></tr></tbody>
+  </table>
+  <p class="dim">Tryck på en rad för att ändra antalet eller ta bort den. Listan sparas i telefonen tills du tömmer den.</p>
+</main>
+<div class="botten"><div class="rad">
+  <button class="stor ora" id="spara" type="button" disabled>💾 Spara fil</button>
+  <button class="stor" id="dela" type="button" disabled hidden>Dela</button>
+  <button class="rod" id="tom" type="button" disabled>Töm</button>
+</div></div>
+
+<dialog id="antaldlg">
+  <form method="dialog" id="antalform">
+    <h2 id="antalrubrik">Antal</h2>
+    <p class="lagerplats" id="antalvad"></p>
+    <label for="antal">Antal</label>
+    <input id="antal" class="storsiffra" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" enterkeyhint="done">
+    <div class="fel" id="antalfel"></div>
+    <div class="rad">
+      <button class="stor gron" value="ok" id="antalok">OK</button>
+      <button value="avbryt" type="submit">Avbryt</button>
+      <button class="rod" value="bort" id="antalbort" type="submit" hidden>Ta bort</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+const $ = id => document.getElementById(id);
+const NYCKEL = 'scanna_rader';
+const MONSTER = /^\*?\s*(\d{3,6})\s*\/\s*(\d{8})\s*\/?\s*\*?$/;   // 'LAGER/PLATS/' som på hyllornas Code 39-etiketter
+let rader = [];
+try { rader = JSON.parse(localStorage.getItem(NYCKEL) || '[]').filter(r => r && r.lager && r.plats && r.antal > 0); } catch (e) { rader = []; }
+let senast = -1;
+function spara() { try { localStorage.setItem(NYCKEL, JSON.stringify(rader)); } catch (e) {} }
+
+function tolka(kod) {
+  const m = MONSTER.exec(String(kod || '').trim());
+  return m ? { lager: m[1], plats: m[2] } : null;
+}
+
+function rita() {
+  const tb = $('lista');
+  if (!rader.length) tb.innerHTML = '<tr><td colspan="3" class="tom">Inget scannat än.</td></tr>';
+  else tb.innerHTML = rader.map((r, i) => `<tr data-i="${i}" class="${i === senast ? 'ny' : ''}"><td>${r.lager}</td><td>${r.plats}</td><td class="num"><b>${r.antal}</b></td></tr>`).join('');
+  const n = rader.length;
+  $('antalrader').textContent = n === 1 ? '1 rad' : n + ' rader';
+  $('spara').disabled = $('tom').disabled = $('dela').disabled = !n;
+}
+$('lista').addEventListener('click', e => {
+  const tr = e.target.closest('tr[data-i]'); if (!tr) return;
+  const i = +tr.dataset.i; fragaAntal(rader[i].lager, rader[i].plats, i);
+});
+
+// ---- antal
+let dlgVad = null;
+function fragaAntal(lager, plats, index) {
+  pausa(true);
+  const fanns = index == null ? rader.findIndex(r => r.lager === lager && r.plats === plats) : index;
+  dlgVad = { lager, plats, index: fanns >= 0 ? fanns : null, andra: index != null };
+  $('antalrubrik').textContent = index != null ? 'Ändra antal' : (fanns >= 0 ? 'Redan scannad' : 'Antal');
+  $('antalvad').innerHTML = `Lager <b>${lager}</b> · plats <b>${plats}</b>` +
+    (fanns >= 0 && index == null ? `<br><span class="dim">Står redan med ${rader[fanns].antal}. Det du skriver läggs till.</span>` : '');
+  $('antal').value = index != null ? rader[index].antal : '';
+  $('antalfel').textContent = '';
+  $('antalbort').hidden = index == null;
+  $('antaldlg').showModal();
+  setTimeout(() => { $('antal').focus(); $('antal').select(); }, 50);
+}
+$('antalform').addEventListener('submit', e => {
+  const knapp = e.submitter && e.submitter.value;
+  if (!dlgVad) return;
+  if (knapp === 'ok') {
+    const n = parseInt(String($('antal').value).replace(/\D/g, ''), 10);
+    if (!(n > 0) || n > 99999) { e.preventDefault(); $('antalfel').textContent = 'Skriv ett antal, 1 eller mer.'; return; }
+    const v = dlgVad;
+    if (v.index != null && v.andra) rader[v.index].antal = n;
+    else if (v.index != null) rader[v.index].antal += n;
+    else rader.push({ lager: v.lager, plats: v.plats, antal: n });
+    senast = v.index != null ? v.index : rader.length - 1;
+  } else if (knapp === 'bort' && dlgVad.index != null) {
+    rader.splice(dlgVad.index, 1); senast = -1;
+  }
+  dlgVad = null; spara(); rita();
+});
+$('antaldlg').addEventListener('close', () => { if (!$('antaldlg').open) pausa(false); });
+// Enter på telefonens siffertangentbord = OK
+$('antal').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('antalok').click(); } });
+
+// ---- skriv in streckkoden (eller en handskanner som skriver som ett tangentbord)
+function manuell() {
+  const t = tolka($('manuell').value);
+  if (!t) { $('manuellfel').textContent = 'Känns inte igen. Skriv som 39000/02670101/'; return; }
+  $('manuellfel').textContent = ''; $('manuell').value = '';
+  fragaAntal(t.lager, t.plats);
+}
+$('manuellok').addEventListener('click', manuell);
+$('manuell').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); manuell(); } });
+
+// ---- filen, samma som handscannerns cwm_order.imp
+function filtext() {
+  return rader.map(r => ['ORD', `${r.lager}/${r.plats}/`, 'WHS', r.lager, r.plats, 'A', '', `${r.antal},00`].join('\t') + '\r\n').join('');
+}
+function filobj() { return new File([filtext()], 'cwm_order.imp', { type: 'text/plain' }); }
+$('spara').addEventListener('click', () => {
+  const url = URL.createObjectURL(filobj());
+  const a = document.createElement('a'); a.href = url; a.download = 'cwm_order.imp';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+  $('status').textContent = 'Filen cwm_order.imp är sparad bland Hämtade filer.';
+});
+if (navigator.canShare && navigator.canShare({ files: [new File(['x'], 'x.imp', { type: 'text/plain' })] })) {
+  $('dela').hidden = false;
+  $('dela').addEventListener('click', async () => { try { await navigator.share({ files: [filobj()], title: 'cwm_order.imp' }); } catch (e) {} });
+}
+$('tom').addEventListener('click', () => {
+  if (!rader.length || !window.confirm(`Töm listan med ${rader.length} rader? Spara filen först om du inte redan gjort det.`)) return;
+  rader = []; senast = -1; spara(); rita();
+});
+
+// ---- kameran
+let strom = null, lasare = null, pausad = false, senKod = '', senTid = 0, zx = null;
+function pausa(p) { pausad = p; }
+function pip() {
+  try { navigator.vibrate && navigator.vibrate(80); } catch (e) {}
+  try { const c = new (window.AudioContext || window.webkitAudioContext)(), o = c.createOscillator(), g = c.createGain();
+    o.frequency.value = 1800; g.gain.value = .08; o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime + .09); } catch (e) {}
+}
+function traff(kod) {
+  if (pausad) return;
+  const t = tolka(kod), nu = Date.now();
+  if (!t) { $('status').textContent = 'Läste "' + kod + '", men det är ingen hyllstreckkod.'; return; }
+  const k = t.lager + '/' + t.plats;
+  if (k === senKod && nu - senTid < 2500) return;      // samma kod som nyss: vänta lite
+  senKod = k; senTid = nu;
+  pip(); $('kamera').classList.add('traff'); setTimeout(() => $('kamera').classList.remove('traff'), 400);
+  $('status').textContent = 'Läste ' + k;
+  fragaAntal(t.lager, t.plats);
+}
+async function startaKamera() {
+  if (strom) { stoppaKamera(); return; }
+  try {
+    strom = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+  } catch (e) { $('status').textContent = 'Kameran gick inte att starta (' + (e.name || e) + '). Tillåt kameran för sidan, eller skriv streckkoden.'; strom = null; return; }
+  const v = $('video'); v.srcObject = strom; await v.play().catch(() => {});
+  $('kameraknapp').textContent = '⏹ Stoppa kameran';
+  $('status').textContent = 'Rikta mot streckkoden på hyllkanten.';
+  if ('BarcodeDetector' in window) {
+    let fmt = []; try { fmt = await BarcodeDetector.getSupportedFormats(); } catch (e) {}
+    if (fmt.includes('code_39')) {
+      const det = new BarcodeDetector({ formats: ['code_39'] });
+      const varv = async () => {
+        if (!strom) return;
+        if (!pausad && v.readyState >= 2) { try { const r = await det.detect(v); if (r.length) traff(r[0].rawValue); } catch (e) {} }
+        lasare = setTimeout(varv, 120);
+      };
+      varv(); return;
+    }
+  }
+  // iPhone och andra utan inbyggd streckkodsläsare: ZXing (öppen källkod) från jsDelivr
+  try {
+    if (!window.ZXingBrowser) await new Promise((ok, fel) => { const s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/@zxing/browser@0.1.5/umd/zxing-browser.min.js'; s.onload = ok; s.onerror = fel; document.head.appendChild(s); });
+    zx = new window.ZXingBrowser.BrowserMultiFormatReader();
+    zx.kontroll = await zx.decodeFromVideoElement(v, r => { if (r) traff(r.getText()); });
+  } catch (e) { $('status').textContent = 'Den här webbläsaren kan inte läsa streckkoder. Skriv streckkoden i rutan i stället.'; }
+}
+function stoppaKamera() {
+  clearTimeout(lasare); lasare = null;
+  try { zx && zx.kontroll && zx.kontroll.stop(); } catch (e) {} zx = null;
+  if (strom) strom.getTracks().forEach(t => t.stop());
+  strom = null; $('video').srcObject = null;
+  $('kameraknapp').textContent = '📷 Starta kameran';
+  $('status').textContent = 'Kameran är avstängd.';
+}
+$('kameraknapp').addEventListener('click', startaKamera);
+document.addEventListener('visibilitychange', () => { if (document.hidden && strom) stoppaKamera(); });
+rita();
+</script>
+</body>
+</html>
