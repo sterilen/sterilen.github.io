@@ -117,11 +117,11 @@ function kort() {
     <div><b>3. Sterilisering</b><span>134 grader i autoklaverna, eller lågtemperatur för det som inte tål ånga.</span></div>
     <div><b>4. Ut igen</b><span>Godkänt i T-DOC och tillbaka till operation, mottagningar och avdelningar, eller upp på Sterilförrådets hyllor.</span></div></div>
     <div class="skamt">Och nej, vi diskar inte personalrummets kaffekoppar. Det har vi fått frågan om. ☕</div>`]);
-  ut.push(['b1', `<p class="liten">Maskinerna</p><h2>I år körde vi</h2><div class="jatte" data-tal="${D.cykler}">${fmt(D.cykler)}</div><h2>cykler</h2>
+  ut.push(['b1', `<p class="liten">Maskinerna</p><h2>I år körde vi</h2><div class="jatte" data-tal="${D.cykler}">${fmt(D.cykler)}</div><h2>processer</h2>
     <p>Det är <b>${fmt(perDag)}</b> om dagen, alla årets dagar. Diskmaskiner, autoklaver, vagndiskar och lågtemperatur.</p>
-    <div class="skamt">Varje cykel har någon som lastat, startat, kontrollerat och tömt den. Maskinerna sköter disk och sterilisering, vi sköter allt annat. 💪</div>`]);
-  ut.push(['b3', `<p class="liten">Disken</p><h2>Diskligan ${D.ar}</h2><div class="jatte" data-tal="${D.disk}">${fmt(D.disk)}</div><h2>diskcykler i sex maskiner</h2>
-    ${lista(D.disklig)}<div class="skamt">🥇 Adam tar guldet. Caesar missade med 19 cykler och har begärt videogranskning.</div>`]);
+    <div class="skamt">Varje process har någon som lastat, startat, kontrollerat och tömt den. Maskinerna sköter disk och sterilisering, vi sköter allt annat. 💪</div>`]);
+  ut.push(['b3', `<p class="liten">Disken</p><h2>Diskligan ${D.ar}</h2><div class="jatte" data-tal="${D.disk}">${fmt(D.disk)}</div><h2>diskprocesser i sex maskiner</h2>
+    ${lista(D.disklig)}<div class="skamt">🥇 Adam tar guldet. Caesar missade med 19 processer och har begärt videogranskning.</div>`]);
   ut.push(['b4', `<p class="liten">Årets arbetshäst</p><h2>Flitigast av alla maskiner på Sterilcentrum</h2><div class="mellan">K2, vagndisken</div>
     <p><b>${fmt(D.vagnlig[0][1])}</b> varv på ett år. K1 kom tvåa med ${fmt(D.vagnlig[1][1])}. Tillsammans diskade de vagnar och containrar ${fmt(D.vagn)} gånger.</p>
     <div class="skamt">Vagnar, containrar och korgar: allt som rullar och bär instrument ska också vara rent. Ingen vagn lämnas kvar. 🛒</div>`]);
@@ -139,20 +139,20 @@ function kort() {
     <div class="skamt">Ortopeden fick ${fmt(D.moduler[0][1])} produkter. Det är fler än modul 4 och 5 tillsammans. Höfter och knän går inte av för hackor. 🦴</div>`]);
   ut.push(['b4', `<p class="liten">Steriliseringen</p><h2>Autoklaverna steriliserade</h2><div class="jatte" data-tal="${D.autoklav}">${fmt(D.autoklav)}</div><h2>gånger i 134 grader</h2>
     ${lista(D.klavlig)}<div class="skamt">Plus <b>${fmt(D.tester)}</b> tester. Ingen autoklav får jobba förrän den bevisat att den kan. Strängare än en uppkörning. 🚦</div>`]);
-  ut.push(['b3', `<p class="liten">Lågtemperatur</p><h2>Hans och Greta</h2><div class="jatte" data-tal="${D.lagtemp}">${fmt(D.lagtemp)}</div><h2>cykler för det som inte tål ånga</h2>
+  ut.push(['b3', `<p class="liten">Lågtemperatur</p><h2>Hans och Greta</h2><div class="jatte" data-tal="${D.lagtemp}">${fmt(D.lagtemp)}</div><h2>processer för det som inte tål ånga</h2>
     <p>Hans ${fmt(D.hans)}, Greta ${fmt(D.greta)}. Ett jämnt syskonpar.</p>
     <div class="skamt">Inget pepparkakshus, ingen häxa. Bara värmekänsliga instrument som kommer ut sterila. 🍬</div>`]);
-  ut.push(['b8', `<p class="liten">Natten</p><h2>Sjukhuset sover. Sterilen gör det inte.</h2><div class="jatte" data-tal="${D.natt}">${fmt(D.natt)}</div><h2>cykler mellan kl. 22 och 06</h2>
+  ut.push(['b8', `<p class="liten">Natten</p><h2>Sjukhuset sover. Sterilen gör det inte.</h2><div class="jatte" data-tal="${D.natt}">${fmt(D.natt)}</div><h2>processer mellan kl. 22 och 06</h2>
     ${staplar(D.tim, i => i >= 22 || i < 6, ['00', '', '', '', '', '', '06', '', '', '', '', '', '12', '', '', '', '', '', '18', '', '', '', '', '23'])}
-    <p>Var femte cykel går medan resten av huset sover. Mest händer mellan kl. 14 och 15: <b>${fmt(D.tim[14])}</b> cykler under året.</p>
+    <p>Var femte process går medan resten av huset sover. Mest händer mellan kl. 14 och 15: <b>${fmt(D.tim[14])}</b> processer under året.</p>
     <div class="skamt">Akuta operationer frågar inte vad klockan är. Inte vi heller. 🦉</div>`]);
-  ut.push(['b6', `<p class="liten">Helger och röda dagar</p><h2>Stängt? Aldrig hört talas om.</h2><div class="jatte" data-tal="${D.helg}">${fmt(D.helg)}</div><h2>cykler på lördagar och söndagar</h2>
-    <div class="rutor"><div><b>${D.julafton}</b><span>cykler på julafton</span></div><div><b>${D.juldagen}</b><span>på juldagen</span></div><div><b>${D.nyar}</b><span>på nyårsdagen</span></div><div><b>${D.dagar}</b><span>av årets dagar med cykler</span></div></div>
+  ut.push(['b6', `<p class="liten">Helger och röda dagar</p><h2>Stängt? Aldrig hört talas om.</h2><div class="jatte" data-tal="${D.helg}">${fmt(D.helg)}</div><h2>processer på lördagar och söndagar</h2>
+    <div class="rutor"><div><b>${D.julafton}</b><span>processer på julafton</span></div><div><b>${D.juldagen}</b><span>på juldagen</span></div><div><b>${D.nyar}</b><span>på nyårsdagen</span></div><div><b>${D.dagar}</b><span>av årets dagar med processer</span></div></div>
     <div class="skamt">Medan andra öppnade julklappar öppnade någon här en autoklav. God jul! 🎄</div>`]);
   ut.push(['b1', `<p class="liten">Rekorddagen</p><h2>Årets mest hektiska dag</h2><div class="mellan">${D.rek[0]}</div>
-    <p><b>${D.rek[1]}</b> cykler på en dag, ungefär hälften fler än en vanlig dag.</p>
+    <p><b>${D.rek[1]}</b> processer på en dag, ungefär hälften fler än en vanlig dag.</p>
     ${staplar(D.cyk_man, i => i === D.cyk_man.indexOf(Math.max(...D.cyk_man)), MAN.map(m => m[0].toUpperCase()))}
-    <div class="skamt">Lugnaste dagen var ${D.lugn[0]} med ${D.lugn[1]} cykler. Någon hann nog dricka kaffet varmt. ☕</div>`]);
+    <div class="skamt">Lugnaste dagen var ${D.lugn[0]} med ${D.lugn[1]} processer. Någon hann nog dricka kaffet varmt. ☕</div>`]);
   const minst = D.prod_man.indexOf(Math.min(...D.prod_man)), mest = D.prod_man.indexOf(Math.max(...D.prod_man));
   ut.push(['b5', `<p class="liten">Gissa!</p><h2>Vilken månad packades <i>minst</i>?</h2>
     <div class="gissa" data-ratt="${minst}">${[1, minst, 11].map(i => `<button class="knapp" type="button" data-v="${i}">${MAN[i][0].toUpperCase() + MAN[i].slice(1)}</button>`).join('')}</div>
