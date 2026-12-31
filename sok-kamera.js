@@ -17,6 +17,10 @@ let kamArbetare = [];                               // textläsare: { w: arbetar
 let kamLokal = false, kamGen = 0;
 let kamStrom = null, kamWorker = null, kamWorkerLovar = null;
 let kamAktiv = false, kamVarv = 0;
+// Textläsarna startas om när kameran stängs och de har läst många bilder: arbetsminnet i Tesseract växer för varje bild
+// och läsningen blir långsammare ju längre appen varit öppen (Pelle 2026-12-31). Nästa gång kameran öppnas startas nya (några sekunder).
+const KAM_OMSTART_BILDER = 300;
+let kamLasta = 0, kamTessGen = 0;
 
 function kamNorm(t) {
     return String(t || '').toUpperCase().replace(',', '.').replace(/^[^A-Z0-9]+|[^A-Z0-9]+$/g, '');
@@ -195,7 +199,9 @@ async function kamLaddaExtra() {
     try {
         if ((navigator.hardwareConcurrency || 2) < 4) return;
         if (navigator.deviceMemory && navigator.deviceMemory < 3) return;
+        const tg = kamTessGen;
         const w = await kamSkapaWorker(false);    // noggranna modellen
+        if (tg !== kamTessGen || !kamArbetare.length) { try { w.terminate(); } catch (e) {} return; }   // läsarna har startats om under tiden
         kamArbetare.push({ w, psm: null });
     } catch (e) {}
 }
@@ -206,7 +212,9 @@ function laddaTesseract() {
             try { await kamLaddaSkript('tesseract/tesseract.min.js'); kamLokal = true; }
             catch (e) { await kamLaddaSkript(TESS_JS); }
         }
+        const tg = kamTessGen;
         kamWorker = await kamSkapaWorker(true);   // snabba modellen
+        if (tg !== kamTessGen) { try { kamWorker.terminate(); } catch (e) {} throw new Error('omstartad'); }
         kamArbetare = [{ w: kamWorker, psm: null }];
         try { localStorage.setItem('kamAnvand', '1'); } catch (e) {}
         setTimeout(kamLaddaExtra, 500);
@@ -248,7 +256,7 @@ function kamForbattra(canvas) {
 }
 
 // Tar en bild ur videon. hel=true: hela bilden, annars bara rutan på skärmen.
-function kamTaBild(hel) {
+function kamTaBild(hel, duk) {
     const v = document.getElementById('kameraVideo');
     const vw = v.videoWidth, vh = v.videoHeight;
     if (!vw || !vh) return null;
@@ -265,15 +273,20 @@ function kamTaBild(hel) {
         sh = Math.min(vh - sy, ram.height / skala);
     }
     const mal = Math.min(1, (hel ? 850 : 700) / Math.max(sw, sh));   // mindre bild går snabbare att läsa
-    const c = document.createElement('canvas');
-    c.width = Math.max(1, Math.round(sw * mal)); c.height = Math.max(1, Math.round(sh * mal));
-    c.getContext('2d').drawImage(v, sx, sy, sw, sh, 0, 0, c.width, c.height);
+    // En duk per läsare som används om och om igen (en ny för varje bild fyllde minnet, särskilt på iPhone, och gjorde läsningen långsammare
+    // ju längre appen var öppen; Pelle 2026-12-31). willReadFrequently: bildpunkterna läses varje gång, så duken hålls i vanligt minne.
+    const c = duk || document.createElement('canvas');
+    const bw = Math.max(1, Math.round(sw * mal)), bh = Math.max(1, Math.round(sh * mal));
+    if (c.width !== bw) c.width = bw;
+    if (c.height !== bh) c.height = bh;
+    c.getContext('2d', { willReadFrequently: true }).drawImage(v, sx, sy, sw, sh, 0, 0, bw, bh);
     return kamForbattra(c);
 }
 
 async function kamLas(canvas, psm, ent) {
     ent = ent || kamArbetare[0];
     if (ent.psm !== psm) { await ent.w.setParameters({ tessedit_pageseg_mode: String(psm) }); ent.psm = psm; }
+    kamLasta++;
     const { data } = await ent.w.recognize(canvas, {}, { text: true });
     return data.text || '';
 }
@@ -440,9 +453,10 @@ async function kamStart() {
     const skarpMax = { true: 0, false: 0 };
     let hoppade = 0;
     const lopp = async (ent) => {                   // en läsare = ett varv; med två läsare tas två bilder samtidigt
+        const duk = { true: document.createElement('canvas'), false: document.createElement('canvas') };
         while (kamAktiv && gen === kamGen && Date.now() < klart) {
             const [hel, psm] = upplagg[kamVarv % upplagg.length];
-            const bild = kamTaBild(hel);
+            const bild = kamTaBild(hel, duk[hel]);
             if (!bild) { await new Promise(r => setTimeout(r, 300)); continue; }
             const sk = bild.kamSkarpa || 0;
             skarpMax[hel] = Math.max(skarpMax[hel] * 0.93, sk);
@@ -450,7 +464,7 @@ async function kamStart() {
             hoppade = 0;
             kamVarv++;
             let text = '';
-            try { text = await kamLas(bild, psm, ent); } catch (e) { kamStatus('Textläsningen misslyckades'); return; }
+            try { text = await kamLas(bild, psm, ent); } catch (e) { if (gen === kamGen && kamAktiv) kamStatus('Textläsningen misslyckades'); return; }
             if (!kamAktiv || gen !== kamGen) return;
             if (kamHantera(text, false)) return;
             if (kamAktiv && kamVarv >= 12 && kamOsakra.size) { kamAktiv = false; kamVisaVal([], [...kamOsakra]); return; }
@@ -497,7 +511,7 @@ async function oppnaKamera() {
     kamBotten('');
     kamStatus('Startar kameran...');
     try {
-        kamStrom = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } } });
+        kamStrom = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } } });
     } catch (e) {
         kamStatus('Kameran kunde inte startas. Tillåt kameran för sidan i webbläsarens inställningar.');
         kamBotten('<button type="button" class="kamera-igen" onclick="document.getElementById(\'kameraFil\').click()">Ta en bild istället</button>');
@@ -525,6 +539,13 @@ function stangKamera() {
     kamLosSkarm();
     if (kamStrom) { kamStrom.getTracks().forEach(t => t.stop()); kamStrom = null; }
     const v = document.getElementById('kameraVideo'); if (v) v.srcObject = null;
+    if (kamLasta >= KAM_OMSTART_BILDER && kamWorkerLovar) kamTessOmstart();
+}
+function kamTessOmstart() {
+    const gamla = kamArbetare;
+    kamTessGen++; kamArbetare = []; kamWorker = null; kamWorkerLovar = null; kamLasta = 0;
+    // Vänta tills en läsning som pågår när kameran stängdes är klar, avsluta sedan de gamla läsarna
+    setTimeout(() => gamla.forEach(e => { try { e.w.terminate(); } catch (x) {} }), 3000);
 }
 
 // Reserv: en vanlig bild från kameraappen (om live-kameran inte går att använda)
