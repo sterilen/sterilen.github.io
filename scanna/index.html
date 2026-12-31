@@ -18,6 +18,8 @@ header { padding: 10px 12px 4px; display: flex; justify-content: space-between; 
 h1 { margin: 0; font-size: 16px; }
 .dim { color: var(--dim); font-size: 11px; }
 main { padding: 0 12px 90px; max-width: 640px; margin: 0 auto; }
+tr.ny { scroll-margin-top: 260px; scroll-margin-bottom: 70px; }
+.topp { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 6px 0 4px; border-bottom: 1px solid var(--linje); }
 .kamera { position: relative; background: #000; border-radius: 14px; overflow: hidden; aspect-ratio: 4 / 1; }
 .kamera video { width: 100%; height: 100%; object-fit: cover; display: block; }
 .kamera .sikte { position: absolute; left: 4%; right: 4%; top: 12%; bottom: 12%; border: 3px solid var(--gron); border-radius: 10px; pointer-events: none; }
@@ -58,6 +60,7 @@ dialog h2 { margin: 0 0 4px; font-size: 15px; }
 <body>
 <header><h1>Scanna order</h1><span class="dim" id="antalrader">0 rader</span></header>
 <main>
+  <div class="topp">
   <div class="kamera" id="kamera">
     <video id="video" playsinline muted></video>
     <div class="sikte" aria-hidden="true"></div>
@@ -68,6 +71,7 @@ dialog h2 { margin: 0 0 4px; font-size: 15px; }
   <label for="manuell">Eller skriv streckkoden (till exempel 39000/02670101/)</label>
   <div class="manuell"><input id="manuell" inputmode="text" autocomplete="off" autocapitalize="off" placeholder="LAGER/PLATS/"><button type="button" id="manuellok">Lägg till</button></div>
   <div class="fel" id="manuellfel"></div>
+  </div>
 
   <table aria-label="Scannade rader">
     <thead><tr><th>Lager</th><th>Plats</th><th class="num">Antal</th></tr></thead>
@@ -117,6 +121,7 @@ function rita() {
   const n = rader.length;
   $('antalrader').textContent = n === 1 ? '1 rad' : n + ' rader';
   $('spara').disabled = $('tom').disabled = $('dela').disabled = !n;
+  const ny = tb.querySelector('tr.ny'); if (ny && ny.scrollIntoView) ny.scrollIntoView({ block: 'nearest' });
 }
 $('lista').addEventListener('click', e => {
   const tr = e.target.closest('tr[data-i]'); if (!tr) return;
