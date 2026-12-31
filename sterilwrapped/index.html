@@ -97,6 +97,7 @@ const D = {
   moduler: [['Modul 3 (ortopedi)', 25907], ['Modul 4 (kirurgi)', 12704], ['Modul 5 (gynekologi)', 10700], ['Modul 2 (handkirurgi)', 9235], ['Modul 1 (urologi)', 8584]],
   ovriga: [['Gynmottagningen', 4097], ['Förlossningen', 3483], ['Avd 62 Gyn akut', 1796], ['Bröstcentrum', 1664], ['Handmottagningen', 1445]],
   vatten_m3: 5840, diskmedel_l: 2590, torkmedel_l: 259,
+  anga_ton: 650,
 };
 
 function staplar(v, hog, etik) {
@@ -166,6 +167,9 @@ function kort() {
     <p>Det är <b>${(D.vatten_m3 / 1000).toLocaleString('sv-SE', { maximumFractionDigits: 2 })} miljoner liter</b>.</p>
     <p>Det är runt <b>${fmt(D.vatten_m3 * 1000 / 150)}</b> fyllda badkar, eller lika mycket som <b>${fmt(D.vatten_m3 / 51.1)}</b> personer gör av med hemma på ett helt år.</p>
     <div class="skamt">Plus <b>${fmt(D.diskmedel_l)}</b> liter diskmedel och <b>${fmt(D.torkmedel_l)}</b> liter torkmedel. Det som kom in smutsigt gick ut skinande. ✨</div>`]);
+  ut.push(['b4', `<p class="liten">Ångan</p><h2>Autoklaverna drack ungefär</h2><div class="jatte" data-tal="${D.anga_ton}">${fmt(D.anga_ton)}</div><h2>ton ånga</h2>
+    <p>Det väger lika mycket som <b>fyra blåvalar</b>. Kokat till tevatten räcker det till <b>drygt tre miljoner</b> koppar te.</p>
+    <div class="skamt">Autoklaverna dricker ånga, vi dricker kaffe. Alla är nöjda. ☕</div>`]);
   ut.push(['b3', `<p class="liten">Det som inte syns</p><h2>Ingen operation utan Sterilcentrum</h2>
     <p>Varje dag går ungefär <b>${fmt(perDagProd)}</b> produkter härifrån. Var och en är diskad, kontrollerad, packad, steriliserad och godkänd av någon som vet vad den gör.</p>
     <div class="skamt">Nästa gång en operation startar i tid, med rätt instrument på rätt plats: det var vi. 💙</div>`]);
