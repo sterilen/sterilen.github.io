@@ -219,7 +219,6 @@ function ritaForbrukning() {
   const cykler = u ? summa(Object.values(u.per_maskin), m => m.cykler) : summa(ms, ([, m]) => m.snitt_vatten[0] ? m.vatten[0] / m.snitt_vatten[0] : 0);
   const kort = (r, v, un, k) => `<div class="kort ${k || ''}" style="margin:0"><div class="stor">${esc(String(v))}</div><div class="under">${esc(r)}</div>${un ? `<div class="under">${un}</div>` : ''}</div>`;
   $('f_tal').innerHTML = kort('m³ vatten ' + PD.ar + (u || vdV ? ', uppskattat' : ''), fmt(vatten / 1000), (u ? 'varav ' + fmt(matt / 1000) + ' m³ uppmätt från ' + datum(f.matt_fran || '2026-02-27') : fmt(matt / 1000) + ' m³ uppmätt') + (vdV ? ' · vagndiskarna ' + fmt(vdV / 1000) + ' m³' : '')) +
-    kort('liter vatten per cykel', cykler + vdC ? fmt(vatten / (cykler + vdC)) : '–', 'i snitt, alla program' + (vdV ? ' (diskmaskinerna ' + (cykler ? fmt(vattenDisk / cykler) : '–') + ', vagndiskarna ' + fmt(vdV / vdC) + ')' : ''), 'gron') +
     kort('liter diskmedel' + (u ? ', uppskattat' : ''), fmt(disk / 1000), cykler ? fmt(disk / cykler) + ' ml per cykel' : '', 'lila') +
     kort('liter torkmedel' + (u ? ', uppskattat' : ''), fmt(skolj / 1000), cykler ? fmt(skolj / cykler) + ' ml per cykel' : '', 'varn');
   let h = '<div class="rull"><table><tr><th>Maskin</th><th class="num dolj-smal">Vatten (uppmätt)</th>' +
