@@ -18,10 +18,10 @@ header { padding: 14px 16px 6px; display: flex; justify-content: space-between; 
 h1 { margin: 0; font-size: 22px; }
 .dim { color: var(--dim); font-size: 14px; }
 main { padding: 0 12px 120px; max-width: 640px; margin: 0 auto; }
-.kamera { position: relative; background: #000; border-radius: 14px; overflow: hidden; aspect-ratio: 4 / 3; }
+.kamera { position: relative; background: #000; border-radius: 14px; overflow: hidden; aspect-ratio: 3 / 1; }
 .kamera video { width: 100%; height: 100%; object-fit: cover; display: block; }
-.kamera .sikte { position: absolute; left: 8%; right: 8%; top: 38%; height: 24%; border: 3px solid var(--gron); border-radius: 10px; box-shadow: 0 0 0 999px rgba(0,0,0,.25); pointer-events: none; }
-.kamera .status { position: absolute; left: 0; right: 0; bottom: 0; padding: 8px 12px; background: rgba(0,0,0,.55); font-size: 15px; }
+.kamera .sikte { position: absolute; left: 4%; right: 4%; top: 12%; bottom: 12%; border: 3px solid var(--gron); border-radius: 10px; pointer-events: none; }
+.status { padding: 6px 2px 0; font-size: 15px; opacity: .85; }
 .kamera.traff .sikte { border-color: var(--ora); }
 .rad { display: flex; gap: 8px; margin-top: 10px; }
 button, .knapp { font: inherit; font-size: 17px; border: 0; border-radius: 12px; padding: 12px 14px; background: var(--kort); color: var(--ink); min-height: 48px; cursor: pointer; }
@@ -58,8 +58,8 @@ dialog h2 { margin: 0 0 4px; font-size: 20px; }
   <div class="kamera" id="kamera">
     <video id="video" playsinline muted></video>
     <div class="sikte" aria-hidden="true"></div>
-    <div class="status" id="status">Tryck på Starta kameran och rikta den mot streckkoden på hyllkanten.</div>
   </div>
+  <div class="status" id="status" aria-live="polite">Tryck på Starta kameran och rikta den mot streckkoden på hyllkanten.</div>
   <div class="rad"><button class="stor gron" id="kameraknapp" type="button">📷 Starta kameran</button></div>
 
   <label for="manuell">Eller skriv streckkoden (till exempel 39000/02670101/)</label>
@@ -194,8 +194,17 @@ function pip() {
   try { const c = new (window.AudioContext || window.webkitAudioContext)(), o = c.createOscillator(), g = c.createGain();
     o.frequency.value = 1800; g.gain.value = .08; o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime + .09); } catch (e) {}
 }
-function traff(kod) {
+// Videon fyller fönstret (object-fit: cover), så kameran ser mer än det som syns. Godta bara koder vars mitt syns i fönstret,
+// så att grannhyllans etikett utanför fönstret inte läses.
+function synlig(x, y) {
+  const v = $('video'), w = v.videoWidth, h = v.videoHeight, W = v.clientWidth, H = v.clientHeight;
+  if (!w || !h || !W || !H || x == null) return true;
+  const sk = Math.max(W / w, H / h), bw = W / sk, bh = H / sk;
+  return Math.abs(x - w / 2) <= bw / 2 && Math.abs(y - h / 2) <= bh / 2;
+}
+function traff(kod, x, y) {
   if (pausad) return;
+  if (!synlig(x, y)) return;
   const t = tolka(kod), nu = Date.now();
   if (!t) { $('status').textContent = 'Läste "' + kod + '", men det är ingen hyllstreckkod.'; return; }
   const k = t.lager + '/' + t.plats;
@@ -219,7 +228,7 @@ async function startaKamera() {
       const det = new BarcodeDetector({ formats: ['code_39'] });
       const varv = async () => {
         if (!strom) return;
-        if (!pausad && v.readyState >= 2) { try { const r = await det.detect(v); if (r.length) traff(r[0].rawValue); } catch (e) {} }
+        if (!pausad && v.readyState >= 2) { try { const r = await det.detect(v); for (const k of r) { const b = k.boundingBox; if (synlig(b.x + b.width / 2, b.y + b.height / 2)) { traff(k.rawValue); break; } } } catch (e) {} }
         lasare = setTimeout(varv, 120);
       };
       varv(); return;
@@ -230,7 +239,9 @@ async function startaKamera() {
     if (!window.ZXingBrowser) await new Promise((ok, fel) => { const s = document.createElement('script');
       s.src = 'https://cdn.jsdelivr.net/npm/@zxing/browser@0.1.5/umd/zxing-browser.min.js'; s.onload = ok; s.onerror = fel; document.head.appendChild(s); });
     zx = new window.ZXingBrowser.BrowserMultiFormatReader();
-    zx.kontroll = await zx.decodeFromVideoElement(v, r => { if (r) traff(r.getText()); });
+    zx.kontroll = await zx.decodeFromVideoElement(v, r => { if (!r) return; const pt = r.getResultPoints() || []; let x = null, y = null;
+      if (pt.length) { x = pt.reduce((a, q) => a + q.getX(), 0) / pt.length; y = pt.reduce((a, q) => a + q.getY(), 0) / pt.length; }
+      traff(r.getText(), x, y); });
   } catch (e) { $('status').textContent = 'Den här webbläsaren kan inte läsa streckkoder. Skriv streckkoden i rutan i stället.'; }
 }
 function stoppaKamera() {
