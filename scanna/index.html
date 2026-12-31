@@ -50,10 +50,6 @@ dialog h2 { margin: 0 0 4px; font-size: 15px; }
 .fel { color: var(--rod); font-size: 12px; min-height: 18px; margin-top: 6px; }
 .lagerplats { font-size: 13px; margin: 4px 0 0; }
 .lagerplats b { color: var(--gron); }
-.artnamn { display: block; font-size: 11px; color: var(--dim); margin-top: 1px; }
-.artnamn.varn { color: var(--ora); }
-.dlgnamn { font-size: 13px; margin: 2px 0 0; }
-.dlgnamn.varn { color: var(--ora); }
 </style>
 </head>
 <body>
@@ -86,7 +82,6 @@ dialog h2 { margin: 0 0 4px; font-size: 15px; }
   <form method="dialog" id="antalform">
     <h2 id="antalrubrik">Antal</h2>
     <p class="lagerplats" id="antalvad"></p>
-    <p class="dlgnamn" id="antalnamn"></p>
     <label for="antal">Antal</label>
     <input id="antal" class="storsiffra" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" enterkeyhint="done">
     <div class="fel" id="antalfel"></div>
@@ -107,32 +102,6 @@ try { rader = JSON.parse(localStorage.getItem(NYCKEL) || '[]').filter(r => r && 
 let senast = -1;
 function spara() { try { localStorage.setItem(NYCKEL, JSON.stringify(rader)); } catch (e) {} }
 
-// ---- artikeln på platsen: scanna.json (öppen, ur skåplistorna i Clockwork, lagras i telefonen för användning utan nät)
-const SKAP_URL = 'https://raw.githubusercontent.com/sterilen/sterilen.github.io/webbdata/scanna.json';
-let SKAP = null;
-try { SKAP = JSON.parse(localStorage.getItem('scanna_skap') || 'null'); } catch (e) { SKAP = null; }
-const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-function artikel(lager, plats) {
-  if (!SKAP || !SKAP.skap) return null;                         // inget underlag: säg ingenting
-  const l = SKAP.skap[lager];
-  if (!l) return { okand: 'lager' };
-  const a = l[plats];
-  if (!a) return { okand: 'plats' };
-  return { artnr: a, namn: (SKAP.namn || {})[a] || '' };
-}
-function artText(lager, plats) {
-  const a = artikel(lager, plats);
-  if (!a) return '';
-  if (a.okand === 'plats') return '<span class="artnamn varn">Finns inte på lagrets skåplista</span>';
-  if (a.okand) return '';
-  return `<span class="artnamn">${esc(a.namn || 'Art ' + a.artnr)}</span>`;
-}
-fetch(SKAP_URL + '?t=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(d => {
-  if (!d || !d.skap) return;
-  SKAP = d; try { localStorage.setItem('scanna_skap', JSON.stringify(d)); } catch (e) {}
-  rita();
-}).catch(() => {});
-
 function tolka(kod) {
   const m = MONSTER.exec(String(kod || '').trim());
   return m ? { lager: m[1], plats: m[2] } : null;
@@ -141,7 +110,7 @@ function tolka(kod) {
 function rita() {
   const tb = $('lista');
   if (!rader.length) tb.innerHTML = '<tr><td colspan="3" class="tom">Inget scannat än.</td></tr>';
-  else tb.innerHTML = rader.map((r, i) => `<tr data-i="${i}" class="${i === senast ? 'ny' : ''}"><td>${r.lager}</td><td>${r.plats}${artText(r.lager, r.plats)}</td><td class="num"><b>${r.antal}</b></td></tr>`).join('');
+  else tb.innerHTML = rader.map((r, i) => `<tr data-i="${i}" class="${i === senast ? 'ny' : ''}"><td>${r.lager}</td><td>${r.plats}</td><td class="num"><b>${r.antal}</b></td></tr>`).join('');
   const n = rader.length;
   $('antalrader').textContent = n === 1 ? '1 rad' : n + ' rader';
   $('spara').disabled = $('tom').disabled = $('dela').disabled = !n;
@@ -160,9 +129,6 @@ function fragaAntal(lager, plats, index) {
   $('antalrubrik').textContent = index != null ? 'Ändra antal' : (fanns >= 0 ? 'Redan scannad' : 'Antal');
   $('antalvad').innerHTML = `Lager <b>${lager}</b> · plats <b>${plats}</b>` +
     (fanns >= 0 && index == null ? `<br><span class="dim">Står redan med ${rader[fanns].antal}. Det du skriver läggs till.</span>` : '');
-  const a = artikel(lager, plats), an = $('antalnamn');
-  an.className = 'dlgnamn' + (a && a.okand === 'plats' ? ' varn' : '');
-  an.textContent = !a || a.okand === 'lager' ? '' : a.okand ? 'Platsen finns inte på lagrets skåplista. Kontrollera etiketten.' : (a.namn || '') + ' (art ' + a.artnr + ')';
   $('antal').value = index != null ? rader[index].antal : '';
   $('antalfel').textContent = '';
   $('antalbort').hidden = index == null;
