@@ -145,6 +145,7 @@ function kort() {
   ut.push(['b8', `<p class="liten">Natten</p><h2>Sjukhuset sover. Sterilen gör det inte.</h2><div class="jatte" data-tal="${D.natt}">${fmt(D.natt)}</div><h2>processer mellan kl. 22 och 06</h2>
     ${staplar(D.tim, i => i >= 22 || i < 6, ['00', '', '', '', '', '', '06', '', '', '', '', '', '12', '', '', '', '', '', '18', '', '', '', '', '23'])}
     <p>Var femte process går medan resten av huset sover. Mest händer mellan kl. 14 och 15: <b>${fmt(D.tim[14])}</b> processer under året.</p>
+    <p><b>Ett extra stort tack till nattgänget!</b> Det som saknas till morgonens första operationer blir ofta klart under natten, tack vare er. Ni är guld värda. 🌙</p>
     <div class="skamt">Akuta operationer frågar inte vad klockan är. Inte vi heller. 🦉</div>`]);
   ut.push(['b6', `<p class="liten">Helger och röda dagar</p><h2>Stängt? Aldrig hört talas om.</h2><div class="jatte" data-tal="${D.helg}">${fmt(D.helg)}</div><h2>processer på lördagar och söndagar</h2>
     <div class="rutor"><div><b>${D.julafton}</b><span>processer på julafton</span></div><div><b>${D.juldagen}</b><span>på juldagen</span></div><div><b>${D.nyar}</b><span>på nyårsdagen</span></div><div><b>${D.dagar}</b><span>av årets dagar med processer</span></div></div>
