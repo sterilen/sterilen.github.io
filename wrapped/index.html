@@ -319,17 +319,27 @@ for (const h of ['pointerdown', 'touchend', 'keydown']) addEventListener(h, fors
 document.addEventListener('visibilitychange', () => { if (document.hidden) MUSIK.av(); });
 
 (async () => {
-  // Wrapped syns bara i december (Pelle 2026-12-23). Året fryses vid årsskiftet (wrapped_arkiv.json, chefens sida /wrapped2026).
-  if (new Date().getMonth() !== 11 && !TEST) {
+  // Wrapped syns i december och januari (Pelle 2026-12-23; januari från 2027-01-01, som Sterilcentrum Wrapped). Året fryses vid årsskiftet
+  // (wrapped_arkiv.json): i januari visas det frysta förra året.
+  const MAN_NU = new Date().getMonth();
+  if (MAN_NU !== 11 && MAN_NU !== 0 && !TEST) {
     $('w').innerHTML = '<section class="s b8"><div class="inre" style="opacity:1"><p class="liten">Sterilen Wrapped</p><h2>Vi ses i december! ✨</h2>' +
       '<p>Årets siffror räknas ihop hela året och visas här i december.</p></div></section>';
     return;
   }
   try {
-    const r = await fetch(KALLA + '?t=' + Date.now(), { cache: 'no-store' });
-    if (!r.ok) throw new Error(r.status === 404 ? 'årets siffror är inte upplagda än' : 'HTTP ' + r.status);
+    let W = null;
+    if (MAN_NU === 0) {       // januari: förra årets frysta siffror
+      const AR = String(new Date().getFullYear() - 1);
+      try { const a = await fetch(KALLA.replace('wrapped.json', 'wrapped_arkiv.json') + '?t=' + Date.now(), { cache: 'no-store' }); if (a.ok) W = (await a.json())[AR] || null; } catch (e) {}
+    }
+    if (!W) {
+      const r = await fetch(KALLA + '?t=' + Date.now(), { cache: 'no-store' });
+      if (!r.ok) throw new Error(r.status === 404 ? 'årets siffror är inte upplagda än' : 'HTTP ' + r.status);
+      W = await r.json();
+    }
     try { const b = await (await fetch('../gd_namn.json')).json(); for (const v of Object.values(b)) if (v.besk) GDB[gdNyckel(v.namn)] = v.besk; } catch (e) {}
-    rita(await r.json());
+    rita(W);
   } catch (e) { $('fel').textContent = 'Kunde inte hämta årets siffror (' + e.message + '). Försök igen om en stund.'; }
 })();
 </script>
