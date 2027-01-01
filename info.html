@@ -60,7 +60,7 @@ a.ruta.rod { border-top-color:var(--rod); } a.ruta.gron { border-top-color:var(-
     <a class="ruta" id="s_bild" href="bildbehov.html"><div class="ik">📷</div><h2>Artiklar utan bild</h2><p>Artiklarna som saknar bild i Lagersök, de som fylls på och tas emot oftast först.</p><div class="info"></div></a>
     <a class="ruta" id="s_quiz" href="quiz.html"><div class="ik">🏆</div><h2>Fredagsquiz</h2><p>Quizet i Lagersök från 2027: omgångar, poäng, svåraste frågorna och topplistan.</p><div class="info"></div></a>
     <a class="ruta" id="s_ar" href="arsoversikt.html"><div class="ik">📅</div><h2>Årsöversikt</h2><p>Året i siffror månad för månad och jämfört med året innan, med bokslut för avslutade år.</p><div class="info"></div></a>
-    <a class="ruta" id="s_wrap" href="wrapped/"><div class="ik">🎉</div><h2>Sterilen Wrapped</h2><p>Året som gick: rekorddagar, mest plockade grunddukningar, längsta svitar och mest sökt i Lagersök.</p><div class="info"></div></a>
+    <a class="ruta lila" id="s_wrap"><div class="ik">🎉</div><h2>Wrapped 2026 – besök</h2><p>Hur många som öppnat Disk &amp; pack-Wrapped och chefsversionen, och hur många som kom hela vägen till slutet. Räknas anonymt från 1 januari 2027.</p><div class="info">Hämtar…</div></a>
     <a class="ruta" id="s_cw" href="clockwork.html"><div class="ik">🕰️</div><h2>Clockwork</h2><p>Frågor, svarstider, fel och hämtningar mot Clockwork.</p><div class="info"></div></a>
     <a class="ruta" id="s_mejl" href="mejl.html"><div class="ik">✉️</div><h2><span class="mp" id="mp_mejl"></span>Mejl</h2><p>Följesedlar och restnoteringar ur Gmail och veckomejlet: fungerar det, och hur mycket kommer in.</p><div class="info"></div></a>
     <a class="ruta gron" id="s_status" href="status.html"><div class="ik">🩺</div><h2>Status</h2><p>Databasen, avvikelser, ändringar och datorerna som kör programmet.</p><div class="info"></div></a>
@@ -75,9 +75,19 @@ a.ruta.rod { border-top-color:var(--rod); } a.ruta.gron { border-top-color:var(-
 <script src="admin.js?v=20261226b"></script>
 <script>
 testRad();
-for (const [id, s] of [['s_logg', 'logg.html'], ['s_status', 'status.html'], ['s_bev', 'leveransbevakning.html'], ['s_lev', 'leverantorer.html'], ['s_rest', 'restorder.html'], ['s_pci', 'pci.html'], ['s_vac', 'vac.html'], ['s_gr', 'genomrackning.html'], ['s_cw', 'clockwork.html'], ['s_dat', 'datorer.html'], ['s_bild', 'bildbehov.html'], ['s_mejl', 'mejl.html'], ['s_etik', 'statistik.html#etiketter'], ['s_gd', 'gd.html'], ['s_ar', 'arsoversikt.html'], ['s_vol', 'arbetsvolym.html'], ['s_wrap', 'wrapped/'], ['s_galler', 'galler.html'], ['s_pd', 'packdisk.html']]) document.getElementById(id).href = lank(s);
+for (const [id, s] of [['s_logg', 'logg.html'], ['s_status', 'status.html'], ['s_bev', 'leveransbevakning.html'], ['s_lev', 'leverantorer.html'], ['s_rest', 'restorder.html'], ['s_pci', 'pci.html'], ['s_vac', 'vac.html'], ['s_gr', 'genomrackning.html'], ['s_cw', 'clockwork.html'], ['s_dat', 'datorer.html'], ['s_bild', 'bildbehov.html'], ['s_mejl', 'mejl.html'], ['s_etik', 'statistik.html#etiketter'], ['s_gd', 'gd.html'], ['s_ar', 'arsoversikt.html'], ['s_vol', 'arbetsvolym.html'], ['s_galler', 'galler.html'], ['s_pd', 'packdisk.html']]) document.getElementById(id).href = lank(s);
 const $ = id => document.getElementById(id);
 function info(id, html) { document.querySelector('#' + id + ' .info').innerHTML = html; }
+// Besök på Wrapped-sidorna (Pelle 2027-01-01): anonyma antal per dag ur statistiktjänsten, ingen länk till sidorna.
+(async () => {
+  try {
+    const d = await (await fetch('https://sterilsok-stat.pelle-holmstrom.workers.dev/wrapped/besok', { cache: 'no-store' })).json();
+    const idag = new Date().toISOString().slice(0, 10), f = n => (n || 0).toLocaleString('sv-SE');
+    const rad = (namn, x) => { x = x || { oppnad: 0, slut: 0, dagar: {} }; const t = x.dagar[idag] || [0, 0];
+      return `${namn}: <b>${f(x.oppnad)}</b> öppnat, <b>${f(x.slut)}</b> till slutet` + (t[0] ? ` (i dag ${f(t[0])})` : ''); };
+    info('s_wrap', rad('Disk & pack', d.sidor.sterilwrapped) + '<br>' + rad('Chefsversionen', d.sidor.wrapped2026));
+  } catch (e) { info('s_wrap', 'Kunde inte hämta besöken.'); }
+})();
 // Minidiagram under texten i en ruta (2026-12-19): trenden i en blick.
 function mini(id, tal, farg, titel) {
   const ruta = document.getElementById(id); if (!ruta || typeof minidiagram !== 'function') return;

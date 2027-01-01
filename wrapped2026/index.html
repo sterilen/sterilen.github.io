@@ -287,6 +287,16 @@ function kort(W) {
 
 // ---------------------------------------------------------------- sidorna
 let obs = null;
+// Anonym besöksräkning (Pelle 2027-01-01): 'oppnad' när sidan visas, 'slut' när sista rutan syns, högst en gång per webbläsare och dag.
+// Bara antal per dag sparas i statistiktjänsten, inga id:n. ?test räknas inte.
+function besok(steg) {
+  if (TEST_BESOK) return;
+  const nyckel = 'wb_wrapped2026_' + steg, dag = new Date().toISOString().slice(0, 10);
+  try { if (localStorage.getItem(nyckel) === dag) return; localStorage.setItem(nyckel, dag); } catch (e) {}
+  try { fetch('https://sterilsok-stat.pelle-holmstrom.workers.dev/wrapped/besok', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ sida: 'wrapped2026', steg }), keepalive: true }).catch(() => {}); } catch (e) {}
+}
+const TEST_BESOK = new URLSearchParams(location.search).has('test') || /^(localhost|127\.)/.test(location.hostname);
 function rita(W) {
   const k = kort(W), w = $('w');
   w.innerHTML = k.map(([bg, h, forsta], i) => `<section class="s ${bg}">${bubblor(i)}<div class="inre">${h}</div>${forsta ? '<div class="svep">Svep eller rulla ↓</div>' : ''}</section>`).join('');
@@ -301,6 +311,8 @@ function rita(W) {
     MUSIK.byt(i);
   }), { threshold: .55 });
   sek.forEach(s => obs.observe(s));
+  besok('oppnad');
+  new IntersectionObserver((es, o) => es.forEach(e => { if (e.isIntersecting) { besok('slut'); o.disconnect(); } }), { threshold: .55 }).observe(sek[sek.length - 1]);
   $('start').onclick = () => { MUSIK.pa(); sek[1] && sek[1].scrollIntoView({ behavior: 'smooth' }); };
   w.querySelectorAll('.gissa').forEach(gs => gs.querySelectorAll('button').forEach(k => k.onclick = () => {
     gs.querySelectorAll('button').forEach(x => { x.disabled = true; x.classList.toggle('ratt', x.dataset.man === gs.dataset.ratt); });
