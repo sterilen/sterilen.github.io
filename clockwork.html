@@ -73,6 +73,17 @@
       <tr><td>Natten 02–05</td><td>Byte till nytt bygge om ett finns i den gemensamma mappen</td><td class="dolj-smal">nej</td></tr>
       <tr><td>Vardagar ca 04.40, söndagar ca 04.20</td><td>MediCarrier-följesedlar ur Gmail (och rensning)</td><td class="dolj-smal">nej</td></tr>
     </table></div></div>
+  <div id="sdl_del" hidden>
+  <h2 style="margin:22px 0 4px">SteelcoData Live</h2>
+  <div class="under" style="margin-bottom:10px">Programmets frågor till SteelcoData Live (diskmaskinerna och autoklaverna): huvuddatorn en gång i timmen. Bara läsning. Serverns övriga belastning (andra användare, maskinerna) syns inte härifrån.</div>
+  <div id="sdl_tal" class="rad k4" style="margin-bottom:12px"></div>
+  <div class="rad k2">
+    <div class="kort diagram"><h3>Frågor per dag</h3><div class="under">senaste 14 dagarna (i dag ljusare)</div><div id="sdl_dag" class="tom">–</div></div>
+    <div class="kort varn diagram"><h3>Svarstid</h3><div class="under">i snitt per dag (millisekunder)</div><div id="sdl_ms" class="tom">–</div></div>
+    <div class="kort lila diagram"><h3>Hämtad data</h3><div class="under">kilobyte per dag</div><div id="sdl_kb" class="tom">–</div></div>
+    <div class="kort"><h3>Per slags fråga och avbrott</h3><div id="sdl_sidor" class="tom">–</div></div>
+  </div>
+  </div>
   <div class="kort"><h2>Byten av huvuddator</h2><div class="under">Den dator som hämtar från Clockwork. Byter om den stängs av eller inte når Clockwork.</div><div id="cw_huvud" class="tom">–</div></div>
   <p class="dim" style="font-size:12px;margin:8px 0 0">Räknas av Lagersök Admin på varje dator när den frågar Clockwork; inga extra frågor görs för statistiken. Programmet bara läser i Clockwork.</p>
 </div>
@@ -183,7 +194,36 @@ async function lasCw() {
   const hv = (c.huvuddator || []).slice().reverse();
   $('cw_huvud').className = ''; $('cw_huvud').innerHTML = hv.length ? '<div class="rull"><table><tr><th>Tid</th><th>Dator</th><th class="dolj-smal">Vad hände</th></tr>' +
     hv.map(x => `<tr><td style="white-space:nowrap">${esc(x[0].slice(5))} ${esc(x[1].slice(0, 5))}</td><td>${esc(x[2])}</td><td class="dolj-smal">${esc(x[3])}</td></tr>`).join('') + '</table></div>' : 'Inga byten i loggen.';
+  try { visaSdl(c); } catch (e) {}
   $('cw_status').textContent = c.skapad ? 'Clockwork-statistiken sammanställd ' + sedan(c.skapad) + '.' : '';
+}
+
+// SteelcoData Live (Pelle 2027-01-01): samma slags räkning som för Clockwork
+function visaSdl(c) {
+  const $ = id => document.getElementById(id), x = c && c.steelco;
+  if (!x || !x.dagar || !Object.keys(x.dagar).length) return;
+  $('sdl_del').hidden = false;
+  const nyck = []; for (let i = 13; i >= 0; i--) nyck.push(dagNyckel(new Date(Date.now() - i * 864e5)));
+  const idag = nyck[13], vecka = nyck.slice(-7);
+  const D = k => Object.assign({ n: 0, fel: 0, ms: 0, max: 0, inlogg: 0, bytes: 0, sidor: {}, sidms: {}, timmar: Array(24).fill(0) }, x.dagar[k] || {});
+  const sum = (l, f) => l.reduce((a, k) => a + f(D(k)), 0), komma = v => String(v).replace('.', ',');
+  const nV = sum(vecka, d => d.n), felV = sum(vecka, d => d.fel), kbV = sum(vecka, d => d.bytes) / 1024, t = D(idag);
+  const ruta = (r, v, u, k) => `<div class="kort ${k || ''}" style="margin:0"><div class="stor">${esc(String(v))}</div><div class="under">${esc(r)}</div>${u ? `<div class="under">${u}</div>` : ''}</div>`;
+  const upp = nV ? (nV - felV) / nV * 100 : 100;
+  $('sdl_tal').innerHTML = ruta('frågor i dag', t.n, 'snitt ' + Math.round(nV / 7) + ' per dag senaste veckan') +
+    ruta('svarstid i dag', t.n ? Math.round(t.ms / t.n) + ' ms' : '–', 'högst ' + (t.max || 0) + ' ms', 'varn') +
+    ruta('hämtad data, 7 dagar', kbV >= 1024 ? komma(Math.round(kbV / 102.4) / 10) + ' MB' : Math.round(kbV) + ' kB', Math.round(t.bytes / 1024) + ' kB i dag', 'lila') +
+    ruta('tillgänglighet, 7 dagar', komma(upp.toFixed(upp >= 99.95 ? 0 : 1)) + ' %', felV + ' misslyckade frågor', upp < 99 ? 'rod' : 'gron');
+  const et = k => k.slice(8) + '/' + String(+k.slice(5, 7));
+  staplar($('sdl_dag'), nyck.map(k => [et(k), D(k).n]), '#0891b2', 'frågor', true);
+  staplar($('sdl_ms'), nyck.map(k => [et(k), D(k).n ? Math.round(D(k).ms / D(k).n) : 0]), '#d97706', 'ms i snitt');
+  staplar($('sdl_kb'), nyck.map(k => [et(k), Math.round(D(k).bytes / 1024)]), 'var(--lila)', 'kB');
+  const sid = {}, sms = {}; vecka.forEach(k => { Object.entries(D(k).sidor).forEach(([n, v]) => sid[n] = (sid[n] || 0) + v); Object.entries(D(k).sidms || {}).forEach(([n, v]) => sms[n] = (sms[n] || 0) + v); });
+  const sl = Object.entries(sid).sort((a, b) => b[1] - a[1]), avb = x.avbrott || [];
+  $('sdl_sidor').className = ''; $('sdl_sidor').innerHTML = (sl.length ? '<div class="rull"><table><tr><th>Fråga</th><th class="num">I dag</th><th class="num">7 d</th><th class="num">Svar</th></tr>' +
+    sl.map(([n, v]) => `<tr><td>${esc(n)}</td><td class="num">${t.sidor[n] || 0}</td><td class="num">${v}</td><td class="num">${sms[n] ? Math.round(sms[n] / v) + ' ms' : '–'}</td></tr>`).join('') + '</table></div>' : 'Inga frågor senaste veckan.') +
+    '<p class="dim" style="font-size:12px;margin:8px 0 0">' + (avb.length ? `Avbrott senaste 14 dagarna: ${avb.length}, senast ${esc(sedan(avb[0][0]))}.` : 'Inga avbrott: SteelcoData Live har svarat på alla frågor.') +
+    ((x.datorer || []).filter(d => d.senast_fel).map(d => ` Senaste fel ${esc(sedan(d.senast_fel[0]))}: ${esc(d.senast_fel[1])}.`).join('')) + '</p>';
 }
 document.getElementById('uppd').onclick = lasCw;
 lasCw();
