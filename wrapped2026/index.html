@@ -361,6 +361,12 @@ for (const h of ['pointerdown', 'touchend', 'keydown']) addEventListener(h, fors
 document.addEventListener('visibilitychange', () => { if (document.hidden) MUSIK.av(); });
 
 (async () => {
+  // Syns t.o.m. 31 januari året efter, som de andra Wrapped-sidorna (Pelle 2027-01-01); ?test visar alltid
+  if (new Date() >= new Date(Number(AR) + 1, 1, 1) && !TEST) {
+    $('w').innerHTML = '<section class="s b8"><div class="inre" style="opacity:1"><p class="liten">Sterilen</p><h2>Wrapped ' + AR + ' är avslutad</h2>' +
+      '<p>Tack för året! Nästa Wrapped kommer i december.</p></div></section>';
+    return;
+  }
   try {
     // 2026 fryst vid årsskiftet (wrapped_arkiv.json, Pelle 2026-12-23); innan dess den löpande wrapped.json
     let W = null;
