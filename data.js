@@ -1,5 +1,5 @@
 // Skapad automatiskt av uppdatera_databas.py - ändra inte för hand.
-window.LAGER_UPPDATERAD = '2026-12-28 05:50';
+window.LAGER_UPPDATERAD = '2027-01-01 11:42';
 window.LAGER_CSV = `Artikelnummer;Leverantörsnummer;Produktnamn;Plats;Bulkplats;Bild;Alternativa;Förpackning
 100082;97122501-03;Röntgen Nefrostomi SÖS,ProcedurePak®;B-21-01-01;BPA-31
 100132;87470;Endotrakealtub SHILEY HI-LO ID 7.0mm;D-13-03-01;;;;10
@@ -729,7 +729,7 @@ A116492251;DN-0300;Nålskalpell Optimicro diatermielektrod,l=3 mm, spets=40 µm,
 A116504517;M00115967B1;Introducer, Röntgentät markering 038, 8Fr 25cm,SuperSheath;H-12-09-01
 A116504518;M00115968B1;Introducer, Röntgentät markering 038, 9Fr 25cm,SuperSheath;H-05-06-01
 A116504894;M00115961B1;Introducer, SuperSheath, 5Fr 11cm,Supers;H-05-04-01
-A116505043;LABS-200-J;Punktionsset TransJug leveraccess,LiverAccess and Biopsy Set;Z-02-01-07;;;LABS-200-J-01
+A116505043;LABS-200-J;Punktionsset TransJug leveraccess,LiverAccess and Biopsy Set;Z-02-01-07;;;LABS-200-J-01|G50780
 A116505850;TSMG-35-260-LES;Ledare, 035", 260cm, 3cm floppy,Lunderquist® Extra-Stiff Wire Guide;X-27-01-01
 A116507050;H787107140165;Angiografisk katBER, 4Fx100cm 038 Bernstein NB 0SH 5/PK,AngioDynamics;H-19-01-11
 A116507099;H787107204085;Angiogr kateterSO0, 5Fx80cm 038 SOS Omni0 NB 0SH 5/PK,AngioDynamics;Z-03-01-06
@@ -1274,9 +1274,9 @@ A461633;X1295H;Sutur ej resorberbar monofil Prolene 3-0120cm blå 2xMH-1 31mm;Z-
 A468823696;F47507NG/S;Introducer Enkel 13,5cm 7F Peel away;X-05-07-01
 A493842;B1095048;Loop kirurgisk silikon VIT 1.5MM 2X45CM2-pack;F-08-06-01
 A493846;B1095137;Loop kirurgisk silikon GUL 2.5MM 2X45CM2-pack;F-02-02-01
-A520388;RCFW-12.0-38-30-RB;Introducer, 12FR, 038", 30cm, röntg.,Performer™;Z-04-01-05
-A520389;RCFW-14.0-38-30-RB;Introducer, 14FR, 038", 30cm, röntg.,Performer™;Z-04-01-04
-A520390;RCFW-12.0-38-45-RB;Introducer, 12FR, 038", 45cm, röntg.,Performer™;Z-05-01-11
+A520388;RCFW-12.0-38-30-RB;Introducer, 12FR, 038", 30cm, röntg.,Performer™;Z-04-01-05;;;G08956
+A520389;RCFW-14.0-38-30-RB;Introducer, 14FR, 038", 30cm, röntg.,Performer™;Z-04-01-04;;;G08957
+A520390;RCFW-12.0-38-45-RB;Introducer, 12FR, 038", 45cm, röntg.,Performer™;Z-05-01-11;;;G28433
 A520786;TSMG-35-180-7-LES;Ledare, 035", 180cm, 7cm floppy,Lunderquist® Extra-Stiff Wire Guide;X-27-02-02
 A527134;MC-PP27131;Microkateter hydrofil med ledare 0.021", 2.7Fr, 130cm,Progreat;X-25-06-01
 A527188;RS*B40K10MR;Introducer femoralis RADIFOCUS 4Fr x 10cm SJ 0.035' GW;X-13-02-01
