@@ -200,7 +200,9 @@ async function kamLaddaExtra() {
         if ((navigator.hardwareConcurrency || 2) < 4) return;
         if (navigator.deviceMemory && navigator.deviceMemory < 3) return;
         const tg = kamTessGen;
-        const w = await kamSkapaWorker(false);    // noggranna modellen
+        // Också den snabba modellen (Pelle 2027-01-01: snabbt i 4–5 sökningar, sedan långsamt). Den noggranna modellen är flera gånger
+        // långsammare och tog telefonens kraft från läsare 1 när den blivit klar i bakgrunden, så att alla läsningar gick trögt.
+        const w = await kamSkapaWorker(true);
         if (tg !== kamTessGen || !kamArbetare.length) { try { w.terminate(); } catch (e) {} return; }   // läsarna har startats om under tiden
         kamArbetare.push({ w, psm: null });
     } catch (e) {}
