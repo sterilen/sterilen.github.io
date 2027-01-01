@@ -264,7 +264,7 @@ fetch(LAT_FIL, { method: 'HEAD' }).then(r => { if (!r.ok) throw 0; if (MUSIK_KRE
 // Syns till och med 31 januari året efter (Pelle 2026-12-30); ?test visar den alltid. Från 2027 tänkt att räknas av programmet.
 const SYNS_TILL = new Date(D.ar + 1, 1, 1);
 if (new Date() >= SYNS_TILL && !new URLSearchParams(location.search).has('test')) {
-  $('w').innerHTML = '<section class="s b8"><div class="inre" style="opacity:1"><p class="liten">Sterilcentrum Wrapped</p><h2>Vi ses i december! ✨</h2>' +
+  $('w').innerHTML = '<section class="s b8 syns"><div class="inre" style="opacity:1"><p class="liten">Sterilcentrum Wrapped</p><h2>Vi ses i december! ✨</h2>' +
     '<p>Årets siffror från disken, packen och steriliseringen visas här i december.</p></div></section>';
   $('ljud').hidden = true; avstangd = true; MUSIK.av();
 } else rita();

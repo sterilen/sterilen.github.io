@@ -323,7 +323,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) MUSIK
   // (wrapped_arkiv.json): i januari visas det frysta förra året.
   const MAN_NU = new Date().getMonth();
   if (MAN_NU !== 11 && MAN_NU !== 0 && !TEST) {
-    $('w').innerHTML = '<section class="s b8"><div class="inre" style="opacity:1"><p class="liten">Sterilen Wrapped</p><h2>Vi ses i december! ✨</h2>' +
+    $('w').innerHTML = '<section class="s b8 syns"><div class="inre" style="opacity:1"><p class="liten">Sterilen Wrapped</p><h2>Vi ses i december! ✨</h2>' +
       '<p>Årets siffror räknas ihop hela året och visas här i december.</p></div></section>';
     return;
   }
