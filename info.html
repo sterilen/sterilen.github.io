@@ -58,6 +58,8 @@ a.ruta.rod { border-top-color:var(--rod); } a.ruta.gron { border-top-color:var(-
     <a class="ruta" id="s_etik" href="statistik.html#etiketter"><div class="ik">🏷️</div><h2>Etiketter och påfyllning</h2><p>Utskrivna etiketter och följesedlar per dag, leverantör och sätt, och påfyllning enligt Clockwork.</p><div class="info"></div></a>
     <a class="ruta" id="s_vol" href="arbetsvolym.html"><div class="ik">📈</div><h2>Arbetsvolym</h2><p>Lagda och mottagna beställningar, etiketter, påfyllning, leveranser i tid och GD per vecka, och månadsrapporten.</p><div class="info"></div></a>
     <a class="ruta" id="s_stat" href="statistik.html"><div class="ik">📊</div><h2>Lagersök i siffror</h2><p>Sökningar i Lagersök, kameran och driftstatus.</p><div class="info"></div></a>
+    <a class="ruta" id="s_styr" href="styr.html"><div class="ik">🎛</div><h2>Styr programmet</h2><p>Kör nu: beställningar, restorder, webben, MediCarrier, SteelcoData, inkorgen och databasen, med kvitto från huvuddatorn.</p></a>
+    <a class="ruta" id="s_granska" href="granska.html"><div class="ik">✅</div><h2>Granska bilder</h2><p>Godkänn eller avvisa bilder som skickats från sökappen och sidan Bilder.</p></a>
     <a class="ruta" id="s_bilder" href="bilder.html"><div class="ik">🖼</div><h2>Bilder</h2><p>Lägg in eller byt bilder per rad och hylla, utan att söka i appen. Samma granskning som i sökappen.</p></a>
     <a class="ruta" id="s_bild" href="bildbehov.html"><div class="ik">📷</div><h2>Artiklar utan bild</h2><p>Artiklarna som saknar bild i Lagersök, de som fylls på och tas emot oftast först.</p><div class="info"></div></a>
     <a class="ruta" id="s_quiz" href="quiz.html"><div class="ik">🏆</div><h2>Fredagsquiz</h2><p>Quizet i Lagersök från 2027: omgångar, poäng, svåraste frågorna och topplistan.</p><div class="info"></div></a>
@@ -77,7 +79,7 @@ a.ruta.rod { border-top-color:var(--rod); } a.ruta.gron { border-top-color:var(-
 <script src="admin.js?v=20261226b"></script>
 <script>
 testRad();
-for (const [id, s] of [['s_logg', 'logg.html'], ['s_status', 'status.html'], ['s_bev', 'leveransbevakning.html'], ['s_lev', 'leverantorer.html'], ['s_rest', 'restorder.html'], ['s_pci', 'pci.html'], ['s_vac', 'vac.html'], ['s_gr', 'genomrackning.html'], ['s_cw', 'clockwork.html'], ['s_dat', 'datorer.html'], ['s_bild', 'bildbehov.html'], ['s_bilder', 'bilder.html'], ['s_mejl', 'mejl.html'], ['s_etik', 'statistik.html#etiketter'], ['s_gd', 'gd.html'], ['s_ar', 'arsoversikt.html'], ['s_vol', 'arbetsvolym.html'], ['s_galler', 'galler.html'], ['s_pd', 'packdisk.html']]) document.getElementById(id).href = lank(s);
+for (const [id, s] of [['s_logg', 'logg.html'], ['s_status', 'status.html'], ['s_bev', 'leveransbevakning.html'], ['s_lev', 'leverantorer.html'], ['s_rest', 'restorder.html'], ['s_pci', 'pci.html'], ['s_vac', 'vac.html'], ['s_gr', 'genomrackning.html'], ['s_cw', 'clockwork.html'], ['s_dat', 'datorer.html'], ['s_bild', 'bildbehov.html'], ['s_bilder', 'bilder.html'], ['s_styr', 'styr.html'], ['s_granska', 'granska.html'], ['s_mejl', 'mejl.html'], ['s_etik', 'statistik.html#etiketter'], ['s_gd', 'gd.html'], ['s_ar', 'arsoversikt.html'], ['s_vol', 'arbetsvolym.html'], ['s_galler', 'galler.html'], ['s_pd', 'packdisk.html']]) document.getElementById(id).href = lank(s);
 const $ = id => document.getElementById(id);
 function info(id, html) { document.querySelector('#' + id + ' .info').innerHTML = html; }
 // Besök på Wrapped-sidorna (Pelle 2027-01-01): anonyma antal per dag ur statistiktjänsten, ingen länk till sidorna.

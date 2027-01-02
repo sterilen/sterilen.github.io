@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<link rel="manifest" href="manifest-info.webmanifest">
+<link rel="apple-touch-icon" href="info-apple-touch-icon.png">
+<meta name="theme-color" content="#3a4d8d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sterilcentrum">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Sterilcentrum i siffror – styr programmet</title>
+<link rel="icon" href="info-icon-192.png">
+<link rel="stylesheet" href="admin.css?v=20261225a">
+<style>
+  .knappar { display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:10px; }
+  .kn { border:1px solid var(--kant); border-radius:12px; padding:12px; display:flex; flex-direction:column; gap:6px; }
+  .kn b { font-size:15px; }
+  .kn small { color:var(--dim); font-size:13px; line-height:1.35; flex:1; }
+  .kn button { margin-top:4px; }
+  .kn .kv { font-size:13px; min-height:18px; }
+  .kv.klar { color:var(--gron, #15803d); } .kv.fel { color:var(--rod, #b91c1c); }
+  table.hist { width:100%; border-collapse:collapse; font-size:13px; }
+  table.hist td, table.hist th { padding:6px; border-top:1px solid var(--kant); text-align:left; vertical-align:top; }
+  table.hist th { color:var(--dim); font-weight:600; border-top:none; }
+  .dim { color:var(--dim); }
+</style>
+</head>
+<body>
+<div class="sida">
+  <div class="topp">
+    <div class="rubrik"><a class="tillbaka" href="info.html">← Alla sidor</a><h1>Styr programmet</h1><small id="stamp">Kör nu på huvuddatorn</small></div>
+    <button id="uppd" type="button" class="sek">↻ Uppdatera</button>
+  </div>
+  <div class="status" id="status"></div>
+  <div class="kort"><div class="knappar" id="knappar"></div>
+    <p class="dim" style="font-size:13px;margin:12px 0 0;line-height:1.5">Huvuddatorn hämtar kommandot inom en minut och svarar med ett kvitto här. Inget av kommandona ändrar något i Clockwork.
+      Nyckeln är bildtjänstens adminnyckel (samma som på Datorer och byggen).</p></div>
+  <div class="kort"><h2 style="margin:0 0 8px;font-size:16px">Senaste kommandona</h2><div id="hist" class="dim">–</div></div>
+</div>
+<script src="admin.js?v=20261226b"></script>
+<script src="kommando.js?v=20270102a"></script>
+<script>
+testRad();
+document.querySelector('.tillbaka').href = lank('info.html');
+const KNAPPAR = [
+  ['bestallningar', 'Beställningar', 'Hämtar beställningarna ur Clockwork nu (annars var 15:e minut på dagen).'],
+  ['restorder', 'Restorder', 'Hämtar dagens plocklistor och restade artiklar nu.'],
+  ['webben', 'Uppdatera webben', 'Lägger upp underlaget till sidorna här (info, leveransbevakning, statistik …) nu.'],
+  ['medicarrier', 'MediCarrier', 'Startar hämtningen av följesedlar och restnoteringar på GitHub nu.'],
+  ['steelco', 'SteelcoData Live', 'Läser dagens cykler från disken och autoklaverna nu.'],
+  ['inkorg', 'Inkorgen', 'Läser filer i Lagersök-data\\Inkorg nu (T-DOC-rapporter, galler, vikt).'],
+  ['bilder', 'Godkända bilder', 'Lägger upp bilder som godkänts under Granska bilder.'],
+  ['databas', 'Databasuppdatering', 'Kör hela uppdateringen av sökappens databas (tar en stund och läser mycket ur Clockwork).'],
+  ['ping', 'Prova kontakten', 'Huvuddatorn svarar med sitt namn och bygge. Ändrar ingenting.'],
+];
+const NAMN = Object.fromEntries(KNAPPAR.map(k => [k[0], k[1]]));
+document.getElementById('knappar').innerHTML = KNAPPAR.map(([k, n, t]) =>
+  `<div class="kn"><b>${esc(n)}</b><small>${esc(t)}</small><button type="button" data-k="${k}">Kör nu</button><div class="kv" id="kv_${k}"></div></div>`).join('');
+document.querySelectorAll('[data-k]').forEach(b => b.onclick = async () => {
+  const k = b.dataset.k, kv = document.getElementById('kv_' + k);
+  if (k === 'databas' && !confirm('Köra hela databasuppdateringen nu? Den läser mycket ur Clockwork och tar en stund.')) return;
+  b.disabled = true;
+  const visa = x => {
+    kv.className = 'kv ' + (x.status || '');
+    kv.textContent = (KOMMANDO_IKON[x.status] || '') + ' ' + (x.status === 'pagar' ? 'Pågår…' : (x.svar || '')) + (x.av && x.status !== 'ny' ? ' (' + x.av + ')' : '');
+    if (x.status === 'klar' || x.status === 'fel') { b.disabled = false; lasHist(); }
+  };
+  try { await skickaKommando(k, visa); lasHist(); }
+  catch (e) { visa({ status: 'fel', svar: /404/.test(e.message) ? 'Statistiktjänsten kan inte ta emot kommandon än (den uppdateras).' : e.message }); }
+});
+
+async function lasHist() {
+  try {
+    const d = await adminAnrop(STAT_URL, '/admin/kommando', 'GET');
+    const l = d.kommandon || [];
+    document.getElementById('hist').className = '';
+    document.getElementById('hist').innerHTML = l.length ? '<table class="hist"><tr><th>När</th><th>Kommando</th><th></th><th>Svar</th></tr>' + l.slice(0, 20).map(k =>
+      `<tr><td>${new Date(k.tid).toLocaleString('sv-SE').slice(5, 16)}</td><td>${esc(NAMN[k.kommando] || k.kommando)}</td><td>${KOMMANDO_IKON[k.status] || ''}</td>` +
+      `<td>${esc(k.svar || (k.status === 'ny' ? 'väntar' : ''))}${k.av ? ' <span class="dim">(' + esc(k.av) + ')</span>' : ''}</td></tr>`).join('') + '</table>' : 'Inga kommandon än.';
+    // följ det som fortfarande pågår (t.ex. efter att sidan laddats om)
+    l.filter(k => k.status === 'ny' || k.status === 'pagar').forEach(k => foljKvitto(k.id, () => lasHist()));
+  } catch (e) { document.getElementById('hist').textContent = /404/.test(e.message) ? 'Statistiktjänsten kan inte ta emot kommandon än.' : 'Kunde inte hämta listan (' + e.message + ').'; }
+}
+document.getElementById('uppd').onclick = lasHist;
+lasHist();
+</script>
+</body>
+</html>

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<link rel="manifest" href="manifest-info.webmanifest">
+<link rel="apple-touch-icon" href="info-apple-touch-icon.png">
+<meta name="theme-color" content="#3a4d8d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sterilcentrum">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Sterilcentrum i siffror – granska bilder</title>
+<link rel="icon" href="info-icon-192.png">
+<link rel="stylesheet" href="admin.css?v=20261225a">
+<style>
+  .lista { display:grid; grid-template-columns:repeat(auto-fill, minmax(320px, 1fr)); gap:10px; }
+  .gb { border:1px solid var(--kant); border-radius:12px; padding:10px; }
+  .gb.godk { border-color:var(--gron, #15803d); box-shadow:0 0 0 1px var(--gron, #15803d); }
+  .bilder { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .bilder figure { margin:0; }
+  .bilder img { width:100%; aspect-ratio:1; object-fit:contain; background:#fff; border-radius:8px; border:1px solid var(--kant); display:block; }
+  .bilder .ingen { width:100%; aspect-ratio:1; border-radius:8px; border:1px dashed var(--kant); display:flex; align-items:center; justify-content:center; font-size:13px; color:var(--dim); text-align:center; padding:6px; box-sizing:border-box; }
+  .bilder figcaption { font-size:12px; color:var(--dim); margin-top:3px; }
+  .txt { font-size:14px; margin:8px 0; line-height:1.4; }
+  .txt small { color:var(--dim); }
+  .varn { color:var(--rod, #b91c1c); font-size:13px; }
+  .knappar { display:flex; gap:8px; flex-wrap:wrap; }
+  .knappar button { flex:1; }
+  .rod { background:var(--rod, #b91c1c) !important; color:#fff !important; border-color:transparent !important; }
+  .kvitto { font-size:14px; margin-top:8px; }
+  .dim { color:var(--dim); }
+</style>
+</head>
+<body>
+<div class="sida">
+  <div class="topp">
+    <div class="rubrik"><a class="tillbaka" href="info.html">← Alla sidor</a><h1>Granska bilder</h1><small id="stamp">–</small></div>
+    <button id="uppd" type="button" class="sek">↻ Uppdatera</button>
+  </div>
+  <div class="status" id="status"></div>
+  <div class="kort" id="kvittoKort" hidden><div id="kvitto" class="kvitto"></div></div>
+  <div class="kort">
+    <div class="lista" id="lista"></div>
+    <p class="dim" style="font-size:13px;margin:12px 0 0;line-height:1.5">Godkända bilder görs om och läggs upp av huvuddatorn inom en minut och syns sedan i sökappen.
+      Avvisade raderas ur inkorgen. Samma inkorg som GRANSKA i programmet; där går det att godkänna som förut.</p>
+  </div>
+</div>
+<script src="admin.js?v=20261226b"></script>
+<script src="kommando.js?v=20270102a"></script>
+<script>
+testRad();
+document.querySelector('.tillbaka').href = lank('info.html');
+const nyckel = s => String(s || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+let artiklar = new Map(), har = new Set(), bilder = [], lagUppTimer = null;
+
+async function lasArtiklar() {
+  const [txt, lista] = await Promise.all([fetch('data.js?t=' + Date.now(), { cache: 'no-store' }).then(r => r.text()),
+    fetch('bilder/lista.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).catch(() => ({}))]);
+  const m = /window\.LAGER_CSV\s*=\s*`([\s\S]*?)`/.exec(txt);
+  artiklar = new Map();
+  (m ? m[1] : '').split(/\r?\n/).slice(1).forEach(r => { const d = r.split(';'); if (d[0]) artiklar.set(nyckel(d[0]), { namn: d[2] || '', plats: d[3] || '' }); });
+  har = new Set([].concat(lista.t || [], lista.s || []).map(nyckel));
+}
+
+function rita() {
+  const el = document.getElementById('lista');
+  if (!bilder.length) { el.innerHTML = '<div class="dim">Inkorgen är tom.</div>'; return; }
+  el.innerHTML = bilder.map(b => {
+    const k = nyckel(b.artnr), a = artiklar.get(k), tid = b.tid ? new Date(b.tid).toLocaleString('sv-SE').slice(0, 16) : '';
+    const nu = har.has(k) ? `<img loading="lazy" src="bilder/${encodeURIComponent(k)}.webp?t=${Date.now() >> 16}" alt="">` : '<div class="ingen">Ingen bild ännu</div>';
+    return `<div class="gb${b.godkand ? ' godk' : ''}" data-id="${esc(b.id)}">
+      <div class="bilder"><figure><img data-ny="${esc(b.id)}" alt=""><figcaption>Ny bild</figcaption></figure><figure>${nu}<figcaption>Nuvarande</figcaption></figure></div>
+      <div class="txt"><b>${esc(a ? a.namn : 'Okänd artikel')}</b><br><small>Art. ${esc(b.artnr)}${a && a.plats ? ' · ' + esc(a.plats) : ''}<br>${esc(b.person || '')}${tid ? ' · ' + tid : ''} · ${b.ersatt ? 'ersättning' : 'ny bild'}</small>
+        ${a ? '' : '<div class="varn">⚠ Artikelnumret finns inte i databasen.</div>'}</div>
+      <div class="knappar">${b.godkand
+        ? '<button type="button" class="sek" data-g="angra">Ångra godkännandet</button>'
+        : '<button type="button" data-g="ja">✓ Godkänn</button><button type="button" class="sek" data-g="nej">Avvisa</button>'}</div>
+      ${b.godkand ? '<div class="kvitto">✓ Godkänd – läggs upp av huvuddatorn</div>' : ''}</div>`;
+  }).join('');
+  el.querySelectorAll('img[data-ny]').forEach(async img => {
+    try { img.src = URL.createObjectURL(await adminAnrop(BILD_ADMIN, '/admin/bild?id=' + encodeURIComponent(img.dataset.ny), 'GET', null, true)); } catch (e) {}
+  });
+  el.querySelectorAll('[data-g]').forEach(k => k.onclick = () => atgard(k.closest('.gb').dataset.id, k.dataset.g, k));
+}
+
+async function atgard(id, vad, knapp) {
+  const st = document.getElementById('status');
+  knapp.disabled = true;
+  try {
+    if (vad === 'nej') {
+      if (!confirm('Avvisa bilden? Den raderas ur inkorgen.')) { knapp.disabled = false; return; }
+      await adminAnrop(BILD_ADMIN, '/admin/bild?id=' + encodeURIComponent(id), 'DELETE');
+      bilder = bilder.filter(b => b.id !== id);
+    } else {
+      const d = await adminAnrop(BILD_ADMIN, '/admin/godkann?id=' + encodeURIComponent(id) + (vad === 'angra' ? '&angra=1' : ''), 'POST');
+      const b = bilder.find(b => b.id === id); if (b) b.godkand = d.godkand || null;
+      if (vad === 'ja') lagUppSnart();
+    }
+    st.className = 'status'; st.textContent = ''; rita(); ritaStamp();
+  } catch (e) {
+    st.className = 'status fel';
+    st.textContent = /404/.test(e.message) && vad !== 'nej' ? 'Bildtjänsten kan inte ta emot godkännanden än (den uppdateras). Godkänn i programmet så länge.' : 'Det gick inte: ' + e.message;
+    knapp.disabled = false;
+  }
+}
+
+// Ett kommando till huvuddatorn några sekunder efter det senaste godkännandet, så att flera bilder läggs upp i samma omgång.
+function lagUppSnart() {
+  clearTimeout(lagUppTimer);
+  visaKvitto({ status: 'ny', svar: 'Fler att godkänna? Bilderna skickas till huvuddatorn om några sekunder…' });
+  lagUppTimer = setTimeout(async () => {
+    try { await skickaKommando('bilder', visaKvitto); }
+    catch (e) { visaKvitto({ status: 'fel', svar: 'Kunde inte skicka till huvuddatorn: ' + e.message + '. De läggs upp inom en timme ändå.' }); }
+  }, 4000);
+}
+function visaKvitto(k) {
+  document.getElementById('kvittoKort').hidden = false;
+  document.getElementById('kvitto').textContent = (KOMMANDO_IKON[k.status] || '') + ' ' + (k.status === 'pagar' ? 'Huvuddatorn lägger upp bilderna…' : k.svar) + (k.av && k.status !== 'ny' ? ' (' + k.av + ')' : '');
+  if (k.status === 'klar') setTimeout(las, 3000);
+}
+function ritaStamp() {
+  const g = bilder.filter(b => b.godkand).length;
+  document.getElementById('stamp').textContent = `${bilder.length} i inkorgen` + (g ? `, ${g} godkända och väntar` : '');
+}
+
+async function las() {
+  const st = document.getElementById('status'); st.className = 'status'; st.textContent = 'Hämtar…';
+  try {
+    if (!artiklar.size) await lasArtiklar();
+    bilder = (await adminAnrop(BILD_ADMIN, '/admin/inkorg', 'GET')).bilder || [];
+    st.textContent = ''; ritaStamp(); rita();
+  } catch (e) { st.className = 'status fel'; st.textContent = 'Kunde inte hämta inkorgen (' + e.message + ').'; }
+}
+document.getElementById('uppd').onclick = () => { artiklar = new Map(); las(); };
+las();
+</script>
+</body>
+</html>
