@@ -61,7 +61,7 @@ a.ruta.rod { border-top-color:var(--rod); } a.ruta.gron { border-top-color:var(-
     <a class="ruta" id="s_bild" href="bildbehov.html"><div class="ik">📷</div><h2>Artiklar utan bild</h2><p>Artiklarna som saknar bild i Lagersök, de som fylls på och tas emot oftast först.</p><div class="info"></div></a>
     <a class="ruta" id="s_quiz" href="quiz.html"><div class="ik">🏆</div><h2>Fredagsquiz</h2><p>Quizet i Lagersök från 2027: omgångar, poäng, svåraste frågorna och topplistan.</p><div class="info"></div></a>
     <a class="ruta" id="s_ar" href="arsoversikt.html"><div class="ik">📅</div><h2>Årsöversikt</h2><p>Året i siffror månad för månad och jämfört med året innan, med bokslut för avslutade år.</p><div class="info"></div></a>
-    <a class="ruta lila" id="s_wrap" hidden><div class="ik">🎉</div><h2>Wrapped <span id="wrap_ar"></span> – besök</h2><p>Hur många som öppnat Disk &amp; pack-Wrapped och chefsversionen, och hur många som kom hela vägen till slutet. Räknas anonymt, 1 december – 31 januari.</p><div class="info">Hämtar…</div></a>
+    <a class="ruta lila" id="s_wrap" hidden><div class="ik">🎉</div><h2>Wrapped <span id="wrap_ar"></span> – besök</h2><p>Hur många som öppnat Disk &amp; pack-Wrapped och chefsversionen. Räknas anonymt, 1 december – 31 januari.</p><div class="info">Hämtar…</div></a>
     <a class="ruta" id="s_cw" href="clockwork.html"><div class="ik">🕰️</div><h2>Clockwork</h2><p>Frågor, svarstider, fel och hämtningar mot Clockwork.</p><div class="info"></div></a>
     <a class="ruta" id="s_mejl" href="mejl.html"><div class="ik">✉️</div><h2><span class="mp" id="mp_mejl"></span>Mejl</h2><p>Följesedlar och restnoteringar ur Gmail och veckomejlet: fungerar det, och hur mycket kommer in.</p><div class="info"></div></a>
     <a class="ruta gron" id="s_status" href="status.html"><div class="ik">🩺</div><h2>Status</h2><p>Databasen, avvikelser, ändringar och datorerna som kör programmet.</p><div class="info"></div></a>
@@ -92,7 +92,7 @@ function info(id, html) { document.querySelector('#' + id + ' .info').innerHTML 
     const rad = (namn, x) => { const dg = (x && x.dagar) || {}; let o = 0, s = 0;
       for (const [k, v] of Object.entries(dg)) if (k >= fran && k <= till) { o += v[0] || 0; s += v[1] || 0; }
       const t = dg[idag] || [0, 0];
-      return `${namn}: <b>${f(o)}</b> öppnat, <b>${f(s)}</b> till slutet` + (t[0] ? ` (i dag ${f(t[0])})` : ''); };
+      return `${namn}: <b>${f(o)}</b> har öppnat` + (t[0] ? ` (i dag ${f(t[0])})` : ''); };
     info('s_wrap', rad('Disk & pack', d.sidor.sterilwrapped) + '<br>' + rad('Chefsversionen', d.sidor.wrapped2026));
   } catch (e) { info('s_wrap', 'Kunde inte hämta besöken.'); }
 })();
