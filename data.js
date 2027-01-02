@@ -1,5 +1,5 @@
 // Skapad automatiskt av uppdatera_databas.py - ändra inte för hand.
-window.LAGER_UPPDATERAD = '2027-01-01 11:42';
+window.LAGER_UPPDATERAD = '2027-01-02 05:55';
 window.LAGER_CSV = `Artikelnummer;Leverantörsnummer;Produktnamn;Plats;Bulkplats;Bild;Alternativa;Förpackning
 100082;97122501-03;Röntgen Nefrostomi SÖS,ProcedurePak®;B-21-01-01;BPA-31
 100132;87470;Endotrakealtub SHILEY HI-LO ID 7.0mm;D-13-03-01;;;;10
@@ -116,8 +116,8 @@ window.LAGER_CSV = `Artikelnummer;Leverantörsnummer;Produktnamn;Plats;Bulkplats
 104838;60701914;Suturtejp förstärkt 10st/kuvert förstärkt 6x100 mm vit;F-18-02-01;;;;2000
 104840;60701915;Suturtejp förstärkt 6st/kuvert förstärkt 13x100 mm vit;F-18-03-01;;;;1200
 104841;60701916;Suturtejp förstärkt 4st/kuvert förstärkt 25x125 mm vit;F-18-02-02;;;;800
-104944;C-CAE-8.0-35-FII;Ledare för intubation 8Fr längd 35cm med stylet förböjd;H-15-06-01
-104945;C-CAE-14.0-70-FIC-SP;Ledare för intubation 14Fr 70cm med bougiespets;H-15-06-02;;;C-CAE-14.0-70-FIC-SPOPS
+104944;C-CAE-8.0-35-FII;Ledare för intubation 8Fr längd 35cm med stylet förböjd;H-15-06-01;;;G12591
+104945;C-CAE-14.0-70-FIC-SP;Ledare för intubation 14Fr 70cm med bougiespets;H-15-06-02;;;C-CAE-14.0-70-FIC-SPOPS|G53517
 104946;C-CAE-19.0-56-AIC;Tubbytesledare 19Fr 56cm Aintree;Z-05-01-01
 104948;97137967-01;Operationsset ASNIS/DHS Modul 3 SÖS;A-25-01-01;;;97137967-03
 104951;97033568-14;Operationsset Axelset Modul 3 SÖS;A-17-01-01
