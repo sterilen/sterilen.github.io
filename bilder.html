@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<link rel="manifest" href="manifest-info.webmanifest">
+<link rel="apple-touch-icon" href="info-apple-touch-icon.png">
+<meta name="theme-color" content="#3a4d8d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sterilcentrum">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Sterilcentrum i siffror – bilder</title>
+<link rel="icon" href="info-icon-192.png">
+<link rel="stylesheet" href="admin.css?v=20261225a">
+<style>
+  .verktyg { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  .verktyg input[type=search] { flex:1 1 220px; min-width:0; padding:9px 11px; font-size:15px; border:1px solid var(--kant); border-radius:9px; background:var(--bg); color:inherit; }
+  .verktyg label { font-size:14px; display:flex; gap:6px; align-items:center; white-space:nowrap; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+  .chip { border:1px solid var(--kant); background:var(--bg); color:inherit; border-radius:999px; padding:5px 11px; font-size:13px; cursor:pointer; font-variant-numeric:tabular-nums; }
+  .chip.vald { background:var(--bla, #3a4d8d); border-color:transparent; color:#fff; }
+  .chip small { opacity:.7; margin-left:3px; }
+  .lista { display:grid; grid-template-columns:repeat(auto-fill, minmax(300px, 1fr)); gap:8px; }
+  .art { display:flex; gap:10px; align-items:center; border:1px solid var(--kant); border-radius:12px; padding:8px; background:var(--kort, transparent); transition:box-shadow .15s; }
+  .art.drag { box-shadow:0 0 0 3px var(--bla, #3a4d8d); }
+  .tum { width:64px; height:64px; flex:none; border-radius:8px; background:#fff; object-fit:contain; border:1px solid var(--kant); }
+  .tom { width:64px; height:64px; flex:none; border-radius:8px; border:1px dashed var(--kant); display:flex; align-items:center; justify-content:center; font-size:22px; opacity:.6; }
+  .txt { flex:1; min-width:0; font-size:14px; line-height:1.35; }
+  .txt b { display:block; overflow-wrap:anywhere; }
+  .txt small { color:var(--dim); }
+  .art button { flex:none; font-size:13px; padding:7px 10px; }
+  .skickad { font-size:12px; color:var(--gron, #15803d); font-weight:600; }
+  .inlogg { display:flex; gap:8px; flex-wrap:wrap; align-items:center; font-size:14px; }
+  .inlogg input { padding:8px 10px; font-size:15px; border:1px solid var(--kant); border-radius:9px; width:130px; text-transform:uppercase; background:var(--bg); color:inherit; }
+  .dim { color:var(--dim); }
+  #dlg { border:none; border-radius:16px; padding:0; width:min(560px, 96vw); max-height:94vh; overflow:auto; background:var(--kort, #fff); color:inherit; }
+  #dlg::backdrop { background:rgba(0,0,0,.5); }
+  .dlg-inre { padding:16px; }
+  .dlg-inre h3 { margin:0 0 2px; font-size:17px; }
+  #duk { width:min(100%, 62vh); margin-left:auto !important; margin-right:auto !important; aspect-ratio:1; border-radius:10px; background:#fff; touch-action:none; cursor:grab; display:block; margin:10px 0 6px; }
+  .rad2 { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:8px; }
+  .rad2 input[type=range] { flex:1; }
+  .slapp { border:2px dashed var(--kant); border-radius:10px; padding:26px 10px; text-align:center; font-size:14px; color:var(--dim); margin:10px 0; }
+  .slapp.drag { border-color:var(--bla, #3a4d8d); color:inherit; }
+  #dlgMsg { min-height:20px; font-size:14px; margin-top:8px; }
+  #dlgMsg.fel { color:var(--rod, #b91c1c); } #dlgMsg.ok { color:var(--gron, #15803d); }
+  .fler { margin-top:12px; }
+</style>
+</head>
+<body>
+<div class="sida">
+  <div class="topp">
+    <div class="rubrik"><a class="tillbaka" href="info.html">← Alla sidor</a><h1>Bilder</h1><small id="stamp">–</small></div>
+    <button id="uppd" type="button" class="sek">↻ Uppdatera</button>
+  </div>
+  <div class="status" id="status"></div>
+  <div class="kort">
+    <div class="inlogg" id="inlogg"></div>
+  </div>
+  <div class="kort">
+    <div class="verktyg">
+      <input type="search" id="filter" placeholder="Artikelnummer, namn eller plats (t.ex. E-05)" autocomplete="off">
+      <label><input type="checkbox" id="bara"> Bara utan bild</label>
+    </div>
+    <div class="chips" id="rader"></div>
+    <div class="chips" id="reoler"></div>
+  </div>
+  <div class="kort">
+    <div class="dim" id="sum" style="font-size:14px;margin-bottom:10px"></div>
+    <div class="lista" id="lista"></div>
+    <button type="button" class="sek fler" id="fler" hidden></button>
+    <p class="dim" style="font-size:13px;margin:12px 0 0;line-height:1.5">Bilderna granskas innan de syns i sökappen, precis som när de tas i appen. På datorn kan du dra en bildfil direkt till en artikel.
+      Sidan räknas inte som sökningar i statistiken.</p>
+  </div>
+</div>
+
+<dialog id="dlg">
+  <div class="dlg-inre">
+    <h3 id="dlgNamn"></h3><div class="dim" id="dlgInfo" style="font-size:13px"></div>
+    <div class="slapp" id="slapp">Släpp en bild här, eller
+      <div class="rad2" style="justify-content:center">
+        <button type="button" id="ta">📷 Ta foto</button>
+        <button type="button" class="sek" id="valj">🖼 Välj bild</button>
+      </div>
+    </div>
+    <input type="file" id="filTa" accept="image/*" capture="environment" hidden>
+    <input type="file" id="filValj" accept="image/*" hidden>
+    <div id="besk" hidden>
+      <canvas id="duk" width="720" height="720"></canvas>
+      <div class="rad2"><button type="button" class="sek" id="annan">Annan bild</button><span class="dim" style="font-size:13px">Zoom</span><input type="range" id="zoom" min="1" max="5" step="0.01" value="1"><button type="button" class="sek" id="nollstall">Återställ</button></div>
+      <div class="dim" style="font-size:12px">Dra för att flytta, nyp eller skrolla för att zooma. Det som syns i rutan blir bilden.</div>
+    </div>
+    <div id="dlgMsg"></div>
+    <div class="rad2" style="justify-content:flex-end;margin-top:12px">
+      <button type="button" class="sek" id="stang">Stäng</button>
+      <button type="button" id="skicka" disabled>Skicka</button>
+    </div>
+  </div>
+</dialog>
+
+<script src="admin.js?v=20261226b"></script>
+<script>
+// Bilder på webben (Pelle 2027-01-02): bläddra per rad och reol i stället för att söka i appen, och skicka bilder till samma granskning
+// (bildtjänstens POST /bild med användarnamnet, som sökappen). Inga sökningar skickas till statistiken.
+testRad();
+document.querySelector('.tillbaka').href = lank('info.html');
+const BILD_URL = 'https://lagersok-bilder.pelle-holmstrom.workers.dev';
+const nyckel = s => String(s || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+const lasL = k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
+const lagraL = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} };
+let db = [], har = new Set(), tum = new Set(), rad = '', reol = '', visaAntal = 120;
+let skickade = {}; try { skickade = JSON.parse(lasL('bilderSkickade') || '{}'); } catch (e) {}
+
+function lasDatabas(txt) {
+  const m = /window\.LAGER_CSV\s*=\s*(`|")((?:\\.|(?!\1)[^\\])*)\1/s.exec(txt);
+  if (!m) throw new Error('hittade ingen artikeldata');
+  let csv = m[2]; if (m[1] === '"') csv = csv.replace(/\\n/g, '\n');
+  csv = csv.replace(/\\([\s\S])/g, '$1');
+  const ut = [];
+  csv.split(/\r?\n/).forEach((r, i) => {
+    const d = r.split(';');
+    if (i === 0 && ['artikelnummer', 'artnr'].includes(d[0].trim().toLowerCase())) return;
+    const artnr = (d[0] || '').trim();
+    if (!artnr || artnr === '-') return;                        // instrumentgaller har inga bilder
+    const plats = (d[3] || '').trim(), m2 = /^([A-Z]+)-0*(\d+)/.exec(plats);
+    ut.push({ artnr, lev: (d[1] || '').trim(), namn: (d[2] || '').trim(), plats, bulk: (d[4] || '').trim(),
+              rad: m2 ? m2[1] : (plats ? 'Övrigt' : 'Utan plats'), reol: m2 ? m2[2].padStart(2, '0') : '' });
+  });
+  return ut.sort((a, b) => a.plats.localeCompare(b.plats, 'sv', { numeric: true }) || a.namn.localeCompare(b.namn, 'sv'));
+}
+
+// ---- inloggning med samma användarnamn som i sökappen ----
+function ritaInlogg() {
+  const el = document.getElementById('inlogg'), kod = lasL('bildkod'), namn = lasL('bildnamn');
+  if (kod) {
+    el.innerHTML = `Inloggad${namn ? ' som <b>' + esc(namn) + '</b>' : ''} (${esc(kod)}). <button type="button" class="sek" id="loggaUt">Byt användare</button>`;
+    document.getElementById('loggaUt').onclick = () => { lagraL('bildkod', null); lagraL('bildnamn', null); ritaInlogg(); };
+  } else {
+    el.innerHTML = 'Skriv ditt användarnamn för bilder (samma som i sökappen): <input id="kod" maxlength="8" autocomplete="off"> <button type="button" id="kodOk">Logga in</button> <span id="kodMsg" class="dim"></span>';
+    const f = document.getElementById('kod'), m = document.getElementById('kodMsg');
+    const prova = async () => {
+      const kod = f.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+      if (kod.length < 3) { m.textContent = 'Skriv ditt användarnamn (fyra tecken).'; return; }
+      m.textContent = 'Kontrollerar…';
+      try {
+        const r = await fetch(BILD_URL + '/kodkoll', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kod }) });
+        if (r.status === 429) { m.textContent = 'För många försök. Vänta en stund.'; return; }
+        if (r.status === 401) { m.textContent = 'Användarnamnet finns inte eller är avstängt.'; return; }
+        if (!r.ok) throw new Error(r.status);
+        const d = await r.json(); lagraL('bildkod', kod); lagraL('bildnamn', d.namn || ''); ritaInlogg();
+      } catch (e) { m.textContent = 'Kunde inte kontrollera. Kontrollera nätet.'; }
+    };
+    document.getElementById('kodOk').onclick = prova;
+    f.onkeydown = e => { if (e.key === 'Enter') prova(); };
+  }
+}
+
+// ---- lista ----
+function urval() {
+  const q = document.getElementById('filter').value.trim().toLowerCase(), qn = nyckel(q).toLowerCase();
+  const bara = document.getElementById('bara').checked;
+  return db.filter(a => (!bara || !har.has(nyckel(a.artnr))) &&
+    (!q ? (!rad || a.rad === rad) && (!reol || a.reol === reol)
+        : a.namn.toLowerCase().includes(q) || nyckel(a.artnr).toLowerCase().includes(qn) || nyckel(a.lev).toLowerCase().includes(qn) ||
+          nyckel(a.plats).toLowerCase().startsWith(qn) || nyckel(a.bulk).toLowerCase().startsWith(qn)));
+}
+function ritaChips() {
+  const bara = document.getElementById('bara').checked, rakna = l => bara ? l.filter(a => !har.has(nyckel(a.artnr))).length : l.length;
+  const rader = [...new Set(db.map(a => a.rad))].sort((a, b) => (a.length > 1) - (b.length > 1) || a.localeCompare(b, 'sv'));
+  const chip = (typ, v, txt, n, vald) => `<button type="button" class="chip${vald ? ' vald' : ''}" data-${typ}="${esc(v)}">${esc(txt)}<small>${n}</small></button>`;
+  document.getElementById('rader').innerHTML = chip('rad', '', 'Alla', rakna(db), !rad) +
+    rader.map(r => chip('rad', r, r, rakna(db.filter(a => a.rad === r)), rad === r)).join('');
+  const reoler = rad ? [...new Set(db.filter(a => a.rad === rad && a.reol).map(a => a.reol))].sort() : [];
+  document.getElementById('reoler').innerHTML = reoler.length ? chip('reol', '', 'Alla reoler', rakna(db.filter(a => a.rad === rad)), !reol) +
+    reoler.map(r => [r, rakna(db.filter(a => a.rad === rad && a.reol === r))]).filter(([r, n]) => n || !bara || reol === r).map(([r, n]) => chip('reol', r, rad + '-' + r, n, reol === r)).join('') : '';
+  document.querySelectorAll('[data-rad]').forEach(b => b.onclick = () => { rad = b.dataset.rad; reol = ''; visaAntal = 120; ritaAllt(); });
+  document.querySelectorAll('[data-reol]').forEach(b => b.onclick = () => { reol = b.dataset.reol; visaAntal = 120; ritaAllt(); });
+}
+function ritaLista() {
+  const l = urval(), utan = l.filter(a => !har.has(nyckel(a.artnr))).length;
+  document.getElementById('sum').innerHTML = `<b>${l.length}</b> artiklar, <b>${utan}</b> utan bild.`;
+  document.getElementById('lista').innerHTML = l.slice(0, visaAntal).map(a => {
+    const k = nyckel(a.artnr), finns = har.has(k), sk = skickade[k];
+    const bild = finns ? (tum.has(k) ? `<img class="tum" loading="lazy" src="bilder/${encodeURIComponent(k)}_thumb.webp" alt="">` : `<img class="tum" loading="lazy" src="bilder/${encodeURIComponent(k)}.webp" alt="">`) : '<div class="tom">📷</div>';
+    return `<div class="art" data-art="${esc(a.artnr)}">${bild}<div class="txt"><b>${esc(a.namn)}</b><small>Art. ${esc(a.artnr)}${a.lev ? ' · Lev. ' + esc(a.lev) : ''}<br>${esc(a.plats || '–')}${a.bulk ? ' · Bulk ' + esc(a.bulk) : ''}</small>` +
+      (sk ? `<div class="skickad">✓ Bild skickad ${esc(sk.t || sk)}, granskas</div>` : '') + `</div><button type="button" class="${finns ? 'sek' : ''}">${finns ? 'Byt' : 'Lägg in'}</button></div>`;
+  }).join('') || '<div class="dim">Inga artiklar.</div>';
+  const fler = document.getElementById('fler'); fler.hidden = l.length <= visaAntal; fler.textContent = `Visa fler (${l.length - visaAntal} till)`;
+  document.querySelectorAll('.art').forEach(el => {
+    const a = db.find(x => x.artnr === el.dataset.art);
+    el.querySelector('button').onclick = () => oppna(a);
+    el.addEventListener('dragover', e => { e.preventDefault(); el.classList.add('drag'); });
+    el.addEventListener('dragleave', () => el.classList.remove('drag'));
+    el.addEventListener('drop', e => { e.preventDefault(); el.classList.remove('drag'); const f = e.dataTransfer.files && e.dataTransfer.files[0]; oppna(a); if (f) valdFil(f); });
+  });
+}
+function ritaAllt() { ritaChips(); ritaLista(); }
+document.getElementById('filter').oninput = () => { visaAntal = 120; ritaLista(); };
+document.getElementById('bara').onchange = () => { lagraL('bilderBara', document.getElementById('bara').checked ? '1' : ''); visaAntal = 120; ritaAllt(); };
+document.getElementById('fler').onclick = () => { visaAntal += 240; ritaLista(); };
+
+// ---- lägga in en bild: krympa, beskära kvadratiskt och skicka (samma som sökappen) ----
+const dlg = document.getElementById('dlg'), duk = document.getElementById('duk');
+let aktuell = null, besk = { bm: null, w: 1, h: 1, z: 1, x: 0, y: 0 };
+const msg = (t, typ) => { const m = document.getElementById('dlgMsg'); m.textContent = t || ''; m.className = typ || ''; };
+function oppna(a) {
+  aktuell = a; besk.bm = null;
+  document.getElementById('dlgNamn').textContent = a.namn;
+  document.getElementById('dlgInfo').textContent = `Art. ${a.artnr} · ${a.plats || 'ingen plats'}` + (har.has(nyckel(a.artnr)) ? ' · har redan en bild (den nya ersätter den när den godkänts)' : '');
+  document.getElementById('besk').hidden = true; document.getElementById('slapp').hidden = false; document.getElementById('skicka').disabled = true; msg('');
+  if (!lasL('bildkod')) msg('Logga in med ditt användarnamn högst upp på sidan först.', 'fel');
+  if (!dlg.open) dlg.showModal();
+}
+async function krymp(fil) {
+  let bm;
+  try { bm = await createImageBitmap(fil, { imageOrientation: 'from-image' }); }
+  catch (e) { bm = await new Promise((ok, fel) => { const u = URL.createObjectURL(fil), im = new Image(); im.onload = () => { URL.revokeObjectURL(u); ok(im); }; im.onerror = () => fel(new Error('bild')); im.src = u; }); }
+  const w = bm.width || bm.naturalWidth, h = bm.height || bm.naturalHeight, k = Math.min(1, 1600 / Math.max(w, h));
+  const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k));
+  const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(bm, 0, 0, c.width, c.height);
+  return await createImageBitmap(c).catch(() => c);
+}
+async function valdFil(fil) {
+  if (!fil || !/^image\//.test(fil.type || 'image/')) { msg('Det där är ingen bild.', 'fel'); return; }
+  msg('Förbereder bilden…');
+  try {
+    const bm = await krymp(fil);
+    besk = { bm, w: bm.width, h: bm.height, z: 1, x: 0, y: 0 };
+    document.getElementById('besk').hidden = false; document.getElementById('slapp').hidden = true; rita(); msg('');
+    document.getElementById('skicka').disabled = !lasL('bildkod');
+    if (!lasL('bildkod')) msg('Logga in med ditt användarnamn högst upp på sidan först.', 'fel');
+  } catch (e) { msg('Bilden gick inte att läsa. Prova en annan bild.', 'fel'); }
+}
+function ritaPa(c, n, stod) {
+  const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, n, n);
+  if (!besk.bm) return;
+  const s0 = 1 / Math.max(besk.w, besk.h), iw = besk.w * s0 * besk.z, ih = besk.h * s0 * besk.z;
+  g.drawImage(besk.bm, (0.5 + besk.x - iw / 2) * n, (0.5 + besk.y - ih / 2) * n, iw * n, ih * n);
+  if (stod) { g.strokeStyle = 'rgba(0,0,0,.18)'; g.lineWidth = n / 360;
+    for (let i = 1; i < 3; i++) { g.beginPath(); g.moveTo(n * i / 3, 0); g.lineTo(n * i / 3, n); g.stroke(); g.beginPath(); g.moveTo(0, n * i / 3); g.lineTo(n, n * i / 3); g.stroke(); } }
+}
+function rita() {
+  besk.z = Math.min(5, Math.max(1, besk.z));
+  const s0 = 1 / Math.max(besk.w, besk.h), mx = 0.5 + besk.w * s0 * besk.z / 2 - 0.15, my = 0.5 + besk.h * s0 * besk.z / 2 - 0.15;
+  besk.x = Math.min(mx, Math.max(-mx, besk.x)); besk.y = Math.min(my, Math.max(-my, besk.y));
+  ritaPa(duk, 720, true); document.getElementById('zoom').value = besk.z;
+}
+(() => {
+  const pek = {}, avst = () => { const k = Object.keys(pek); return Math.hypot(pek[k[0]].x - pek[k[1]].x, pek[k[0]].y - pek[k[1]].y) || 1; };
+  duk.addEventListener('pointerdown', e => { if (!besk.bm) return; try { duk.setPointerCapture(e.pointerId); } catch (x) {} pek[e.pointerId] = { x: e.clientX, y: e.clientY }; });
+  duk.addEventListener('pointermove', e => {
+    if (!pek[e.pointerId] || !besk.bm) return;
+    const r = duk.getBoundingClientRect();
+    if (Object.keys(pek).length >= 2) { const f0 = avst(); pek[e.pointerId] = { x: e.clientX, y: e.clientY }; besk.z *= avst() / f0; }
+    else { besk.x += (e.clientX - pek[e.pointerId].x) / r.width; besk.y += (e.clientY - pek[e.pointerId].y) / r.height; pek[e.pointerId] = { x: e.clientX, y: e.clientY }; }
+    rita();
+  });
+  const slapp = e => delete pek[e.pointerId];
+  duk.addEventListener('pointerup', slapp); duk.addEventListener('pointercancel', slapp);
+  duk.addEventListener('wheel', e => { if (!besk.bm) return; e.preventDefault(); besk.z *= Math.exp(-e.deltaY * 0.0015); rita(); }, { passive: false });
+  document.getElementById('zoom').oninput = e => { besk.z = parseFloat(e.target.value) || 1; rita(); };
+  document.getElementById('nollstall').onclick = () => { besk.z = 1; besk.x = 0; besk.y = 0; rita(); };
+  const ta = document.getElementById('filTa'), valj = document.getElementById('filValj'), zon = document.getElementById('slapp');
+  document.getElementById('ta').onclick = () => { ta.value = ''; ta.click(); };
+  document.getElementById('valj').onclick = () => { valj.value = ''; valj.click(); };
+  ta.onchange = () => ta.files[0] && valdFil(ta.files[0]);
+  valj.onchange = () => valj.files[0] && valdFil(valj.files[0]);
+  zon.addEventListener('dragover', e => { e.preventDefault(); zon.classList.add('drag'); });
+  zon.addEventListener('dragleave', () => zon.classList.remove('drag'));
+  zon.addEventListener('drop', e => { e.preventDefault(); zon.classList.remove('drag'); if (e.dataTransfer.files[0]) valdFil(e.dataTransfer.files[0]); });
+  document.getElementById('stang').onclick = () => dlg.close();
+  document.getElementById('annan').onclick = () => { besk.bm = null; document.getElementById('besk').hidden = true; zon.hidden = false; document.getElementById('skicka').disabled = true; };
+  document.getElementById('skicka').onclick = async function () {
+    if (!besk.bm || !aktuell) return;
+    const knapp = this; knapp.disabled = true; msg('Skickar…');
+    try {
+      const c = document.createElement('canvas'); c.width = c.height = 1200; ritaPa(c, 1200, false);
+      const blob = await new Promise((ok, fel) => c.toBlob(b => b ? ok(b) : fel(new Error('jpeg')), 'image/jpeg', 0.85));
+      const r = await fetch(BILD_URL + '/bild', { method: 'POST', body: blob, headers: { 'Content-Type': 'image/jpeg', 'x-kod': lasL('bildkod'),
+        'x-artnr': aktuell.artnr, 'x-ersatt': har.has(nyckel(aktuell.artnr)) ? '1' : '0' } });
+      if (r.status === 401) { lagraL('bildkod', null); lagraL('bildnamn', null); ritaInlogg(); msg('Användarnamnet gäller inte längre. Logga in igen.', 'fel'); return; }
+      if (r.status === 429) { msg('För många försök. Vänta en stund och försök igen.', 'fel'); knapp.disabled = false; return; }
+      if (!r.ok) throw new Error(r.status);
+      const nu = new Date(); skickade[nyckel(aktuell.artnr)] = { t: nu.toLocaleDateString('sv-SE') + ' ' + nu.toTimeString().slice(0, 5), e: har.has(nyckel(aktuell.artnr)), ms: Date.now() };
+      lagraL('bilderSkickade', JSON.stringify(skickade));
+      msg('Tack! Bilden granskas innan den visas i sökappen.', 'ok'); ritaLista();
+      setTimeout(() => dlg.open && dlg.close(), 1500);
+    } catch (e) { msg('Kunde inte skicka. Kontrollera nätet och försök igen.', 'fel'); knapp.disabled = false; }
+  };
+})();
+
+async function las() {
+  const st = document.getElementById('status'); st.className = 'status'; st.textContent = 'Hämtar…';
+  try {
+    const [txt, lista] = await Promise.all([
+      fetch('data.js?t=' + Date.now(), { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error('data.js ' + r.status); return r.text(); }),
+      fetch('bilder/lista.json?t=' + Date.now(), { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error('bildlistan ' + r.status); return r.json(); })]);
+    db = lasDatabas(txt); tum = new Set((lista.t || []).map(nyckel)); har = new Set([].concat(lista.t || [], lista.s || []).map(nyckel));
+    const m = /LAGER_UPPDATERAD\s*=\s*'([^']+)'/.exec(txt);
+    document.getElementById('stamp').textContent = `${db.length} artiklar, ${db.filter(a => har.has(nyckel(a.artnr))).length} med bild` + (m ? ' · databasen ' + m[1] : '');
+    // rensa markeringar för skickade bilder som nu är godkända
+    for (const [k, v] of Object.entries(skickade)) if ((har.has(k) && !v.e) || !(v.ms > Date.now() - 7 * 864e5)) delete skickade[k];   // godkänd ny bild, eller äldre än en vecka
+    lagraL('bilderSkickade', JSON.stringify(skickade));
+    st.textContent = ''; ritaAllt();
+    const q = new URLSearchParams(location.search).get('art');
+    if (q) { const a = db.find(x => nyckel(x.artnr) === nyckel(q)); if (a) { document.getElementById('filter').value = a.artnr; ritaLista(); oppna(a); } }
+  } catch (e) { st.className = 'status fel'; st.textContent = 'Kunde inte hämta artiklarna (' + e.message + ').'; }
+}
+document.getElementById('bara').checked = lasL('bilderBara') === '1';
+ritaInlogg();
+document.getElementById('uppd').onclick = las;
+las();
+</script>
+</body>
+</html>

@@ -80,7 +80,7 @@ function rita() {
     `<b>${utan.length}</b> av ${db.length} fabrikssterila artiklar saknar bild. <b>${rorliga.length}</b> av dem har fyllts på eller tagits emot de senaste ${dgr} dagarna och står först, flest först.`;
   let h = '<tr><th class="n">#</th><th>Artikel</th><th>Plats</th><th class="n" title="Påfyllningar från bulkplatsen"><span class="rlang">Påfyllda</span><span class="rkort">Påf.</span></th><th class="n" title="Inleveranser (beställningar som tagits emot)"><span class="rlang">Mottagna</span><span class="rkort">Mott.</span></th></tr>';
   visas.forEach((a, i) => {
-    h += `<tr><td class="n">${i + 1}</td><td><b>${esc(a.namn)}</b><br><small>Art. ${esc(a.artnr)}${a.lev ? ' · Lev. ' + esc(a.lev) : ''}</small></td>` +
+    h += `<tr><td class="n">${i + 1}</td><td><a href="${lank('bilder.html')}${TEST ? '&' : '?'}art=${encodeURIComponent(a.artnr)}" title="Lägg in bild"><b>${esc(a.namn)}</b></a><br><small>Art. ${esc(a.artnr)}${a.lev ? ' · Lev. ' + esc(a.lev) : ''}</small></td>` +
          `<td class="plats">${esc(a.plats || '–')}${a.bulk ? '<br><small>Bulk ' + esc(a.bulk) + '</small>' : ''}</td>` +
          `<td class="n">${a.paf || '–'}</td><td class="n">${a.inl || '–'}</td></tr>`;
   });
@@ -90,7 +90,7 @@ function rita() {
   fler.textContent = visaAlla ? 'Visa bara de som rört sig' : `Visa även de ${ovriga} som inte rört sig`;
   document.getElementById('forkl').textContent =
     `Påfyllda = gånger artikeln fyllts på från bulkplatsen (bara artiklar med bulkplats har det), Mottagna = beställningar som tagits emot, båda de senaste ${dgr} dagarna enligt Clockwork (från ${B.fran || '–'}). ` +
-    'En bild som läggs upp försvinner från listan när bildlistan uppdaterats, efter någon minut. Bilder tas med kameraknappen på söksidan (Lägg till bild) och godkänns i programmet.';
+    'En bild som läggs upp försvinner från listan när bildlistan uppdaterats, efter någon minut. Tryck på en artikel för att lägga in en bild på sidan Bilder, eller ta den med kameraknappen på söksidan. Bilderna godkänns i programmet.';
   exportRegistrera(document.getElementById('tab'), visas.map((a, i) => [i + 1, a.namn, a.artnr, a.lev, a.plats, a.bulk, a.paf, a.inl]),
     ['#', 'Namn', 'Art.nr', 'Lev.nr', 'Plats', 'Bulkplats', 'Påfyllda', 'Mottagna']);
 }
